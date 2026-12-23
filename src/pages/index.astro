@@ -1,0 +1,181 @@
+---
+const title = "Registro público de brechas de seguridad en Chile";
+const repo = "https://github.com/brechas-cl/brechas.cl";
+const values = [
+  [
+    "Transparencia",
+    "Mostramos las fuentes y explicamos cómo evaluamos cada caso.",
+  ],
+  ["Independencia", "No aceptamos pagos para modificar u ocultar incidentes."],
+  ["Rigor", "Distinguimos lo confirmado de lo que sigue en investigación."],
+  [
+    "Privacidad",
+    "Describimos los datos expuestos sin identificar a las víctimas.",
+  ],
+  [
+    "Imparcialidad",
+    "Aplicamos los mismos criterios a entidades públicas y privadas.",
+  ],
+  ["Responsabilidad", "Explicamos qué corregimos, cuándo y por qué."],
+  [
+    "Accesibilidad",
+    "Usamos lenguaje claro y diseñamos para distintas formas de navegar.",
+  ],
+  [
+    "Colaboración",
+    "Abrimos el código y la metodología a la revisión de la comunidad.",
+  ],
+];
+---
+
+<!doctype html>
+<html lang="es-CL">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} | brechas.cl</title>
+    <meta
+      name="description"
+      content={
+        title + ". Iniciativa independiente, gratuita y de código abierto."
+      }
+    />
+  </head>
+  <body>
+    <header>
+      <strong>
+        <span aria-hidden="true"></span>brechas.cl
+      </strong>
+      <a href={repo}>GitHub ↗</a>
+    </header>
+    <main>
+      <section class="intro">
+        <div class="label">Registro en preparación</div>
+        <h1>{title}</h1>
+        <p>
+          Una iniciativa independiente, gratuita y de código abierto. Aún no
+          publicamos casos ni recibimos denuncias.
+        </p>
+      </section>
+      <div class="purpose">
+        <section>
+          <h2>Misión</h2>
+          <p>
+            Documentar, verificar y divulgar brechas de seguridad que
+            comprometan datos personales en Chile, mediante información pública,
+            accesible y sustentada en evidencia.
+          </p>
+        </section>
+        <section>
+          <h2>Visión</h2>
+          <p>
+            Contribuir a un Chile donde las personas puedan conocer cómo se
+            protege su información personal y las organizaciones rindan cuentas
+            sobre su gestión y seguridad.
+          </p>
+        </section>
+      </div>
+      <section>
+        <h2>Valores</h2>
+        <dl>
+          {values.map(([name, detail]) => (
+            <div>
+              <dt>{name}</dt>
+              <dd>{detail}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    </main>
+    <footer>
+      <strong>brechas.cl</strong>
+      <a href={repo + "/blob/main/docs/fundamentos.md"}>Carta fundacional ↗</a>
+    </footer>
+  </body>
+</html>
+<style>
+  body {
+    background: #f6f6ef;
+    color: #10233c;
+    font:
+      1.1rem/1.55 system-ui,
+      sans-serif;
+    margin: auto;
+    width: min(90%, 70rem);
+  }
+  header,
+  footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.5rem 0;
+    border-bottom: 1px solid;
+  }
+  strong {
+    font-size: 1.35rem;
+    letter-spacing: -0.05em;
+  }
+  strong span {
+    display: inline-block;
+    height: 0.8em;
+    border-inline: 0.28em solid #1846c7;
+    transform: skew(-18deg);
+    width: 0.16em;
+    margin-right: 0.45em;
+  }
+  a,
+  .label,
+  h2 {
+    color: #1846bb;
+  }
+  a {
+    text-underline-offset: 0.25em;
+  }
+  .intro {
+    padding: clamp(3rem, 8vw, 7rem) 0;
+  }
+  .label,
+  h2 {
+    font: 700 0.86rem monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+  }
+  h1 {
+    font-size: clamp(2.45rem, 7vw, 5.8rem);
+    line-height: 1.03;
+    letter-spacing: -0.06em;
+    margin: 0.35em 0;
+    text-wrap: balance;
+  }
+  p {
+    max-width: 55ch;
+    margin-bottom: 0;
+  }
+  .purpose,
+  dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: 2rem 4rem;
+  }
+  .purpose,
+  main > section:last-child,
+  footer {
+    border-top: 1px solid;
+    padding: 2rem 0;
+  }
+  dt {
+    font-weight: 700;
+  }
+  dd {
+    margin: 0.3rem 0;
+    color: #384960;
+  }
+  dl div {
+    border-top: 1px solid #bcc4c9;
+    padding-top: 1rem;
+  }
+  footer {
+    border-bottom: none;
+    font-size: 0.92rem;
+  }
+</style>
