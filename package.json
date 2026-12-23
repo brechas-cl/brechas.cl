@@ -13,16 +13,20 @@
 	"devDependencies": {
 		"@astrojs/check": "0.9.12",
 		"@biomejs/biome": "2.6.11",
+		"@vitest/coverage-v8": "5.1.2",
 		"prettier": "3.10.3",
 		"prettier-plugin-astro": "1.1.2",
-		"typescript": "^5.9.3"
+		"typescript": "^5.9.3",
+		"vitest": "5.1.2"
 	},
 	"description": "Registro público de brechas de seguridad en Chile",
 	"scripts": {
 		"dev": "astro dev",
 		"build": "astro build",
 		"preview": "astro preview",
-		"check": "biome check astro.config.mjs package.json tsconfig.json && prettier --check '**/*.astro' && astro check",
-		"format": "biome check --write astro.config.mjs package.json tsconfig.json && prettier --write '**/*.astro'"
+		"test": "vitest run",
+		"test:coverage": "vitest run --coverage",
+		"check": "biome check astro.config.mjs package.json tsconfig.json vitest.config.ts tests && prettier --check '**/*.astro' && astro check",
+		"format": "biome check --write astro.config.mjs package.json tsconfig.json vitest.config.ts tests && prettier --write '**/*.astro'"
 	}
 }
