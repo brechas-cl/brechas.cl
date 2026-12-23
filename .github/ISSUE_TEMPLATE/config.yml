@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Vulnerabilidades de brechas.cl
+    url: https://github.com/brechas-cl/brechas.cl/security/policy
+    about: Revisa cómo avisar al equipo sin publicar detalles técnicos. No recibimos denuncias de terceros.

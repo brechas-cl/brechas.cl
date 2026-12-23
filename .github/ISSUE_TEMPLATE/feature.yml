@@ -1,0 +1,27 @@
+name: Proponer una mejora
+description: Sugiere una funcionalidad o un cambio en la experiencia de uso.
+title: "[Mejora] "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Este issue es público. Usa solo ejemplos sintéticos, sin datos personales, credenciales ni filtraciones.
+  - type: textarea
+    id: need
+    attributes:
+      label: ¿Qué problema quieres resolver y a quién afecta?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: ¿Qué cambio propones?
+      description: Describe qué podría hacer una persona con esta mejora y cómo comprobaríamos que funciona.
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: ¿Qué impacto podría tener en la privacidad o la accesibilidad?
+      description: Si la propuesta requiere recopilar o compartir datos, explica cuáles y para qué.
