@@ -1,20 +1,71 @@
 name: CI
-on: [push, pull_request]
-permissions:
-  contents: read
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions: {}
+
 jobs:
   verify:
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      ASTRO_TELEMETRY_DISABLED: 1
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
+      - run: pnpm test:coverage
       - run: pnpm build
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.repository == 'brechas-cl/brechas.cl'
+        with:
+          path: coverage/lcov.info
+          archive: false
+          retention-days: 1
+          if-no-files-found: error
+
+  codecov:
+    needs: verify
+    if: github.repository == 'brechas-cl/brechas.cl'
+    permissions:
+      contents: read
+      id-token: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2 # Resolve the PR head from the merge commit.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: lcov.info
+          path: coverage
+          skip-decompress: true
+      - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          version: v11.4.0
+          use_oidc: >-
+            ${{ github.event_name == 'push' ||
+                (github.event.pull_request.head.repo.full_name == github.repository &&
+                 github.event.pull_request.user.login != 'dependabot[bot]') }}
+          # Codecov prefixes forks automatically. Use a PR-only namespace for Dependabot too.
+          override_branch: ${{ github.event.pull_request.user.login == 'dependabot[bot]' && format('pr{0}:{1}', github.event.number, github.head_ref) || '' }}
+          override_pr: ${{ github.event.number }}
+          files: coverage/lcov.info
+          disable_search: true
+          network_filter: src/
+          plugins: noop
+          disable_telem: true
+          fail_ci_if_error: true

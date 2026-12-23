@@ -1,0 +1,76 @@
+name: Labeler
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/labeler.yml]
+  issues:
+    types: [opened, reopened, edited]
+  pull_request_target:
+    types: [opened, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  # Provision custom labels from main so PRs never need issues: write.
+  setup-labels:
+    if: github.event_name == 'push'
+    permissions:
+      issues: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const labels = [
+              { name: 'task', color: '5319e7', description: 'Tarea de mantenimiento' },
+              { name: 'ci', color: '1d76db', description: 'Automatización y flujos de GitHub Actions' },
+              { name: 'dependencies', color: '0366d6', description: 'Dependencias del proyecto' },
+              { name: 'tests', color: '0e8a16', description: 'Pruebas y cobertura' },
+            ];
+            const existing = await github.paginate(github.rest.issues.listLabelsForRepo, context.repo);
+            for (const label of labels) {
+              if (!existing.some(item => item.name.toLowerCase() === label.name)) {
+                await github.rest.issues.createLabel({ ...context.repo, ...label });
+              }
+            }
+
+  issues:
+    if: github.event_name == 'issues'
+    permissions:
+      issues: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const issue = context.payload.issue;
+            const rules = [
+              [/^\[error\]/i, 'bug'],
+              [/^\[pregunta\]/i, 'question'],
+              [/^\[mejora\]/i, 'enhancement'],
+              [/^\[tarea\]/i, 'task'],
+              [/\b(accesibilidad|a11y|wcag)\b/i, 'accessibility'],
+              [/\b(documentación|docs|readme)\b/i, 'documentation'],
+            ];
+            const labels = rules
+              .filter(([pattern]) => pattern.test(issue.title))
+              .map(([, label]) => label)
+              .filter(label => !issue.labels.some(item => item.name === label));
+            if (labels.length) {
+              await github.rest.issues.addLabels({ ...context.repo, issue_number: issue.number, labels });
+            }
+
+  pull-requests:
+    if: github.event_name == 'pull_request_target'
+    permissions:
+      contents: read
+      pull-requests: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      # Read rules from the base branch via the API. Never check out the PR here.
+      - uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0
+        with:
+          sync-labels: false

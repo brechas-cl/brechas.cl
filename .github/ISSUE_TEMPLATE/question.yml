@@ -1,0 +1,21 @@
+name: Hacer una pregunta
+description: Aclara una duda sobre el sitio, la documentación o cómo contribuir.
+title: "[Pregunta] "
+labels: [question]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Este issue es público. No recibimos denuncias ni casos. Omite datos personales, credenciales y filtraciones.
+        Para consultas sobre vulnerabilidades, revisa la [política de seguridad](https://github.com/brechas-cl/brechas.cl/security/policy).
+  - type: textarea
+    id: question
+    attributes:
+      label: ¿Qué te gustaría saber?
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: ¿Qué revisaste hasta ahora?
+      description: Puedes mencionar la sección de la documentación que te generó la duda.

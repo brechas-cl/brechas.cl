@@ -1,0 +1,34 @@
+name: Informar un error
+description: Algo del sitio o del proyecto no funciona como esperabas.
+title: "[Error] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Este issue es público. Usa solo ejemplos sintéticos, sin datos personales, credenciales ni filtraciones.
+        Si detectaste una vulnerabilidad, sigue la [política de seguridad](https://github.com/brechas-cl/brechas.cl/security/policy).
+  - type: textarea
+    id: steps
+    attributes:
+      label: ¿Cómo podemos reproducir el error?
+      description: Indica en qué página o comando ocurre y qué pasos seguiste.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: ¿Qué ocurrió?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: ¿Qué esperabas que ocurriera?
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Entorno
+      description: Si es relevante, indica el navegador, el lector de pantalla o las versiones de Node.js y pnpm.

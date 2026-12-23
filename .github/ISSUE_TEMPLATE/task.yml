@@ -1,0 +1,28 @@
+name: Definir una tarea
+description: Planifica trabajo de mantenimiento, documentación, pruebas o automatización.
+title: "[Tarea] "
+labels: [task]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Este issue es público. Usa solo ejemplos sintéticos, sin datos personales, credenciales ni filtraciones.
+  - type: textarea
+    id: objective
+    attributes:
+      label: ¿Qué hay que hacer y por qué?
+      description: Indica el alcance de la tarea y los archivos o procesos involucrados.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: ¿Cómo sabremos que la tarea está lista?
+      description: Enumera los resultados esperados y cómo verificarlos.
+    validations:
+      required: true
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependencias
+      description: Vincula los issues o PR que deban resolverse antes.

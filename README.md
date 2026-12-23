@@ -1,5 +1,9 @@
 # brechas.cl
 
+[![Integración continua](https://github.com/brechas-cl/brechas.cl/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/brechas-cl/brechas.cl/actions/workflows/ci.yml)
+[![Cobertura de pruebas en Codecov](https://codecov.io/gh/brechas-cl/brechas.cl/branch/main/graph/badge.svg)](https://app.codecov.io/gh/brechas-cl/brechas.cl)
+[![Última versión publicada](https://img.shields.io/github/v/release/brechas-cl/brechas.cl?label=versi%C3%B3n)](https://github.com/brechas-cl/brechas.cl/releases)
+
 **Registro público de brechas de seguridad en Chile**
 
 Iniciativa independiente, gratuita y de código abierto. Estamos preparando el registro. Todavía no publicamos incidentes ni recibimos denuncias.
@@ -26,6 +30,7 @@ pnpm dev
 ```
 
 - `pnpm check` verifica formato, lint y tipos.
+- `pnpm test` ejecuta las pruebas de la portada. `pnpm test:coverage` también genera `coverage/lcov.info` para Codecov.
 - `pnpm build` genera el sitio estático en `dist/`.
 - `pnpm preview` sirve la compilación localmente.
 
