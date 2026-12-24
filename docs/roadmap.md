@@ -1,7 +1,7 @@
 # Hoja de ruta
 
 - **0.0.1 · Fundación.** Portada, carta fundacional, integración continua y reglas de colaboración.
-- **0.1 · Metodología.** Definir esquemas de organizaciones, incidentes y fuentes. Probar las reglas de verificación y riesgo con casos sintéticos.
+- **0.1 · [Metodología](metodologia.md).** Definir esquemas de organizaciones, incidentes y fuentes. Probar las reglas de verificación y riesgo con casos sintéticos.
 - **0.2 · Registro.** Implementar fichas, búsqueda y filtros con revisión humana.
 - **0.3 · Transparencia.** Distinguir fechas, respuestas y actuaciones regulatorias. Registrar correcciones.
 - **0.4 · Datos abiertos.** Publicar estadísticas, límites de cobertura, JSON, CSV y RSS tras revisar la posibilidad de reidentificación.

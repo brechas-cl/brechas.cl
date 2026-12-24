@@ -1,0 +1,52 @@
+import type { Incident } from "./schemas/incident";
+
+type RiskFactors = Incident["risk"];
+type Severity = NonNullable<RiskFactors["harm"]>["severity"];
+type Exposure = "contained" | "possible" | "confirmed";
+type Level = "low" | "medium" | "high" | "critical";
+type Missing = "data_categories" | "harm" | "exposure" | "unresolved_conflict";
+
+const matrix = {
+	limited: { contained: "low", possible: "medium", confirmed: "medium" },
+	substantial: { contained: "medium", possible: "medium", confirmed: "high" },
+	severe: { contained: "medium", possible: "high", confirmed: "critical" },
+} satisfies Record<Severity, Record<Exposure, Level>>;
+
+function classifyExposure(
+	observations: RiskFactors["exposure"],
+): Exposure | undefined {
+	let exposure: Exposure | undefined;
+	for (const { evidence } of observations) {
+		switch (evidence) {
+			case "access":
+			case "public_disclosure":
+			case "misuse":
+			case "actual_harm":
+				return "confirmed";
+			case "effective_containment":
+				exposure = "contained";
+				break;
+			case "pathway":
+				exposure ??= "possible";
+		}
+	}
+	return exposure;
+}
+
+export type RiskAssessment =
+	| { level: "undetermined"; reasons: Missing[] }
+	| { level: Level; severity: Severity; exposure: Exposure };
+
+export function assessRisk(factors: RiskFactors): RiskAssessment {
+	const severity = factors.harm?.severity;
+	const exposure = classifyExposure(factors.exposure);
+	const reasons: Missing[] = [];
+	if (!factors.dataCategories.length) reasons.push("data_categories");
+	if (factors.unresolvedConflict) reasons.push("unresolved_conflict");
+	if (!severity) reasons.push("harm");
+	if (!exposure) reasons.push("exposure");
+	if (!severity || !exposure || reasons.length) {
+		return { level: "undetermined", reasons };
+	}
+	return { level: matrix[severity][exposure], severity, exposure };
+}

@@ -1,0 +1,74 @@
+# Metodología de brechas.cl · 0.1
+
+## Qué entendemos por riesgo
+
+El **riesgo para las personas** es la posibilidad de que una brecha cause un perjuicio a una persona afectada, considerando la gravedad de ese perjuicio y la evidencia de exposición. Evaluamos el daño razonablemente previsible con los antecedentes públicos disponibles al momento de la revisión.
+
+El nivel es una evaluación editorial. No expresa una probabilidad numérica, la cantidad de personas afectadas, la certeza de que ocurrió la brecha ni la responsabilidad de una organización. Una brecha verificada puede tener riesgo **indeterminado**.
+
+## Cómo asignamos el nivel
+
+Primero identificamos las categorías de datos comprometidas. Para cada escenario describimos qué daño podría sufrir una persona y cómo podría ocurrir. Justificamos cada eje con fuentes públicas originales. Usamos la intersección de la fila y la columna en esta matriz:
+
+| Gravedad del daño | Exposición contenida | Exposición posible | Exposición confirmada |
+| --- | --- | --- | --- |
+| Limitada | Bajo | Medio | Medio |
+| Considerable | Medio | Medio | Alto |
+| Grave | Medio | Alto | Crítico |
+
+**Indeterminado** queda fuera de la escala. Lo usamos si desconocemos las categorías de datos o no podemos justificar alguno de los dos ejes, incluso por contradicciones pendientes de resolver. Indicamos qué falta. No reemplazamos un antecedente desconocido por el valor más bajo.
+
+- **Bajo:** daño limitado y contención demostrada.
+- **Medio:** daño limitado con exposición posible o confirmada, daño considerable con exposición contenida o posible, o daño grave con exposición contenida.
+- **Alto:** daño grave con exposición posible o daño considerable con exposición confirmada.
+- **Crítico:** daño grave con exposición confirmada, aunque todavía no haya denuncias de perjuicios.
+
+### 1. Gravedad del daño
+
+Consideramos la sensibilidad de los datos, la posibilidad de identificar a alguien al combinarlos, las circunstancias de las personas afectadas y lo difícil que sería reparar el daño. Elegimos la consecuencia más grave que tenga sustento, sin suponer el peor desenlace imaginable.
+
+- **Limitada:** molestia pasajera que no requiere medidas importantes para remediarla, como recibir comunicaciones no solicitadas.
+- **Considerable:** perjuicio que exige tiempo, dinero o gestiones para revertirlo, como recuperar el acceso a una cuenta o disputar un cobro.
+- **Grave:** peligro para la integridad física, discriminación, pérdida de medios de subsistencia o daño duradero o difícil de revertir, como la pérdida de confidencialidad de antecedentes íntimos identificables.
+
+### 2. Evidencia de exposición
+
+Aplicamos la primera condición respaldada por los antecedentes, en este orden:
+
+1. **Confirmada:** se acreditó que un tercero no autorizado accedió a datos utilizables, que estos se difundieron públicamente o que hubo uso indebido o daño efectivo. Una medida posterior no borra lo ocurrido.
+2. **Contenida:** hay evidencia de que una protección efectiva impidió el acceso a datos utilizables o interrumpió todas las vías de daño documentadas para ese escenario antes de que se concretaran. No basta anunciar medidas ni señalar que no se han recibido denuncias.
+3. **Posible:** se documentó una vía concreta por la que un tercero pudo acceder a los datos o causar el daño, sin acreditar que ocurrió ni que se impidió. La mera falta de información no demuestra esa posibilidad.
+
+Si ninguna condición tiene sustento, la exposición se desconoce.
+
+### 3. Decisión editorial
+
+Si hay varios escenarios, un editor evalúa cada uno por separado y registra el que da el nivel más alto sustentado. No combinamos la gravedad para un grupo con la exposición de otro. Si una duda pendiente puede cambiar el nivel y no podemos resolverla, lo dejamos indeterminado. Reevaluamos cuando cambian los antecedentes.
+
+**Ejemplo sintético:** si la consecuencia previsible es tener que recuperar una cuenta, la gravedad es considerable. Con una vía de acceso documentada, el riesgo es medio. Si se acredita acceso no autorizado a los datos utilizables, sube a alto. Si solo se sabe que hubo una brecha, sin antecedentes sobre la vía de acceso, es indeterminado.
+
+## Qué casos consideramos
+
+Consideramos brecha de datos personales la pérdida, destrucción, alteración, divulgación o acceso no autorizado a esos datos a raíz de un incidente de seguridad. Exigimos evidencia de dos hechos distintos: que ocurrió la brecha y que afectó a personas en Chile. La sede de la organización no prueba ni descarta el vínculo. Aplicamos la misma regla a entidades públicas y privadas.
+
+Registramos emisor, título, enlace público y fecha de publicación de cada fuente. Un editor revisa el contenido y señala qué hecho respalda o contradice cada una.
+
+- **Original:** documenta hechos de primera mano, por ejemplo, un comunicado de la entidad afectada o conclusiones de una investigación. Solo acredita lo que establece expresamente.
+- **Secundaria:** reproduce o interpreta antecedentes de otra fuente. Puede advertir una contradicción, pero no reemplaza la fuente original.
+- **Solicitud de antecedentes:** un oficio de este tipo solo acredita la solicitud. No demuestra la brecha, su impacto ni una sanción. Una sanción requiere una fuente propia.
+
+Para las categorías de datos, las cifras y cada eje de riesgo citamos fuentes originales. Distinguimos cifras confirmadas de estimaciones y personas de registros. Una cifra desconocida se omite; no equivale a cero. No sumamos magnitudes distintas ni usamos el volumen para cambiar el riesgo individual.
+
+## Verificación y revisión humana
+
+Aplicamos estas reglas en orden:
+
+1. **Excluido** si el equipo editorial descarta el caso.
+2. **En revisión** si hay fuentes que se contradicen sobre alguno de los dos hechos. Una solicitud de antecedentes no cuenta a favor ni en contra.
+3. **Excluido** si una fuente original descarta alguno de los hechos.
+4. **Sin verificar** si falta una fuente original que respalde cada hecho. Los rumores quedan fuera del registro.
+5. **En revisión** si ambos hechos tienen respaldo y falta la confirmación de un editor humano. Solo con esa confirmación queda **verificado**.
+
+La verificación no autoriza la publicación. Antes de publicar, un editor debe revisar las fuentes, la evaluación de riesgo y la posibilidad de identificar personas incluso por combinación de datos. Omitimos identidades, muestras, credenciales y enlaces a filtraciones. Si no podemos proteger a las personas, detenemos la publicación.
+
+En esta etapa solo usamos casos sintéticos en las pruebas. Siguen vigentes los requisitos previos a la primera publicación de la [hoja de ruta](roadmap.md) y la [carta fundacional](fundamentos.md).

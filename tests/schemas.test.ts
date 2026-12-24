@@ -1,0 +1,69 @@
+import { expect, test } from "vitest";
+import { incidentSchema } from "../src/domain/schemas/incident";
+import { organizationSchema } from "../src/domain/schemas/organization";
+import { sourceSchema } from "../src/domain/schemas/source";
+import { incident, organization, original } from "./fixtures/registry";
+
+test.each([
+	{ publishedOn: undefined },
+	{ publishedOn: "2026-02-29" },
+	{ publisher: "  " },
+	{ url: "not a URL" },
+	{ url: "file:///notice" },
+	{ url: "https://user@synthetic.test/notice" },
+])(
+	"a public citation requires a date, publisher and web address: %o",
+	(fields) => {
+		expect(sourceSchema.safeParse({ ...original, ...fields }).success).toBe(
+			false,
+		);
+	},
+);
+
+test("rejects unexpected fields, including a manually assigned risk level", () => {
+	expect(
+		organizationSchema.safeParse({ ...organization, extra: true }).success,
+	).toBe(false);
+	expect(
+		sourceSchema.safeParse({ ...original, attachment: true }).success,
+	).toBe(false);
+	expect(incidentSchema.safeParse({ ...incident, sample: true }).success).toBe(
+		false,
+	);
+	expect(
+		incidentSchema.safeParse({
+			...incident,
+			risk: { ...incident.risk, level: "low" },
+		}).success,
+	).toBe(false);
+});
+
+test("counts must be attributed, nonnegative whole numbers", () => {
+	const [figure] = incident.figures;
+	for (const fields of [
+		{ value: -1 },
+		{ value: 1.5 },
+		{ sourceId: undefined },
+		{ precision: undefined },
+	]) {
+		expect(
+			incidentSchema.safeParse({
+				...incident,
+				figures: [{ ...figure, ...fields }],
+			}).success,
+		).toBe(false);
+	}
+});
+
+test("both risk axes require an explanation when supplied", () => {
+	const { risk } = incident;
+	for (const fields of [
+		{ harm: { ...risk.harm, rationale: " " } },
+		{ exposure: [{ ...risk.exposure[0], rationale: undefined }] },
+	]) {
+		expect(
+			incidentSchema.safeParse({ ...incident, risk: { ...risk, ...fields } })
+				.success,
+		).toBe(false);
+	}
+});
