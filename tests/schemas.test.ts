@@ -11,6 +11,8 @@ test.each([
 	{ url: "not a URL" },
 	{ url: "file:///notice" },
 	{ url: "https://user@synthetic.test/notice" },
+	{ url: "https://synthetic.test/notice?access_token=synthetic" },
+	{ url: "https://synthetic.test/notice#Token=synthetic" },
 ])(
 	"a public citation requires a date, publisher and web address: %o",
 	(fields) => {

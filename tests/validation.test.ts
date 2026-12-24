@@ -59,6 +59,16 @@ test("reports every broken citation at its location", () => {
 	);
 });
 
+test("an information request cannot double as original evidence under another ID", () => {
+	const sources = registry.sources.map((source) =>
+		source.id === "notice"
+			? { ...source, url: "https://SYNTHETIC.test:443/request" }
+			: source,
+	);
+	const result = registrySchema.safeParse({ ...registry, sources });
+	expect(result.error?.issues[0].path).toEqual(["sources", 3, "kind"]);
+});
+
 test("secondary sources cannot establish figures or risk factors", () => {
 	const sources = registry.sources.map((source) => ({
 		...source,

@@ -51,7 +51,7 @@ Si hay varios escenarios, un editor evalúa cada uno por separado y registra el 
 
 Consideramos brecha de datos personales la pérdida, destrucción, alteración, divulgación o acceso no autorizado a esos datos a raíz de un incidente de seguridad. Exigimos evidencia de dos hechos distintos: que ocurrió la brecha y que afectó a personas en Chile. La sede de la organización no prueba ni descarta el vínculo. Aplicamos la misma regla a entidades públicas y privadas.
 
-Registramos emisor, título, enlace público y fecha de publicación de cada fuente. Un editor revisa el contenido y señala qué hecho respalda o contradice cada una.
+Registramos emisor, título, enlace público y fecha de publicación de cada fuente. No asignamos tipos de fuente distintos a un mismo enlace. El esquema rechaza credenciales de usuario y algunos parámetros habituales de acceso. Un editor revisa que el enlace completo no exponga información privada, comprueba el contenido y señala qué hecho respalda o contradice cada fuente.
 
 - **Original:** documenta hechos de primera mano, por ejemplo, un comunicado de la entidad afectada o conclusiones de una investigación. Solo acredita lo que establece expresamente.
 - **Secundaria:** reproduce o interpreta antecedentes de otra fuente. Puede advertir una contradicción, pero no reemplaza la fuente original.

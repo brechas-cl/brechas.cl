@@ -26,6 +26,19 @@ export const registrySchema = z
 		}
 
 		const organizationIds = new Set(organizations.map(({ id }) => id));
+		const kindsByUrl = new Map<string, (typeof sources)[number]["kind"]>();
+		for (const [index, { url, kind }] of sources.entries()) {
+			const href = URL.parse(url)?.href;
+			if (!href) continue;
+			if (kindsByUrl.has(href) && kindsByUrl.get(href) !== kind) {
+				report(
+					["sources", index, "kind"],
+					"Conflicting source kinds for the same URL",
+				);
+			} else {
+				kindsByUrl.set(href, kind);
+			}
+		}
 		const kinds = new Map(sources.map(({ id, kind }) => [id, kind]));
 		for (const [index, incident] of incidents.entries()) {
 			const path = ["incidents", index];
