@@ -16,7 +16,7 @@ Valida el conjunto con `registrySchema.parse` antes de usar `verifyIncident` y `
 
 Elige el formulario de error, pregunta, mejora o tarea. Conserva el prefijo del título para que GitHub pueda clasificar el issue incluso si lo creas desde la línea de comandos. Para informar una vulnerabilidad del proyecto, sigue la [política de seguridad](SECURITY.md).
 
-El etiquetador usa el título de los issues y las rutas modificadas y el nombre de la rama de los PR. Agrega etiquetas sin quitar las que asigne el equipo. Todo se procesa en GitHub, sin ejecutar código del PR. Si corresponde, vincula el issue desde la plantilla del PR con `Closes #123`.
+El etiquetador clasifica los issues por título. Cuando GitHub solicita una ejecución de CI para un PR, el etiquetador usa el nombre de la rama y las rutas modificadas. Lee las reglas de `main` y consulta los metadatos en GitHub, sin ejecutar código del PR ni descargar archivos de la CI. Agrega etiquetas sin quitar las que asigne el equipo. Si corresponde, vincula el issue desde la plantilla del PR con `Closes #123`.
 
 ## Commits y versiones
 
