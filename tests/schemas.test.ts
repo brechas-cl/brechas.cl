@@ -10,6 +10,8 @@ test.each([
 	{ publisher: "  " },
 	{ publisher: "\u200B" },
 	{ title: "\u200B \u200B" },
+	{ title: "\u2800" },
+	{ title: "\uFFF9" },
 	{ url: "not a URL" },
 	{ url: "file:///notice" },
 ])(
@@ -54,6 +56,14 @@ test.each([
 	},
 );
 
+test("a rejected parameter value is absent even on its own in validation errors", () => {
+	const marker = "synthetic-private-marker";
+	const url = `${original.url}#/read?access_token=${marker}`;
+	const result = sourceSchema.safeParse({ ...original, url });
+	expect(result.success).toBe(false);
+	expect(result.error?.message.includes(marker)).toBe(false);
+});
+
 test("rejects unexpected fields, including a manually assigned risk level", () => {
 	expect(
 		organizationSchema.safeParse({ ...organization, extra: true }).success,
@@ -96,6 +106,8 @@ test.each([
 	{ kind: "other", name: "Chile" },
 	{ kind: "other", name: " chILE " },
 	{ kind: "other", name: "Chile\u200B" },
+	{ kind: "other", name: "Chile\u0085" },
+	{ kind: "other", name: "CL\u0000" },
 	{ kind: "other", name: "\u200B" },
 	{ kind: "other", name: "República de Chile" },
 	{ kind: "other", name: "Repu\u200B\u0301blica de Chile" },
@@ -114,6 +126,8 @@ test("both risk axes require an explanation and containment must refer to a path
 	for (const fields of [
 		{ harm: { ...risk.harm, rationale: " " } },
 		{ harm: { ...risk.harm, rationale: "\u200B" } },
+		{ harm: { ...risk.harm, rationale: "\u2800" } },
+		{ exposure: [{ ...risk.exposure[0], rationale: "\uFFF9" }] },
 		{ exposure: [{ ...risk.exposure[0], rationale: "\u200B" }] },
 		{ exposure: [{ ...risk.exposure[0], rationale: undefined }] },
 		{ exposure: [{ ...risk.exposure[0], evidence: "effective_containment" }] },

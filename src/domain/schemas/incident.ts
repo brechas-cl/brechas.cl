@@ -10,6 +10,7 @@ const evidence = z.strictObject({
 });
 
 function isOtherTerritory(name: string): boolean {
+	if (/\p{Cc}/u.test(name)) return false;
 	// Compare the label without changing the source's spelling.
 	const label = name
 		.replace(/\p{Default_Ignorable_Code_Point}/gu, "")

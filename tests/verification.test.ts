@@ -60,6 +60,36 @@ test("an information request does not contradict original findings", () => {
 	);
 });
 
+test.each(["findings", "report"])(
+	"a %s account of local impact conflicts with a breach denial in either order",
+	(sourceId) => {
+		const denial = { ...breach, position: "refutes" as const };
+		const evidence = [denial, { ...localImpact, sourceId }];
+		for (const order of [evidence, evidence.toReversed()]) {
+			expect(verifyIncident({ ...incident, evidence: order }, sources)).toEqual(
+				{
+					status: "in_review",
+					reason: "conflict",
+					fact: "personal_data_breach",
+				},
+			);
+		}
+	},
+);
+
+test("a request and a count cannot establish the breach against a denial", () => {
+	const evidence = [
+		{ ...breach, position: "refutes" as const },
+		{ ...localImpact, sourceId: "request" },
+	];
+	const figures = [{ ...localCount, value: 1 }];
+	expect(verifyIncident({ ...incident, evidence, figures }, sources)).toEqual({
+		status: "excluded",
+		reason: "refuted",
+		fact: "personal_data_breach",
+	});
+});
+
 test("confirmed exposure flags a denial but cannot establish a breach", () => {
 	const risk = {
 		...incident.risk,

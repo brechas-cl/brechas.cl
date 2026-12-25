@@ -45,7 +45,9 @@ Si ninguna condición tiene sustento, la exposición se desconoce. Si las fuente
 
 Si hay varios escenarios, un editor evalúa cada uno por separado y registra el que da el nivel más alto sustentado. No combinamos la gravedad para un grupo con la exposición de otro. Si una duda pendiente puede cambiar el nivel y no podemos resolverla, lo dejamos indeterminado. Reevaluamos cuando cambian los antecedentes.
 
-Conservamos también la evidencia de exposición confirmada en otros escenarios del incidente. El editor marca esas observaciones como correspondientes a otro escenario (`otherScenario: true`) y explica a quiénes o a qué datos se refieren, sin identificar a las personas. Cuentan al contrastar una negación de la brecha, pero no al calcular el riesgo del escenario elegido.
+Conservamos también la evidencia de exposición de otros escenarios del incidente. El editor marca esas observaciones con `otherScenario: true` y explica a qué grupo o datos se refieren, sin identificar a las personas. Si la exposición está confirmada, cuenta al contrastar una negación de la brecha. No la usamos para calcular el nivel del escenario elegido.
+
+Si el escenario elegido da riesgo bajo y hay otro con exposición posible o confirmada, el riesgo queda **indeterminado** hasta revisar la selección: incluso con daño limitado, ese otro escenario daría al menos riesgo medio. Para comparar los demás niveles hay que conocer la gravedad del daño en cada escenario. Esa evaluación le corresponde al editor.
 
 **Ejemplo sintético:** si la consecuencia previsible es tener que recuperar una cuenta, la gravedad es considerable. Con una vía de acceso documentada, el riesgo es medio. Si se acredita acceso no autorizado a los datos utilizables, sube a alto. Si solo se sabe que hubo una brecha, sin antecedentes sobre la vía de acceso, es indeterminado.
 
@@ -65,13 +67,13 @@ La identidad del documento la establece el equipo editorial, no la dirección we
 
 - Solo en la consulta anterior al fragmento `#`, parámetros habituales de seguimiento (`gclid`, `fbclid`, `msclkid` y `utm_` seguido de letras ASCII, números, `-` o `_`) y campos vacíos entre separadores `&` o al final de la consulta. Un parámetro sin valor, como `id=`, sí se conserva.
 - Anclas de sección que empiezan con una letra, con prefijo opcional de guion bajo o número y separador (`#resolución`, `#_Toc123`, `#2-resolucion`). Admiten letras, tildes, números, puntos, guiones y guiones bajos. Conservamos los fragmentos exclusivamente numéricos porque podrían identificar recursos.
-- Páginas con número y ampliación numérica opcional (`#page=2&zoom=100`) y destacados de texto (`:~:text=…`), incluso después de una sección.
+- Controles numéricos de página y ampliación, solos o juntos en cualquier orden (`#page=2&zoom=100`, `#zoom=125,0,-10&page=2`). La ampliación puede incluir coordenadas de lectura. Conservamos los controles repetidos o acompañados de otros parámetros. También omitimos los destacados de texto (`:~:text=…`), incluso después de una sección.
 
 Para reconocer nombres de parámetros de seguimiento, anclas simples y referencias de página, los decodificamos una sola vez. No interpretamos `=` ni `&` codificados como separadores. Conservamos los demás parámetros con su orden, repeticiones y codificación, y los fragmentos que seleccionan recursos, como `#/documentos/2` o `#id=2`. La aplicación define el significado de sus parámetros dentro del fragmento, por lo que el editor debe cotejar incluso los que parecen de seguimiento.
 
 Así, citar otra página de un oficio no lo convierte en evidencia original. La comparación no resuelve redirecciones, copias ni versiones. Una aplicación incluso podría usar un ancla simple para seleccionar otro documento. Un editor debe cotejar el contenido, resolver las dudas de identidad y precisar qué hecho respalda o contradice cada fuente.
 
-**Privacidad de los enlaces.** Rechazamos credenciales en la dirección y nombres habituales de parámetros de autenticación, sesión o firma temporal, como `access_token`, `sig` y `X-Amz-Signature`. Revisamos la consulta y los parámetros del fragmento, incluidas rutas como `#/documentos/2?…`. Decodificamos los nombres una vez y no distinguimos mayúsculas de minúsculas. Este filtro no reconoce todos los formatos ni identifica datos personales en rutas o valores. Antes de publicar, un editor debe inspeccionar el enlace completo y descartar cualquier dirección privada, sensible o de acceso temporal.
+**Privacidad de los enlaces.** Antes de incorporar una fuente al repositorio, un editor debe obtener un enlace público sin identificadores de seguimiento. La comparación de direcciones no limpia la cita. Rechazamos credenciales en la dirección y nombres habituales de parámetros de autenticación, sesión o firma temporal, como `access_token`, `sig` y `X-Amz-Signature`. Revisamos la consulta y los parámetros del fragmento, incluidas rutas como `#/documentos/2?…`. Decodificamos los nombres una vez y no distinguimos mayúsculas de minúsculas. Este filtro no reconoce todos los formatos ni identifica datos personales en rutas o valores. Antes de publicar, un editor debe inspeccionar el enlace completo y descartar cualquier dirección privada, sensible o de acceso temporal.
 
 Para las categorías de datos, las cifras y cada eje de riesgo citamos fuentes originales.
 
@@ -92,12 +94,12 @@ Solo hay contradicción si coinciden la población, el alcance y el período. Po
 Aplicamos estas reglas en orden:
 
 1. **Excluido** si el equipo editorial descarta el caso.
-2. **En revisión** si las fuentes se contradicen sobre alguno de los dos hechos, si una cifra alerta de una posible contradicción sobre el impacto en Chile o si una fuente niega la brecha y hay exposición confirmada. Una solicitud de antecedentes no cuenta a favor ni en contra.
+2. **En revisión** si las fuentes se contradicen sobre alguno de los dos hechos o si una cifra alerta de una posible contradicción sobre el impacto en Chile. Si una fuente niega la brecha, tanto la exposición confirmada como el respaldo al impacto local son motivos para revisar esa negación. Una solicitud de antecedentes no cuenta a favor ni en contra.
 3. **Excluido** si una fuente original descarta alguno de los hechos.
 4. **Sin verificar** si falta una fuente original que respalde cada hecho. Los rumores quedan fuera del registro.
 5. **En revisión** si ambos hechos tienen respaldo y falta la confirmación de un editor humano. Solo con esa confirmación queda **verificado**.
 
-La exposición confirmada alerta de una posible contradicción, pero no reemplaza la evidencia de la brecha. El nivel de riesgo no determina la verificación.
+Ni la exposición confirmada ni una afirmación de impacto local reemplazan la evidencia de la brecha. El nivel de riesgo no determina la verificación.
 
 Si cambian antecedentes que pueden afectar la decisión, el equipo debe volver a revisar el caso. El registro todavía no invalida por sí solo una confirmación anterior.
 

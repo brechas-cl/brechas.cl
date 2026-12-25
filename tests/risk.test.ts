@@ -105,6 +105,27 @@ test.each([
 	},
 );
 
+test("a low scenario cannot outrank another group's documented harm", () => {
+	const { category, severity, rationale } = scenarios[0];
+	const contact = {
+		dataCategories: [{ category, sourceId: "notice" }],
+		harm: { severity, rationale, sourceId: "notice" },
+	};
+	const messages = {
+		evidence: "actual_harm",
+		rationale: "A separate group received unsolicited messages.",
+		sourceId: "findings",
+	} as const;
+	const both = [blockedPortal, { ...messages, otherScenario: true }];
+	for (const exposure of [both, both.toReversed()]) {
+		expect(assessRisk({ ...contact, exposure })).toEqual({
+			level: "undetermined",
+			reasons: ["scenario_selection"],
+		});
+	}
+	expect(assessRisk({ ...contact, exposure: [messages] }).level).toBe("medium");
+});
+
 test.each(["public_disclosure", "misuse", "actual_harm"] as const)(
 	"%s establishes exposure without a separate access report",
 	(evidence) => {

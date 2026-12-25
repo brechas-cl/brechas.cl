@@ -4,7 +4,12 @@ type RiskFactors = Incident["risk"];
 type Severity = NonNullable<RiskFactors["harm"]>["severity"];
 type Exposure = "contained" | "possible" | "confirmed";
 type Level = "low" | "medium" | "high" | "critical";
-type Missing = "data_categories" | "harm" | "exposure" | "unresolved_conflict";
+type Missing =
+	| "data_categories"
+	| "harm"
+	| "exposure"
+	| "unresolved_conflict"
+	| "scenario_selection";
 
 const matrix = {
 	limited: { contained: "low", possible: "medium", confirmed: "medium" },
@@ -51,5 +56,10 @@ export function assessRisk(factors: RiskFactors): RiskAssessment {
 	if (!severity || !exposure || reasons.length) {
 		return { level: "undetermined", reasons };
 	}
-	return { level: matrix[severity][exposure], severity, exposure };
+	const level = matrix[severity][exposure];
+	// Even limited harm with possible or confirmed exposure rates at least medium.
+	if (level === "low" && classifyExposure(factors.exposure) !== "contained") {
+		return { level: "undetermined", reasons: ["scenario_selection"] };
+	}
+	return { level, severity, exposure };
 }

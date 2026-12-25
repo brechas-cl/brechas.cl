@@ -21,13 +21,12 @@ export function verifyIncident(
 	}
 
 	const kinds = new Map(sources.map(({ id, kind }) => [id, kind]));
+	const statements = incident.evidence.filter(
+		({ sourceId }) => kinds.get(sourceId) !== "information_request",
+	);
 	const facts = factSchema.options.map((fact) => {
-		const evidence = incident.evidence.filter((entry) => entry.fact === fact);
-		const positions = new Set(
-			evidence
-				.filter(({ sourceId }) => kinds.get(sourceId) !== "information_request")
-				.map(({ position }) => position),
-		);
+		const evidence = statements.filter((entry) => entry.fact === fact);
+		const positions = new Set(evidence.map(({ position }) => position));
 		const original = evidence.find(
 			({ sourceId }) => kinds.get(sourceId) === "original",
 		);
@@ -42,13 +41,17 @@ export function verifyIncident(
 					scope.kind === "chile" &&
 					positions.has(value === 0 ? "supports" : "refutes"),
 			);
-		const conflictingExposure =
+		const conflictingDenial =
 			fact === "personal_data_breach" &&
 			positions.has("refutes") &&
-			classifyExposure(incident.risk.exposure) === "confirmed";
+			(classifyExposure(incident.risk.exposure) === "confirmed" ||
+				statements.some(
+					(entry) =>
+						entry.fact === "impact_in_chile" && entry.position === "supports",
+				));
 		return {
 			fact,
-			conflict: positions.size > 1 || conflictingCount || conflictingExposure,
+			conflict: positions.size > 1 || conflictingCount || conflictingDenial,
 			position: original?.position,
 		};
 	});

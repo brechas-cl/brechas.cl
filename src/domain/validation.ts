@@ -5,7 +5,8 @@ import { type Source, sourceSchema } from "./schemas/source";
 
 const trackingParameter = /^(?:utm_[\w-]+|gclid|fbclid|msclkid)$/i;
 const sectionAnchor = /^(?:\d+[._-]|_)?\p{L}[\p{L}\p{M}\p{N}_.-]*$/u;
-const pageReference = /^page=\d+(?:&zoom=\d+(?:\.\d+)?(?:,\d+,\d+)?)?$/i;
+const page = /^page=\d+$/i;
+const zoom = /^zoom=\d+(?:\.\d+)?(?:,[-+]?\d+(?:\.\d+)?){0,2}$/i;
 
 function matchesDecoded(value: string, pattern: RegExp): boolean {
 	try {
@@ -14,6 +15,20 @@ function matchesDecoded(value: string, pattern: RegExp): boolean {
 		// Keep ambiguous references, including malformed escapes, distinct.
 		return false;
 	}
+}
+
+function isReadingPosition(fragment: string): boolean {
+	// Split before decoding: escaped separators belong to a name or value.
+	if (/%3d/i.test(fragment)) return false;
+	const fields = fragment.split("&");
+	if (fields.length === 1) {
+		return matchesDecoded(fragment, page) || matchesDecoded(fragment, zoom);
+	}
+	return (
+		fields.length === 2 &&
+		fields.some((field) => matchesDecoded(field, page)) &&
+		fields.some((field) => matchesDecoded(field, zoom))
+	);
 }
 
 function documentKey(citation: string): string | undefined {
@@ -36,8 +51,7 @@ function documentKey(citation: string): string | undefined {
 	if (
 		!fragment ||
 		matchesDecoded(fragment, sectionAnchor) ||
-		// Encoded separators can be part of a resource name or value.
-		(!/%(?:26|3d)/i.test(fragment) && matchesDecoded(fragment, pageReference))
+		isReadingPosition(fragment)
 	) {
 		url.hash = "";
 	}
