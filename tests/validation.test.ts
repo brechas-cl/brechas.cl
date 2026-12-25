@@ -1,7 +1,13 @@
 import { expect, test } from "vitest";
 import { assessRisk } from "../src/domain/risk";
 import { registrySchema } from "../src/domain/validation";
-import { incident, organization, registry } from "./fixtures/registry";
+import {
+	incident,
+	organization,
+	original,
+	registry,
+	request,
+} from "./fixtures/registry";
 
 test("adding an estimate of affected people keeps record counts and individual risk separate", () => {
 	const [initial] = registrySchema.parse(registry).incidents;
@@ -59,14 +65,33 @@ test("reports every broken citation at its location", () => {
 	);
 });
 
-test("an information request cannot double as original evidence under another ID", () => {
+test.each([
+	"https://SYNTHETIC.test:443/request",
+	"https://synthetic.test/request#page=2",
+	"https://synthetic.test/request#:~:text=example",
+	"https://synthetic.test/request?utm_source=example",
+	"https://synthetic.test/request?fbclid=x&UTM_MEDIUM=y&gclid=z#section-1",
+])("an information request cannot double as original evidence at %s", (url) => {
 	const sources = registry.sources.map((source) =>
-		source.id === "notice"
-			? { ...source, url: "https://SYNTHETIC.test:443/request" }
-			: source,
+		source.id === "notice" ? { ...source, url } : source,
 	);
 	const result = registrySchema.safeParse({ ...registry, sources });
 	expect(result.error?.issues[0].path).toEqual(["sources", 3, "kind"]);
+});
+
+test.each([
+	["?id=1&utm_campaign=x#page=2", "?id=2"],
+	["?part=1&part=2", "?part=2&part=1"],
+	["#/documents/1", "#/documents/2"],
+	["#id=1", "#id=2"],
+])("preserves distinct document citations %s and %s", (first, second) => {
+	const url = "https://synthetic.test/archive";
+	const sources = [
+		{ ...original, url: url + first },
+		{ ...request, url: url + second },
+	];
+	const parsed = registrySchema.parse({ ...registry, sources, incidents: [] });
+	expect(parsed.sources).toEqual(sources);
 });
 
 test("secondary sources cannot establish figures or risk factors", () => {

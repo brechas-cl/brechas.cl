@@ -19,6 +19,15 @@ export const original: Source = {
 	url: "https://synthetic.test/notice",
 };
 
+export const request: Source = {
+	...original,
+	id: "request",
+	kind: "information_request",
+	title: "Synthetic information request",
+	publisher: "Synthetic regulator",
+	url: "https://synthetic.test/request",
+};
+
 export const sources: Source[] = [
 	original,
 	{
@@ -36,14 +45,7 @@ export const sources: Source[] = [
 		publisher: "Synthetic news outlet",
 		url: "https://synthetic.test/report",
 	},
-	{
-		...original,
-		id: "request",
-		kind: "information_request",
-		title: "Synthetic information request",
-		publisher: "Synthetic regulator",
-		url: "https://synthetic.test/request",
-	},
+	request,
 ];
 
 export const incident: Incident = {

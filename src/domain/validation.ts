@@ -1,7 +1,26 @@
 import { z } from "astro/zod";
 import { incidentSchema } from "./schemas/incident";
 import { organizationSchema } from "./schemas/organization";
-import { sourceSchema } from "./schemas/source";
+import { type Source, sourceSchema } from "./schemas/source";
+
+const trackingParameter = /^(?:utm_\w+|gclid|fbclid|msclkid)(?:=|$)/i;
+
+function documentKey(citation: string): string | undefined {
+	const url = URL.parse(citation);
+	if (!url) return;
+
+	// Keep the order, repetitions and encoding of resource selectors intact.
+	url.search = url.search
+		.slice(1)
+		.split("&")
+		.filter((field) => !trackingParameter.test(field))
+		.join("&");
+	// Ignore page and section links, but keep fragment routes and parameters.
+	if (!url.hash || /^#(?:page=\d+|[a-z][\w.-]*|:~:text=.*)$/i.test(url.hash)) {
+		url.hash = "";
+	}
+	return url.href;
+}
 
 export const registrySchema = z
 	.strictObject({
@@ -26,17 +45,18 @@ export const registrySchema = z
 		}
 
 		const organizationIds = new Set(organizations.map(({ id }) => id));
-		const kindsByUrl = new Map<string, (typeof sources)[number]["kind"]>();
+		const kindsByDocument = new Map<string, Source["kind"]>();
 		for (const [index, { url, kind }] of sources.entries()) {
-			const href = URL.parse(url)?.href;
-			if (!href) continue;
-			if (kindsByUrl.has(href) && kindsByUrl.get(href) !== kind) {
+			const key = documentKey(url);
+			if (!key) continue;
+			const previous = kindsByDocument.get(key);
+			if (previous && previous !== kind) {
 				report(
 					["sources", index, "kind"],
-					"Conflicting source kinds for the same URL",
+					"Conflicting source kinds for the same document",
 				);
 			} else {
-				kindsByUrl.set(href, kind);
+				kindsByDocument.set(key, kind);
 			}
 		}
 		const kinds = new Map(sources.map(({ id, kind }) => [id, kind]));

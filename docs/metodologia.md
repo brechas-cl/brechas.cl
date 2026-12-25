@@ -51,11 +51,17 @@ Si hay varios escenarios, un editor evalúa cada uno por separado y registra el 
 
 Consideramos brecha de datos personales la pérdida, destrucción, alteración, divulgación o acceso no autorizado a esos datos a raíz de un incidente de seguridad. Exigimos evidencia de dos hechos distintos: que ocurrió la brecha y que afectó a personas en Chile. La sede de la organización no prueba ni descarta el vínculo. Aplicamos la misma regla a entidades públicas y privadas.
 
-Registramos emisor, título, enlace público y fecha de publicación de cada fuente. No asignamos tipos de fuente distintos a un mismo enlace. El esquema rechaza credenciales de usuario y algunos parámetros habituales de acceso. Un editor revisa que el enlace completo no exponga información privada, comprueba el contenido y señala qué hecho respalda o contradice cada fuente.
+### Identidad de las fuentes
+
+Asignamos un identificador y un solo tipo a cada documento. Si lo citamos varias veces, reutilizamos su identificador. Registramos emisor, título, enlace público y fecha de publicación.
 
 - **Original:** documenta hechos de primera mano, por ejemplo, un comunicado de la entidad afectada o conclusiones de una investigación. Solo acredita lo que establece expresamente.
 - **Secundaria:** reproduce o interpreta antecedentes de otra fuente. Puede advertir una contradicción, pero no reemplaza la fuente original.
 - **Solicitud de antecedentes:** un oficio de este tipo solo acredita la solicitud. No demuestra la brecha, su impacto ni una sanción. Una sanción requiere una fuente propia.
+
+Conservamos el enlace citado. Solo para detectar tipos incompatibles entre identificadores distintos, comparamos las direcciones sin parámetros de seguimiento habituales (`utm_*`, `gclid`, `fbclid`, `msclkid`) ni referencias a páginas, secciones simples o texto destacado. Así, citar otra página de un oficio no lo convierte en evidencia original. Mantenemos la ruta, los demás parámetros en su orden original y los fragmentos que parecen rutas o parámetros, porque pueden identificar documentos distintos.
+
+Esta comparación local no sigue redirecciones ni reconoce todas las copias o versiones. Incluso un ancla simple podría seleccionar otro documento. Un editor debe cotejar el contenido, resolver coincidencias dudosas e identificar copias aunque cambie el enlace. También debe indicar qué hecho respalda o contradice cada fuente y revisar que el enlace completo no exponga información privada. El esquema solo detecta credenciales de usuario y algunos parámetros habituales de acceso.
 
 Para las categorías de datos, las cifras y cada eje de riesgo citamos fuentes originales. Distinguimos cifras confirmadas de estimaciones y personas de registros. Una cifra desconocida se omite; no equivale a cero. No sumamos magnitudes distintas ni usamos el volumen para cambiar el riesgo individual.
 
