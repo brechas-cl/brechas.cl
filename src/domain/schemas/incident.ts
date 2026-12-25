@@ -9,14 +9,23 @@ const evidence = z.strictObject({
 	sourceId: id,
 });
 
+function isOtherTerritory(name: string): boolean {
+	// Compare the label without changing the source's spelling.
+	const label = name
+		.normalize("NFKC")
+		.replace(/\p{Default_Ignorable_Code_Point}/gu, "")
+		.trim();
+	return (
+		label.length > 0 &&
+		!/^(?:cl|chl|(?:rep[uú]blica\s+de\s+)?chile)$/i.test(label)
+	);
+}
+
 const geographicScope = z.discriminatedUnion("kind", [
 	z.strictObject({ kind: z.enum(["chile", "global", "unknown"]) }),
 	z.strictObject({
 		kind: z.literal("other"),
-		name: text.refine(
-			(name) => name.toLowerCase() !== "chile",
-			"Use the Chile scope",
-		),
+		name: text.refine(isOtherTerritory, "Name a territory other than Chile"),
 	}),
 ]);
 

@@ -39,6 +39,8 @@ test.each([
 	"https://synthetic.test/notice#!/read?%70AsSwOrd=synthetic",
 	"https://synthetic.test/notice#/read?id=2&ID%5ftoken=synthetic",
 	"https://synthetic.test/notice#?sessionId=synthetic",
+	"https://synthetic.test/notice?PHPSESSID=synthetic",
+	"https://synthetic.test/notice?JSESSIONID=synthetic",
 ])(
 	"rejects access details without including the citation in errors (case %#)",
 	(url) => {
@@ -89,6 +91,11 @@ test.each([
 	{ kind: "other", name: " " },
 	{ kind: "other", name: "Chile" },
 	{ kind: "other", name: " chILE " },
+	{ kind: "other", name: "Chile\u200B" },
+	{ kind: "other", name: "\u200B" },
+	{ kind: "other", name: "República de Chile" },
+	{ kind: "other", name: "CL" },
+	{ kind: "other", name: "CHL" },
 	{ kind: "global", name: "Chile" },
 ])("rejects missing or ambiguous geographic scope: %o", (scope) => {
 	const figures = [{ ...incident.figures[0], scope }];

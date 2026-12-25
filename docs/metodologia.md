@@ -39,7 +39,7 @@ Un editor identifica cada vía de exposición documentada para el mismo escenari
 2. **Posible:** queda al menos una vía concreta por la que un tercero pudo acceder a los datos o causar el daño, sin acreditar que ocurrió ni que se impidió. Contener otras vías no reduce el nivel. La mera falta de información no demuestra esa posibilidad.
 3. **Contenida:** hay al menos una vía documentada y se acreditó la contención de **todas**. Para cada una, una protección efectiva impidió el acceso a datos utilizables o interrumpió la vía de daño antes de que se concretara. No basta anunciar medidas ni señalar que no se han recibido denuncias.
 
-Si ninguna condición tiene sustento, la exposición se desconoce. Si las fuentes se contradicen sobre la eficacia de una medida y la diferencia puede cambiar el nivel, dejamos el riesgo indeterminado hasta resolverla.
+Si ninguna condición tiene sustento, la exposición se desconoce. Si las fuentes se contradicen sobre una misma vía y la diferencia puede cambiar el nivel, el editor debe registrar la contradicción pendiente para dejar el riesgo indeterminado. La evaluación automática no distingue entre vías a partir de sus descripciones.
 
 ### 3. Decisión editorial
 
@@ -61,8 +61,9 @@ Asignamos un identificador y un solo tipo a cada documento. Si lo citamos varias
 
 La identidad del documento la establece el equipo editorial, no la dirección web. Conservamos el enlace citado. Solo para detectar tipos incompatibles entre identificadores distintos, comparamos las direcciones con el analizador de URL del navegador, sin consultar la red. En esa comparación omitimos:
 
-- Parámetros habituales de seguimiento (`utm_*`, `gclid`, `fbclid`, `msclkid`).
-- Anclas simples de sección, incluso con tildes (`#resolución`), páginas con número y ampliación numérica opcional (`#page=2&zoom=100`) y destacados de texto (`:~:text=…`), incluso después de una sección.
+- Parámetros habituales de seguimiento (`gclid`, `fbclid`, `msclkid` y `utm_` seguido de letras ASCII, números, `-` o `_`) y campos vacíos entre separadores `&` o al final de la consulta. Un parámetro sin valor, como `id=`, sí se conserva.
+- Anclas de sección que empiezan con una letra, con prefijo opcional de guion bajo o número y separador (`#resolución`, `#_Toc123`, `#2-resolucion`). Admiten letras, tildes, números, puntos, guiones y guiones bajos. Conservamos los fragmentos exclusivamente numéricos porque podrían identificar recursos.
+- Páginas con número y ampliación numérica opcional (`#page=2&zoom=100`) y destacados de texto (`:~:text=…`), incluso después de una sección.
 
 Para reconocer el nombre de un parámetro de seguimiento o un ancla simple, lo decodificamos una sola vez. Conservamos los demás parámetros con su orden, repeticiones y codificación, y los fragmentos que seleccionan recursos, como `#/documentos/2` o `#id=2`.
 
@@ -76,11 +77,11 @@ Para las categorías de datos, las cifras y cada eje de riesgo citamos fuentes o
 
 Distinguimos personas de registros y cifras confirmadas de estimaciones. Para cada cifra indicamos si corresponde a **Chile**, al **mundo**, a **otro territorio** (con el nombre que usa la fuente) o a un **ámbito desconocido**. Si conocemos la cantidad pero no su alcance, la registramos con ámbito desconocido. Si desconocemos la cantidad, la omitimos; no equivale a cero.
 
-Solo atribuimos a Chile una cifra que la fuente desglosa expresamente para el país. En ese caso usamos la opción Chile, nunca «otro territorio». Una cifra mundial o regional no demuestra por sí sola que haya personas afectadas en Chile. El alcance y el volumen no cambian el riesgo individual.
+Solo atribuimos a Chile una cifra que la fuente desglosa expresamente para el país. En ese caso usamos la opción Chile, nunca «otro territorio». El registro rechaza los nombres Chile y República de Chile y los códigos CL y CHL en ese campo, incluso con caracteres invisibles habituales. El editor debe comprobar las demás denominaciones. Una cifra mundial o regional no demuestra por sí sola que haya personas afectadas en Chile. El alcance y el volumen no cambian el riesgo individual.
 
 Una cifra no sustituye la evidencia de ninguno de los dos hechos. Si una fuente respalda el impacto en Chile y hay una cifra confirmada de **cero personas en Chile**, el caso queda **en revisión**. Lo mismo ocurre si una fuente niega ese impacto y la cifra confirmada de personas en Chile es positiva. Esta alerta no se aplica a registros, estimaciones ni otros ámbitos geográficos.
 
-Solo hay contradicción si coinciden la población, el alcance y el período. Por ejemplo, cero personas afectadas en una sucursal no descarta afectados en el resto del país. Como el esquema no identifica grupos ni períodos, la alerta obliga a cotejar las fuentes, incluso si ya hubo una confirmación editorial. Si una cifra parcial no se puede representar sin perder ese contexto, la omitimos y explicamos su alcance en el resumen. No inventamos un total ni una fecha para resolver la diferencia.
+Solo hay contradicción si coinciden la población, el alcance y el período. Por ejemplo, cero personas afectadas en una sucursal no descarta afectados en el resto del país. Como el esquema no identifica grupos ni períodos, la alerta obliga a cotejar las fuentes, incluso si ya hubo una confirmación editorial. El editor también debe revisar si los subtotales son compatibles con el total: que aparezcan en un mismo documento no garantiza que sean comparables. Si una cifra parcial no se puede representar sin perder ese contexto, la omitimos y explicamos su alcance en el resumen. No inventamos un total ni una fecha para resolver la diferencia.
 
 **Ejemplo sintético:** si una fuente informa 12.000.000 de personas afectadas en el mundo, 850.000 en América Latina y 32.000 en Chile, presentamos las tres cifras por separado. No las sumamos: una misma persona puede estar incluida en las tres. Tampoco sumamos personas con registros ni estimaciones con cifras confirmadas.
 

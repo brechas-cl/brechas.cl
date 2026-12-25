@@ -84,9 +84,12 @@ test.each([
 	"https://synthetic.test/request#page=2&zoom=100",
 	"https://synthetic.test/request#section:~:text=example",
 	"https://synthetic.test/request#resolución",
+	"https://synthetic.test/request#2-resolucion",
+	"https://synthetic.test/request#_Toc12345",
 	"https://synthetic.test/request#secci%C3%B3n-2",
 	"https://synthetic.test/request#:~:text=example",
 	"https://synthetic.test/request?utm_source=example",
+	"https://synthetic.test/request?utm_channel-id=example",
 	"https://synthetic.test/request?utm%5Fsource=example",
 	"https://synthetic.test/request?%75tm_medium=x",
 	"https://synthetic.test/request?msclkid=x#page=2&zoom=125,0,10",
@@ -97,6 +100,19 @@ test.each([
 	);
 	const result = registrySchema.safeParse({ ...registry, sources });
 	expect(result.error?.issues[0].path).toEqual(["sources", 3, "kind"]);
+});
+
+test("empty query fields around tracking do not create a new document", () => {
+	const sources = [
+		{ ...request, url: `${request.url}?id=1` },
+		{ ...original, url: `${request.url}?id=1&utm_source=y&` },
+	];
+	const result = registrySchema.safeParse({
+		...registry,
+		sources,
+		incidents: [],
+	});
+	expect(result.error?.issues[0].path).toEqual(["sources", 1, "kind"]);
 });
 
 test("comparing reading references never rewrites the cited URL", () => {
@@ -111,11 +127,13 @@ test.each([
 	["?id=1&utm_campaign=x#page=2", "?id=2"],
 	["?part=1&part=2", "?part=2&part=1"],
 	["?part=1&part=1", "?part=1"],
+	["?id=1&part=", "?id=1"],
 	["?name=a%20b", "?name=a+b"],
 	["?%69d=1&utm%5Fsource=x", "?id=1"],
 	["?utm_source%3Did=1", "?utm_source%3Did=2"],
 	["#secci%C3%B3n%2F1", "#secci%C3%B3n%2F2"],
 	["#malformed%", "#malformed%2"],
+	["#123", "#124"],
 	["#/documents/1", "#/documents/2"],
 	["#/documents/1:~:text=example", "#/documents/2:~:text=example"],
 	["#!/documents?id=1", "#!/documents?id=2"],

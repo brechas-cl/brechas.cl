@@ -3,8 +3,8 @@ import { incidentSchema } from "./schemas/incident";
 import { organizationSchema } from "./schemas/organization";
 import { type Source, sourceSchema } from "./schemas/source";
 
-const trackingParameter = /^(?:utm_\w+|gclid|fbclid|msclkid)$/i;
-const sectionAnchor = /^\p{L}[\p{L}\p{M}\p{N}_.-]*$/u;
+const trackingParameter = /^(?:utm_[\w-]+|gclid|fbclid|msclkid)$/i;
+const sectionAnchor = /^(?:\d+[._-]|_)?\p{L}[\p{L}\p{M}\p{N}_.-]*$/u;
 const pageReference = /^page=\d+(?:&zoom=\d+(?:\.\d+)?(?:,\d+,\d+)?)?$/i;
 
 function matchesDecoded(value: string, pattern: RegExp): boolean {
@@ -25,7 +25,8 @@ function documentKey(citation: string): string | undefined {
 		.slice(1)
 		.split("&")
 		.filter(
-			(field) => !matchesDecoded(field.split("=", 1)[0], trackingParameter),
+			(field) =>
+				field && !matchesDecoded(field.split("=", 1)[0], trackingParameter),
 		)
 		.join("&");
 	url.search = query ? `?${query}` : "";
