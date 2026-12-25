@@ -5,6 +5,13 @@ import { verifyIncident } from "../src/domain/verification";
 import { incident, registry, sources } from "./fixtures/registry";
 
 const [breach, localImpact] = incident.evidence;
+const localCount = {
+	unit: "people",
+	value: 0,
+	precision: "confirmed",
+	scope: { kind: "chile" },
+	sourceId: "notice",
+} as const;
 
 test("a foreign organization can have a verified breach in Chile with undetermined risk", () => {
 	const data = registrySchema.parse({
@@ -72,6 +79,73 @@ test("a global count neither proves nor refutes impact in Chile", () => {
 		fact: "impact_in_chile",
 	});
 });
+
+test.each([
+	{ value: 0, position: "supports", sourceId: "findings" },
+	{ value: 0, position: "supports", sourceId: "notice" },
+	{ value: 0, position: "supports", sourceId: "report" },
+	{ value: 1, position: "refutes", sourceId: "findings" },
+] as const)(
+	"a confirmed count of $value people in Chile conflicts when $sourceId $position local impact",
+	({ value, position, sourceId }) => {
+		const evidence = [breach, { ...localImpact, position, sourceId }];
+		const figures = [incident.figures[0], { ...localCount, value }];
+		for (const order of [evidence, evidence.toReversed()]) {
+			const data = registrySchema.parse({
+				...registry,
+				incidents: [{ ...incident, evidence: order, figures }],
+			});
+			const [reviewed] = data.incidents;
+			expect(verifyIncident(reviewed, data.sources)).toEqual({
+				status: "in_review",
+				reason: "conflict",
+				fact: "impact_in_chile",
+			});
+			expect(assessRisk(reviewed.risk)).toEqual(assessRisk(incident.risk));
+		}
+	},
+);
+
+test.each([
+	{ figures: [] },
+	{ figures: [{ ...localCount, value: 1 }] },
+	{ figures: [{ ...localCount, unit: "records" }] },
+	{ figures: [{ ...localCount, precision: "estimated" }] },
+	{ figures: [{ ...localCount, scope: { kind: "global" } }] },
+	{ figures: [{ ...localCount, scope: { kind: "unknown" } }] },
+	{
+		figures: [
+			{ ...localCount, scope: { kind: "other", name: "Latin America" } },
+		],
+	},
+])("no contradiction with documented local impact: $figures", ({ figures }) => {
+	const data = registrySchema.parse({
+		...registry,
+		incidents: [{ ...incident, figures }],
+	});
+	expect(verifyIncident(data.incidents[0], data.sources).status).toBe(
+		"verified",
+	);
+});
+
+test.each([
+	{ value: 0, present: breach, missing: localImpact },
+	{ value: 1, present: breach, missing: localImpact },
+	{ value: 1, present: localImpact, missing: breach },
+])(
+	"$value people cannot replace evidence of $missing.fact",
+	({ value, present, missing }) => {
+		const figures = [{ ...localCount, value }];
+		const evidence = [present, { ...missing, sourceId: "request" }];
+		expect(verifyIncident({ ...incident, evidence, figures }, sources)).toEqual(
+			{
+				status: "unverified",
+				reason: "missing_original",
+				fact: missing.fact,
+			},
+		);
+	},
+);
 
 test.each(["findings", "report"])(
 	"conflicting %s require review regardless of source order",

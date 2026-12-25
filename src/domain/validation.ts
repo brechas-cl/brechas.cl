@@ -4,6 +4,8 @@ import { organizationSchema } from "./schemas/organization";
 import { type Source, sourceSchema } from "./schemas/source";
 
 const trackingParameter = /^(?:utm_\w+|gclid|fbclid|msclkid)(?:=|$)/i;
+const sectionAnchor = /^[a-z][\w.-]*$/i;
+const pageReference = /^page=\d+(?:&zoom=\d+(?:\.\d+)?(?:,\d+,\d+)?)?$/i;
 
 function documentKey(citation: string): string | undefined {
 	const url = URL.parse(citation);
@@ -15,8 +17,14 @@ function documentKey(citation: string): string | undefined {
 		.split("&")
 		.filter((field) => !trackingParameter.test(field))
 		.join("&");
-	// Ignore page and section links, but keep fragment routes and parameters.
-	if (!url.hash || /^#(?:page=\d+|[a-z][\w.-]*|:~:text=.*)$/i.test(url.hash)) {
+	// A text highlight can follow an anchor or an application route.
+	url.hash = url.hash.replace(/:~:text=.*/i, "");
+	const fragment = url.hash.slice(1);
+	if (
+		!fragment ||
+		sectionAnchor.test(fragment) ||
+		pageReference.test(fragment)
+	) {
 		url.hash = "";
 	}
 	return url.href;

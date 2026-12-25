@@ -30,7 +30,22 @@ export function verifyIncident(
 		const original = evidence.find(
 			({ sourceId }) => kinds.get(sourceId) === "original",
 		);
-		return { fact, conflict: positions.size > 1, position: original?.position };
+		// Population and period are unknown. Flag a possible conflict for review;
+		// never use a count as evidence of either fact.
+		const conflictingCount =
+			fact === "impact_in_chile" &&
+			incident.figures.some(
+				({ unit, precision, scope, value }) =>
+					unit === "people" &&
+					precision === "confirmed" &&
+					scope.kind === "chile" &&
+					positions.has(value === 0 ? "supports" : "refutes"),
+			);
+		return {
+			fact,
+			conflict: positions.size > 1 || conflictingCount,
+			position: original?.position,
+		};
 	});
 
 	const conflict = facts.find((item) => item.conflict);

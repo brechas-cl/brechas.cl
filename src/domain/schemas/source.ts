@@ -1,6 +1,27 @@
 import { z } from "astro/zod";
 import { id, text } from "./common";
 
+const accessParameter =
+	/^(?:auth|authorization|bearer|password|passwd|pwd|apikey|authkey|secret|clientsecret|session|sessionid)$/i;
+const tokenParameter = /^(?:access|refresh|id|auth|session)?token$/i;
+const signatureParameter =
+	/^(?:sig|signature|x(?:amz|goog)(?:signature|credential|securitytoken))$/i;
+
+function hasAccessParameter(params: URLSearchParams): boolean {
+	// URLSearchParams decodes percent escapes in names, including separators.
+	for (const key of params.keys()) {
+		const name = key.replace(/[-_]/g, "");
+		if (
+			accessParameter.test(name) ||
+			tokenParameter.test(name) ||
+			signatureParameter.test(name)
+		) {
+			return true;
+		}
+	}
+	return false;
+}
+
 export const sourceSchema = z.strictObject({
 	id,
 	title: text,
@@ -10,14 +31,14 @@ export const sourceSchema = z.strictObject({
 		.refine((value) => {
 			const url = URL.parse(value);
 			if (!url || url.username || url.password) return false;
-			const fragment = new URLSearchParams(url.hash.slice(1));
-			return [...url.searchParams.keys(), ...fragment.keys()].every(
-				(key) =>
-					!/^(?:(?:access_|refresh_|id_)?token|password|api[_-]?key)$/i.test(
-						key,
-					),
+			// Check both #token=... and #/route?token=... without rewriting the URL.
+			const fragment = new URLSearchParams(
+				url.hash.slice(1).replaceAll("?", "&"),
 			);
-		}, "Source URLs must not contain credentials"),
+			return (
+				!hasAccessParameter(url.searchParams) && !hasAccessParameter(fragment)
+			);
+		}, "Source URLs must not contain access credentials or signatures"),
 	publishedOn: z.iso.date(),
 	kind: z.enum(["original", "secondary", "information_request"]),
 });

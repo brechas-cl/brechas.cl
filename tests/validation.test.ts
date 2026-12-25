@@ -78,10 +78,14 @@ test("reports every broken citation at its location", () => {
 });
 
 test.each([
+	"https://synthetic.test/request",
 	"https://SYNTHETIC.test:443/request",
 	"https://synthetic.test/request#page=2",
+	"https://synthetic.test/request#page=2&zoom=100",
+	"https://synthetic.test/request#section:~:text=example",
 	"https://synthetic.test/request#:~:text=example",
 	"https://synthetic.test/request?utm_source=example",
+	"https://synthetic.test/request?msclkid=x#page=2&zoom=125,0,10",
 	"https://synthetic.test/request?fbclid=x&UTM_MEDIUM=y&gclid=z#section-1",
 ])("an information request cannot double as original evidence at %s", (url) => {
 	const sources = registry.sources.map((source) =>
@@ -91,10 +95,23 @@ test.each([
 	expect(result.error?.issues[0].path).toEqual(["sources", 3, "kind"]);
 });
 
+test("comparing reading references never rewrites the cited URL", () => {
+	const url = `${request.url}?utm_source=example#page=2&zoom=100`;
+	const sources = [request, { ...request, id: "second-page", url }];
+	expect(
+		registrySchema.parse({ ...registry, sources, incidents: [] }).sources,
+	).toEqual(sources);
+});
+
 test.each([
 	["?id=1&utm_campaign=x#page=2", "?id=2"],
 	["?part=1&part=2", "?part=2&part=1"],
+	["?part=1&part=1", "?part=1"],
+	["?name=a%20b", "?name=a+b"],
 	["#/documents/1", "#/documents/2"],
+	["#/documents/1:~:text=example", "#/documents/2:~:text=example"],
+	["#!/documents?id=1", "#!/documents?id=2"],
+	["#page=2&zoom=100&doc=1", "#page=2&zoom=100&doc=2"],
 	["#id=1", "#id=2"],
 ])("preserves distinct document citations %s and %s", (first, second) => {
 	const url = "https://synthetic.test/archive";

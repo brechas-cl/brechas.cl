@@ -10,15 +10,38 @@ test.each([
 	{ publisher: "  " },
 	{ url: "not a URL" },
 	{ url: "file:///notice" },
-	{ url: "https://user@synthetic.test/notice" },
-	{ url: "https://synthetic.test/notice?access_token=synthetic" },
-	{ url: "https://synthetic.test/notice#Token=synthetic" },
 ])(
 	"a public citation requires a date, publisher and web address: %o",
 	(fields) => {
 		expect(sourceSchema.safeParse({ ...original, ...fields }).success).toBe(
 			false,
 		);
+	},
+);
+
+test.each([
+	"https://user@synthetic.test/notice",
+	"https://:synthetic@synthetic.test/notice",
+	"https://synthetic.test/notice?access_token=synthetic",
+	"https://synthetic.test/notice#Token=synthetic",
+	"https://synthetic.test/notice?AuTh=synthetic",
+	"https://synthetic.test/notice?Authorization=synthetic",
+	"https://synthetic.test/notice?client_secret=synthetic",
+	"https://synthetic.test/notice?%41PI%2DKey=synthetic",
+	"https://synthetic.test/notice?X-Amz-Signature=synthetic",
+	"https://synthetic.test/notice?x-goog-credential=synthetic",
+	"https://synthetic.test/notice?expires=1&SiG=synthetic",
+	"https://synthetic.test/notice?Signature=synthetic",
+	"https://synthetic.test/notice#/documents/2?refresh_token=synthetic",
+	"https://synthetic.test/notice#!/read?%70AsSwOrd=synthetic",
+	"https://synthetic.test/notice#/read?id=2&ID%5ftoken=synthetic",
+	"https://synthetic.test/notice#?sessionId=synthetic",
+])(
+	"rejects access details without including the citation in errors (case %#)",
+	(url) => {
+		const result = sourceSchema.safeParse({ ...original, url });
+		expect(result.success).toBe(false);
+		expect(result.error?.message.includes(url)).toBe(false);
 	},
 );
 
