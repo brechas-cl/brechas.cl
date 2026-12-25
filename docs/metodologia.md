@@ -83,6 +83,8 @@ Aplicamos estas reglas en orden:
 4. **Sin verificar** si falta una fuente original que respalde cada hecho. Los rumores quedan fuera del registro.
 5. **En revisión** si ambos hechos tienen respaldo y falta la confirmación de un editor humano. Solo con esa confirmación queda **verificado**.
 
+Si cambian antecedentes que pueden afectar la decisión, el equipo debe volver a revisar el caso. El registro todavía no invalida por sí solo una confirmación anterior.
+
 La verificación no autoriza la publicación. Antes de publicar, un editor debe revisar las fuentes, la evaluación de riesgo y la posibilidad de identificar personas incluso por combinación de datos. Omitimos identidades, muestras, credenciales y enlaces a filtraciones. Si no podemos proteger a las personas, detenemos la publicación.
 
 En esta etapa solo usamos casos sintéticos en las pruebas. Siguen vigentes los requisitos previos a la primera publicación de la [hoja de ruta](roadmap.md) y la [carta fundacional](fundamentos.md).
