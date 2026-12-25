@@ -32,8 +32,12 @@ export const sourceSchema = z.strictObject({
 		.refine((value) => {
 			const url = URL.parse(value);
 			if (!url || url.username || url.password) return false;
-			// Check path parameters (e.g. ;jsessionid=) and fragment routes too.
-			const path = new URLSearchParams(url.pathname.replaceAll(";", "&"));
+			// A browser resolves /../ before exposing pathname, but the original
+			// citation may still contain a session parameter in a removed segment.
+			const [rawPath] = value.split(/[?#]/, 1);
+			const path = new URLSearchParams(
+				rawPath.replace(/[\t\n\r]/g, "").replaceAll(";", "&"),
+			);
 			const fragment = new URLSearchParams(
 				url.hash.slice(1).replace(/[?;]/g, "&"),
 			);

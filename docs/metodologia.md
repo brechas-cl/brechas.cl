@@ -43,7 +43,7 @@ Si ninguna condición tiene sustento, la exposición se desconoce. Si las fuente
 
 ### 3. Decisión editorial
 
-Si hay varios escenarios, un editor evalúa cada uno por separado y registra el que da el nivel más alto sustentado. No combinamos la gravedad para un grupo con la exposición de otro. Si una duda pendiente puede cambiar el nivel y no podemos resolverla, lo dejamos indeterminado. Reevaluamos cuando cambian los antecedentes.
+Si hay varios escenarios, un editor evalúa cada uno por separado y registra el que da el nivel más alto sustentado. No combinamos la gravedad para un grupo con la exposición de otro. En `dataCategories` registramos solo las categorías del escenario elegido. Si solo conocemos las de otro grupo, dejamos la lista vacía y el riesgo indeterminado. También lo dejamos indeterminado si una duda pendiente puede cambiar el nivel y no podemos resolverla. Reevaluamos cuando cambian los antecedentes.
 
 Conservamos también la evidencia de exposición de otros escenarios del incidente. El editor marca esas observaciones con `otherScenario: true` y explica a qué grupo o datos se refieren, sin identificar a las personas. Si la exposición está confirmada, cuenta al contrastar una negación de la brecha. No la usamos para calcular el nivel del escenario elegido.
 
@@ -63,7 +63,9 @@ Asignamos un identificador y un solo tipo a cada documento. Si lo citamos varias
 - **Secundaria:** reproduce o interpreta antecedentes de otra fuente. Puede advertir una contradicción, pero no reemplaza la fuente original.
 - **Solicitud de antecedentes:** un oficio de este tipo solo acredita la solicitud. No demuestra la brecha, su impacto ni una sanción. Una sanción requiere una fuente propia.
 
-El equipo editorial comprueba que cada documento esté disponible al momento de la revisión. El esquema solo comprueba que la fecha de publicación sea una fecha válida.
+El equipo editorial comprueba qué hechos documenta la fuente de primera mano. Si un comunicado confirma la brecha pero solo cita una noticia sobre su impacto en Chile, registramos el comunicado para la brecha y la noticia como fuente secundaria para el impacto. Si no podemos consultar la noticia, omitimos esa referencia. En ambos casos falta una fuente original para el impacto local.
+
+El equipo comprueba que cada documento esté disponible al momento de la revisión. El esquema solo comprueba que la fecha de publicación sea una fecha válida.
 
 La identidad del documento la establece el equipo editorial, no la dirección web. Conservamos el enlace citado. Solo para detectar tipos incompatibles entre identificadores distintos, comparamos las direcciones con el analizador de URL del navegador, sin consultar la red. En esa comparación omitimos:
 

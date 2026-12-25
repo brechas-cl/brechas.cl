@@ -126,6 +126,31 @@ test("a low scenario cannot outrank another group's documented harm", () => {
 	expect(assessRisk({ ...contact, exposure: [messages] }).level).toBe("medium");
 });
 
+test("categories known only for another group leave the selected risk undetermined", () => {
+	expect(
+		assessRisk({
+			dataCategories: [],
+			harm: {
+				severity: "severe",
+				rationale: "The investigation documented a loss of livelihood.",
+				sourceId: "findings",
+			},
+			exposure: [
+				{
+					evidence: "actual_harm",
+					rationale: "The investigation linked that loss to the incident.",
+					sourceId: "findings",
+				},
+				{
+					...backup,
+					otherScenario: true,
+					rationale: "The backup held contact details for a separate group.",
+				},
+			],
+		}),
+	).toEqual({ level: "undetermined", reasons: ["data_categories"] });
+});
+
 test.each(["public_disclosure", "misuse", "actual_harm"] as const)(
 	"%s establishes exposure without a separate access report",
 	(evidence) => {

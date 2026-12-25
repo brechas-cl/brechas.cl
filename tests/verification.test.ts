@@ -60,6 +60,15 @@ test("an information request does not contradict original findings", () => {
 	);
 });
 
+test("a firsthand breach notice cannot make a quoted report of local impact original", () => {
+	const evidence = [breach, { ...localImpact, sourceId: "report" }];
+	expect(verifyIncident({ ...incident, evidence }, sources)).toEqual({
+		status: "unverified",
+		reason: "missing_original",
+		fact: "impact_in_chile",
+	});
+});
+
 test.each(["findings", "report"])(
 	"a %s account of local impact conflicts with a breach denial in either order",
 	(sourceId) => {

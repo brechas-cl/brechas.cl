@@ -14,6 +14,7 @@ test.each([
 	{ title: "\uFFF9" },
 	{ url: "not a URL" },
 	{ url: "file:///notice" },
+	{ url: "https:/synthetic.test/notice" },
 ])(
 	"a public citation requires a date, publisher and web address: %o",
 	(fields) => {
@@ -48,6 +49,8 @@ test.each([
 	"https://synthetic.test/notice?PHPSESSID=synthetic",
 	"https://synthetic.test/notice?JSESSIONID=synthetic",
 	"https://synthetic.test/notice;jsessionid=synthetic",
+	"https://synthetic.test/notice;jsessionid=synthetic/../notice",
+	"https://synthetic.test/notice;jsessionid=synthetic/%2E%2E/notice",
 	"https://synthetic.test/docs;v=1;%4ASessionId=synthetic/notice",
 	"https://synthetic.test/#/read;jsessionid=synthetic",
 ])(
@@ -111,6 +114,9 @@ test.each([
 	{ kind: "other", name: "Chile\u200B" },
 	{ kind: "other", name: "Chi\uFFF9le" },
 	{ kind: "other", name: "Chile\u2800" },
+	{ kind: "other", name: "Chile ⓘ" },
+	{ kind: "other", name: "CL℠" },
+	{ kind: "other", name: "ＣＨＬ" },
 	{ kind: "other", name: "Chile\u0085" },
 	{ kind: "other", name: "CL\u0000" },
 	{ kind: "other", name: "\u200B" },
