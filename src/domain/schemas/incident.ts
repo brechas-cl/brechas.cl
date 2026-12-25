@@ -11,12 +11,10 @@ const evidence = z.strictObject({
 
 function isOtherTerritory(name: string): boolean {
 	if (/\p{Cc}/u.test(name)) return false;
-	// Compatibility normalization folds full-width letters but also turns ⓘ into i.
-	// Check both spellings without changing the recorded territory.
-	return (["NFD", "NFKD"] as const).every((form) => {
-		const label = name
-			.normalize(form)
-			.replace(/\p{Default_Ignorable_Code_Point}|[^\p{L}\p{N}]/gu, "");
+	// Fold full-width letters with and without symbols: ⓘ can become an extra i.
+	const nonLabel = /\p{Default_Ignorable_Code_Point}|[^\p{L}\p{N}]/gu;
+	return [name, name.replace(nonLabel, "")].every((variant) => {
+		const label = variant.normalize("NFKD").replace(nonLabel, "");
 		return !/^(?:cl|chl|(?:republicade)?chile)$/i.test(label);
 	});
 }

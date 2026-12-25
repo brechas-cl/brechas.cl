@@ -8,7 +8,8 @@ const tokenParameter =
 const signatureParameter =
 	/^(?:sig|signature|x(?:amz|goog)(?:signature|credential|securitytoken))$/i;
 
-function hasAccessParameter(params: URLSearchParams): boolean {
+function hasAccessParameter(fields: string): boolean {
+	const params = new URLSearchParams(fields.replaceAll(";", "&"));
 	// URLSearchParams decodes percent escapes in names, including separators.
 	for (const key of params.keys()) {
 		const name = key.replace(/[-_]/g, "");
@@ -35,16 +36,10 @@ export const sourceSchema = z.strictObject({
 			// A browser resolves /../ before exposing pathname, but the original
 			// citation may still contain a session parameter in a removed segment.
 			const [rawPath] = value.split(/[?#]/, 1);
-			const path = new URLSearchParams(
-				rawPath.replace(/[\t\n\r]/g, "").replaceAll(";", "&"),
-			);
-			const fragment = new URLSearchParams(
-				url.hash.slice(1).replace(/[?;]/g, "&"),
-			);
 			return (
-				!hasAccessParameter(path) &&
-				!hasAccessParameter(url.searchParams) &&
-				!hasAccessParameter(fragment)
+				!hasAccessParameter(rawPath.replace(/[\t\n\r]/g, "")) &&
+				!hasAccessParameter(url.search) &&
+				!hasAccessParameter(url.hash.slice(1).replaceAll("?", "&"))
 			);
 		}, "Source URLs must not contain access credentials or signatures"),
 	publishedOn: z.iso.date(),
