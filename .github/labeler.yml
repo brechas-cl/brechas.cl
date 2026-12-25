@@ -13,7 +13,17 @@ ci:
 dependencies:
   - changed-files:
       - any-glob-to-any-file: ["package.json", "pnpm-lock.yaml", ".github/dependabot.yml"]
+  - head-branch: ["^dependabot/"]
 
 tests:
   - changed-files:
       - any-glob-to-any-file: ["tests/**", "vitest.config.ts", "codecov.yml"]
+
+bug:
+  - head-branch: ["(^|/)(fix|bugfix|hotfix)[/-]"]
+
+enhancement:
+  - head-branch: ["(^|/)(feat|feature)[/-]"]
+
+accessibility:
+  - head-branch: ["(^|[/-])(a11y|accessibility)([/-]|$)"]

@@ -5,9 +5,8 @@ on:
     paths: [.github/workflows/labeler.yml]
   issues:
     types: [opened, reopened, edited]
-  workflow_run:
-    workflows: [CI]
-    types: [requested]
+  pull_request_target:
+    types: [opened, reopened, synchronize]
 
 permissions: {}
 
@@ -64,52 +63,14 @@ jobs:
             }
 
   pull-requests:
-    if: github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request'
+    if: github.event_name == 'pull_request_target'
     permissions:
       contents: read
       pull-requests: write
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      # Only use API metadata here. Never check out PR code or download CI artifacts.
-      - id: prs
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+      # Read rules from the base branch via the API. Never check out the PR here.
+      - uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0
         with:
-          result-encoding: string
-          script: |
-            const run = context.payload.workflow_run;
-            if (!run.head_repository || !run.head_branch) return '';
-
-            // workflow_run.pull_requests can be empty for forks.
-            const pulls = await github.paginate(github.rest.pulls.list, {
-              ...context.repo,
-              state: 'open',
-              head: `${run.head_repository.owner.login}:${run.head_branch}`,
-            });
-            const matches = pulls.filter(({ head }) =>
-              head.repo?.id === run.head_repository.id &&
-              head.ref === run.head_branch && head.sha === run.head_sha
-            );
-
-            // actions/labeler reads branch names only from pull_request event payloads.
-            const rules = [
-              [/^dependabot\//, 'dependencies'],
-              [/(^|\/)(fix|bugfix|hotfix)[/-]/, 'bug'],
-              [/(^|\/)(feat|feature)[/-]/, 'enhancement'],
-              [/(^|[/-])(a11y|accessibility)([/-]|$)/, 'accessibility'],
-            ];
-            for (const pr of matches) {
-              const labels = rules
-                .filter(([pattern]) => pattern.test(pr.head.ref))
-                .map(([, label]) => label)
-                .filter(label => !pr.labels.some(item => item.name === label));
-              if (labels.length) {
-                await github.rest.issues.addLabels({ ...context.repo, issue_number: pr.number, labels });
-              }
-            }
-            return matches.map(pr => pr.number).join('\n');
-      - if: steps.prs.outputs.result != ''
-        uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0
-        with:
-          pr-number: ${{ steps.prs.outputs.result }}
           sync-labels: false
