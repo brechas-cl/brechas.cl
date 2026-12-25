@@ -37,6 +37,8 @@ test.each([
 	"https://synthetic.test/notice#Token=synthetic",
 	"https://synthetic.test/notice?AuTh=synthetic",
 	"https://synthetic.test/notice?Authorization=synthetic",
+	"https://synthetic.test/notice?X-Auth-Token=synthetic",
+	"https://synthetic.test/notice#/read?SAMLResponse=synthetic",
 	"https://synthetic.test/notice?client_secret=synthetic",
 	"https://synthetic.test/notice?%41PI%2DKey=synthetic",
 	"https://synthetic.test/notice?X-Amz-Signature=synthetic",

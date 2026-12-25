@@ -20,9 +20,9 @@ function matchesDecoded(value: string, pattern: RegExp): boolean {
 function isReadingPosition(fragment: string): boolean {
 	// Split before decoding: escaped separators belong to a name or value.
 	if (/%3d/i.test(fragment)) return false;
-	const fields = fragment.split("&");
+	const fields = fragment.split("&").filter(Boolean);
 	if (fields.length === 1) {
-		return matchesDecoded(fragment, page) || matchesDecoded(fragment, zoom);
+		return matchesDecoded(fields[0], page) || matchesDecoded(fields[0], zoom);
 	}
 	return (
 		fields.length === 2 &&

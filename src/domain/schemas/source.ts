@@ -2,9 +2,9 @@ import { z } from "astro/zod";
 import { id, text } from "./common";
 
 const accessParameter =
-	/^(?:auth|authorization|bearer|password|passwd|pwd|x?apikey|authkey|secret|clientsecret|session|sessionid|jsessionid|phpsessid)$/i;
+	/^(?:auth|authorization|bearer|samlresponse|password|passwd|pwd|x?apikey|authkey|secret|clientsecret|session|sessionid|jsessionid|phpsessid)$/i;
 const tokenParameter =
-	/^(?:access|refresh|id|auth|session|oauth|api|private)?token$/i;
+	/^(?:access|refresh|id|x?auth|session|oauth|api|private)?token$/i;
 const signatureParameter =
 	/^(?:sig|signature|x(?:amz|goog)(?:signature|credential|securitytoken))$/i;
 

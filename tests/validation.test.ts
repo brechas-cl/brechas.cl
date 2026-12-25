@@ -81,6 +81,8 @@ test.each([
 	"https://synthetic.test/request",
 	"https://SYNTHETIC.test:443/request",
 	"https://synthetic.test/request#page=2",
+	"https://synthetic.test/request#page=2&",
+	"https://synthetic.test/request#page=2&&zoom=100",
 	"https://synthetic.test/request#page=%32",
 	"https://synthetic.test/request#page=2&zoom=100",
 	"https://synthetic.test/request#zoom=125&page=2",
@@ -146,6 +148,7 @@ test.each([
 	["#!/documents?id=1", "#!/documents?id=2"],
 	["#page=2&zoom=100&doc=1", "#page=2&zoom=100&doc=2"],
 	["#page=2&page=3", "#page=2&page=4"],
+	["#page=2&&id=1", "#page=2&&id=2"],
 	["#zoom=125&id=1", "#zoom=125&id=2"],
 	["#id=1", "#id=2"],
 ])("preserves distinct document citations %s and %s", (first, second) => {
