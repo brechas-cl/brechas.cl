@@ -63,6 +63,8 @@ Asignamos un identificador y un solo tipo a cada documento. Si lo citamos varias
 - **Secundaria:** reproduce o interpreta antecedentes de otra fuente. Puede advertir una contradicción, pero no reemplaza la fuente original.
 - **Solicitud de antecedentes:** un oficio de este tipo solo acredita la solicitud. No demuestra la brecha, su impacto ni una sanción. Una sanción requiere una fuente propia.
 
+El equipo editorial comprueba que cada documento esté disponible al momento de la revisión. El esquema solo comprueba que la fecha de publicación sea una fecha válida.
+
 La identidad del documento la establece el equipo editorial, no la dirección web. Conservamos el enlace citado. Solo para detectar tipos incompatibles entre identificadores distintos, comparamos las direcciones con el analizador de URL del navegador, sin consultar la red. En esa comparación omitimos:
 
 - Solo en la consulta anterior al fragmento `#`, parámetros habituales de seguimiento (`gclid`, `fbclid`, `msclkid` y `utm_` seguido de letras ASCII, números, `-` o `_`) y campos vacíos entre separadores `&` o al final de la consulta. Un parámetro sin valor, como `id=`, sí se conserva.
@@ -73,7 +75,7 @@ Para reconocer nombres de parámetros de seguimiento, anclas simples y referenci
 
 Así, citar otra página de un oficio no lo convierte en evidencia original. La comparación no resuelve redirecciones, copias ni versiones. Una aplicación incluso podría usar un ancla simple para seleccionar otro documento. Un editor debe cotejar el contenido, resolver las dudas de identidad y precisar qué hecho respalda o contradice cada fuente.
 
-**Privacidad de los enlaces.** Antes de incorporar una fuente al repositorio, un editor debe obtener un enlace público sin identificadores de seguimiento. La comparación de direcciones no limpia la cita. Rechazamos credenciales en la dirección y nombres habituales de parámetros de autenticación, sesión o firma temporal, como `access_token`, `sig` y `X-Amz-Signature`. Revisamos la consulta y los parámetros del fragmento, incluidas rutas como `#/documentos/2?…`. Decodificamos los nombres una vez y no distinguimos mayúsculas de minúsculas. Este filtro no reconoce todos los formatos ni identifica datos personales en rutas o valores. Antes de publicar, un editor debe inspeccionar el enlace completo y descartar cualquier dirección privada, sensible o de acceso temporal.
+**Privacidad de los enlaces.** Antes de incorporar una fuente al repositorio, un editor debe obtener un enlace público sin identificadores de seguimiento. La comparación de direcciones no limpia la cita. Rechazamos credenciales en la dirección y nombres habituales de parámetros de autenticación, sesión o firma temporal, como `access_token`, `sig` y `X-Amz-Signature`. Revisamos la consulta, los parámetros de ruta como `;jsessionid=…` y los del fragmento, incluidas rutas como `#/documentos/2?…`. Decodificamos los nombres una vez y no distinguimos mayúsculas de minúsculas. Este filtro no reconoce todos los formatos ni identifica datos personales en rutas o valores. Antes de publicar, un editor debe inspeccionar el enlace completo y descartar cualquier dirección privada, sensible o de acceso temporal.
 
 Para las categorías de datos, las cifras y cada eje de riesgo citamos fuentes originales.
 
@@ -81,7 +83,7 @@ Para las categorías de datos, las cifras y cada eje de riesgo citamos fuentes o
 
 Distinguimos personas de registros y cifras confirmadas de estimaciones. Para cada cifra indicamos si corresponde a **Chile**, al **mundo**, a **otro territorio** (con el nombre que usa la fuente) o a un **ámbito desconocido**. Si conocemos la cantidad pero no su alcance, la registramos con ámbito desconocido. Si desconocemos la cantidad, la omitimos; no equivale a cero.
 
-Solo atribuimos a Chile una cifra que la fuente desglosa expresamente para el país. En ese caso usamos la opción Chile, nunca «otro territorio». El registro rechaza los nombres Chile y República de Chile y los códigos CL y CHL en ese campo, incluso con caracteres invisibles habituales. El editor debe comprobar las demás denominaciones. Una cifra mundial o regional no demuestra por sí sola que haya personas afectadas en Chile. El alcance y el volumen no cambian el riesgo individual.
+Solo atribuimos a Chile una cifra que la fuente desglosa expresamente para el país. En ese caso usamos la opción Chile, nunca «otro territorio». El registro rechaza los nombres Chile y República de Chile y los códigos CL y CHL en ese campo. Para esa comparación solo considera letras y números, sin distinguir mayúsculas ni tildes. El editor debe comprobar las demás denominaciones. Una cifra mundial o regional no demuestra por sí sola que haya personas afectadas en Chile. El alcance y el volumen no cambian el riesgo individual.
 
 Una cifra no sustituye la evidencia de ninguno de los dos hechos. Si una fuente respalda el impacto en Chile y hay una cifra confirmada de **cero personas en Chile**, el caso queda **en revisión**. Lo mismo ocurre si una fuente niega ese impacto y la cifra confirmada de personas en Chile es positiva. Esta alerta no se aplica a registros, estimaciones ni otros ámbitos geográficos.
 

@@ -47,6 +47,9 @@ test.each([
 	"https://synthetic.test/notice#?sessionId=synthetic",
 	"https://synthetic.test/notice?PHPSESSID=synthetic",
 	"https://synthetic.test/notice?JSESSIONID=synthetic",
+	"https://synthetic.test/notice;jsessionid=synthetic",
+	"https://synthetic.test/docs;v=1;%4ASessionId=synthetic/notice",
+	"https://synthetic.test/#/read;jsessionid=synthetic",
 ])(
 	"rejects access details without including the citation in errors (case %#)",
 	(url) => {
@@ -106,6 +109,8 @@ test.each([
 	{ kind: "other", name: "Chile" },
 	{ kind: "other", name: " chILE " },
 	{ kind: "other", name: "Chile\u200B" },
+	{ kind: "other", name: "Chi\uFFF9le" },
+	{ kind: "other", name: "Chile\u2800" },
 	{ kind: "other", name: "Chile\u0085" },
 	{ kind: "other", name: "CL\u0000" },
 	{ kind: "other", name: "\u200B" },

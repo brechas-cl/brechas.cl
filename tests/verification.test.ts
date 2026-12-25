@@ -256,6 +256,22 @@ test.each([
 	},
 );
 
+test("secondary evidence disputing local impact requires review even without counts", () => {
+	const evidence = [
+		...incident.evidence,
+		{ ...localImpact, position: "refutes" as const, sourceId: "report" },
+	];
+	for (const order of [evidence, evidence.toReversed()]) {
+		expect(
+			verifyIncident({ ...incident, figures: [], evidence: order }, sources),
+		).toEqual({
+			status: "in_review",
+			reason: "conflict",
+			fact: "impact_in_chile",
+		});
+	}
+});
+
 test.each(["findings", "report"])(
 	"conflicting %s require review regardless of source order",
 	(sourceId) => {

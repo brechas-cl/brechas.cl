@@ -11,12 +11,11 @@ const evidence = z.strictObject({
 
 function isOtherTerritory(name: string): boolean {
 	if (/\p{Cc}/u.test(name)) return false;
-	// Compare the label without changing the source's spelling.
+	// Compare letters and digits only; retain the source's spelling in the record.
 	const label = name
-		.replace(/\p{Default_Ignorable_Code_Point}/gu, "")
-		.normalize("NFKC")
-		.trim();
-	return !/^(?:cl|chl|(?:rep[uú]blica\s+de\s+)?chile)$/i.test(label);
+		.normalize("NFKD")
+		.replace(/\p{Default_Ignorable_Code_Point}|[^\p{L}\p{N}]/gu, "");
+	return !/^(?:cl|chl|(?:republicade)?chile)$/i.test(label);
 }
 
 const geographicScope = z.discriminatedUnion("kind", [

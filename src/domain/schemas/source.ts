@@ -32,12 +32,15 @@ export const sourceSchema = z.strictObject({
 		.refine((value) => {
 			const url = URL.parse(value);
 			if (!url || url.username || url.password) return false;
-			// Check both #token=... and #/route?token=... without rewriting the URL.
+			// Check path parameters (e.g. ;jsessionid=) and fragment routes too.
+			const path = new URLSearchParams(url.pathname.replaceAll(";", "&"));
 			const fragment = new URLSearchParams(
-				url.hash.slice(1).replaceAll("?", "&"),
+				url.hash.slice(1).replace(/[?;]/g, "&"),
 			);
 			return (
-				!hasAccessParameter(url.searchParams) && !hasAccessParameter(fragment)
+				!hasAccessParameter(path) &&
+				!hasAccessParameter(url.searchParams) &&
+				!hasAccessParameter(fragment)
 			);
 		}, "Source URLs must not contain access credentials or signatures"),
 	publishedOn: z.iso.date(),
