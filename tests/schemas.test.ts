@@ -57,6 +57,18 @@ test("counts must be attributed, nonnegative whole numbers", () => {
 	}
 });
 
+test.each([
+	undefined,
+	{ kind: "other" },
+	{ kind: "other", name: " " },
+	{ kind: "global", name: "Chile" },
+])("rejects missing or ambiguous geographic scope: %o", (scope) => {
+	const figures = [{ ...incident.figures[0], scope }];
+	expect(incidentSchema.safeParse({ ...incident, figures }).success).toBe(
+		false,
+	);
+});
+
 test("both risk axes require an explanation and containment must refer to a pathway", () => {
 	const { risk } = incident;
 	for (const fields of [

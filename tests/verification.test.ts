@@ -53,14 +53,20 @@ test("an information request does not contradict original findings", () => {
 	);
 });
 
-test("absence of evidence of impact in Chile is distinct from a finding of no impact", () => {
-	expect(verifyIncident({ ...incident, evidence: [breach] }, sources)).toEqual({
-		status: "unverified",
-		reason: "missing_original",
-		fact: "impact_in_chile",
-	});
+test("a global count neither proves nor refutes impact in Chile", () => {
+	const figures = [
+		{ ...incident.figures[0], scope: { kind: "global" as const } },
+	];
+	const worldwide = { ...incident, figures };
+	expect(verifyIncident({ ...worldwide, evidence: [breach] }, sources)).toEqual(
+		{
+			status: "unverified",
+			reason: "missing_original",
+			fact: "impact_in_chile",
+		},
+	);
 	const evidence = [breach, { ...localImpact, position: "refutes" as const }];
-	expect(verifyIncident({ ...incident, evidence }, sources)).toEqual({
+	expect(verifyIncident({ ...worldwide, evidence }, sources)).toEqual({
 		status: "excluded",
 		reason: "refuted",
 		fact: "impact_in_chile",

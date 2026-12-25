@@ -9,20 +9,32 @@ import {
 	request,
 } from "./fixtures/registry";
 
-test("adding an estimate of affected people keeps record counts and individual risk separate", () => {
+test("overlapping counts of people preserve geography and precision without changing individual risk", () => {
 	const [initial] = registrySchema.parse(registry).incidents;
-	expect(initial.figures.map(({ unit }) => unit)).toEqual(["records"]);
 	const people = {
-		value: 25,
 		unit: "people",
-		precision: "estimated",
+		precision: "confirmed",
 		sourceId: "findings",
 	};
+	const worldwide = { ...people, value: 12_000_000, scope: { kind: "global" } };
+	const regional = {
+		...people,
+		value: 850_000,
+		scope: { kind: "other", name: "Latin America" },
+		precision: "estimated",
+	};
+	const local = { ...people, value: 32_000, scope: { kind: "chile" } };
+	const figures = [...initial.figures, worldwide, regional, local];
 	const [updated] = registrySchema.parse({
 		...registry,
-		incidents: [{ ...initial, figures: [...initial.figures, people] }],
+		incidents: [{ ...initial, figures }],
 	}).incidents;
-	expect(updated.figures).toEqual([incident.figures[0], people]);
+	expect(updated.figures).toEqual([
+		expect.objectContaining({ unit: "records", scope: { kind: "unknown" } }),
+		worldwide,
+		regional,
+		local,
+	]);
 	expect(assessRisk(updated.risk)).toEqual(assessRisk(initial.risk));
 });
 

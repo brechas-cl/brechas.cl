@@ -9,10 +9,16 @@ const evidence = z.strictObject({
 	sourceId: id,
 });
 
+const geographicScope = z.discriminatedUnion("kind", [
+	z.strictObject({ kind: z.enum(["chile", "global", "unknown"]) }),
+	z.strictObject({ kind: z.literal("other"), name: text }),
+]);
+
 const figure = z.strictObject({
 	unit: z.enum(["people", "records"]),
 	value: z.int().nonnegative(),
 	precision: z.enum(["confirmed", "estimated"]),
+	scope: geographicScope,
 	sourceId: id,
 });
 

@@ -57,7 +57,13 @@ export const incident: Incident = {
 		{ fact: "impact_in_chile", position: "supports", sourceId: "findings" },
 	],
 	figures: [
-		{ unit: "records", value: 100, precision: "confirmed", sourceId: "notice" },
+		{
+			unit: "records",
+			value: 100,
+			precision: "confirmed",
+			scope: { kind: "unknown" },
+			sourceId: "notice",
+		},
 	],
 	risk: {
 		dataCategories: [{ category: "account", sourceId: "notice" }],

@@ -63,7 +63,15 @@ Conservamos el enlace citado. Solo para detectar tipos incompatibles entre ident
 
 Esta comparación local no sigue redirecciones ni reconoce todas las copias o versiones. Incluso un ancla simple podría seleccionar otro documento. Un editor debe cotejar el contenido, resolver coincidencias dudosas e identificar copias aunque cambie el enlace. También debe indicar qué hecho respalda o contradice cada fuente y revisar que el enlace completo no exponga información privada. El esquema solo detecta credenciales de usuario y algunos parámetros habituales de acceso.
 
-Para las categorías de datos, las cifras y cada eje de riesgo citamos fuentes originales. Distinguimos cifras confirmadas de estimaciones y personas de registros. Una cifra desconocida se omite; no equivale a cero. No sumamos magnitudes distintas ni usamos el volumen para cambiar el riesgo individual.
+Para las categorías de datos, las cifras y cada eje de riesgo citamos fuentes originales.
+
+### Alcance de las cifras
+
+Distinguimos personas de registros y cifras confirmadas de estimaciones. Para cada cifra indicamos si corresponde a **Chile**, al **mundo**, a **otro territorio** (con el nombre que usa la fuente) o a un **ámbito desconocido**. Si conocemos la cantidad pero no su alcance, la registramos con ámbito desconocido. Si desconocemos la cantidad, la omitimos; no equivale a cero.
+
+Solo atribuimos a Chile una cifra que la fuente desglosa expresamente para el país. Una cifra mundial o regional no demuestra por sí sola que haya personas afectadas en Chile. El alcance y el volumen no cambian el riesgo individual.
+
+**Ejemplo sintético:** si una fuente informa 12.000.000 de personas afectadas en el mundo, 850.000 en América Latina y 32.000 en Chile, presentamos las tres cifras por separado. No las sumamos: una misma persona puede estar incluida en las tres. Tampoco sumamos personas con registros ni estimaciones con cifras confirmadas.
 
 ## Verificación y revisión humana
 
