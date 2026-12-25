@@ -2,8 +2,8 @@ import { z } from "astro/zod";
 import { id, text } from "./common";
 
 const accessParameter =
-	/^(?:auth|authorization|bearer|password|passwd|pwd|apikey|authkey|secret|clientsecret|session|sessionid)$/i;
-const tokenParameter = /^(?:access|refresh|id|auth|session)?token$/i;
+	/^(?:auth|authorization|bearer|password|passwd|pwd|x?apikey|authkey|secret|clientsecret|session|sessionid)$/i;
+const tokenParameter = /^(?:access|refresh|id|auth|session|oauth|api)?token$/i;
 const signatureParameter =
 	/^(?:sig|signature|x(?:amz|goog)(?:signature|credential|securitytoken))$/i;
 

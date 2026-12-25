@@ -12,7 +12,7 @@ const matrix = {
 	severe: { contained: "medium", possible: "high", confirmed: "critical" },
 } satisfies Record<Severity, Record<Exposure, Level>>;
 
-function classifyExposure(
+export function classifyExposure(
 	observations: RiskFactors["exposure"],
 ): Exposure | undefined {
 	let exposure: Exposure | undefined;

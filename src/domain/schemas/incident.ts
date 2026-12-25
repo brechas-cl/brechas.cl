@@ -11,7 +11,13 @@ const evidence = z.strictObject({
 
 const geographicScope = z.discriminatedUnion("kind", [
 	z.strictObject({ kind: z.enum(["chile", "global", "unknown"]) }),
-	z.strictObject({ kind: z.literal("other"), name: text }),
+	z.strictObject({
+		kind: z.literal("other"),
+		name: text.refine(
+			(name) => name.toLowerCase() !== "chile",
+			"Use the Chile scope",
+		),
+	}),
 ]);
 
 const figure = z.strictObject({

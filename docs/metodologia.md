@@ -62,9 +62,11 @@ Asignamos un identificador y un solo tipo a cada documento. Si lo citamos varias
 La identidad del documento la establece el equipo editorial, no la dirección web. Conservamos el enlace citado. Solo para detectar tipos incompatibles entre identificadores distintos, comparamos las direcciones con el analizador de URL del navegador, sin consultar la red. En esa comparación omitimos:
 
 - Parámetros habituales de seguimiento (`utm_*`, `gclid`, `fbclid`, `msclkid`).
-- Anclas simples de sección, páginas con número y ampliación numérica opcional (`#page=2&zoom=100`) y destacados de texto (`:~:text=…`), incluso después de una sección.
+- Anclas simples de sección, incluso con tildes (`#resolución`), páginas con número y ampliación numérica opcional (`#page=2&zoom=100`) y destacados de texto (`:~:text=…`), incluso después de una sección.
 
-Así, citar otra página de un oficio no lo convierte en evidencia original. Conservamos los demás parámetros con su orden, repeticiones y codificación, y los fragmentos que seleccionan recursos, como `#/documentos/2` o `#id=2`. La comparación no resuelve redirecciones, copias ni versiones. Una aplicación incluso podría usar un ancla simple para seleccionar otro documento. Un editor debe cotejar el contenido, resolver las dudas de identidad y precisar qué hecho respalda o contradice cada fuente.
+Para reconocer el nombre de un parámetro de seguimiento o un ancla simple, lo decodificamos una sola vez. Conservamos los demás parámetros con su orden, repeticiones y codificación, y los fragmentos que seleccionan recursos, como `#/documentos/2` o `#id=2`.
+
+Así, citar otra página de un oficio no lo convierte en evidencia original. La comparación no resuelve redirecciones, copias ni versiones. Una aplicación incluso podría usar un ancla simple para seleccionar otro documento. Un editor debe cotejar el contenido, resolver las dudas de identidad y precisar qué hecho respalda o contradice cada fuente.
 
 **Privacidad de los enlaces.** Rechazamos credenciales en la dirección y nombres habituales de parámetros de autenticación, sesión o firma temporal, como `access_token`, `sig` y `X-Amz-Signature`. Revisamos la consulta y los parámetros del fragmento, incluidas rutas como `#/documentos/2?…`. Decodificamos los nombres una vez y no distinguimos mayúsculas de minúsculas. Este filtro no reconoce todos los formatos ni identifica datos personales en rutas o valores. Antes de publicar, un editor debe inspeccionar el enlace completo y descartar cualquier dirección privada, sensible o de acceso temporal.
 
@@ -74,7 +76,7 @@ Para las categorías de datos, las cifras y cada eje de riesgo citamos fuentes o
 
 Distinguimos personas de registros y cifras confirmadas de estimaciones. Para cada cifra indicamos si corresponde a **Chile**, al **mundo**, a **otro territorio** (con el nombre que usa la fuente) o a un **ámbito desconocido**. Si conocemos la cantidad pero no su alcance, la registramos con ámbito desconocido. Si desconocemos la cantidad, la omitimos; no equivale a cero.
 
-Solo atribuimos a Chile una cifra que la fuente desglosa expresamente para el país. Una cifra mundial o regional no demuestra por sí sola que haya personas afectadas en Chile. El alcance y el volumen no cambian el riesgo individual.
+Solo atribuimos a Chile una cifra que la fuente desglosa expresamente para el país. En ese caso usamos la opción Chile, nunca «otro territorio». Una cifra mundial o regional no demuestra por sí sola que haya personas afectadas en Chile. El alcance y el volumen no cambian el riesgo individual.
 
 Una cifra no sustituye la evidencia de ninguno de los dos hechos. Si una fuente respalda el impacto en Chile y hay una cifra confirmada de **cero personas en Chile**, el caso queda **en revisión**. Lo mismo ocurre si una fuente niega ese impacto y la cifra confirmada de personas en Chile es positiva. Esta alerta no se aplica a registros, estimaciones ni otros ámbitos geográficos.
 
@@ -87,10 +89,12 @@ Solo hay contradicción si coinciden la población, el alcance y el período. Po
 Aplicamos estas reglas en orden:
 
 1. **Excluido** si el equipo editorial descarta el caso.
-2. **En revisión** si hay fuentes que se contradicen sobre alguno de los dos hechos o si una cifra alerta de una posible contradicción sobre el impacto en Chile. Una solicitud de antecedentes no cuenta a favor ni en contra.
+2. **En revisión** si las fuentes se contradicen sobre alguno de los dos hechos, si una cifra alerta de una posible contradicción sobre el impacto en Chile o si una fuente niega la brecha y hay exposición confirmada. Una solicitud de antecedentes no cuenta a favor ni en contra.
 3. **Excluido** si una fuente original descarta alguno de los hechos.
 4. **Sin verificar** si falta una fuente original que respalde cada hecho. Los rumores quedan fuera del registro.
 5. **En revisión** si ambos hechos tienen respaldo y falta la confirmación de un editor humano. Solo con esa confirmación queda **verificado**.
+
+La exposición confirmada alerta de una posible contradicción, pero no reemplaza la evidencia de la brecha. El nivel de riesgo no determina la verificación.
 
 Si cambian antecedentes que pueden afectar la decisión, el equipo debe volver a revisar el caso. El registro todavía no invalida por sí solo una confirmación anterior.
 

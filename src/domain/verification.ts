@@ -1,3 +1,4 @@
+import { classifyExposure } from "./risk";
 import { factSchema, type Incident } from "./schemas/incident";
 import type { Source } from "./schemas/source";
 
@@ -41,9 +42,13 @@ export function verifyIncident(
 					scope.kind === "chile" &&
 					positions.has(value === 0 ? "supports" : "refutes"),
 			);
+		const conflictingExposure =
+			fact === "personal_data_breach" &&
+			positions.has("refutes") &&
+			classifyExposure(incident.risk.exposure) === "confirmed";
 		return {
 			fact,
-			conflict: positions.size > 1 || conflictingCount,
+			conflict: positions.size > 1 || conflictingCount || conflictingExposure,
 			position: original?.position,
 		};
 	});

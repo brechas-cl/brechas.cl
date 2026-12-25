@@ -3,26 +3,38 @@ import { incidentSchema } from "./schemas/incident";
 import { organizationSchema } from "./schemas/organization";
 import { type Source, sourceSchema } from "./schemas/source";
 
-const trackingParameter = /^(?:utm_\w+|gclid|fbclid|msclkid)(?:=|$)/i;
-const sectionAnchor = /^[a-z][\w.-]*$/i;
+const trackingParameter = /^(?:utm_\w+|gclid|fbclid|msclkid)$/i;
+const sectionAnchor = /^\p{L}[\p{L}\p{M}\p{N}_.-]*$/u;
 const pageReference = /^page=\d+(?:&zoom=\d+(?:\.\d+)?(?:,\d+,\d+)?)?$/i;
+
+function matchesDecoded(value: string, pattern: RegExp): boolean {
+	try {
+		return pattern.test(decodeURIComponent(value));
+	} catch {
+		// Keep ambiguous references, including malformed escapes, distinct.
+		return false;
+	}
+}
 
 function documentKey(citation: string): string | undefined {
 	const url = URL.parse(citation);
 	if (!url) return;
 
 	// Keep the order, repetitions and encoding of resource selectors intact.
-	url.search = url.search
+	const query = url.search
 		.slice(1)
 		.split("&")
-		.filter((field) => !trackingParameter.test(field))
+		.filter(
+			(field) => !matchesDecoded(field.split("=", 1)[0], trackingParameter),
+		)
 		.join("&");
+	url.search = query ? `?${query}` : "";
 	// A text highlight can follow an anchor or an application route.
 	url.hash = url.hash.replace(/:~:text=.*/i, "");
 	const fragment = url.hash.slice(1);
 	if (
 		!fragment ||
-		sectionAnchor.test(fragment) ||
+		matchesDecoded(fragment, sectionAnchor) ||
 		pageReference.test(fragment)
 	) {
 		url.hash = "";

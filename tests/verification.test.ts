@@ -60,6 +60,42 @@ test("an information request does not contradict original findings", () => {
 	);
 });
 
+test("confirmed exposure flags a denial but cannot establish a breach", () => {
+	const risk = {
+		...incident.risk,
+		exposure: [
+			{
+				evidence: "access",
+				rationale: "Unauthorized access to account data was confirmed.",
+				sourceId: "findings",
+			},
+		],
+	};
+	const denial = { ...breach, position: "refutes" as const };
+	const data = registrySchema.parse({
+		...registry,
+		incidents: [{ ...incident, evidence: [denial], risk }],
+	});
+	const [reviewed] = data.incidents;
+	expect(verifyIncident(reviewed, data.sources)).toEqual({
+		status: "in_review",
+		reason: "conflict",
+		fact: "personal_data_breach",
+	});
+	expect(
+		verifyIncident({ ...reviewed, evidence: [localImpact] }, sources),
+	).toEqual({
+		status: "unverified",
+		reason: "missing_original",
+		fact: "personal_data_breach",
+	});
+	expect(verifyIncident({ ...incident, evidence: [denial] }, sources)).toEqual({
+		status: "excluded",
+		reason: "refuted",
+		fact: "personal_data_breach",
+	});
+});
+
 test("a global count neither proves nor refutes impact in Chile", () => {
 	const figures = [
 		{ ...incident.figures[0], scope: { kind: "global" as const } },

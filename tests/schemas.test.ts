@@ -23,6 +23,9 @@ test.each([
 	"https://user@synthetic.test/notice",
 	"https://:synthetic@synthetic.test/notice",
 	"https://synthetic.test/notice?access_token=synthetic",
+	"https://synthetic.test/notice?oauth_token=synthetic",
+	"https://synthetic.test/notice?api_token=synthetic",
+	"https://synthetic.test/notice#/read?X-API-Key=synthetic",
 	"https://synthetic.test/notice#Token=synthetic",
 	"https://synthetic.test/notice?AuTh=synthetic",
 	"https://synthetic.test/notice?Authorization=synthetic",
@@ -84,6 +87,8 @@ test.each([
 	undefined,
 	{ kind: "other" },
 	{ kind: "other", name: " " },
+	{ kind: "other", name: "Chile" },
+	{ kind: "other", name: " chILE " },
 	{ kind: "global", name: "Chile" },
 ])("rejects missing or ambiguous geographic scope: %o", (scope) => {
 	const figures = [{ ...incident.figures[0], scope }];
