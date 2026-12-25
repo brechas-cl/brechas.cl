@@ -68,7 +68,7 @@ export const incident: Incident = {
 		},
 		exposure: [
 			{
-				evidence: "pathway",
+				evidence: "possible_pathway",
 				rationale: "Incorrect permissions could have given others access.",
 				sourceId: "notice",
 			},

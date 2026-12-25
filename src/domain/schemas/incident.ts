@@ -42,8 +42,8 @@ const riskFactors = z.strictObject({
 	exposure: z.array(
 		z.strictObject({
 			evidence: z.enum([
-				"pathway",
-				"effective_containment",
+				"possible_pathway",
+				"contained_pathway",
 				"access",
 				"public_disclosure",
 				"misuse",

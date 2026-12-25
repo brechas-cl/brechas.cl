@@ -33,13 +33,13 @@ Consideramos la sensibilidad de los datos, la posibilidad de identificar a algui
 
 ### 2. Evidencia de exposición
 
-Aplicamos la primera condición respaldada por los antecedentes, en este orden:
+Un editor identifica cada vía de exposición documentada para el mismo escenario. Registra su evaluación vigente, la justifica y cita una fuente original. Si acredita que una vía quedó contenida, actualiza esa evaluación en vez de agregar una medida aislada. Aplicamos la primera condición que se cumpla, sin importar el orden de los antecedentes:
 
 1. **Confirmada:** se acreditó que un tercero no autorizado accedió a datos utilizables, que estos se difundieron públicamente o que hubo uso indebido o daño efectivo. Una medida posterior no borra lo ocurrido.
-2. **Contenida:** hay evidencia de que una protección efectiva impidió el acceso a datos utilizables o interrumpió todas las vías de daño documentadas para ese escenario antes de que se concretaran. No basta anunciar medidas ni señalar que no se han recibido denuncias.
-3. **Posible:** se documentó una vía concreta por la que un tercero pudo acceder a los datos o causar el daño, sin acreditar que ocurrió ni que se impidió. La mera falta de información no demuestra esa posibilidad.
+2. **Posible:** queda al menos una vía concreta por la que un tercero pudo acceder a los datos o causar el daño, sin acreditar que ocurrió ni que se impidió. Contener otras vías no reduce el nivel. La mera falta de información no demuestra esa posibilidad.
+3. **Contenida:** hay al menos una vía documentada y se acreditó la contención de **todas**. Para cada una, una protección efectiva impidió el acceso a datos utilizables o interrumpió la vía de daño antes de que se concretara. No basta anunciar medidas ni señalar que no se han recibido denuncias.
 
-Si ninguna condición tiene sustento, la exposición se desconoce.
+Si ninguna condición tiene sustento, la exposición se desconoce. Si las fuentes se contradicen sobre la eficacia de una medida y la diferencia puede cambiar el nivel, dejamos el riesgo indeterminado hasta resolverla.
 
 ### 3. Decisión editorial
 

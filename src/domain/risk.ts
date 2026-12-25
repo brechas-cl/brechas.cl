@@ -23,11 +23,11 @@ function classifyExposure(
 			case "misuse":
 			case "actual_harm":
 				return "confirmed";
-			case "effective_containment":
-				exposure = "contained";
+			case "possible_pathway":
+				exposure = "possible";
 				break;
-			case "pathway":
-				exposure ??= "possible";
+			case "contained_pathway":
+				exposure ??= "contained";
 		}
 	}
 	return exposure;

@@ -1,14 +1,23 @@
 import { expect, test } from "vitest";
 import methodology from "../docs/metodologia.md?raw";
 import { assessRisk } from "../src/domain/risk";
-import type { Incident } from "../src/domain/schemas/incident";
 import { incident } from "./fixtures/registry";
 
 const { risk } = incident;
 const pathway = risk.exposure[0];
-const containment = {
-	evidence: "effective_containment",
-	rationale: "Access was blocked before anyone could retrieve the data.",
+const blockedPortal = {
+	evidence: "contained_pathway",
+	rationale: "The portal blocked access before anyone could retrieve the data.",
+	sourceId: "findings",
+} as const;
+const backup = {
+	evidence: "possible_pathway",
+	rationale: "A separate backup could be downloaded without signing in.",
+	sourceId: "notice",
+} as const;
+const encryptedBackup = {
+	evidence: "contained_pathway",
+	rationale: "The backup was encrypted and the key remained inaccessible.",
 	sourceId: "findings",
 } as const;
 const access = {
@@ -49,7 +58,7 @@ const scenarios = [
 test.each(scenarios)(
 	"$severity harm follows the public risk matrix",
 	({ severity, label, category, rationale }) => {
-		const levels = [containment, pathway, access].map((observation) => {
+		const levels = [blockedPortal, pathway, access].map((observation) => {
 			const result = assessRisk({
 				dataCategories: [{ category, sourceId: "notice" }],
 				harm: { severity, rationale, sourceId: "notice" },
@@ -61,28 +70,40 @@ test.each(scenarios)(
 	},
 );
 
-test("containment must be documented and cannot undo confirmed exposure", () => {
-	const assess = (...exposure: Incident["risk"]["exposure"]) =>
-		assessRisk({ ...risk, exposure });
-	expect(assess(pathway)).toEqual({
+const { severity, category, rationale } = scenarios[2];
+const severeHarm = {
+	dataCategories: [{ category, sourceId: "notice" }],
+	harm: { severity, rationale, sourceId: "notice" },
+};
+
+test.each([
+	{
+		observations: [blockedPortal, backup],
+		expected: "possible",
+		level: "high",
+	},
+	{
+		observations: [blockedPortal, encryptedBackup],
+		expected: "contained",
 		level: "medium",
-		severity: "substantial",
-		exposure: "possible",
-	});
-	for (const order of [
-		[pathway, containment],
-		[containment, pathway],
-	]) {
-		expect(assess(...order)).toMatchObject({ exposure: "contained" });
-		const confirmed = {
-			level: "high",
-			severity: "substantial",
-			exposure: "confirmed",
-		};
-		expect(assess(access, ...order)).toEqual(confirmed);
-		expect(assess(...order, access)).toEqual(confirmed);
-	}
-});
+	},
+	{
+		observations: [access, blockedPortal, backup],
+		expected: "confirmed",
+		level: "critical",
+	},
+])(
+	"severe harm with $expected exposure is $level in either order",
+	({ observations, expected, level }) => {
+		for (const exposure of [observations, observations.toReversed()]) {
+			expect(assessRisk({ ...severeHarm, exposure })).toEqual({
+				level,
+				severity: "severe",
+				exposure: expected,
+			});
+		}
+	},
+);
 
 test.each(["public_disclosure", "misuse", "actual_harm"] as const)(
 	"%s establishes exposure without a separate access report",
@@ -100,9 +121,10 @@ test.each([
 	{
 		missing: "unresolved_conflict",
 		factors: {
-			...risk,
+			...severeHarm,
+			exposure: [blockedPortal, encryptedBackup],
 			unresolvedConflict:
-				"Investigators disagree on whether the data was usable.",
+				"Investigators disagree on whether the backup key was accessible.",
 		},
 	},
 ])("$missing prevents assigning a risk level", ({ missing, factors }) => {

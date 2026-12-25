@@ -57,11 +57,17 @@ test("counts must be attributed, nonnegative whole numbers", () => {
 	}
 });
 
-test("both risk axes require an explanation when supplied", () => {
+test("both risk axes require an explanation and containment must refer to a pathway", () => {
 	const { risk } = incident;
 	for (const fields of [
 		{ harm: { ...risk.harm, rationale: " " } },
 		{ exposure: [{ ...risk.exposure[0], rationale: undefined }] },
+		{ exposure: [{ ...risk.exposure[0], evidence: "effective_containment" }] },
+		{
+			exposure: [
+				{ evidence: "contained_pathway", sourceId: "notice", rationale: " " },
+			],
+		},
 	]) {
 		expect(
 			incidentSchema.safeParse({ ...incident, risk: { ...risk, ...fields } })
