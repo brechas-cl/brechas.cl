@@ -12,13 +12,10 @@ const evidence = z.strictObject({
 function isOtherTerritory(name: string): boolean {
 	// Compare the label without changing the source's spelling.
 	const label = name
-		.normalize("NFKC")
 		.replace(/\p{Default_Ignorable_Code_Point}/gu, "")
+		.normalize("NFKC")
 		.trim();
-	return (
-		label.length > 0 &&
-		!/^(?:cl|chl|(?:rep[uú]blica\s+de\s+)?chile)$/i.test(label)
-	);
+	return !/^(?:cl|chl|(?:rep[uú]blica\s+de\s+)?chile)$/i.test(label);
 }
 
 const geographicScope = z.discriminatedUnion("kind", [
@@ -70,6 +67,7 @@ const riskFactors = z.strictObject({
 				"misuse",
 				"actual_harm",
 			]),
+			otherScenario: z.boolean().optional(),
 			rationale: text,
 			sourceId: id,
 		}),

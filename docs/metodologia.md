@@ -45,6 +45,8 @@ Si ninguna condición tiene sustento, la exposición se desconoce. Si las fuente
 
 Si hay varios escenarios, un editor evalúa cada uno por separado y registra el que da el nivel más alto sustentado. No combinamos la gravedad para un grupo con la exposición de otro. Si una duda pendiente puede cambiar el nivel y no podemos resolverla, lo dejamos indeterminado. Reevaluamos cuando cambian los antecedentes.
 
+Conservamos también la evidencia de exposición confirmada en otros escenarios del incidente. El editor marca esas observaciones como correspondientes a otro escenario (`otherScenario: true`) y explica a quiénes o a qué datos se refieren, sin identificar a las personas. Cuentan al contrastar una negación de la brecha, pero no al calcular el riesgo del escenario elegido.
+
 **Ejemplo sintético:** si la consecuencia previsible es tener que recuperar una cuenta, la gravedad es considerable. Con una vía de acceso documentada, el riesgo es medio. Si se acredita acceso no autorizado a los datos utilizables, sube a alto. Si solo se sabe que hubo una brecha, sin antecedentes sobre la vía de acceso, es indeterminado.
 
 ## Qué casos consideramos
@@ -61,11 +63,11 @@ Asignamos un identificador y un solo tipo a cada documento. Si lo citamos varias
 
 La identidad del documento la establece el equipo editorial, no la dirección web. Conservamos el enlace citado. Solo para detectar tipos incompatibles entre identificadores distintos, comparamos las direcciones con el analizador de URL del navegador, sin consultar la red. En esa comparación omitimos:
 
-- Parámetros habituales de seguimiento (`gclid`, `fbclid`, `msclkid` y `utm_` seguido de letras ASCII, números, `-` o `_`) y campos vacíos entre separadores `&` o al final de la consulta. Un parámetro sin valor, como `id=`, sí se conserva.
+- Solo en la consulta anterior al fragmento `#`, parámetros habituales de seguimiento (`gclid`, `fbclid`, `msclkid` y `utm_` seguido de letras ASCII, números, `-` o `_`) y campos vacíos entre separadores `&` o al final de la consulta. Un parámetro sin valor, como `id=`, sí se conserva.
 - Anclas de sección que empiezan con una letra, con prefijo opcional de guion bajo o número y separador (`#resolución`, `#_Toc123`, `#2-resolucion`). Admiten letras, tildes, números, puntos, guiones y guiones bajos. Conservamos los fragmentos exclusivamente numéricos porque podrían identificar recursos.
 - Páginas con número y ampliación numérica opcional (`#page=2&zoom=100`) y destacados de texto (`:~:text=…`), incluso después de una sección.
 
-Para reconocer el nombre de un parámetro de seguimiento o un ancla simple, lo decodificamos una sola vez. Conservamos los demás parámetros con su orden, repeticiones y codificación, y los fragmentos que seleccionan recursos, como `#/documentos/2` o `#id=2`.
+Para reconocer nombres de parámetros de seguimiento, anclas simples y referencias de página, los decodificamos una sola vez. No interpretamos `=` ni `&` codificados como separadores. Conservamos los demás parámetros con su orden, repeticiones y codificación, y los fragmentos que seleccionan recursos, como `#/documentos/2` o `#id=2`. La aplicación define el significado de sus parámetros dentro del fragmento, por lo que el editor debe cotejar incluso los que parecen de seguimiento.
 
 Así, citar otra página de un oficio no lo convierte en evidencia original. La comparación no resuelve redirecciones, copias ni versiones. Una aplicación incluso podría usar un ancla simple para seleccionar otro documento. Un editor debe cotejar el contenido, resolver las dudas de identidad y precisar qué hecho respalda o contradice cada fuente.
 

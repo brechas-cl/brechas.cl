@@ -39,7 +39,10 @@ export type RiskAssessment =
 
 export function assessRisk(factors: RiskFactors): RiskAssessment {
 	const severity = factors.harm?.severity;
-	const exposure = classifyExposure(factors.exposure);
+	// Verification considers the whole incident, but harm is scenario-specific.
+	const exposure = classifyExposure(
+		factors.exposure.filter(({ otherScenario }) => !otherScenario),
+	);
 	const reasons: Missing[] = [];
 	if (!factors.dataCategories.length) reasons.push("data_categories");
 	if (factors.unresolvedConflict) reasons.push("unresolved_conflict");

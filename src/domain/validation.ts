@@ -36,7 +36,8 @@ function documentKey(citation: string): string | undefined {
 	if (
 		!fragment ||
 		matchesDecoded(fragment, sectionAnchor) ||
-		pageReference.test(fragment)
+		// Encoded separators can be part of a resource name or value.
+		(!/%(?:26|3d)/i.test(fragment) && matchesDecoded(fragment, pageReference))
 	) {
 		url.hash = "";
 	}

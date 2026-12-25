@@ -96,6 +96,49 @@ test("confirmed exposure flags a denial but cannot establish a breach", () => {
 	});
 });
 
+test("exposure in another scenario flags a denial without raising individual risk", () => {
+	const possible = {
+		evidence: "possible_pathway",
+		rationale: "Health data may have been accessible.",
+		sourceId: "findings",
+	};
+	const confirmed = {
+		evidence: "actual_harm",
+		rationale: "A separate group received unsolicited messages.",
+		sourceId: "findings",
+		otherScenario: true,
+	};
+	for (const exposure of [
+		[possible, confirmed],
+		[confirmed, possible],
+		[confirmed],
+	]) {
+		const risk = {
+			dataCategories: [{ category: "health", sourceId: "findings" }],
+			harm: {
+				severity: "severe",
+				rationale: "Disclosure could cause lasting discrimination.",
+				sourceId: "findings",
+			},
+			exposure,
+		};
+		const evidence = [{ ...breach, position: "refutes" }];
+		const data = registrySchema.parse({
+			...registry,
+			incidents: [{ ...incident, evidence, figures: [], risk }],
+		});
+		const [reviewed] = data.incidents;
+		expect(verifyIncident(reviewed, data.sources)).toEqual({
+			status: "in_review",
+			reason: "conflict",
+			fact: "personal_data_breach",
+		});
+		expect(assessRisk(reviewed.risk).level).toBe(
+			exposure.includes(possible) ? "high" : "undetermined",
+		);
+	}
+});
+
 test("a global count neither proves nor refutes impact in Chile", () => {
 	const figures = [
 		{ ...incident.figures[0], scope: { kind: "global" as const } },

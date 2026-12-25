@@ -8,6 +8,8 @@ test.each([
 	{ publishedOn: undefined },
 	{ publishedOn: "2026-02-29" },
 	{ publisher: "  " },
+	{ publisher: "\u200B" },
+	{ title: "\u200B \u200B" },
 	{ url: "not a URL" },
 	{ url: "file:///notice" },
 ])(
@@ -25,6 +27,8 @@ test.each([
 	"https://synthetic.test/notice?access_token=synthetic",
 	"https://synthetic.test/notice?oauth_token=synthetic",
 	"https://synthetic.test/notice?api_token=synthetic",
+	"https://synthetic.test/notice?private_token=synthetic",
+	"https://synthetic.test/notice#/?private_token=synthetic",
 	"https://synthetic.test/notice#/read?X-API-Key=synthetic",
 	"https://synthetic.test/notice#Token=synthetic",
 	"https://synthetic.test/notice?AuTh=synthetic",
@@ -94,6 +98,7 @@ test.each([
 	{ kind: "other", name: "Chile\u200B" },
 	{ kind: "other", name: "\u200B" },
 	{ kind: "other", name: "República de Chile" },
+	{ kind: "other", name: "Repu\u200B\u0301blica de Chile" },
 	{ kind: "other", name: "CL" },
 	{ kind: "other", name: "CHL" },
 	{ kind: "global", name: "Chile" },
@@ -108,6 +113,8 @@ test("both risk axes require an explanation and containment must refer to a path
 	const { risk } = incident;
 	for (const fields of [
 		{ harm: { ...risk.harm, rationale: " " } },
+		{ harm: { ...risk.harm, rationale: "\u200B" } },
+		{ exposure: [{ ...risk.exposure[0], rationale: "\u200B" }] },
 		{ exposure: [{ ...risk.exposure[0], rationale: undefined }] },
 		{ exposure: [{ ...risk.exposure[0], evidence: "effective_containment" }] },
 		{
