@@ -19,7 +19,9 @@ import {
 	incident,
 	organization,
 	original,
+	publicCopy,
 	registry,
+	syntheticAuthorization,
 	syntheticReview,
 } from "./fixtures/registry";
 
@@ -159,7 +161,7 @@ test("the loader checks for reserved imports after normalizing text", () => {
 	);
 });
 
-function build(input: string, probe = false) {
+function build(input: string, probe?: "editorial" | "public") {
 	const root = temporaryRoot();
 	for (const path of [
 		"astro.config.mjs",
@@ -182,8 +184,16 @@ function build(input: string, probe = false) {
 		);
 	}
 	mkdirSync(join(root, "src/content"));
-	writeFileSync(join(root, "src/content/registry.json"), input);
-	if (probe) {
+	if (probe === "public") {
+		cpSync(
+			"tests/fixtures/public-probe.ts",
+			join(root, "src/pages/public-probe.json.ts"),
+		);
+		cpSync(
+			"tests/fixtures/public-paths.ts",
+			join(root, "src/pages/[probe].txt.ts"),
+		);
+	} else if (probe === "editorial") {
 		cpSync("tests/fixtures/probe.ts", join(root, "src/pages/probe.txt.ts"));
 	} else {
 		// A production build must ignore even broken fixtures.
@@ -194,7 +204,11 @@ function build(input: string, probe = false) {
 		);
 		writeFileSync(join(root, "tests/fixtures/registry.json"), "fixture-loaded");
 	}
+	return runBuild(root, input);
+}
 
+function runBuild(root: string, input: string) {
+	writeFileSync(join(root, "src/content/registry.json"), input);
 	const result = spawnSync(
 		process.execPath,
 		[resolve("node_modules/astro/bin/astro.mjs"), "build"],
@@ -255,10 +269,26 @@ test.each([
 				{ ...original, url: "rejected-marker", "unrecognized-marker": true },
 			],
 			incidents: [
-				{ ...incident, editorialReview: { decision: "rejected-marker" } },
+				{
+					...incident,
+					editorialReview: { decision: "rejected-marker" },
+					privacyReview: {
+						decision: "approved",
+						combinationRisk: "rejected-marker",
+					},
+					publicationDecision: {
+						decision: "authorized",
+						authorizedBy: "invalid marker",
+					},
+				},
 			],
 		}),
-		fields: ["sources[0].url", "incidents[0].editorialReview.decision"],
+		fields: [
+			"sources[0].url",
+			"incidents[0].editorialReview.decision",
+			"incidents[0].privacyReview.combinationRisk",
+			"incidents[0].publicationDecision.authorizedBy",
+		],
 	},
 	{
 		issue: "reserved asset imports in text",
@@ -280,7 +310,7 @@ test.each([
 		expect(status).toBe(1);
 		for (const field of fields) expect(log).toContain(field);
 		expect(log).not.toMatch(
-			/synthetic|notice|another-link|-marker|fixture-loaded/i,
+			/synthetic|notice|another-link|[- ]marker|fixture-loaded/i,
 		);
 	},
 	30_000,
@@ -347,7 +377,7 @@ test("the build distinguishes current and stale reviews without publishing edito
 			...registry,
 			incidents: [current, { ...stale, summary: "New synthetic conclusion." }],
 		}),
-		true,
+		"editorial",
 	);
 	expect(status, log).toBe(0);
 	expect(readFileSync(join(dist, "probe.txt"), "utf8")).toBe("ok");
@@ -359,24 +389,158 @@ test("the build distinguishes current and stale reviews without publishing edito
 			/^registry\.incidents\[1\] [a-f0-9]{64} pending in_review$/,
 		),
 	]);
+	expectAbsent(dist, [
+		incident.summary,
+		incident.id,
+		original.url,
+		organization.name,
+		"editorialReview",
+		current.editorialReview.reviewer,
+		current.editorialReview.rationale,
+		current.editorialReview.revision,
+		stale.editorialReview.revision,
+	]);
+}, 30_000);
+
+function expectAbsent(dist: string, markers: string[]) {
 	for (const file of readdirSync(dist, {
 		recursive: true,
 		withFileTypes: true,
 	})) {
-		if (!file.isFile()) continue;
-		const content = readFileSync(join(file.parentPath, file.name), "utf8");
-		for (const marker of [
-			incident.summary,
-			incident.id,
-			original.url,
-			organization.name,
-			"editorialReview",
-			current.editorialReview.reviewer,
-			current.editorialReview.rationale,
-			current.editorialReview.revision,
-			stale.editorialReview.revision,
-		]) {
+		const path = join(file.parentPath, file.name);
+		const content = file.isFile() ? readFileSync(path, "utf8") : "";
+		for (const marker of markers) {
+			expect(path).not.toContain(marker);
 			expect(content).not.toContain(marker);
 		}
 	}
-}, 30_000);
+}
+
+test("public paths and files include only eligible material and disappear on withdrawal even with the prior build cache", () => {
+	const hidden = {
+		...incident,
+		publicCopy,
+		organizationIds: ["omitted-organization"],
+		summary: "omitted-summary",
+		evidence: [
+			...incident.evidence,
+			{ ...incident.evidence[0], sourceId: "omitted-source" },
+		],
+	};
+	const data = registrySchema.parse({
+		organizations: [
+			organization,
+			{ ...organization, id: "omitted-organization", name: "omitted-name" },
+		],
+		sources: [
+			...registry.sources,
+			{
+				...original,
+				id: "omitted-source",
+				url: "https://synthetic.test/omitted-url",
+			},
+		],
+		incidents: [
+			{
+				...incident,
+				publicCopy,
+				risk: {
+					...incident.risk,
+					unresolvedConflict: "Synthetic disagreement.",
+				},
+			},
+			{ ...hidden, id: "omitted-stale" },
+			{ ...hidden, id: "omitted-excluded" },
+			{ ...hidden, id: "omitted-privacy" },
+			{ ...hidden, id: "omitted-authorization" },
+			{ ...hidden, id: "omitted-pending" },
+			{
+				...hidden,
+				id: "omitted-conflict",
+				evidence: [
+					...hidden.evidence,
+					{ ...incident.evidence[0], position: "refutes", sourceId: "report" },
+				],
+			},
+		],
+	});
+	const [current, stale, excluded, privacy, authorization, pending, conflict] =
+		data.incidents.map((item) => syntheticAuthorization(item, data));
+	const blocked = [
+		{ ...stale, publicCopy: { ...publicCopy, title: "omitted-revision" } },
+		{
+			...excluded,
+			editorialReview: syntheticReview(data.incidents[2], data, "excluded"),
+		},
+		{ ...privacy, privacyReview: undefined },
+		{ ...authorization, publicationDecision: undefined },
+		{ ...pending, editorialReview: { decision: "pending" } },
+		conflict,
+	];
+	const { root, dist, status, log } = build(
+		JSON.stringify({ ...data, incidents: [current, ...blocked] }),
+		"public",
+	);
+	expect(status, log).toBe(0);
+	const payload = () =>
+		JSON.parse(readFileSync(join(dist, "public-probe.json"), "utf8"));
+	expect(payload()).toMatchObject({
+		incidents: [
+			{
+				id: incident.id,
+				verification: "verified",
+				risk: { level: "undetermined", reasons: ["unresolved_conflict"] },
+			},
+		],
+		organizations: [{ id: organization.id }],
+		sources: [{ id: "findings" }, { id: "notice" }],
+	});
+	expect(readFileSync(join(dist, `${incident.id}.txt`), "utf8")).toBe(
+		publicCopy.title,
+	);
+	const internal = [
+		"omitted-",
+		"editorialReview",
+		"privacyReview",
+		"publicationDecision",
+		'"rationale"',
+		"documentVersion",
+		'"revision"',
+		'"evidence"',
+		current.editorialReview.revision,
+		current.editorialReview.reviewer,
+		current.editorialReview.rationale,
+		current.privacyReview.reviewer,
+		current.privacyReview.rationale,
+		current.publicationDecision.authorizedBy,
+		current.publicationDecision.rationale,
+		"Synthetic disagreement.",
+		"Account holders may have to recover their accounts.",
+		incident.risk.exposure[0].rationale,
+	];
+	expectAbsent(dist, internal);
+	const withdrawn = {
+		...current,
+		publicationDecision: {
+			decision: "withdrawn",
+			withdrawnBy: "synthetic-publisher",
+			withdrawnOn: "2026-01-23",
+			rationale: "Synthetic withdrawal.",
+			revision: current.publicationDecision.revision,
+		},
+	};
+	const rebuilt = runBuild(
+		root,
+		JSON.stringify({ ...data, incidents: [withdrawn, ...blocked] }),
+	);
+	expect(rebuilt.status, rebuilt.log).toBe(0);
+	expect(payload()).toStrictEqual(empty);
+	expectAbsent(dist, [
+		...internal,
+		incident.id,
+		publicCopy.title,
+		incident.summary,
+		original.url,
+		organization.name,
+	]);
+}, 60_000);
