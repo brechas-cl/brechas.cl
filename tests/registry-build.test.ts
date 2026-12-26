@@ -23,6 +23,7 @@ import {
 
 const empty = { organizations: [], sources: [], incidents: [] };
 const pending = { ...incident, editorialReview: "pending" };
+const pendingJSON = JSON.stringify({ ...registry, incidents: [pending] });
 
 function temporaryRoot() {
 	const root = mkdtempSync(join(tmpdir(), "brechas-build-"));
@@ -44,6 +45,44 @@ test("the loader reports only the schema path, even for an unknown key", () => {
 	);
 	expect(() => loadRegistry(file)).toThrow(
 		/^Invalid registry fields: registry\.organizations\[0\]$/,
+	);
+});
+
+test.each([
+	{
+		issue: "a second incident list at the root",
+		input: `{"incidents":[${JSON.stringify(pending)}],\n  "incidents":[],"organizations":[],"sources":[]}`,
+	},
+	{
+		issue: "a repeated editorial decision in a nested object",
+		input: pendingJSON.replace(
+			'"editorialReview":',
+			'"editorialReview":"excluded",\n  "editorialReview":',
+		),
+	},
+	{
+		issue: "an unknown key repeated with an escape",
+		input: '{"key-marker":true,\n  "key-\\u006darker":"value-marker"}',
+	},
+])("the loader reports only the location of $issue", ({ input }) => {
+	const file = pathToFileURL(join(temporaryRoot(), "registry.json"));
+	writeFileSync(file, input);
+	expect(() => loadRegistry(file)).toThrow(
+		/^Duplicate JSON key at line 2, column 3$/,
+	);
+});
+
+test("the loader accepts equivalent keys in separate objects", () => {
+	const file = pathToFileURL(join(temporaryRoot(), "registry.json"));
+	writeFileSync(file, pendingJSON.replace('"sourceId"', '"source\\u0049d"'));
+	expect(loadRegistry(file).incidents).toEqual([pending]);
+});
+
+test("the loader requires strict JSON even when all collections are valid", () => {
+	const file = pathToFileURL(join(temporaryRoot(), "registry.json"));
+	writeFileSync(file, `/* comment-marker */ ${pendingJSON}`);
+	expect(() => loadRegistry(file)).toThrow(
+		/^Cannot read or parse registry\.json$/,
 	);
 });
 
@@ -80,11 +119,13 @@ function build(input: string, probe = false) {
 	}
 	// Keep Astro's content cache local to this disposable build.
 	mkdirSync(join(root, "node_modules"));
-	symlinkSync(
-		resolve("node_modules/astro"),
-		join(root, "node_modules/astro"),
-		"junction",
-	);
+	for (const dependency of ["astro", "jsonc-parser"]) {
+		symlinkSync(
+			resolve("node_modules", dependency),
+			join(root, "node_modules", dependency),
+			"junction",
+		);
+	}
 	mkdirSync(join(root, "src/content"));
 	writeFileSync(join(root, "src/content/registry.json"), input);
 	if (probe) {
@@ -185,6 +226,19 @@ test.each([
 	},
 	30_000,
 );
+
+test("the static build rejects a duplicate key hiding a missing reference", () => {
+	const input = pendingJSON.replace(
+		'"sourceId":',
+		'"source\\u0049d":"missing-marker",\n  "sourceId":',
+	);
+	const { status, log } = build(input);
+	expect(status).toBe(1);
+	expect(log).toContain("Duplicate JSON key at line 2, column 3");
+	expect(log).not.toMatch(
+		/sourceId|source\\u0049d|missing-marker|notice|synthetic/i,
+	);
+}, 30_000);
 
 test("an empty production registry builds without loading fixtures", () => {
 	const { status, log } = build(JSON.stringify(empty));

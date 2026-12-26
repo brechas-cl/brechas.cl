@@ -1,12 +1,41 @@
 import { readFileSync } from "node:fs";
 import { z } from "astro/zod";
+import { visit } from "jsonc-parser";
 import { registrySchema } from "../domain/validation";
+
+class DuplicateKeyError extends Error {}
+
+// JSON.parse enforces strict syntax but retains only the last value. Visit the
+// same text to compare decoded keys within each object before trusting the data.
+function checkUniqueKeys(text: string) {
+	const objects: Set<string>[] = [];
+	visit(text, {
+		onObjectBegin() {
+			objects.push(new Set());
+		},
+		onObjectProperty(key, _offset, _length, line, column) {
+			const keys = objects[objects.length - 1];
+			if (keys.has(key)) {
+				throw new DuplicateKeyError(
+					`Duplicate JSON key at line ${line + 1}, column ${column + 1}`,
+				);
+			}
+			keys.add(key);
+		},
+		onObjectEnd() {
+			objects.pop();
+		},
+	});
+}
 
 function parseRegistry(file: URL) {
 	try {
-		const input: unknown = JSON.parse(readFileSync(file, "utf8"));
+		const text = readFileSync(file, "utf8");
+		const input: unknown = JSON.parse(text);
+		checkUniqueKeys(text);
 		return registrySchema.parse(input);
 	} catch (error) {
+		if (error instanceof DuplicateKeyError) throw error;
 		// Parser messages and unknown keys can quote the input. Only the strict
 		// schema's field names and array indices are safe to report.
 		if (error instanceof z.ZodError) {
