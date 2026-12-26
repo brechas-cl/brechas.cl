@@ -24,6 +24,9 @@ import {
 } from "./fixtures/registry";
 
 const empty = { organizations: [], sources: [], incidents: [] };
+const pendingJSON = JSON.stringify(registry);
+const parsed = registrySchema.parse(registry);
+const exclusion = syntheticReview(parsed.incidents[0], parsed, "excluded");
 
 function temporaryRoot() {
 	const root = mkdtempSync(join(tmpdir(), "brechas-build-"));
@@ -45,6 +48,51 @@ test("the loader reports only the schema path, even for an unknown key", () => {
 	);
 	expect(() => loadRegistry(file)).toThrow(
 		/^Invalid registry fields: registry\.organizations\[0\]$/,
+	);
+});
+
+test.each([
+	{
+		issue: "a second incident list at the root",
+		input: `{"incidents":[${JSON.stringify(incident)}],\n  "incidents":[],"organizations":[],"sources":[]}`,
+	},
+	{
+		issue: "a pending review hiding an exclusion",
+		input: pendingJSON.replace(
+			'"editorialReview":',
+			`"editorialReview":${JSON.stringify(exclusion)},\n  "editorialReview":`,
+		),
+	},
+	{
+		issue: "a repeated decision before validating the review envelope",
+		input: pendingJSON.replace(
+			'"decision":"pending"',
+			'"decision":"pending",\n  "decision":"excluded"',
+		),
+	},
+	{
+		issue: "an unknown key repeated with an escape",
+		input: '{"key-marker":true,\n  "key-\\u006darker":"value-marker"}',
+	},
+])("the loader reports only the location of $issue", ({ input }) => {
+	const file = pathToFileURL(join(temporaryRoot(), "registry.json"));
+	writeFileSync(file, input);
+	expect(() => loadRegistry(file)).toThrow(
+		/^Duplicate JSON key at line 2, column 3$/,
+	);
+});
+
+test("the loader accepts equivalent keys in separate objects", () => {
+	const file = pathToFileURL(join(temporaryRoot(), "registry.json"));
+	writeFileSync(file, pendingJSON.replace('"sourceId"', '"source\\u0049d"'));
+	expect(loadRegistry(file).incidents).toEqual([incident]);
+});
+
+test("the loader requires strict JSON even when all collections are valid", () => {
+	const file = pathToFileURL(join(temporaryRoot(), "registry.json"));
+	writeFileSync(file, `/* comment-marker */ ${pendingJSON}`);
+	expect(() => loadRegistry(file)).toThrow(
+		/^Cannot read or parse registry\.json$/,
 	);
 });
 
@@ -81,11 +129,13 @@ function build(input: string, probe = false) {
 	}
 	// Keep Astro's content cache local to this disposable build.
 	mkdirSync(join(root, "node_modules"));
-	symlinkSync(
-		resolve("node_modules/astro"),
-		join(root, "node_modules/astro"),
-		"junction",
-	);
+	for (const dependency of ["astro", "jsonc-parser"]) {
+		symlinkSync(
+			resolve("node_modules", dependency),
+			join(root, "node_modules", dependency),
+			"junction",
+		);
+	}
 	mkdirSync(join(root, "src/content"));
 	writeFileSync(join(root, "src/content/registry.json"), input);
 	if (probe) {
@@ -191,6 +241,31 @@ test.each([
 	30_000,
 );
 
+function revisions(root: string) {
+	return spawnSync(process.execPath, ["src/registry/revisions.ts"], {
+		cwd: root,
+		encoding: "utf8",
+	});
+}
+
+test("the static build and revision lookup reject a duplicate key hiding a missing reference", () => {
+	const input = pendingJSON.replace(
+		'"sourceId":',
+		'"source\\u0049d":"missing-marker",\n  "sourceId":',
+	);
+	const { status, log, root } = build(input);
+	expect(status).toBe(1);
+	const lookup = revisions(root);
+	expect(lookup.status).toBe(1);
+	expect(lookup.stdout).toBe("");
+	for (const message of [log, lookup.stderr]) {
+		expect(message).toContain("Duplicate JSON key at line 2, column 3");
+		expect(message).not.toMatch(
+			/sourceId|source\\u0049d|missing-marker|notice|synthetic/i,
+		);
+	}
+}, 30_000);
+
 test("an empty production registry builds without loading fixtures", () => {
 	const { status, log } = build(JSON.stringify(empty));
 	expect(status, log).toBe(0);
@@ -215,10 +290,7 @@ test("the build distinguishes current and stale reviews without publishing edito
 	);
 	expect(status, log).toBe(0);
 	expect(readFileSync(join(dist, "probe.txt"), "utf8")).toBe("ok");
-	const lookup = spawnSync(process.execPath, ["src/registry/revisions.ts"], {
-		cwd: root,
-		encoding: "utf8",
-	});
+	const lookup = revisions(root);
 	expect(lookup.status, lookup.stderr).toBe(0);
 	expect(lookup.stdout.trim().split(/\r?\n/)).toEqual([
 		`registry.incidents[0] ${current.editorialReview.revision} confirmed verified`,

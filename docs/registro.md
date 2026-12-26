@@ -12,6 +12,8 @@ Antes de incorporar cualquier antecedente a Git, el equipo editorial debe compro
 
 Las tres colecciones están en [src/content/registry.json](../src/content/registry.json). Actualízalas juntas. Cada entrada lleva un `id` estable y único dentro de su colección. Usa letras minúsculas sin tildes, números y guiones entre palabras. El `id` de la ficha también sirve para su dirección web.
 
+Usa JSON estricto, sin comentarios ni comas finales. Escribe cada campo una sola vez por objeto, incluso en la raíz del archivo. `sourceId` y `source\u0049d` representan el mismo nombre. Puedes usar ese campo en distintas entradas de `evidence`.
+
 1. **Organizaciones (`organizations`).** Reutiliza el `id` si la organización ya figura en el registro. Si falta, agrega su nombre (`name`), sector (`sector`), carácter público o privado (`ownership`) y país (`country`).
 2. **Fuentes (`sources`).** Asigna un solo `id` y un solo tipo (`kind`) a cada documento, aunque lo cites en varias fichas. Registra el título (`title`), el emisor (`publisher`), la fecha de publicación (`publishedOn`, en formato `AAAA-MM-DD`) y el enlace público (`url`). Comprueba que abra sin iniciar sesión. Revisa la dirección completa, incluidos la ruta, los parámetros y el fragmento. Descarta enlaces con datos personales, seguimiento, credenciales o firmas temporales. No inventes fechas ni dupliques una fuente por citar otra página del documento.
    - Registra `documentVersion` como entero positivo. Parte en `1` y auméntalo cuando el emisor cambie el documento, aunque conserve el enlace, el título y la fecha. No reutilices un número anterior. Comprueba el contenido público de la fuente: el registro no descarga documentos ni detecta cambios en sitios externos. No guardes copias privadas.
@@ -49,6 +51,8 @@ Conserva en el historial la ficha revisada, sus dependencias y su decisión junt
 
 ## Cómo revisar el cambio
 
-Ejecuta `pnpm format`, `pnpm check`, `pnpm test:coverage` y `pnpm build`. La compilación valida el registro completo, incluso si ninguna página muestra fichas. Una ruta como `registry.incidents[0].evidence[1].sourceId` señala la segunda referencia de la primera ficha. Corrige el campo en el archivo local y vuelve a compilar. Si hay un error de lectura o de sintaxis, revisa el archivo JSON localmente. No compartas su contenido para diagnosticar el error.
+Ejecuta `pnpm format`, `pnpm check`, `pnpm test:coverage` y `pnpm build`. La compilación valida el registro completo, incluso si ninguna página muestra fichas. Si un campo se repite, la compilación se detiene e indica la línea y la columna de la segunda aparición, sin mostrar el nombre ni los valores. Revisa ambas apariciones para decidir qué información corresponde conservar.
+
+Para otros errores de validación, una ruta como `registry.incidents[0].evidence[1].sourceId` señala la segunda referencia de la primera ficha. Corrige el campo en el archivo local y vuelve a compilar. Si hay un error de lectura o de sintaxis, revisa el archivo JSON localmente. No compartas su contenido para diagnosticar el error.
 
 La verificación y el nivel de riesgo son evaluaciones distintas. Ninguna reemplaza la revisión de privacidad ni la autorización independiente para publicar esa versión de la ficha.
