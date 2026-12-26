@@ -20,6 +20,10 @@ Documentar, verificar y divulgar brechas de seguridad que comprometan datos pers
 
 Transparencia, independencia, rigor, privacidad, imparcialidad, responsabilidad, accesibilidad y colaboración. La [carta fundacional](docs/fundamentos.md) explica cómo los aplicamos.
 
+## Metodología
+
+La [metodología editorial](docs/metodologia.md) explica cómo verificamos una brecha y evaluamos el riesgo para las personas. Cruzamos la gravedad del daño con la evidencia de exposición. Si faltan antecedentes esenciales, el riesgo queda indeterminado, incluso cuando la brecha está verificada.
+
 ## Desarrollo
 
 Usa Node.js 24 LTS y pnpm 11.25.0. Desde la raíz del repositorio ejecuta
@@ -30,7 +34,7 @@ pnpm dev
 ```
 
 - `pnpm check` verifica formato, lint y tipos.
-- `pnpm test` ejecuta las pruebas de la portada. `pnpm test:coverage` también genera `coverage/lcov.info` para Codecov.
+- `pnpm test` comprueba la portada, los esquemas y las reglas de verificación y riesgo con casos sintéticos. `pnpm test:coverage` también genera `coverage/lcov.info` para Codecov.
 - `pnpm build` genera el sitio estático en `dist/`.
 - `pnpm preview` sirve la compilación localmente.
 

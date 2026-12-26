@@ -26,7 +26,7 @@
 		"preview": "astro preview",
 		"test": "vitest run",
 		"test:coverage": "vitest run --coverage",
-		"check": "biome check astro.config.mjs package.json tsconfig.json vitest.config.ts tests && prettier --check '**/*.astro' && astro check",
-		"format": "biome check --write astro.config.mjs package.json tsconfig.json vitest.config.ts tests && prettier --write '**/*.astro'"
+		"check": "biome check astro.config.mjs package.json tsconfig.json vitest.config.ts src/domain tests && prettier --check '**/*.astro' && astro check",
+		"format": "biome check --write astro.config.mjs package.json tsconfig.json vitest.config.ts src/domain tests && prettier --write '**/*.astro'"
 	}
 }

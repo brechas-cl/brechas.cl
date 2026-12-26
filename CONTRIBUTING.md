@@ -6,6 +6,12 @@ Crea una rama desde `main`. Usa español de Chile en contenido público e inglé
 
 Usa únicamente ejemplos sintéticos. GitHub es público, incluso en el historial de cambios. No incluyas reportes privados ni muestras reales. Consulta [Seguridad](SECURITY.md).
 
+## Reglas editoriales
+
+Si cambias una regla, actualiza la [metodología](docs/metodologia.md), su implementación en `src/domain/` y las pruebas del caso que motiva el cambio. Mantén los ejemplos en `tests/fixtures/`, fuera del sitio generado.
+
+Valida el conjunto con `registrySchema.parse` antes de usar `verifyIncident` y `assessRisk`. El esquema comprueba las referencias. Un editor debe comprobar qué dicen las fuentes, justificar los dos ejes del riesgo y revisar la privacidad antes de autorizar una publicación.
+
 ## Issues y pull requests
 
 Elige el formulario de error, pregunta, mejora o tarea. Conserva el prefijo del título para que GitHub pueda clasificar el issue incluso si lo creas desde la línea de comandos. Para informar una vulnerabilidad del proyecto, sigue la [política de seguridad](SECURITY.md).
