@@ -81,18 +81,26 @@ export const registrySchema = z
 		}
 
 		const organizationIds = new Set(organizations.map(({ id }) => id));
-		const kindsByDocument = new Map<string, Source["kind"]>();
-		for (const [index, { url, kind }] of sources.entries()) {
-			const key = documentKey(url);
+		const firstSourceByDocument = new Map<string, Source>();
+		for (const [index, source] of sources.entries()) {
+			const key = documentKey(source.url);
 			if (!key) continue;
-			const previous = kindsByDocument.get(key);
-			if (previous && previous !== kind) {
+			const first = firstSourceByDocument.get(key);
+			if (!first) {
+				firstSourceByDocument.set(key, source);
+				continue;
+			}
+			if (first.kind !== source.kind) {
 				report(
 					["sources", index, "kind"],
 					"Conflicting source kinds for the same document",
 				);
-			} else {
-				kindsByDocument.set(key, kind);
+			}
+			if (first.documentVersion !== source.documentVersion) {
+				report(
+					["sources", index, "documentVersion"],
+					"Conflicting versions for the same document",
+				);
 			}
 		}
 		const kinds = new Map(sources.map(({ id, kind }) => [id, kind]));

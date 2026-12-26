@@ -129,6 +129,35 @@ test("comparing reading references never rewrites the cited URL", () => {
 	).toEqual(sources);
 });
 
+test("updating just one reference to a shared document rejects the conflicting version", () => {
+	const second = {
+		...original,
+		id: "second-page",
+		url: `${original.url}#page=2`,
+	};
+	const sources = [{ ...original, documentVersion: 2 }, second];
+	const result = registrySchema.safeParse({
+		...registry,
+		sources,
+		incidents: [],
+	});
+	expect(result.error?.issues.map(({ path }) => path)).toEqual([
+		["sources", 1, "documentVersion"],
+	]);
+});
+
+test("matching versions preserve reading references while distinct documents update independently", () => {
+	const updated = { ...original, documentVersion: 2 };
+	const sources = [
+		updated,
+		{ ...updated, id: "second-page", url: `${original.url}#page=2` },
+		{ ...original, id: "other-notice", url: `${original.url}?id=2` },
+	];
+	expect(
+		registrySchema.parse({ ...registry, sources, incidents: [] }).sources,
+	).toEqual(sources);
+});
+
 test.each([
 	["?id=1&utm_campaign=x#page=2", "?id=2"],
 	["?part=1&part=2", "?part=2&part=1"],
