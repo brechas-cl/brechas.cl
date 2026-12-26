@@ -19,17 +19,7 @@ export type Verification = Finding & {
 	review: { revision: string; decision: Decision };
 };
 
-export function verifyIncident(
-	incident: Incident,
-	registry: { sources: Source[]; organizations: Organization[] },
-): Verification {
-	const { editorialReview, ...material } = incident;
-	const organizations = new Map(
-		registry.organizations.map((org) => [org.id, org]),
-	);
-	const sources = new Map(
-		registry.sources.map((source) => [source.id, source]),
-	);
+export function citedSourceIds(incident: Incident) {
 	const { dataCategories, exposure, harm } = incident.risk;
 	const citations = [
 		...incident.evidence,
@@ -39,10 +29,30 @@ export function verifyIncident(
 	];
 	const sourceIds = new Set(citations.map(({ sourceId }) => sourceId));
 	if (harm) sourceIds.add(harm.sourceId);
+	return sourceIds;
+}
+
+export function verifyIncident(
+	incident: Incident,
+	registry: { sources: Source[]; organizations: Organization[] },
+): Verification {
+	const {
+		editorialReview,
+		privacyReview: _privacy,
+		publicationDecision: _publication,
+		...material
+	} = incident;
+	const organizations = new Map(
+		registry.organizations.map((org) => [org.id, org]),
+	);
+	const sources = new Map(
+		registry.sources.map((source) => [source.id, source]),
+	);
+	const sourceIds = citedSourceIds(incident);
 	const revision = hash(
 		"sha256",
 		JSON.stringify({
-			format: 1,
+			format: 2,
 			incident: material,
 			organizations: incident.organizationIds.map((id) =>
 				organizations.get(id),

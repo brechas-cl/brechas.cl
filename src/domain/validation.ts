@@ -127,3 +127,5 @@ export const registrySchema = z
 			if (harm) requireOriginal(harm.sourceId, ["risk", "harm"]);
 		}
 	});
+
+export type Registry = z.infer<typeof registrySchema>;
