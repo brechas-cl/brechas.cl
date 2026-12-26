@@ -1,10 +1,13 @@
-import { classifyExposure } from "./risk";
-import { factSchema, type Incident } from "./schemas/incident";
+import { hash } from "node:crypto";
+import { classifyExposure } from "./risk.ts";
+import { factSchema, type Incident } from "./schemas/incident.ts";
+import type { Organization } from "./schemas/organization";
 import type { Source } from "./schemas/source";
 
 type Fact = Incident["evidence"][number]["fact"];
+type Decision = Incident["editorialReview"]["decision"];
 
-export type Verification =
+type Finding =
 	| { status: "excluded"; reason: "editorial_decision" }
 	| { status: "in_review"; reason: "pending_review" }
 	| { status: "in_review"; reason: "conflict"; fact: Fact }
@@ -12,23 +15,69 @@ export type Verification =
 	| { status: "unverified"; reason: "missing_original"; fact: Fact }
 	| { status: "verified"; reason: "editor_confirmed" };
 
+export type Verification = Finding & {
+	review: { revision: string; decision: Decision };
+};
+
 export function verifyIncident(
 	incident: Incident,
-	sources: Source[],
+	registry: { sources: Source[]; organizations: Organization[] },
 ): Verification {
-	if (incident.editorialReview === "excluded") {
+	const { editorialReview, ...material } = incident;
+	const organizations = new Map(
+		registry.organizations.map((org) => [org.id, org]),
+	);
+	const sources = new Map(
+		registry.sources.map((source) => [source.id, source]),
+	);
+	const { dataCategories, exposure, harm } = incident.risk;
+	const citations = [
+		...incident.evidence,
+		...incident.figures,
+		...dataCategories,
+		...exposure,
+	];
+	const sourceIds = new Set(citations.map(({ sourceId }) => sourceId));
+	if (harm) sourceIds.add(harm.sourceId);
+	const revision = hash(
+		"sha256",
+		JSON.stringify({
+			format: 1,
+			incident: material,
+			organizations: incident.organizationIds.map((id) =>
+				organizations.get(id),
+			),
+			sources: Array.from(sourceIds, (id) => sources.get(id)),
+		}),
+	);
+	const decision =
+		editorialReview.decision !== "pending" &&
+		editorialReview.revision === revision
+			? editorialReview.decision
+			: "pending";
+	return {
+		...evaluateEvidence(incident, sources, decision),
+		review: { revision, decision },
+	};
+}
+
+function evaluateEvidence(
+	incident: Incident,
+	sources: Map<string, Source>,
+	decision: Decision,
+): Finding {
+	if (decision === "excluded") {
 		return { status: "excluded", reason: "editorial_decision" };
 	}
 
-	const kinds = new Map(sources.map(({ id, kind }) => [id, kind]));
 	const statements = incident.evidence.filter(
-		({ sourceId }) => kinds.get(sourceId) !== "information_request",
+		({ sourceId }) => sources.get(sourceId)?.kind !== "information_request",
 	);
 	const facts = factSchema.options.map((fact) => {
 		const evidence = statements.filter((entry) => entry.fact === fact);
 		const positions = new Set(evidence.map(({ position }) => position));
 		const original = evidence.find(
-			({ sourceId }) => kinds.get(sourceId) === "original",
+			({ sourceId }) => sources.get(sourceId)?.kind === "original",
 		);
 		// Population and period are unknown. Flag a possible conflict for review;
 		// never use a count as evidence of either fact.
@@ -69,7 +118,7 @@ export function verifyIncident(
 			reason: "missing_original",
 			fact: missing.fact,
 		};
-	if (incident.editorialReview !== "confirmed") {
+	if (decision !== "confirmed") {
 		return { status: "in_review", reason: "pending_review" };
 	}
 	return { status: "verified", reason: "editor_confirmed" };

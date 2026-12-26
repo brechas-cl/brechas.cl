@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { z } from "astro/zod";
-import { registrySchema } from "../domain/validation";
+import { registrySchema } from "../domain/validation.ts";
 
 function parseRegistry(file: URL) {
 	try {

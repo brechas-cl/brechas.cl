@@ -1,5 +1,5 @@
 import { z } from "astro/zod";
-import { id, text } from "./common";
+import { id, text } from "./common.ts";
 
 export const organizationSchema = z.strictObject({
 	id,

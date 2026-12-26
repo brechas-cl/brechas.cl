@@ -14,7 +14,8 @@ Las tres colecciones están en [src/content/registry.json](../src/content/regist
 
 1. **Organizaciones (`organizations`).** Reutiliza el `id` si la organización ya figura en el registro. Si falta, agrega su nombre (`name`), sector (`sector`), carácter público o privado (`ownership`) y país (`country`).
 2. **Fuentes (`sources`).** Asigna un solo `id` y un solo tipo (`kind`) a cada documento, aunque lo cites en varias fichas. Registra el título (`title`), el emisor (`publisher`), la fecha de publicación (`publishedOn`, en formato `AAAA-MM-DD`) y el enlace público (`url`). Comprueba que abra sin iniciar sesión. Revisa la dirección completa, incluidos la ruta, los parámetros y el fragmento. Descarta enlaces con datos personales, seguimiento, credenciales o firmas temporales. No inventes fechas ni dupliques una fuente por citar otra página del documento.
-3. **Ficha (`incidents`).** Incluye un resumen (`summary`) y los identificadores de las organizaciones en `organizationIds`, sin repetirlos. La revisión editorial parte pendiente (`editorialReview: "pending"`). Ese estado no autoriza la publicación.
+   - Registra `documentVersion` como entero positivo. Parte en `1` y auméntalo cuando el emisor cambie el documento, aunque conserve el enlace, el título y la fecha. No reutilices un número anterior. Comprueba el contenido público de la fuente: el registro no descarga documentos ni detecta cambios en sitios externos. No guardes copias privadas.
+3. **Ficha (`incidents`).** Incluye el resumen y las conclusiones en `summary` y los identificadores de las organizaciones en `organizationIds`, sin repetirlos. Parte con `"editorialReview": { "decision": "pending" }`.
 
 ### Qué respalda cada fuente
 
@@ -24,8 +25,30 @@ Una fuente original (`original`) solo acredita lo que documenta de primera mano.
 
 Cada cifra (`figures`), categoría de datos (`risk.dataCategories`), evaluación del daño (`risk.harm`) y observación de exposición (`risk.exposure`) debe citar una fuente original mediante `sourceId`. Distingue personas de registros, estimaciones de cifras confirmadas y el alcance nacional del mundial. Omite las cantidades desconocidas. Justifica por separado el daño y la exposición para el mismo escenario según la metodología. Consulta los [esquemas](../src/domain/schemas/) para ver los campos y valores admitidos.
 
+## Cómo registrar o renovar la revisión editorial
+
+1. Desde la raíz del proyecto, ejecuta `node src/registry/revisions.ts`. El comando valida el registro sin modificarlo. Por cada ficha muestra, en orden, su posición en el archivo (desde `registry.incidents[0]`), la huella de la versión actual (`revision`), la decisión vigente y el estado de verificación. Si no hay fichas, no muestra filas.
+2. Coteja el resumen, las conclusiones, ambos hechos, el alcance territorial, las cifras y el riesgo con las fuentes. Si cambió una organización o una fuente compartida, revisa **cada ficha que la cite**, aunque la fuente solo respalde una cifra o un factor de riesgo. Una decisión sobre otra versión queda pendiente, aun si el archivo conserva la decisión anterior. Las contradicciones, refutaciones y faltas de respaldo se siguen evaluando según la metodología.
+3. Si aún no hay decisión, conserva `pending` sin otros campos. Para confirmar o descartar el caso, reemplaza el objeto `editorialReview` completo con estos cinco campos:
+
+   | Campo | Qué registrar |
+   | --- | --- |
+   | `decision` | `confirmed` para confirmar o `excluded` para descartar. |
+   | `reviewer` | Rol editorial o alias público estable, con el mismo formato que un `id`. No uses datos personales. |
+   | `reviewedOn` | Fecha de la decisión humana en formato `AAAA-MM-DD`. |
+   | `rationale` | Motivo de la decisión, con antecedentes públicos. Si cambió la ficha, explica qué se revisó de nuevo. |
+   | `revision` | Los 64 caracteres hexadecimales en minúscula de la versión que acabas de revisar. |
+
+4. Vuelve a ejecutar el comando y comprueba la versión y la decisión. Si cambió la versión, vuelve a revisar antes de renovar. Nunca reemplaces solo la huella para conservar una confirmación. La validación no acredita quién hizo la revisión, la fecha real ni la veracidad del fundamento. La autoría del commit tampoco acredita la decisión.
+
+### Correcciones e historial
+
+Una tilde omitida puede ser una errata; cambiar una negación, una cifra, el territorio o el grado de certeza cambia el sentido. Compara ambas versiones en contexto. Si solo corriges la ortografía, puedes mantener el criterio editorial, pero si cambia la huella debes dejar constancia de esa comprobación y renovar la decisión. Ante la duda, repite la revisión completa. El formato del JSON y el orden de las colecciones no cambian la huella. Sí pueden cambiarla el texto y el orden de las listas dentro de la ficha. Los campos de `editorialReview` no forman parte de la huella.
+
+Conserva en el historial la ficha revisada, sus dependencias y su decisión juntas. Para reconstruirla, busca la huella con `git log -S '<revision>' -- src/content/registry.json` y consulta el archivo completo con `git show <commit>:src/content/registry.json`. Ubica la ficha por su `id` y comprueba que la decisión se registró sobre esa versión; puedes repetir el comando de consulta en una copia de ese commit con sus dependencias. Así recuperas los antecedentes registrados, no el contenido histórico de un sitio externo.
+
 ## Cómo revisar el cambio
 
 Ejecuta `pnpm format`, `pnpm check`, `pnpm test:coverage` y `pnpm build`. La compilación valida el registro completo, incluso si ninguna página muestra fichas. Una ruta como `registry.incidents[0].evidence[1].sourceId` señala la segunda referencia de la primera ficha. Corrige el campo en el archivo local y vuelve a compilar. Si hay un error de lectura o de sintaxis, revisa el archivo JSON localmente. No compartas su contenido para diagnosticar el error.
 
-Si cambian antecedentes sustantivos, vuelve a revisar todas las fichas afectadas, incluidas las que compartan una fuente. La verificación y el nivel de riesgo son evaluaciones distintas. Ninguna reemplaza la revisión de privacidad ni la autorización independiente para publicar esa versión de la ficha.
+La verificación y el nivel de riesgo son evaluaciones distintas. Ninguna reemplaza la revisión de privacidad ni la autorización independiente para publicar esa versión de la ficha.

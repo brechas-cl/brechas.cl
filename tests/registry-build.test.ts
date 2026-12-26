@@ -13,16 +13,17 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { expect, onTestFinished, test } from "vitest";
+import { registrySchema } from "../src/domain/validation";
 import { loadRegistry } from "../src/registry/load";
 import {
 	incident,
 	organization,
 	original,
 	registry,
+	syntheticReview,
 } from "./fixtures/registry";
 
 const empty = { organizations: [], sources: [], incidents: [] };
-const pending = { ...incident, editorialReview: "pending" };
 
 function temporaryRoot() {
 	const root = mkdtempSync(join(tmpdir(), "brechas-build-"));
@@ -109,6 +110,7 @@ function build(input: string, probe = false) {
 	);
 	if (result.error) throw result.error;
 	return {
+		root,
 		status: result.status,
 		log: result.stdout + result.stderr,
 		dist: join(root, "dist"),
@@ -121,13 +123,13 @@ test.each([
 		input: JSON.stringify({
 			organizations: [organization, organization],
 			sources: [...registry.sources, original],
-			incidents: [pending, pending],
+			incidents: [incident, incident],
 		}),
 		fields: ["organizations[1].id", "sources[4].id", "incidents[1].id"],
 	},
 	{
 		issue: "missing references",
-		input: JSON.stringify({ ...empty, incidents: [pending] }),
+		input: JSON.stringify({ ...empty, incidents: [incident] }),
 		fields: [
 			"incidents[0].organizationIds[0]",
 			"incidents[0].evidence[0].sourceId",
@@ -157,14 +159,17 @@ test.each([
 			sources: [
 				{ ...original, url: "rejected-marker", "unrecognized-marker": true },
 			],
+			incidents: [
+				{ ...incident, editorialReview: { decision: "rejected-marker" } },
+			],
 		}),
-		fields: ["sources[0].url"],
+		fields: ["sources[0].url", "incidents[0].editorialReview.decision"],
 	},
 	{
 		issue: "reserved asset imports in text",
 		input: JSON.stringify({
 			...registry,
-			incidents: [{ ...pending, summary: "__ASTRO_IMAGE_rejected-marker" }],
+			incidents: [{ ...incident, summary: "__ASTRO_IMAGE_rejected-marker" }],
 		}),
 		fields: ["incidents[0].summary"],
 	},
@@ -192,16 +197,35 @@ test("an empty production registry builds without loading fixtures", () => {
 	expect(log).not.toContain("fixture-loaded");
 }, 30_000);
 
-test("two incidents use one source without publishing editorial data", () => {
-	const { status, log, dist } = build(
+test("the build distinguishes current and stale reviews without publishing editorial data", () => {
+	const data = registrySchema.parse({
+		...registry,
+		incidents: [incident, { ...incident, id: "another-incident" }],
+	});
+	const [current, stale] = data.incidents.map((item) => ({
+		...item,
+		editorialReview: syntheticReview(item, data, "confirmed"),
+	}));
+	const { status, log, root, dist } = build(
 		JSON.stringify({
 			...registry,
-			incidents: [pending, { ...pending, id: "another-incident" }],
+			incidents: [current, { ...stale, summary: "New synthetic conclusion." }],
 		}),
 		true,
 	);
 	expect(status, log).toBe(0);
 	expect(readFileSync(join(dist, "probe.txt"), "utf8")).toBe("ok");
+	const lookup = spawnSync(process.execPath, ["src/registry/revisions.ts"], {
+		cwd: root,
+		encoding: "utf8",
+	});
+	expect(lookup.status, lookup.stderr).toBe(0);
+	expect(lookup.stdout.trim().split(/\r?\n/)).toEqual([
+		`registry.incidents[0] ${current.editorialReview.revision} confirmed verified`,
+		expect.stringMatching(
+			/^registry\.incidents\[1\] [a-f0-9]{64} pending in_review$/,
+		),
+	]);
 	for (const file of readdirSync(dist, {
 		recursive: true,
 		withFileTypes: true,
@@ -214,6 +238,10 @@ test("two incidents use one source without publishing editorial data", () => {
 			original.url,
 			organization.name,
 			"editorialReview",
+			current.editorialReview.reviewer,
+			current.editorialReview.rationale,
+			current.editorialReview.revision,
+			stale.editorialReview.revision,
 		]) {
 			expect(content).not.toContain(marker);
 		}

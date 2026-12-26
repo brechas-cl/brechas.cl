@@ -1,5 +1,5 @@
 import { z } from "astro/zod";
-import { id, text } from "./common";
+import { id, text } from "./common.ts";
 
 export const factSchema = z.enum(["personal_data_breach", "impact_in_chile"]);
 
@@ -76,6 +76,19 @@ const riskFactors = z.strictObject({
 	unresolvedConflict: text.optional(),
 });
 
+export const revisionSchema = z.string().regex(/^[a-f0-9]{64}$/);
+
+const editorialReview = z.discriminatedUnion("decision", [
+	z.strictObject({ decision: z.literal("pending") }),
+	z.strictObject({
+		decision: z.enum(["confirmed", "excluded"]),
+		reviewer: id,
+		reviewedOn: z.iso.date(),
+		rationale: text,
+		revision: revisionSchema,
+	}),
+]);
+
 export const incidentSchema = z.strictObject({
 	id,
 	organizationIds: z
@@ -89,7 +102,7 @@ export const incidentSchema = z.strictObject({
 	evidence: z.array(evidence),
 	figures: z.array(figure),
 	risk: riskFactors,
-	editorialReview: z.enum(["pending", "confirmed", "excluded"]),
+	editorialReview,
 });
 
 export type Incident = z.infer<typeof incidentSchema>;

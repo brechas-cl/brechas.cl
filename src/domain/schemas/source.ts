@@ -1,5 +1,5 @@
 import { z } from "astro/zod";
-import { id, text } from "./common";
+import { id, text } from "./common.ts";
 
 const accessParameter =
 	/^(?:auth|authorization|bearer|samlresponse|password|passwd|pwd|x?apikey|authkey|secret|clientsecret|session|sessionid|jsessionid|phpsessid)$/i;
@@ -43,6 +43,7 @@ export const sourceSchema = z.strictObject({
 			);
 		}, "Source URLs must not contain access credentials or signatures"),
 	publishedOn: z.iso.date(),
+	documentVersion: z.int().positive(),
 	kind: z.enum(["original", "secondary", "information_request"]),
 });
 
