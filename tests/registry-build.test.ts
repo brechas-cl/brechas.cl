@@ -78,11 +78,56 @@ test("the loader accepts equivalent keys in separate objects", () => {
 	expect(loadRegistry(file).incidents).toEqual([pending]);
 });
 
-test("the loader requires strict JSON even when all collections are valid", () => {
+test("the loader preserves accented source URLs in UTF-8 and rejects Latin-1", () => {
 	const file = pathToFileURL(join(temporaryRoot(), "registry.json"));
-	writeFileSync(file, `/* comment-marker */ ${pendingJSON}`);
+	const url = `${original.url}/resolución`;
+	const input = pendingJSON.replace(original.url, url);
+	writeFileSync(file, input, "utf8");
+	expect(loadRegistry(file).sources[0].url).toBe(url);
+	writeFileSync(file, input, "latin1");
 	expect(() => loadRegistry(file)).toThrow(
 		/^Cannot read or parse registry\.json$/,
+	);
+});
+
+test.each([
+	{ issue: "a comment", prefix: "/* comment-marker */ " },
+	{ issue: "a UTF-8 BOM", prefix: "\uFEFF" },
+])("the loader rejects $issue before valid JSON", ({ prefix }) => {
+	const file = pathToFileURL(join(temporaryRoot(), "registry.json"));
+	writeFileSync(file, prefix + pendingJSON);
+	expect(() => loadRegistry(file)).toThrow(
+		/^Cannot read or parse registry\.json$/,
+	);
+});
+
+function loadFigure(literal: string) {
+	const file = pathToFileURL(join(temporaryRoot(), "registry.json"));
+	writeFileSync(
+		file,
+		pendingJSON.replace('"value":100', `"value":\n  ${literal}`),
+	);
+	return loadRegistry(file).incidents[0].figures[0].value;
+}
+
+test.each([
+	{ issue: "a rounded fraction", literal: "100.000000000000001" },
+	{ issue: "underflow to zero", literal: "1e-400" },
+	{ issue: "decimal notation", literal: "100.0" },
+	{ issue: "exponent notation", literal: "1E2" },
+])(
+	"the loader reports only the location of $issue in a figure",
+	({ literal }) => {
+		expect(() => loadFigure(literal)).toThrow(
+			/^Expected a plain integer at line 2, column 3$/,
+		);
+	},
+);
+
+test("the loader accepts literal zero and reports the field for a fraction", () => {
+	expect(loadFigure("0")).toBe(0);
+	expect(() => loadFigure("0.5")).toThrow(
+		/^Invalid registry fields: registry\.incidents\[0\]\.figures\[0\]\.value$/,
 	);
 });
 
