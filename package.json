@@ -13,7 +13,9 @@
 	"devDependencies": {
 		"@astrojs/check": "0.9.12",
 		"@biomejs/biome": "2.6.11",
+		"@types/node": "24.19.5",
 		"@vitest/coverage-v8": "5.1.2",
+		"jsonc-parser": "3.3.1",
 		"prettier": "3.10.3",
 		"prettier-plugin-astro": "1.1.2",
 		"typescript": "^6.0.3",
@@ -26,7 +28,7 @@
 		"preview": "astro preview",
 		"test": "vitest run",
 		"test:coverage": "vitest run --coverage",
-		"check": "biome check astro.config.mjs package.json tsconfig.json vitest.config.ts src/domain tests && prettier --check '**/*.astro' && astro check",
-		"format": "biome check --write astro.config.mjs package.json tsconfig.json vitest.config.ts src/domain tests && prettier --write '**/*.astro'"
+		"check": "biome check astro.config.mjs package.json tsconfig.json vitest.config.ts src/content.config.ts src/domain src/registry tests && prettier --check '**/*.astro' && astro check",
+		"format": "biome check --write astro.config.mjs package.json tsconfig.json vitest.config.ts src/content.config.ts src/domain src/registry tests && prettier --write '**/*.astro'"
 	}
 }
