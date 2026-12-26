@@ -1,7 +1,7 @@
 import { z } from "astro/zod";
-import { incidentSchema } from "./schemas/incident";
-import { organizationSchema } from "./schemas/organization";
-import { type Source, sourceSchema } from "./schemas/source";
+import { incidentSchema } from "./schemas/incident.ts";
+import { organizationSchema } from "./schemas/organization.ts";
+import { type Source, sourceSchema } from "./schemas/source.ts";
 
 const trackingParameter = /^(?:utm_[\w-]+|gclid|fbclid|msclkid)$/i;
 const sectionAnchor = /^(?:\d+[._-]|_)?\p{L}[\p{L}\p{M}\p{N}_.-]*$/u;

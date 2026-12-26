@@ -10,13 +10,15 @@ export async function getEvaluatedRegistry() {
 		getCollection("sources"),
 		getCollection("incidents"),
 	]);
-	const sources = documents.map(({ data }) => data);
-	return {
+	const references = {
 		organizations: organizations.map(({ data }) => data),
-		sources,
+		sources: documents.map(({ data }) => data),
+	};
+	return {
+		...references,
 		incidents: incidents.map(({ data: incident }) => ({
 			incident,
-			verification: verifyIncident(incident, sources),
+			verification: verifyIncident(incident, references),
 			risk: assessRisk(incident.risk),
 		})),
 	};

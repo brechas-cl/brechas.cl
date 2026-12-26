@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { z } from "astro/zod";
 import { visit } from "jsonc-parser";
-import { registrySchema } from "../domain/validation";
+import { registrySchema } from "../domain/validation.ts";
 
 class RegistrySyntaxError extends Error {}
 

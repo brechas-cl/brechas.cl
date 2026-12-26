@@ -1,6 +1,7 @@
 import type { Incident } from "../../src/domain/schemas/incident";
 import type { Organization } from "../../src/domain/schemas/organization";
 import type { Source } from "../../src/domain/schemas/source";
+import { verifyIncident } from "../../src/domain/verification";
 
 export const organization: Organization = {
 	id: "synthetic-organization",
@@ -15,6 +16,7 @@ export const original: Source = {
 	title: "Synthetic incident notice",
 	publisher: organization.name,
 	publishedOn: "2026-01-12",
+	documentVersion: 1,
 	kind: "original",
 	url: "https://synthetic.test/notice",
 };
@@ -80,7 +82,7 @@ export const incident: Incident = {
 			},
 		],
 	},
-	editorialReview: "confirmed",
+	editorialReview: { decision: "pending" },
 };
 
 export const registry = {
@@ -88,3 +90,18 @@ export const registry = {
 	sources,
 	incidents: [incident],
 };
+
+// Synthetic decisions only. Take the revision before making any changes.
+export function syntheticReview(
+	item: Incident,
+	data: typeof registry,
+	decision: "confirmed" | "excluded",
+) {
+	return {
+		decision,
+		reviewer: "synthetic-editor",
+		reviewedOn: "2026-01-20",
+		rationale: "Synthetic assessment of both original sources.",
+		revision: verifyIncident(item, data).review.revision,
+	};
+}

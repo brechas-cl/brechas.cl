@@ -2,7 +2,23 @@ import { expect, test } from "vitest";
 import { assessRisk } from "../src/domain/risk";
 import { registrySchema } from "../src/domain/validation";
 import { verifyIncident } from "../src/domain/verification";
-import { incident, registry, sources } from "./fixtures/registry";
+import { incident, registry, syntheticReview } from "./fixtures/registry";
+
+// Exercise evidence precedence with a current decision on each synthetic case.
+function reviewedFinding(
+	item: typeof incident,
+	decision: "confirmed" | "excluded" = "confirmed",
+) {
+	const data = registrySchema.parse({ ...registry, incidents: [item] });
+	const [parsed] = data.incidents;
+	const editorialReview = syntheticReview(parsed, data, decision);
+	const { review, ...finding } = verifyIncident(
+		{ ...parsed, editorialReview },
+		data,
+	);
+	expect(review.decision).toBe(decision);
+	return finding;
+}
 
 const [breach, localImpact] = incident.evidence;
 const localCount = {
@@ -19,7 +35,7 @@ test("a foreign organization can have a verified breach in Chile with undetermin
 		incidents: [{ ...incident, risk: { dataCategories: [], exposure: [] } }],
 	});
 	const [reviewed] = data.incidents;
-	expect(verifyIncident(reviewed, data.sources)).toEqual({
+	expect(reviewedFinding(reviewed)).toEqual({
 		status: "verified",
 		reason: "editor_confirmed",
 	});
@@ -30,19 +46,22 @@ test("a foreign organization can have a verified breach in Chile with undetermin
 });
 
 test("original evidence alone cannot substitute for human review", () => {
-	expect(
-		verifyIncident({ ...incident, editorialReview: "pending" }, sources),
-	).toEqual({ status: "in_review", reason: "pending_review" });
-	expect(
-		verifyIncident({ ...incident, editorialReview: "excluded" }, sources),
-	).toEqual({ status: "excluded", reason: "editorial_decision" });
+	const data = registrySchema.parse(registry);
+	expect(verifyIncident(data.incidents[0], data)).toMatchObject({
+		status: "in_review",
+		reason: "pending_review",
+	});
+	expect(reviewedFinding(incident, "excluded")).toEqual({
+		status: "excluded",
+		reason: "editorial_decision",
+	});
 });
 
 test.each(["report", "request"])(
 	"a %s alone cannot substantiate a breach, even with editorial confirmation",
 	(sourceId) => {
 		const evidence = [{ ...breach, sourceId }, localImpact];
-		expect(verifyIncident({ ...incident, evidence }, sources)).toEqual({
+		expect(reviewedFinding({ ...incident, evidence })).toEqual({
 			status: "unverified",
 			reason: "missing_original",
 			fact: "personal_data_breach",
@@ -55,14 +74,12 @@ test("an information request does not contradict original findings", () => {
 		...incident.evidence,
 		{ ...breach, sourceId: "request", position: "refutes" as const },
 	];
-	expect(verifyIncident({ ...incident, evidence }, sources).status).toBe(
-		"verified",
-	);
+	expect(reviewedFinding({ ...incident, evidence }).status).toBe("verified");
 });
 
 test("a firsthand breach notice cannot make a quoted report of local impact original", () => {
 	const evidence = [breach, { ...localImpact, sourceId: "report" }];
-	expect(verifyIncident({ ...incident, evidence }, sources)).toEqual({
+	expect(reviewedFinding({ ...incident, evidence })).toEqual({
 		status: "unverified",
 		reason: "missing_original",
 		fact: "impact_in_chile",
@@ -75,13 +92,11 @@ test.each(["findings", "report"])(
 		const denial = { ...breach, position: "refutes" as const };
 		const evidence = [denial, { ...localImpact, sourceId }];
 		for (const order of [evidence, evidence.toReversed()]) {
-			expect(verifyIncident({ ...incident, evidence: order }, sources)).toEqual(
-				{
-					status: "in_review",
-					reason: "conflict",
-					fact: "personal_data_breach",
-				},
-			);
+			expect(reviewedFinding({ ...incident, evidence: order })).toEqual({
+				status: "in_review",
+				reason: "conflict",
+				fact: "personal_data_breach",
+			});
 		}
 	},
 );
@@ -92,7 +107,7 @@ test("a request and a count cannot establish the breach against a denial", () =>
 		{ ...localImpact, sourceId: "request" },
 	];
 	const figures = [{ ...localCount, value: 1 }];
-	expect(verifyIncident({ ...incident, evidence, figures }, sources)).toEqual({
+	expect(reviewedFinding({ ...incident, evidence, figures })).toEqual({
 		status: "excluded",
 		reason: "refuted",
 		fact: "personal_data_breach",
@@ -116,19 +131,17 @@ test("confirmed exposure flags a denial but cannot establish a breach", () => {
 		incidents: [{ ...incident, evidence: [denial], risk }],
 	});
 	const [reviewed] = data.incidents;
-	expect(verifyIncident(reviewed, data.sources)).toEqual({
+	expect(reviewedFinding(reviewed)).toEqual({
 		status: "in_review",
 		reason: "conflict",
 		fact: "personal_data_breach",
 	});
-	expect(
-		verifyIncident({ ...reviewed, evidence: [localImpact] }, sources),
-	).toEqual({
+	expect(reviewedFinding({ ...reviewed, evidence: [localImpact] })).toEqual({
 		status: "unverified",
 		reason: "missing_original",
 		fact: "personal_data_breach",
 	});
-	expect(verifyIncident({ ...incident, evidence: [denial] }, sources)).toEqual({
+	expect(reviewedFinding({ ...incident, evidence: [denial] })).toEqual({
 		status: "excluded",
 		reason: "refuted",
 		fact: "personal_data_breach",
@@ -167,7 +180,7 @@ test("exposure in another scenario flags a denial without raising individual ris
 			incidents: [{ ...incident, evidence, figures: [], risk }],
 		});
 		const [reviewed] = data.incidents;
-		expect(verifyIncident(reviewed, data.sources)).toEqual({
+		expect(reviewedFinding(reviewed)).toEqual({
 			status: "in_review",
 			reason: "conflict",
 			fact: "personal_data_breach",
@@ -183,15 +196,13 @@ test("a global count neither proves nor refutes impact in Chile", () => {
 		{ ...incident.figures[0], scope: { kind: "global" as const } },
 	];
 	const worldwide = { ...incident, figures };
-	expect(verifyIncident({ ...worldwide, evidence: [breach] }, sources)).toEqual(
-		{
-			status: "unverified",
-			reason: "missing_original",
-			fact: "impact_in_chile",
-		},
-	);
+	expect(reviewedFinding({ ...worldwide, evidence: [breach] })).toEqual({
+		status: "unverified",
+		reason: "missing_original",
+		fact: "impact_in_chile",
+	});
 	const evidence = [breach, { ...localImpact, position: "refutes" as const }];
-	expect(verifyIncident({ ...worldwide, evidence }, sources)).toEqual({
+	expect(reviewedFinding({ ...worldwide, evidence })).toEqual({
 		status: "excluded",
 		reason: "refuted",
 		fact: "impact_in_chile",
@@ -214,7 +225,7 @@ test.each([
 				incidents: [{ ...incident, evidence: order, figures }],
 			});
 			const [reviewed] = data.incidents;
-			expect(verifyIncident(reviewed, data.sources)).toEqual({
+			expect(reviewedFinding(reviewed)).toEqual({
 				status: "in_review",
 				reason: "conflict",
 				fact: "impact_in_chile",
@@ -241,9 +252,7 @@ test.each([
 		...registry,
 		incidents: [{ ...incident, figures }],
 	});
-	expect(verifyIncident(data.incidents[0], data.sources).status).toBe(
-		"verified",
-	);
+	expect(reviewedFinding(data.incidents[0]).status).toBe("verified");
 });
 
 test.each([
@@ -255,13 +264,11 @@ test.each([
 	({ value, present, missing }) => {
 		const figures = [{ ...localCount, value }];
 		const evidence = [present, { ...missing, sourceId: "request" }];
-		expect(verifyIncident({ ...incident, evidence, figures }, sources)).toEqual(
-			{
-				status: "unverified",
-				reason: "missing_original",
-				fact: missing.fact,
-			},
-		);
+		expect(reviewedFinding({ ...incident, evidence, figures })).toEqual({
+			status: "unverified",
+			reason: "missing_original",
+			fact: missing.fact,
+		});
 	},
 );
 
@@ -272,7 +279,7 @@ test("secondary evidence disputing local impact requires review even without cou
 	];
 	for (const order of [evidence, evidence.toReversed()]) {
 		expect(
-			verifyIncident({ ...incident, figures: [], evidence: order }, sources),
+			reviewedFinding({ ...incident, figures: [], evidence: order }),
 		).toEqual({
 			status: "in_review",
 			reason: "conflict",
@@ -289,13 +296,11 @@ test.each(["findings", "report"])(
 			{ ...breach, position: "refutes" as const, sourceId },
 		];
 		for (const order of [evidence, evidence.toReversed()]) {
-			expect(verifyIncident({ ...incident, evidence: order }, sources)).toEqual(
-				{
-					status: "in_review",
-					reason: "conflict",
-					fact: "personal_data_breach",
-				},
-			);
+			expect(reviewedFinding({ ...incident, evidence: order })).toEqual({
+				status: "in_review",
+				reason: "conflict",
+				fact: "personal_data_breach",
+			});
 		}
 	},
 );

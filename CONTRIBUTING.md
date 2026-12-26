@@ -10,7 +10,7 @@ Usa únicamente ejemplos sintéticos. GitHub es público, incluso en el historia
 
 Si cambias una regla, actualiza la [metodología](docs/metodologia.md), su implementación en `src/domain/` y las pruebas del caso que motiva el cambio. Mantén los ejemplos en `tests/fixtures/`, fuera del sitio generado.
 
-Valida el conjunto con `registrySchema.parse` antes de usar `verifyIncident` y `assessRisk`. El esquema comprueba las referencias. Un editor debe comprobar qué dicen las fuentes, justificar los dos ejes del riesgo y revisar la privacidad antes de autorizar una publicación.
+Valida el conjunto con `registrySchema.parse` antes de usar `verifyIncident(ficha, registro)` y `assessRisk`. El esquema comprueba las referencias. Usa `verification.review.decision` para consultar la decisión vigente y sigue las [instrucciones de revisión editorial](docs/registro.md#cómo-registrar-o-renovar-la-revisión-editorial) para renovarla. Un editor debe comprobar qué dicen las fuentes, justificar los dos ejes del riesgo y revisar la privacidad antes de autorizar una publicación.
 
 ## Issues y pull requests
 

@@ -13,17 +13,20 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { expect, onTestFinished, test } from "vitest";
+import { registrySchema } from "../src/domain/validation";
 import { loadRegistry } from "../src/registry/load";
 import {
 	incident,
 	organization,
 	original,
 	registry,
+	syntheticReview,
 } from "./fixtures/registry";
 
 const empty = { organizations: [], sources: [], incidents: [] };
-const pending = { ...incident, editorialReview: "pending" };
-const pendingJSON = JSON.stringify({ ...registry, incidents: [pending] });
+const pendingJSON = JSON.stringify(registry);
+const parsed = registrySchema.parse(registry);
+const exclusion = syntheticReview(parsed.incidents[0], parsed, "excluded");
 
 function temporaryRoot() {
 	const root = mkdtempSync(join(tmpdir(), "brechas-build-"));
@@ -51,13 +54,20 @@ test("the loader reports only the schema path, even for an unknown key", () => {
 test.each([
 	{
 		issue: "a second incident list at the root",
-		input: `{"incidents":[${JSON.stringify(pending)}],\n  "incidents":[],"organizations":[],"sources":[]}`,
+		input: `{"incidents":[${JSON.stringify(incident)}],\n  "incidents":[],"organizations":[],"sources":[]}`,
 	},
 	{
-		issue: "a repeated editorial decision in a nested object",
+		issue: "a pending review hiding an exclusion",
 		input: pendingJSON.replace(
 			'"editorialReview":',
-			'"editorialReview":"excluded",\n  "editorialReview":',
+			`"editorialReview":${JSON.stringify(exclusion)},\n  "editorialReview":`,
+		),
+	},
+	{
+		issue: "a repeated decision before validating the review envelope",
+		input: pendingJSON.replace(
+			'"decision":"pending"',
+			'"decision":"pending",\n  "decision":"excluded"',
 		),
 	},
 	{
@@ -75,7 +85,7 @@ test.each([
 test("the loader accepts equivalent keys in separate objects", () => {
 	const file = pathToFileURL(join(temporaryRoot(), "registry.json"));
 	writeFileSync(file, pendingJSON.replace('"sourceId"', '"source\\u0049d"'));
-	expect(loadRegistry(file).incidents).toEqual([pending]);
+	expect(loadRegistry(file).incidents).toEqual([incident]);
 });
 
 test("the loader preserves accented source URLs in UTF-8 and rejects Latin-1", () => {
@@ -195,6 +205,7 @@ function build(input: string, probe = false) {
 	);
 	if (result.error) throw result.error;
 	return {
+		root,
 		status: result.status,
 		log: result.stdout + result.stderr,
 		dist: join(root, "dist"),
@@ -207,13 +218,13 @@ test.each([
 		input: JSON.stringify({
 			organizations: [organization, organization],
 			sources: [...registry.sources, original],
-			incidents: [pending, pending],
+			incidents: [incident, incident],
 		}),
 		fields: ["organizations[1].id", "sources[4].id", "incidents[1].id"],
 	},
 	{
 		issue: "missing references",
-		input: JSON.stringify({ ...empty, incidents: [pending] }),
+		input: JSON.stringify({ ...empty, incidents: [incident] }),
 		fields: [
 			"incidents[0].organizationIds[0]",
 			"incidents[0].evidence[0].sourceId",
@@ -243,14 +254,17 @@ test.each([
 			sources: [
 				{ ...original, url: "rejected-marker", "unrecognized-marker": true },
 			],
+			incidents: [
+				{ ...incident, editorialReview: { decision: "rejected-marker" } },
+			],
 		}),
-		fields: ["sources[0].url"],
+		fields: ["sources[0].url", "incidents[0].editorialReview.decision"],
 	},
 	{
 		issue: "reserved asset imports in text",
 		input: JSON.stringify({
 			...registry,
-			incidents: [{ ...pending, summary: "__ASTRO_IMAGE_rejected-marker" }],
+			incidents: [{ ...incident, summary: "__ASTRO_IMAGE_rejected-marker" }],
 		}),
 		fields: ["incidents[0].summary"],
 	},
@@ -272,18 +286,46 @@ test.each([
 	30_000,
 );
 
-test("the static build rejects a duplicate key hiding a missing reference", () => {
-	const input = pendingJSON.replace(
-		'"sourceId":',
-		'"source\\u0049d":"missing-marker",\n  "sourceId":',
-	);
-	const { status, log } = build(input);
-	expect(status).toBe(1);
-	expect(log).toContain("Duplicate JSON key at line 2, column 3");
-	expect(log).not.toMatch(
-		/sourceId|source\\u0049d|missing-marker|notice|synthetic/i,
-	);
-}, 30_000);
+function revisions(root: string) {
+	return spawnSync(process.execPath, ["src/registry/revisions.ts"], {
+		cwd: root,
+		encoding: "utf8",
+	});
+}
+
+test.each([
+	{
+		issue: "a duplicate key hiding a missing reference",
+		input: pendingJSON.replace(
+			'"sourceId":',
+			'"source\\u0049d":"missing-marker",\n  "sourceId":',
+		),
+		error: "Duplicate JSON key",
+	},
+	{
+		issue: "a rounded document version",
+		input: pendingJSON.replace(
+			'"documentVersion":1',
+			'"documentVersion":\n  1.00000000000000001',
+		),
+		error: "Expected a plain integer",
+	},
+])(
+	"the static build and revision lookup reject $issue",
+	({ input, error }) => {
+		const { status, log, root } = build(input);
+		const lookup = revisions(root);
+		expect([status, lookup.status]).toEqual([1, 1]);
+		expect(lookup.stdout).toBe("");
+		for (const message of [log, lookup.stderr]) {
+			expect(message).toContain(`${error} at line 2, column 3`);
+			expect(message).not.toMatch(
+				/sourceId|source\\u0049d|missing-marker|1\.00000000000000001|notice|synthetic/i,
+			);
+		}
+	},
+	30_000,
+);
 
 test("an empty production registry builds without loading fixtures", () => {
 	const { status, log } = build(JSON.stringify(empty));
@@ -291,16 +333,32 @@ test("an empty production registry builds without loading fixtures", () => {
 	expect(log).not.toContain("fixture-loaded");
 }, 30_000);
 
-test("two incidents use one source without publishing editorial data", () => {
-	const { status, log, dist } = build(
+test("the build distinguishes current and stale reviews without publishing editorial data", () => {
+	const data = registrySchema.parse({
+		...registry,
+		incidents: [incident, { ...incident, id: "another-incident" }],
+	});
+	const [current, stale] = data.incidents.map((item) => ({
+		...item,
+		editorialReview: syntheticReview(item, data, "confirmed"),
+	}));
+	const { status, log, root, dist } = build(
 		JSON.stringify({
 			...registry,
-			incidents: [pending, { ...pending, id: "another-incident" }],
+			incidents: [current, { ...stale, summary: "New synthetic conclusion." }],
 		}),
 		true,
 	);
 	expect(status, log).toBe(0);
 	expect(readFileSync(join(dist, "probe.txt"), "utf8")).toBe("ok");
+	const lookup = revisions(root);
+	expect(lookup.status, lookup.stderr).toBe(0);
+	expect(lookup.stdout.trim().split(/\r?\n/)).toEqual([
+		`registry.incidents[0] ${current.editorialReview.revision} confirmed verified`,
+		expect.stringMatching(
+			/^registry\.incidents\[1\] [a-f0-9]{64} pending in_review$/,
+		),
+	]);
 	for (const file of readdirSync(dist, {
 		recursive: true,
 		withFileTypes: true,
@@ -313,6 +371,10 @@ test("two incidents use one source without publishing editorial data", () => {
 			original.url,
 			organization.name,
 			"editorialReview",
+			current.editorialReview.reviewer,
+			current.editorialReview.rationale,
+			current.editorialReview.revision,
+			stale.editorialReview.revision,
 		]) {
 			expect(content).not.toContain(marker);
 		}
