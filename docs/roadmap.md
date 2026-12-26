@@ -16,7 +16,7 @@ En 0.1, `editorialReview` solo indica si la revisión está pendiente, si se con
 
 ### Criterios de aceptación de la versión 0.2
 
-- Todo cambio sustantivo en las fuentes, la evidencia de la brecha o del impacto en Chile, las cifras o los factores de riesgo debe dejar la revisión pendiente y exigir una nueva revisión editorial. Una corrección ortográfica que no cambia el sentido no la invalida.
+- Todo cambio sustantivo en las fuentes, la evidencia de la brecha o del impacto en Chile, las cifras o los factores de riesgo debe dejar la revisión pendiente y exigir una nueva revisión editorial completa. Si un editor comprueba que una corrección ortográfica no cambia el sentido, puede mantener el criterio editorial. Si cambia la huella, la revisión queda pendiente hasta que el editor registre esa comprobación y la decisión sobre la nueva versión.
 - Si cambia una fuente compartida, se debe evaluar el cambio en **todas** las fichas que la citan y volver a revisarlas si es sustantivo, aunque se mantenga el identificador.
 - Cada decisión debe permitir reconstruir quién revisó qué versión, cuándo y por qué, sin guardar antecedentes privados. La autoría de un cambio en Git no acredita por sí sola la revisión.
 - La revisión de privacidad es obligatoria antes de publicar, incluido el riesgo de identificar a personas al combinar los datos.

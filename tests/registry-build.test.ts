@@ -90,11 +90,56 @@ test("the loader accepts equivalent keys in separate objects", () => {
 	expect(loadRegistry(file).incidents).toEqual([incident]);
 });
 
-test("the loader requires strict JSON even when all collections are valid", () => {
+test("the loader preserves accented source URLs in UTF-8 and rejects Latin-1", () => {
 	const file = pathToFileURL(join(temporaryRoot(), "registry.json"));
-	writeFileSync(file, `/* comment-marker */ ${pendingJSON}`);
+	const url = `${original.url}/resolución`;
+	const input = pendingJSON.replace(original.url, url);
+	writeFileSync(file, input, "utf8");
+	expect(loadRegistry(file).sources[0].url).toBe(url);
+	writeFileSync(file, input, "latin1");
 	expect(() => loadRegistry(file)).toThrow(
 		/^Cannot read or parse registry\.json$/,
+	);
+});
+
+test.each([
+	{ issue: "a comment", prefix: "/* comment-marker */ " },
+	{ issue: "a UTF-8 BOM", prefix: "\uFEFF" },
+])("the loader rejects $issue before valid JSON", ({ prefix }) => {
+	const file = pathToFileURL(join(temporaryRoot(), "registry.json"));
+	writeFileSync(file, prefix + pendingJSON);
+	expect(() => loadRegistry(file)).toThrow(
+		/^Cannot read or parse registry\.json$/,
+	);
+});
+
+function loadFigure(literal: string) {
+	const file = pathToFileURL(join(temporaryRoot(), "registry.json"));
+	writeFileSync(
+		file,
+		pendingJSON.replace('"value":100', `"value":\n  ${literal}`),
+	);
+	return loadRegistry(file).incidents[0].figures[0].value;
+}
+
+test.each([
+	{ issue: "a rounded fraction", literal: "100.000000000000001" },
+	{ issue: "underflow to zero", literal: "1e-400" },
+	{ issue: "decimal notation", literal: "100.0" },
+	{ issue: "exponent notation", literal: "1E2" },
+])(
+	"the loader reports only the location of $issue in a figure",
+	({ literal }) => {
+		expect(() => loadFigure(literal)).toThrow(
+			/^Expected a plain integer at line 2, column 3$/,
+		);
+	},
+);
+
+test("the loader accepts literal zero and reports the field for a fraction", () => {
+	expect(loadFigure("0")).toBe(0);
+	expect(() => loadFigure("0.5")).toThrow(
+		/^Invalid registry fields: registry\.incidents\[0\]\.figures\[0\]\.value$/,
 	);
 });
 
@@ -278,23 +323,39 @@ function revisions(root: string) {
 	});
 }
 
-test("the static build and revision lookup reject a duplicate key hiding a missing reference", () => {
-	const input = pendingJSON.replace(
-		'"sourceId":',
-		'"source\\u0049d":"missing-marker",\n  "sourceId":',
-	);
-	const { status, log, root } = build(input);
-	expect(status).toBe(1);
-	const lookup = revisions(root);
-	expect(lookup.status).toBe(1);
-	expect(lookup.stdout).toBe("");
-	for (const message of [log, lookup.stderr]) {
-		expect(message).toContain("Duplicate JSON key at line 2, column 3");
-		expect(message).not.toMatch(
-			/sourceId|source\\u0049d|missing-marker|notice|synthetic/i,
-		);
-	}
-}, 30_000);
+test.each([
+	{
+		issue: "a duplicate key hiding a missing reference",
+		input: pendingJSON.replace(
+			'"sourceId":',
+			'"source\\u0049d":"missing-marker",\n  "sourceId":',
+		),
+		error: "Duplicate JSON key",
+	},
+	{
+		issue: "a rounded document version",
+		input: pendingJSON.replace(
+			'"documentVersion":1',
+			'"documentVersion":\n  1.00000000000000001',
+		),
+		error: "Expected a plain integer",
+	},
+])(
+	"the static build and revision lookup reject $issue",
+	({ input, error }) => {
+		const { status, log, root } = build(input);
+		const lookup = revisions(root);
+		expect([status, lookup.status]).toEqual([1, 1]);
+		expect(lookup.stdout).toBe("");
+		for (const message of [log, lookup.stderr]) {
+			expect(message).toContain(`${error} at line 2, column 3`);
+			expect(message).not.toMatch(
+				/sourceId|source\\u0049d|missing-marker|1\.00000000000000001|notice|synthetic/i,
+			);
+		}
+	},
+	30_000,
+);
 
 test("an empty production registry builds without loading fixtures", () => {
 	const { status, log } = build(JSON.stringify(empty));

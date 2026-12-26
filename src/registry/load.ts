@@ -3,11 +3,11 @@ import { z } from "astro/zod";
 import { visit } from "jsonc-parser";
 import { registrySchema } from "../domain/validation.ts";
 
-class DuplicateKeyError extends Error {}
+class RegistrySyntaxError extends Error {}
 
-// JSON.parse enforces strict syntax but retains only the last value. Visit the
-// same text to compare decoded keys within each object before trusting the data.
-function checkUniqueKeys(text: string) {
+// JSON.parse enforces strict syntax but can overwrite keys and round numbers.
+// Check the original tokens before trusting the parsed data.
+function checkRegistryTokens(text: string) {
 	const objects: Set<string>[] = [];
 	visit(text, {
 		onObjectBegin() {
@@ -16,7 +16,7 @@ function checkUniqueKeys(text: string) {
 		onObjectProperty(key, _offset, _length, line, column) {
 			const keys = objects[objects.length - 1];
 			if (keys.has(key)) {
-				throw new DuplicateKeyError(
+				throw new RegistrySyntaxError(
 					`Duplicate JSON key at line ${line + 1}, column ${column + 1}`,
 				);
 			}
@@ -25,17 +25,30 @@ function checkUniqueKeys(text: string) {
 		onObjectEnd() {
 			objects.pop();
 		},
+		onLiteralValue(value, offset, length, line, column) {
+			// Leave ordinary fractions to the schema for a more useful field path.
+			if (
+				Number.isSafeInteger(value) &&
+				/[.eE]/.test(text.slice(offset, offset + length))
+			) {
+				throw new RegistrySyntaxError(
+					`Expected a plain integer at line ${line + 1}, column ${column + 1}`,
+				);
+			}
+		},
 	});
 }
 
 function parseRegistry(file: URL) {
 	try {
-		const text = readFileSync(file, "utf8");
+		// Keep a leading BOM in the text so strict JSON parsing rejects it.
+		const decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
+		const text = decoder.decode(readFileSync(file));
 		const input: unknown = JSON.parse(text);
-		checkUniqueKeys(text);
+		checkRegistryTokens(text);
 		return registrySchema.parse(input);
 	} catch (error) {
-		if (error instanceof DuplicateKeyError) throw error;
+		if (error instanceof RegistrySyntaxError) throw error;
 		// Parser messages and unknown keys can quote the input. Only the strict
 		// schema's field names and array indices are safe to report.
 		if (error instanceof z.ZodError) {
