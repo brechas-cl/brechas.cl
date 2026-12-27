@@ -95,8 +95,22 @@ export function createReconciliation() {
 		reference = Symbol();
 	}
 
+	function observeRejected(candidate: Candidate) {
+		let observed: ReturnType<typeof snapshot>;
+		try {
+			observed = snapshot(candidate);
+		} catch {
+			// Malformed input must not override the original rejection.
+			return;
+		}
+		for (const entry of observed.entries.values()) used.add(entry.cycle);
+	}
+
 	function prepare(base: symbol, candidate: Candidate) {
-		if (base !== reference) throw new Error("Stale reference");
+		if (base !== reference) {
+			observeRejected(candidate);
+			throw new Error("Stale reference");
+		}
 		pending = undefined;
 		const { entries, binding } = snapshot(candidate);
 		const added: string[] = [];
@@ -144,7 +158,10 @@ export function createReconciliation() {
 	}
 
 	function confirm(check: DeploymentCheck) {
-		if (!pending || check.attempt !== pending.attempt) return false;
+		if (!pending || check.attempt !== pending.attempt) {
+			observeRejected(check.observed);
+			return false;
+		}
 		const { binding } = pending;
 		pending = undefined;
 		const verified =

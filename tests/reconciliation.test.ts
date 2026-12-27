@@ -187,6 +187,70 @@ test.each(["missing", "blocked", "suppressed", "mismatch", "unverified"])(
 	},
 );
 
+test.each(["stale reference", "stale attempt", "no pending attempt"])(
+	"cycles observed with %s cannot restore withdrawn material",
+	(reason) => {
+		const state = createReconciliation();
+		const old = state.reference();
+		deploy(state, candidate());
+		const base = state.reference();
+		const renewal = pair("a2", "b2");
+		if (reason === "stale reference") {
+			expect(() => state.prepare(old, renewal)).toThrow("Stale reference");
+		} else {
+			if (reason === "stale attempt") state.prepare(base, candidate());
+			expect(state.confirm(proof(Symbol(), renewal))).toBe(false);
+		}
+		expect(state.reference()).toBe(base);
+		expect(state.activeIds()).toEqual([id]);
+		state.suppress(id);
+		deploy(state, empty);
+		expect(state.prepare(state.reference(), renewal)).toMatchObject({
+			restored: [id],
+			blocked: [id, other],
+			attempt: null,
+		});
+		deploy(state, candidate("a3"));
+	},
+);
+
+test("stale messages cannot cancel a valid deployment", () => {
+	const state = published();
+	const next = candidate("renewal");
+	const plan = state.prepare(state.reference(), next);
+	expect(() => state.prepare(Symbol(), next)).toThrow("Stale reference");
+	expect(state.confirm(proof(Symbol(), next))).toBe(false);
+	expect(state.confirm(proof(plan.attempt, next))).toBe(true);
+});
+
+test("stale messages preserve only the existing retry reservation", () => {
+	const state = published();
+	const base = state.reference();
+	const next = candidate("reserved");
+	const check = proof(state.prepare(base, next).attempt, next);
+	const stale = candidate("stale");
+	expect(() => state.prepare(Symbol(), stale)).toThrow("Stale reference");
+	const unexpected = candidate("unexpected");
+	expect(state.confirm(proof(Symbol(), unexpected))).toBe(false);
+	expect(state.confirm({ ...check, routesVerified: false })).toBe(false);
+	expect(state.prepare(base, stale).blocked).toEqual([id]);
+	expect(state.prepare(base, unexpected).blocked).toEqual([id]);
+	deploy(state, next);
+});
+
+test("malformed observations preserve rejection errors and do not consume cycles", () => {
+	const state = published();
+	const next = candidate("renewal");
+	const malformed = { ...next, artifact: "" };
+	const plan = state.prepare(state.reference(), candidate());
+	const check = proof(plan.attempt, malformed);
+	expect(() => state.prepare(Symbol(), malformed)).toThrow("Stale reference");
+	expect(state.confirm(proof(Symbol(), malformed))).toBe(false);
+	expect(() => state.confirm(check)).toThrow("Invalid reference");
+	expect(state.confirm(check)).toBe(false);
+	deploy(state, next);
+});
+
 test("resolving an omission allows only the original renewal content", () => {
 	const state = createReconciliation();
 	deploy(state, pair());
