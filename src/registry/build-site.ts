@@ -1,8 +1,8 @@
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import type { Registry } from "../domain/validation.ts";
+import { loadArchive } from "./archive.ts";
 import { generationTime } from "./feeds.ts";
-import { loadRegistry } from "./load.ts";
 import { assertPublicOutput } from "./output.ts";
 
 const root = new URL("../../", import.meta.url);
@@ -10,7 +10,7 @@ const root = new URL("../../", import.meta.url);
 function build() {
 	let registry: Registry;
 	try {
-		registry = loadRegistry(new URL("src/content/registry.json", root));
+		registry = loadArchive(root);
 	} catch (error) {
 		// Only the loader reports sanitized schema paths and syntax locations.
 		return error instanceof Error ? error.message : "Invalid registry";

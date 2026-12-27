@@ -1,0 +1,105 @@
+import { execFileSync } from "node:child_process";
+import {
+	lstatSync,
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { type Registry, registrySchema } from "../domain/validation.ts";
+import { registryFiles } from "./contract.ts";
+
+const remote = "https://github.com/brechas-cl/registro.git";
+const pin = "c5c62daf5c519a67d75833697e0961b6d851a237";
+
+function repository(cwd: string) {
+	function git(args: string[], input?: string | Buffer) {
+		return execFileSync("git", args, {
+			cwd,
+			input,
+			stdio: "pipe",
+			timeout: 60000,
+			env: {
+				PATH: process.env.PATH,
+				HOME: cwd,
+				GIT_CONFIG_NOSYSTEM: "1",
+				GIT_TERMINAL_PROMPT: "0",
+				GIT_ALLOW_PROTOCOL: "https",
+			},
+		});
+	}
+	git(["init", "--bare", "--template=", "--object-format=sha1"]);
+	return git;
+}
+
+function fetchPin(git: ReturnType<typeof repository>) {
+	git([
+		"-c",
+		"http.followRedirects=false",
+		"-c",
+		"fetch.fsckObjects=true",
+		"fetch",
+		"--no-tags",
+		"--no-recurse-submodules",
+		"--depth=1",
+		remote,
+		pin,
+	]);
+	const head = git(["rev-parse", "--verify", "FETCH_HEAD^{commit}"]);
+	if (head.toString() !== `${pin}\n`) throw new Error();
+}
+
+function acquire(cwd: string, cache: URL): Registry {
+	const git = repository(cwd);
+	const cached = lstatSync(cache, { throwIfNoEntry: false });
+	if (cached) {
+		if (!cached.isFile() || cached.size > 1024 * 1024) throw new Error();
+		// Git recomputes object IDs in a fresh database, without cached config,
+		// refs, hooks or indexes. The file name alone proves nothing.
+		git(["unpack-objects"], readFileSync(cache));
+	} else {
+		fetchPin(git);
+	}
+	if (git(["cat-file", "-t", pin]).toString() !== "commit\n") {
+		throw new Error();
+	}
+	const objects = [pin, `${pin}^{tree}`];
+	const files = new Map<string, Buffer>();
+	for (const [name, bytes] of Object.entries(registryFiles())) {
+		const entry = git(["ls-tree", pin, "--", name]).toString();
+		if (!entry.startsWith("100644 blob ")) throw new Error();
+		const object = `${pin}:${name}`;
+		const blob = git(["cat-file", "blob", object]);
+		if (!blob.equals(Buffer.from(bytes))) throw new Error();
+		objects.push(object);
+		files.set(name, blob);
+	}
+	const snapshot = files.get("registry.json");
+	if (!snapshot) throw new Error();
+	const { organizations, sources, incidents } = JSON.parse(snapshot.toString());
+	const registry = registrySchema.parse({ organizations, sources, incidents });
+	if (!cached) {
+		const ids = git(["rev-parse", ...objects]);
+		const pack = git(["pack-objects", "--stdout"], ids);
+		writeFileSync(cache, pack, { flag: "wx", mode: 0o600 });
+	}
+	return registry;
+}
+
+export function loadArchive(root: URL): Registry {
+	try {
+		if (root.protocol !== "file:" || !root.pathname.endsWith("/")) {
+			throw new Error();
+		}
+		const cwd = mkdtempSync(join(tmpdir(), "registry-"));
+		try {
+			return acquire(cwd, new URL(`.registry-${pin}.pack`, root));
+		} finally {
+			rmSync(cwd, { recursive: true, force: true });
+		}
+	} catch {
+		throw new Error("Cannot load public registry");
+	}
+}

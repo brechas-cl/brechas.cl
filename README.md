@@ -47,7 +47,7 @@ La [metodología editorial](docs/metodologia.md) explica cómo verificamos una b
 
 ## Desarrollo
 
-Usa Node.js 24 LTS y pnpm 11.25.0. Desde la raíz del repositorio ejecuta
+Usa Node.js 24 LTS, Git y pnpm 11.25.0. La primera lectura del [registro público](https://github.com/brechas-cl/registro) requiere acceso HTTPS a GitHub. La [adquisición por revisión exacta](docs/adquisicion.md) se valida también al reutilizar la caché local. Desde la raíz del repositorio ejecuta
 
 ```sh
 pnpm install --frozen-lockfile
