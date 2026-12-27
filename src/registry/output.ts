@@ -7,6 +7,8 @@ import {
 	projectPublicRegistry,
 } from "../domain/publication.ts";
 import type { Registry } from "../domain/validation.ts";
+import { downloadFiles } from "./downloads.ts";
+import { feedFiles } from "./feeds.ts";
 import {
 	categoryLabels,
 	labelOrganizations,
@@ -277,8 +279,18 @@ function omittedMarkers(registry: Registry, projected: PublicRegistry) {
 	return omitted;
 }
 
-function inspect(registry: Registry, dist: string) {
+function inspect(registry: Registry, dist: string, requireOpenData: boolean) {
 	const projected = projectPublicRegistry(registry);
+	// Recompute every byte from the same authorized snapshot read before Astro
+	// started. Schema keys, enum values and XML syntax are not registry IDs.
+	const expected = new Map<string, string>();
+	const dataRoot = join(dist, "data");
+	if (requireOpenData) {
+		for (const [file, body] of Object.entries(downloadFiles(projected)))
+			expected.set(join(dataRoot, "v1", file), body);
+		for (const [file, body] of Object.entries(feedFiles(projected)))
+			expected.set(join(dist, file), body);
+	}
 	// A public ID in one collection never authorizes a route in the other.
 	function omittedIds(collection: "incidents" | "organizations") {
 		const ids = new Set(registry[collection].map(({ id }) => id));
@@ -382,8 +394,22 @@ function inspect(registry: Registry, dist: string) {
 				)
 			)
 				throw new Error("Unsafe static output");
-			check(file.name);
 			const path = join(directory, file.name);
+			const body = expected.get(path);
+			if (body !== undefined) {
+				if (!file.isFile() || !readFileSync(path).equals(Buffer.from(body)))
+					throw new Error("Unexpected public data");
+				expected.delete(path);
+				files++;
+				continue;
+			}
+			if (
+				requireOpenData &&
+				(directory === dataRoot || directory === join(dataRoot, "v1"))
+			) {
+				if (directory !== dataRoot || file.name !== "v1" || !file.isDirectory())
+					throw new Error("Unexpected download");
+			} else if (!requireOpenData || path !== dataRoot) check(file.name);
 			if (file.isDirectory()) scan(path);
 			else if (file.isFile()) {
 				// Compressed bytes can resemble routes or TSV cells. Only accept
@@ -421,12 +447,16 @@ function inspect(registry: Registry, dist: string) {
 		}
 	}
 	if (lstatSync(dist).isDirectory()) scan(dist);
-	if (!files) throw new Error("Missing output");
+	if (!files || expected.size) throw new Error("Missing output");
 }
 
-export function assertPublicOutput(registry: Registry, dist: string) {
+export function assertPublicOutput(
+	registry: Registry,
+	dist: string,
+	{ requireOpenData = false } = {},
+) {
 	try {
-		inspect(registry, dist);
+		inspect(registry, dist, requireOpenData);
 	} catch {
 		// File system errors can contain a rejected path.
 		throw new Error("Unsafe static output");

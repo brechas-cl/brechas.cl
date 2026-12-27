@@ -1,0 +1,108 @@
+---
+import ChevronRight from "@lucide/astro/icons/chevron-right";
+import { formatDate } from "../../registry/presentation";
+import type { PublicIncident } from "../../registry/public";
+import RiskBadge from "../ui/RiskBadge.astro";
+import VerificationStatus from "../ui/VerificationStatus.astro";
+
+interface Props {
+  id: string;
+  title: string;
+  summary: string;
+  names?: string;
+  publishedOn: string;
+  verification: PublicIncident["verification"];
+  risk: PublicIncident["risk"]["level"];
+  heading: "h2" | "h3";
+}
+
+const {
+  id,
+  title,
+  summary,
+  names,
+  publishedOn,
+  verification,
+  risk,
+  heading: Heading,
+} = Astro.props;
+---
+
+<article>
+  <div class="case">
+    <Heading data-search-text>
+      <a href={`/brechas/${id}/`}>
+        {title}
+        <ChevronRight size={16} aria-hidden="true" />
+      </a>
+    </Heading>
+    {names && (
+      <p class="names" data-search-text>
+        {names}
+      </p>
+    )}
+    <p class="summary" data-search-text>
+      {summary}
+    </p>
+  </div>
+  <div class="publication">
+    Ficha publicada el{" "}
+    <time datetime={publishedOn}>{formatDate(publishedOn)}</time>
+  </div>
+  <VerificationStatus status={verification} />
+  <RiskBadge level={risk} />
+</article>
+
+<style>
+  article {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-small);
+    color: var(--muted-foreground);
+  }
+
+  .case,
+  .publication {
+    flex-basis: 100%;
+    min-inline-size: 0;
+  }
+
+  h2,
+  h3 {
+    margin-block: 0 var(--space-1);
+    font-size: var(--text-body);
+    text-wrap: wrap;
+  }
+
+  a {
+    display: inline-block;
+    padding-block: var(--space-1);
+  }
+
+  a :global(svg) {
+    display: inline-block;
+    margin-inline-start: var(--space-1);
+    vertical-align: middle;
+  }
+
+  .names {
+    margin-block: 0 var(--space-1);
+    font-weight: 600;
+  }
+
+  .summary {
+    color: var(--card-foreground);
+    margin: 0;
+  }
+
+  @media (min-width: 60rem) {
+    article {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 10rem 7rem 11rem;
+      gap: var(--space-4);
+      justify-items: start;
+    }
+  }
+</style>

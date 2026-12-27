@@ -23,6 +23,8 @@ Las [fichas](docs/ficha.md) distinguen los hechos documentados, las respuestas d
 
 Con fichas disponibles y JavaScript activo, puedes buscar una organización o un incidente. La [búsqueda](docs/busqueda.md) se realiza en tu navegador. Al pasar de la portada al listado, la consulta viaja después de `#` en la dirección. El servidor recibe la solicitud del listado sin ese texto. El sitio no registra ni guarda la consulta, pero puede quedar en el historial del navegador, los marcadores o un enlace compartido. No ingreses datos personales.
 
+En `/datos/` puedes descargar [metadatos en JSON y CSV](docs/contrato-datos.md), consultar las [estadísticas del registro](docs/estadisticas.md) y suscribirte por [RSS o Atom](docs/suscripciones.md). Las descargas se regeneran con las fichas autorizadas. Consulta la [política de datos abiertos](docs/datos-abiertos.md) antes de reutilizarlas.
+
 ## Visión
 
 Contribuir a un Chile donde las personas puedan conocer cómo se protege su información personal y las organizaciones rindan cuentas sobre su gestión y seguridad.
@@ -57,6 +59,7 @@ pnpm dev
 - `pnpm build` genera el sitio estático en `dist/`.
 - `pnpm preview` sirve la compilación localmente.
 - `pnpm dev:demo` genera y sirve una [vista previa con datos ficticios](docs/vista-previa.md) en una carpeta temporal. A diferencia de `pnpm preview`, no usa el `dist/` del proyecto.
+- `pnpm test:visual http://127.0.0.1:4322/` ejecuta las [pruebas de navegador](docs/pruebas-visuales.md) con la dirección de esa demo.
 
 Consulta la [decisión de arquitectura](docs/architecture/decisions/0001-static.md), la [hoja de ruta](docs/roadmap.md) y la [guía de contribución](CONTRIBUTING.md).
 
@@ -65,6 +68,8 @@ Consulta la [decisión de arquitectura](docs/architecture/decisions/0001-static.
 ## Créditos
 
 Proyecto chileno independiente inspirado en [brechas.es](https://github.com/midudev/brechas.es), de Miguel Ángel Durán (midudev). Código bajo [licencia MIT](LICENSE).
+
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es) se aplica solo a los derechos del proyecto sobre la selección y organización de metadatos propios. No incluye textos editoriales, identidad visual ni material de terceros.
 
 El sitio sirve localmente [DM Sans](https://github.com/googlefonts/dm-fonts), de The DM Sans Project Authors, bajo la [SIL Open Font License 1.1](public/dm-sans-OFL.txt).
 

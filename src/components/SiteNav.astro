@@ -8,6 +8,7 @@ const { links, active } = Astro.props;
 
 function current(href: string) {
   if (active === href) return "page";
+  if (href === "/datos/" && active === "/estadisticas/") return "location";
   if (href.endsWith("/") && active?.startsWith(href)) return "location";
 }
 ---

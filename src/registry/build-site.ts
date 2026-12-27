@@ -27,7 +27,9 @@ function build() {
 	);
 	if (result.status !== 0) return "Astro build failed";
 	try {
-		assertPublicOutput(registry, fileURLToPath(new URL("dist", root)));
+		assertPublicOutput(registry, fileURLToPath(new URL("dist", root)), {
+			requireOpenData: true,
+		});
 	} catch {
 		return "Unsafe static output";
 	}

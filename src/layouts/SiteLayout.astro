@@ -18,6 +18,7 @@ const {
   links = [
     { href: "/brechas/", label: "Brechas" },
     { href: "/organizaciones/", label: "Organizaciones" },
+    { href: "/datos/", label: "Datos" },
     { href: "/metodologia/", label: "Metodología" },
     { href: "/proyecto/", label: "Proyecto" },
   ],
@@ -34,6 +35,18 @@ const {
     <meta name="description" content={description} />
     <meta name="referrer" content="no-referrer" />
     <meta name="color-scheme" content="light dark" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="brechas.cl · RSS"
+      href="/rss.xml"
+    />
+    <link
+      rel="alternate"
+      type="application/atom+xml"
+      title="brechas.cl · Atom"
+      href="/atom.xml"
+    />
     <script is:inline id="themeInit" set:html={themeScript}></script>
     <link
       rel="preload"

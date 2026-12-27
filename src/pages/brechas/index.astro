@@ -1,5 +1,5 @@
 ---
-import IncidentSummary from "../../components/IncidentSummary.astro";
+import IncidentRow from "../../components/search/IncidentRow.astro";
 import SearchControls from "../../components/search/SearchControls.astro";
 import EditorialList from "../../components/ui/EditorialList.astro";
 import EmptyState from "../../components/ui/EmptyState.astro";
@@ -9,6 +9,7 @@ import { getPublicRegistry } from "../../registry/public";
 
 const { incidents, organizations } = await getPublicRegistry();
 const directory = labelOrganizations(organizations);
+const list = new Intl.ListFormat("es-CL");
 const sectors = new Map<string, string>();
 const sectorTokens = new Map<string, string>();
 const collator = new Intl.Collator("es-CL");
@@ -40,28 +41,46 @@ const description =
       <SearchControls {sectors} {categories} count={incidents.length} />
       <div id="results">
         <EditorialList>
-          {incidents.map((incident) => {
-            const linked = directory.filter(({ id }) =>
-              incident.organizationIds.includes(id),
-            );
-            const tokens = new Set(
-              linked.map(({ sector }) => sectorTokens.get(labelKey(sector))),
-            );
-            return (
-              <li
-                data-sectors={[...tokens].join(" ")}
-                data-categories={incident.dataCategories
-                  .map(({ category }) => category)
-                  .join(" ")}
-              >
-                <IncidentSummary
-                  {incident}
-                  organizations={linked}
-                  heading="h2"
-                />
-              </li>
-            );
-          })}
+          {incidents.map(
+            ({
+              id,
+              title,
+              summary,
+              dataCategories,
+              organizationIds,
+              publishedOn,
+              verification,
+              risk,
+            }) => {
+              const linked = directory.filter(({ id }) =>
+                organizationIds.includes(id),
+              );
+              const tokens = new Set(
+                linked.map(({ sector }) => sectorTokens.get(labelKey(sector))),
+              );
+              return (
+                <li
+                  data-sectors={[...tokens].join(" ")}
+                  data-categories={dataCategories
+                    .map(({ category }) => category)
+                    .join(" ")}
+                >
+                  <IncidentRow
+                    {id}
+                    {title}
+                    {summary}
+                    names={list.format(
+                      linked.map(({ displayName }) => displayName),
+                    )}
+                    {publishedOn}
+                    {verification}
+                    risk={risk.level}
+                    heading="h2"
+                  />
+                </li>
+              );
+            },
+          )}
         </EditorialList>
       </div>
     </>

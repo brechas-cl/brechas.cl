@@ -19,7 +19,12 @@ const sortedCategories = [...categories].sort((a, b) =>
 );
 ---
 
-<search hidden aria-label="Buscar incidentes" id="filters">
+<search
+  hidden
+  aria-label="Buscar y filtrar incidentes"
+  id="filters"
+  class="panel"
+>
   <SearchPlaceholder />
   <div class="query">
     <SearchField
@@ -29,10 +34,7 @@ const sortedCategories = [...categories].sort((a, b) =>
       autocorrect="off"
       aria-describedby="hint"
     />
-    <p id="hint">
-      Los resultados se actualizan mientras escribes. La búsqueda se hace en tu
-      navegador.
-    </p>
+    <p id="hint">Búsqueda en tu navegador. No ingreses datos personales.</p>
   </div>
   <FilterSelect id="sector" label="Sector" autocomplete="off">
     <option value="">Todos</option>
@@ -54,7 +56,9 @@ const sortedCategories = [...categories].sort((a, b) =>
       <option value={category}>{categoryLabels[category]}</option>
     ))}
   </FilterSelect>
-  <Button variant="secondary">Limpiar filtros</Button>
+  <div class="reset">
+    <Button variant="secondary">Limpiar filtros</Button>
+  </div>
   <p id="selection" aria-hidden="true"></p>
 </search>
 <p role="status" id="count">
@@ -86,21 +90,24 @@ const sortedCategories = [...categories].sort((a, b) =>
 
     // Index only the title, organization names and summary, not the metadata.
     const risks = new Map<string, string>();
-    const entries = Array.from(results.querySelectorAll("li"), (item) => {
-      const badge = item.querySelector<HTMLElement>("[data-risk]")!;
-      const level = badge.dataset.risk!;
-      risks.set(level, badge.textContent.trim());
-      return {
-        item,
-        text: Array.from(
-          item.querySelectorAll("h2, p"),
-          (node) => node.textContent,
-        ).join("\n"),
-        sectors: item.dataset.sectors!.split(" "),
-        risk: level,
-        categories: item.dataset.categories!.split(" "),
-      };
-    });
+    const entries = Array.from(
+      results.querySelectorAll<HTMLLIElement>("li[data-sectors]"),
+      (item) => {
+        const badge = item.querySelector<HTMLElement>("[data-risk]")!;
+        const level = badge.dataset.risk!;
+        risks.set(level, badge.textContent.trim());
+        return {
+          item,
+          text: Array.from(
+            item.querySelectorAll("[data-search-text]"),
+            (node) => node.textContent,
+          ).join("\n"),
+          sectors: item.dataset.sectors!.split(" "),
+          risk: level,
+          categories: item.dataset.categories!.split(" "),
+        };
+      },
+    );
     for (const level of ["low", "medium", "high", "critical", "undetermined"]) {
       const label = risks.get(level);
       if (label) risk.add(new Option(label, level));
@@ -174,12 +181,10 @@ const sortedCategories = [...categories].sort((a, b) =>
 <style>
   search:not([hidden]) {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14em), 1fr));
-    gap: var(--space-4);
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
     align-items: end;
-    padding: var(--space-4) min(var(--space-4), 4%);
-    background: var(--muted);
-    border-radius: var(--radius);
+    padding: var(--space-4);
   }
 
   search[inert] {
@@ -198,6 +203,10 @@ const sortedCategories = [...categories].sort((a, b) =>
 
   #selection:empty {
     display: none;
+  }
+
+  .reset :global(button) {
+    inline-size: 100%;
   }
 
   search :global(select) {
@@ -225,7 +234,21 @@ const sortedCategories = [...categories].sort((a, b) =>
   }
 
   #count {
-    margin-block-start: var(--space-5);
+    color: var(--muted-foreground);
+    margin-block: var(--space-4) var(--space-2);
+    font-size: var(--text-small);
     font-weight: 650;
+  }
+
+  @media (min-width: 34rem) {
+    search:not([hidden]) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 57rem) {
+    search:not([hidden]) {
+      grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+    }
   }
 </style>

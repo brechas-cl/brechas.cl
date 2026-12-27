@@ -1,0 +1,173 @@
+---
+import Link from "../components/ui/Link.astro";
+import SiteLayout from "../layouts/SiteLayout.astro";
+import { getPublicRegistry } from "../registry/public";
+import { statistics } from "../registry/statistics";
+
+const stats = statistics(await getPublicRegistry());
+const tables = [
+  { title: "Año de publicación", rows: stats.years },
+  { title: "Sector de la organización", rows: stats.sectors },
+  { title: "Categoría de datos", rows: stats.categories },
+  { title: "Riesgo para las personas", rows: stats.risks },
+];
+const { total, detection } = stats;
+const number = new Intl.NumberFormat("es-CL");
+const title = "Estadísticas del registro";
+---
+
+<SiteLayout
+  {title}
+  description="Fichas públicas por año de publicación, sector, categoría de datos y riesgo, y tiempo hasta la detección."
+>
+  <p class="kicker">Registro público</p>
+  <h1>{title}</h1>
+  <p class="lead">
+    Contamos fichas publicadas, no personas afectadas. El registro no abarca
+    todas las brechas que ocurren en Chile.
+  </p>
+  <div class="panel summary">
+    <strong>
+      {number.format(total)}{" "}
+      {total === 1 ? "ficha publicada" : "fichas publicadas"}
+    </strong>
+    {total ? (
+      <p>
+        Usamos el año de publicación de la versión vigente. Una ficha puede
+        aparecer en varios sectores o categorías, pero solo una vez en cada
+        grupo.
+      </p>
+    ) : (
+      <p>
+        Aún no hay fichas publicadas. Cuando haya suficientes, podrás consultar
+        los recuentos y el tiempo hasta la detección.
+      </p>
+    )}
+  </div>
+  {total > 0 && (
+    <>
+      <p>
+        Por privacidad, omitimos la tabla completa si un grupo o las fichas que
+        quedan fuera de él suman entre 1 y 4. También consideramos las fichas
+        sin información.
+      </p>
+      <div class="grid">
+        {tables.map(({ title, rows }) => (
+          <section class="panel">
+            <h2>{title}</h2>
+            {rows ? (
+              <table aria-label={`Fichas por ${title.toLowerCase()}`}>
+                <thead>
+                  <tr>
+                    <th scope="col">Grupo</th>
+                    <th scope="col">Fichas</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map(({ label, count }) => (
+                    <tr>
+                      <th scope="row">{label}</th>
+                      <td>{number.format(count)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : (
+              <p>Tabla omitida por privacidad.</p>
+            )}
+          </section>
+        ))}
+      </div>
+      <section class="panel">
+        <h2>Tiempo hasta la detección</h2>
+        {detection ? (
+          <p>
+            <strong>
+              Mediana: {number.format(detection.median)}{" "}
+              {detection.median === 1 ? "día" : "días"}
+            </strong>{" "}
+            en {number.format(detection.count)} fichas comparables.
+          </p>
+        ) : (
+          <p>
+            No hay suficientes datos para publicar la mediana sin comprometer la
+            privacidad.
+          </p>
+        )}
+        <p>
+          Comparamos solo fichas con una fecha exacta y sin disputa para cada
+          hito. La detección debe ser el mismo día de la brecha o después.
+          Aplicamos el mismo umbral a las fichas comparables y a las demás.
+        </p>
+      </section>
+    </>
+  )}
+  <div class="links">
+    <Link href="/datos/" variant="forward">
+      Consultar datos
+    </Link>
+    <Link href="/metodologia/">Revisar metodología</Link>
+  </div>
+</SiteLayout>
+
+<style>
+  p {
+    max-width: 75ch;
+  }
+  .panel {
+    padding: var(--space-4);
+    overflow-wrap: anywhere;
+  }
+  .panel p:last-child {
+    margin-bottom: 0;
+  }
+  .summary,
+  .grid {
+    margin-block: var(--space-5);
+  }
+  .summary strong {
+    display: block;
+    font-size: var(--text-section);
+    margin-bottom: var(--space-2);
+  }
+  .grid {
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  }
+  h2 {
+    font-size: var(--text-title);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: start;
+  }
+  th,
+  td {
+    text-align: start;
+    padding-block: var(--space-2);
+    font-size: var(--text-small);
+  }
+  thead {
+    color: var(--muted-foreground);
+  }
+  tbody tr {
+    border-top: 1px solid var(--border);
+  }
+  tbody th {
+    font-weight: normal;
+  }
+  th:last-child,
+  td {
+    text-align: end;
+    padding-inline-start: var(--space-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-links);
+    margin-top: var(--space-5);
+  }
+</style>

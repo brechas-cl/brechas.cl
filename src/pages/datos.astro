@@ -1,0 +1,200 @@
+---
+import Download from "@lucide/astro/icons/download";
+import Link from "../components/ui/Link.astro";
+import SiteLayout from "../layouts/SiteLayout.astro";
+import { formatDate } from "../registry/presentation";
+import { getPublicRegistry } from "../registry/public";
+
+const { incidents } = await getPublicRegistry();
+const latestVersionDate = incidents.reduce(
+  (latest, { publishedOn }) => (publishedOn > latest ? publishedOn : latest),
+  "",
+);
+const description = "Descarga los datos públicos del registro en JSON o CSV.";
+const files = [
+  { name: "incidents.json", label: "Fichas en JSON" },
+  { name: "incidents.csv", label: "Fichas en CSV" },
+  { name: "organizations.json", label: "Organizaciones en JSON" },
+  { name: "sources.json", label: "Fuentes en JSON" },
+  { name: "metadata.json", label: "Metadatos en JSON" },
+  { name: "schema.json", label: "Esquema en JSON" },
+];
+const contract =
+  "https://github.com/brechas-cl/brechas.cl/blob/main/docs/contrato-datos.md";
+---
+
+<SiteLayout title="Datos" {description}>
+  <div class="portal">
+    <header>
+      <p class="kicker">Registro público</p>
+      <h1>Datos del registro</h1>
+      <p class="lead">{description}</p>
+      <p class="edition">
+        <span class="badge">Contrato v1</span>
+        {latestVersionDate ? (
+          <span>
+            Fecha de la versión más reciente de las fichas:{" "}
+            <time datetime={latestVersionDate}>
+              {formatDate(latestVersionDate)}
+            </time>
+            .
+          </span>
+        ) : (
+          <span>
+            Aún no hay fichas publicadas ni fecha de versión de una ficha.
+          </span>
+        )}
+      </p>
+    </header>
+
+    <section aria-labelledby="downloads">
+      <h2 id="downloads">Descargas</h2>
+      <ul class="panel files" role="list">
+        {files.map(({ name, label }) => (
+          <li>
+            <Link href={`/data/v1/${name}`} download>
+              <Download size={18} aria-hidden="true" />
+              <span>
+                {label} <code>{name}</code>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section aria-labelledby="scope">
+      <h2 id="scope">Formato y límites</h2>
+      <p>
+        Se incluye una fila CSV por ficha. En CSV, las listas se representan en
+        JSON dentro de sus celdas. Los archivos JSON de fichas, organizaciones y
+        fuentes contienen listas.
+      </p>
+      <p>
+        Los archivos incluyen solo campos seleccionados de las fichas
+        autorizadas para publicación y de las organizaciones y fuentes
+        asociadas. Se omiten las cifras menores de 5. La fecha de cada ficha es
+        la de publicación de su versión vigente, no la fecha del incidente.
+      </p>
+      <p>
+        Los ejemplos sintéticos están solo en la documentación y las pruebas.
+        Consulta la{" "}
+        <Link href={contract}>documentación del contrato de datos</Link> y la{" "}
+        <Link href="/metodologia/">metodología editorial</Link>.
+      </p>
+    </section>
+
+    <section aria-labelledby="related">
+      <h2 id="related">Estadísticas y suscripciones</h2>
+      <ul class="related" role="list">
+        <li>
+          <Link href="/estadisticas/">Estadísticas del registro</Link>
+        </li>
+        <li>
+          <Link href="/rss.xml">Canal RSS</Link>
+        </li>
+        <li>
+          <Link href="/atom.xml">Canal Atom</Link>
+        </li>
+      </ul>
+    </section>
+
+    <section class="panel conditions" aria-labelledby="condiciones">
+      <h2 id="condiciones">Condiciones de reutilización</h2>
+      <p>
+        La licencia MIT del código no se extiende a los textos, los materiales
+        de terceros ni los metadatos. La licencia{" "}
+        <Link href="https://creativecommons.org/licenses/by/4.0/deed.es">
+          CC BY 4.0
+        </Link>{" "}
+        cubre solo los derechos de brechas.cl sobre la selección y organización
+        de los metadatos propios.
+      </p>
+      <p>
+        Al reutilizarlos, cita a brechas.cl, enlaza el registro y la licencia e
+        indica tus modificaciones. Reemplaza las descargas anteriores para
+        incorporar correcciones y retiros. Consulta las condiciones de cada
+        titular para otros usos.
+      </p>
+    </section>
+  </div>
+</SiteLayout>
+
+<style>
+  .portal {
+    max-inline-size: var(--reading-width);
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-section);
+  }
+
+  .edition,
+  .related {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+    font-size: var(--text-small);
+  }
+
+  .edition,
+  code {
+    color: var(--muted-foreground);
+  }
+
+  .files,
+  .related {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .files li + li {
+    border-block-start: 1px solid var(--border);
+  }
+
+  .files :global(a) {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-block-size: var(--control-height);
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius);
+    font-weight: 600;
+  }
+
+  .files :global(a:hover) {
+    background: var(--accent);
+  }
+
+  code {
+    display: block;
+    font: 400 var(--text-label) / var(--leading) var(--font-label);
+  }
+
+  .related :global(a) {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--control-height);
+  }
+
+  .conditions {
+    padding: var(--space-4);
+  }
+
+  @media (min-width: 34rem) {
+    .files {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .files li:nth-child(2) {
+      border-block-start: 0;
+    }
+
+    .files li:nth-child(even) {
+      border-inline-start: 1px solid var(--border);
+    }
+  }
+</style>

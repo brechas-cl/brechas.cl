@@ -1,5 +1,5 @@
 ---
-import IncidentSummary from "../../components/IncidentSummary.astro";
+import IncidentRow from "../../components/search/IncidentRow.astro";
 import Facts from "../../components/organization/Facts.astro";
 import EditorialList from "../../components/ui/EditorialList.astro";
 import SiteLayout from "../../layouts/SiteLayout.astro";
@@ -12,29 +12,71 @@ import { getPublicRegistry, type PublicIncident } from "../../registry/public";
 export async function getStaticPaths() {
   const { organizations, incidents } = await getPublicRegistry();
   const directory = labelOrganizations(organizations);
-  const entries = incidents.map((incident) => ({
-    incident,
-    organizations: directory.filter(({ id }) =>
-      incident.organizationIds.includes(id),
-    ),
-  }));
-  return directory.map((organization) => ({
-    params: { slug: organization.id },
-    props: {
-      organization,
-      history: entries.filter(({ incident }) =>
-        incident.organizationIds.includes(organization.id),
+  const list = new Intl.ListFormat("es-CL");
+  const entries = incidents.map(
+    ({
+      id,
+      title,
+      summary,
+      publishedOn,
+      verification,
+      risk,
+      organizationIds,
+    }) => ({
+      id,
+      title,
+      summary,
+      publishedOn,
+      verification,
+      risk: risk.level,
+      organizationIds,
+      names: list.format(
+        directory
+          .filter(({ id }) => organizationIds.includes(id))
+          .map(({ displayName }) => displayName),
       ),
-    },
-  }));
+    }),
+  );
+  return directory.map(
+    ({ id, name, displayName, sector, ownership, country }) => ({
+      params: { slug: id },
+      props: {
+        organization: { id, name, displayName, sector, ownership, country },
+        history: entries
+          .filter(({ organizationIds }) => organizationIds.includes(id))
+          .map(
+            ({
+              id,
+              title,
+              summary,
+              publishedOn,
+              verification,
+              risk,
+              names,
+            }) => ({
+              id,
+              title,
+              summary,
+              publishedOn,
+              verification,
+              risk,
+              names,
+            }),
+          ),
+      },
+    }),
+  );
 }
 
 interface Props {
   organization: OrganizationPresentation;
-  history: {
-    incident: PublicIncident;
-    organizations: OrganizationPresentation[];
-  }[];
+  history: (Pick<
+    PublicIncident,
+    "id" | "title" | "summary" | "publishedOn" | "verification"
+  > & {
+    risk: PublicIncident["risk"]["level"];
+    names: string;
+  })[];
 }
 
 const { organization, history } = Astro.props;
@@ -47,20 +89,32 @@ const description = `Incidentes vinculados a ${title} con impacto documentado en
     <a href="/organizaciones/">Directorio de organizaciones</a>
   </p>
   <h1>{title}</h1>
-  <Facts {organization} />
-  <section>
-    <h2>Incidentes vinculados</h2>
+  <div class="panel profile">
+    <Facts {organization} />
+  </div>
+  <section aria-labelledby="history-title">
+    <h2 id="history-title">Incidentes vinculados</h2>
     <p>
       Este historial solo incluye incidentes publicados con impacto documentado
       en personas en Chile. Aparecer en una ficha no implica responsabilidad.
     </p>
-    <p>El riesgo se refiere al posible daño para las personas.</p>
     <EditorialList>
-      {history.map(({ incident, organizations }) => (
-        <li>
-          <IncidentSummary {incident} {organizations} />
-        </li>
-      ))}
+      {history.map(
+        ({ id, title, summary, publishedOn, verification, risk, names }) => (
+          <li>
+            <IncidentRow
+              {id}
+              {title}
+              {summary}
+              {publishedOn}
+              {verification}
+              {risk}
+              {names}
+              heading="h3"
+            />
+          </li>
+        ),
+      )}
     </EditorialList>
   </section>
 </SiteLayout>
@@ -68,12 +122,19 @@ const description = `Incidentes vinculados a ${title} con impacto documentado en
 <style>
   h1 {
     max-inline-size: 32ch;
-    margin-block-end: var(--space-5);
+    margin-block-end: var(--space-4);
+  }
+
+  .profile {
+    padding: var(--space-4);
   }
 
   section {
     margin-block-start: var(--space-5);
-    padding-block-start: var(--space-5);
-    border-block-start: 2px solid;
+  }
+
+  section p {
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
   }
 </style>

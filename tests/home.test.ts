@@ -34,11 +34,13 @@ test("the shared header links to real destinations and marks the current page or
 		"/",
 		"/brechas/",
 		"/organizaciones/",
+		"/datos/",
 		"/metodologia/",
 		"/proyecto/",
 	];
 	for (const path of [
 		...pages,
+		"/estadisticas/",
 		"/brechas/demo-acceso/",
 		"/organizaciones/demo-orbita/",
 	]) {
@@ -53,8 +55,19 @@ test("the shared header links to real destinations and marks the current page or
 		const current = links.filter(([tag]) => tag.includes("aria-current="));
 		expect(current).toHaveLength(1);
 		expect(current[0][1]).toBe(
-			pages.includes(path) ? path : `/${path.split("/")[1]}/`,
+			path === "/estadisticas/"
+				? "/datos/"
+				: pages.includes(path)
+					? path
+					: `/${path.split("/")[1]}/`,
 		);
+		for (const format of ["rss", "atom"]) {
+			expect(html).toMatch(
+				new RegExp(
+					`<link rel="alternate" type="application/${format}\\+xml"[^>]*href="/${format}\\.xml"`,
+				),
+			);
+		}
 		expect(current[0][0]).toContain(
 			pages.includes(path) ? 'aria-current="page"' : 'aria-current="location"',
 		);

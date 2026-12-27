@@ -1,0 +1,36 @@
+# Pruebas visuales de la demo
+
+Usa Node.js 24 y Google Chrome instalado en el equipo. El script busca `google-chrome` en `PATH`. Si el ejecutable tiene otro nombre o ruta, define `CHROME_BIN`. Inicia la [demo sintética](vista-previa.md) con `pnpm dev:demo`. En otra terminal, usa la dirección que indique el servidor:
+
+```sh
+pnpm test:visual http://127.0.0.1:4322/
+```
+
+Usa solo la demo de confianza, con los datos de `tests/fixtures/demo.json`. La dirección debe ser la raíz HTTP local. La prueba inicia Chrome sin interfaz, crea un perfil temporal y controla una pestaña nueva por WebSocket local en un puerto aleatorio. Al terminar, cierra Chrome y elimina el perfil. No necesita conectarse al navegador de uso personal.
+
+## Qué se comprueba
+
+La prueba recorre la portada, los dos listados, una ficha, un perfil con nombre largo, la metodología, el proyecto, `/datos/` y `/estadisticas/`. Se esperan 54 resultados.
+
+En cada página se simulan los temas claro y oscuro del sistema, con anchos de 320, 768 y 1280 píxeles CSS, altura de 800, escala 1 y movimiento reducido. La prueba falla si detecta alguno de estos problemas:
+
+- El documento requiere desplazamiento horizontal o el fondo del cuerpo no cambia entre temas.
+- El contraste de texto en la muestra es inferior a 4,5:1, o a 3:1 para texto de al menos 24 px o de 18,67 px en negrita. Se calcula la luminancia relativa a partir del color y los fondos sólidos de los antecesores, incluidas sus transparencias. La muestra incluye texto directo en títulos, párrafos, enlaces, etiquetas, listas, tablas, resúmenes y botones visibles.
+- Al presionar Tab, el enlace de salto no recibe foco visible con contorno, su centro queda cubierto o Enter no lleva el foco al contenido principal. En la portada también se usa Tab y Enter para abrir una ficha.
+- La captura de la vista inicial no se estabiliza: se exigen dos PNG consecutivos idénticos en un máximo de cinco intentos, después de cargar las fuentes y antes de usar el teclado. La comparación visual cubre solo los primeros 800 píxeles de alto. El reflujo y la muestra de contraste se revisan en todo el documento.
+
+## Comparar dos versiones
+
+Mantén el mismo equipo, versión de Chrome, fuentes, configuración regional y datos sintéticos. Guarda las huellas SHA-256 de los PNG en una variable de Bash. Después de los cambios, reinicia la demo en su terminal para recompilarla y compara desde la misma sesión de Bash:
+
+```bash
+url=http://127.0.0.1:4322/
+base=$(node scripts/visual.ts "$url")
+# Tras reiniciar la demo en el mismo puerto:
+actual=$(node scripts/visual.ts "$url")
+diff -u <(printf '%s\n' "$base") <(printf '%s\n' "$actual")
+```
+
+Comprueba que ambas ejecuciones terminen con código 0 antes de comparar. Sin diferencias, `diff` no imprime nada. Cada línea identifica ancho, tema y ruta. Si cambia una huella, abre esa página en ambas versiones con el mismo ancho y tema para revisar el cambio. La comparación es exacta, no mide la magnitud ni la causa del cambio y no conserva imágenes. Una actualización del navegador o de las fuentes puede cambiar las huellas.
+
+Estas pruebas no certifican conformidad WCAG 2.2 AA. Revisa manualmente el orden de navegación completo, los estados desplegados, los filtros, el foco y su contraste, los íconos, las imágenes de fondo y los degradados. Comprueba también con lector de pantalla y con zoom al 400 % desde 1280 px: medir el ancho del documento a 320 px no detecta todos los recortes internos ni las superposiciones.
