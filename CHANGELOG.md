@@ -1,0 +1,76 @@
+# Changelog
+
+## [0.1.0](https://github.com/brechas-cl/brechas.cl/compare/v0.0.1...v0.1.0) (2026-12-27)
+
+
+### Features
+
+* **content:** validate a single registry before indexing Astro collections ([ee8b1af](https://github.com/brechas-cl/brechas.cl/commit/ee8b1af3934e1f888376bb13404bdde7403bca544d81f79ebeb1b2000814f6bf))
+* **design:** integrate Huella de alerta across the public registry ([48aebc6](https://github.com/brechas-cl/brechas.cl/commit/48aebc6cd4b30949903d57ad9f0a37228e19567d5d592e0006573d6c8e113456))
+* **dev:** preview a fictional registry in an isolated local build ([957fffe](https://github.com/brechas-cl/brechas.cl/commit/957fffe4579811625156ef4103df2fe374c38de5768150ab0ffcc3803c769eaf))
+* **domain:** add incident timeline schema ([e8c6aab](https://github.com/brechas-cl/brechas.cl/commit/e8c6aab11e7d418be9d505428c7c05b3a721ef479f426edb70d6e3ea6e405ddc))
+* **domain:** add incident timeline schema ([31264db](https://github.com/brechas-cl/brechas.cl/commit/31264db27bbe1823c0c6ae236eb7d8fd26ad36bfd7c35c1059d237ba353e94b6))
+* **editorial:** bind review decisions to incident revisions ([925eb48](https://github.com/brechas-cl/brechas.cl/commit/925eb48ad26f6602578fcf93c0bf3405fcf41c15018bd9f4a209276525ee9260))
+* **editorial:** publish only verified revisions with explicit privacy and release decisions ([7c45690](https://github.com/brechas-cl/brechas.cl/commit/7c456901623b9b2a002131f1bf1c841e6ccdc54a63ee94162479d042d042d3a7))
+* **home:** show recent public incidents and add local search and navigation ([bee6fd1](https://github.com/brechas-cl/brechas.cl/commit/bee6fd14cc2970c044dabb6f5e29a18222e9f1a4091ca0bb00fc5db65a76a747))
+* **incidents:** publish static incident pages with sourced figures and risk assessments ([e03fef7](https://github.com/brechas-cl/brechas.cl/commit/e03fef7a384995eb817e7380a5c54a46a5c25f7392bb4004e253b038c176f6bd))
+* **incidents:** require a geographic scope for each affected figure ([c79311a](https://github.com/brechas-cl/brechas.cl/commit/c79311a97f171361380ac56465d8c26a313d99316a6814f52696f424a67ca9b5))
+* **methodology:** define incident verification and personal risk assessment ([f41712c](https://github.com/brechas-cl/brechas.cl/commit/f41712cc94ff125a0b065734c9b75736e1b91bb10263557fb2b8e819d342aec0))
+* **methodology:** define incident verification and personal risk assessment ([cbe4106](https://github.com/brechas-cl/brechas.cl/commit/cbe410674957833ec3eaa8964bf6953d5f63f768d97dd8da2aea9e2f343528fa))
+* **methodology:** publish the editorial guide and accessible risk matrix ([6ef89fc](https://github.com/brechas-cl/brechas.cl/commit/6ef89fc4bfad2ccaaf53d1259b156cde13ac026c56d4b4bd4be4a457e9fab640))
+* **organizations:** link public profiles and incident histories ([94b5df8](https://github.com/brechas-cl/brechas.cl/commit/94b5df8c3903bb6a45322b05a602d01712156e2962b4ccf2321a59bc1f70dc04))
+* **privacy:** reject sensitive source links and check static build output ([b4e181e](https://github.com/brechas-cl/brechas.cl/commit/b4e181ec6aaa02fd2a3ae4ffd2900005d3a6f9eb2a7a368f8e9aab5cdb2e289d))
+* **registry:** integrate the public registry and Huella de alerta ([#50](https://github.com/brechas-cl/brechas.cl/issues/50)) ([b7ba319](https://github.com/brechas-cl/brechas.cl/commit/b7ba319092a88d021f39cd3c2c78de6e9fb56d46acc6b6fd89b510b160df0783))
+* **search:** filter published incidents locally in the static registry ([3606542](https://github.com/brechas-cl/brechas.cl/commit/36065422968b728590d275cd8b42fc2d59ba247e53f9c3369cc7266049b7ab75))
+* **ui:** add editable Astro design primitives and a development showcase ([bc1f9f9](https://github.com/brechas-cl/brechas.cl/commit/bc1f9f91209e84b1d4709ed58ce6a3ee33496a774c593b37e2de1c44b1191d01))
+
+
+### Bug Fixes
+
+* **ci:** label pull requests from trusted CI run metadata ([#40](https://github.com/brechas-cl/brechas.cl/issues/40)) ([20d07c5](https://github.com/brechas-cl/brechas.cl/commit/20d07c5383d0fb41535c6db479c461395468d9a75aae4a5441123b484b72ad6d)), refs [#7](https://github.com/brechas-cl/brechas.cl/issues/7)
+* **content:** reject duplicate JSON keys before registry validation ([2981665](https://github.com/brechas-cl/brechas.cl/commit/2981665be841ad9a739be5dd9039820c107e1b40b229ffa523886edc15452e13))
+* **content:** reject invalid UTF-8 and lossy registry numbers ([177bbfe](https://github.com/brechas-cl/brechas.cl/commit/177bbfe840c702a4694d6eb0f42b80e176057861fde6b82b0df8c1bb54ec288b))
+* **dev:** merge corrected output validation into the isolated preview ([764a26e](https://github.com/brechas-cl/brechas.cl/commit/764a26ecd9b9f0788c6fa60c8a4620518ac38b765e8e33ebaa386b8d8c250a50))
+* **dev:** merge final privacy checks into the isolated preview ([fdf4dc8](https://github.com/brechas-cl/brechas.cl/commit/fdf4dc8b389f238e9db364379e0e3c78875c1f1ed9c26ab73374c6186b24871a))
+* **dev:** validate the isolated demo with the production privacy checks ([e5635e9](https://github.com/brechas-cl/brechas.cl/commit/e5635e9e1d0a1f38ad50996748e139d636f5017c60fb8933120b87fb11c96107))
+* **editorial:** integrate strict registry input and restore the review guide anchor ([8872652](https://github.com/brechas-cl/brechas.cl/commit/887265239fb7d25b0a028b10ad6313588612405495ddb5b41d6f48479d693830))
+* **editorial:** merge strict registry decoding and clarify review renewal ([0756b23](https://github.com/brechas-cl/brechas.cl/commit/0756b23021f2f1f996d92cae4a0dfde09b46f8a6e7b33826302466ade656712c))
+* **editorial:** merge strict registry loading into versioned reviews ([86630b6](https://github.com/brechas-cl/brechas.cl/commit/86630b6104c5c1ebafc0c9b4408a8926427612155fa13146f1fc6edb1a6388b4))
+* **editorial:** reject conflicting versions of the same source document ([3deae63](https://github.com/brechas-cl/brechas.cl/commit/3deae635cbe401d8bb31e4dfc3717006daf096505ec2fbca696f5df65e539f0b))
+* **incidents:** cite each risk axis and clarify guidance for readers ([977a74c](https://github.com/brechas-cl/brechas.cl/commit/977a74cd096b2d3e7c0f06f0b732edc28280f09e981af622811969e3799e2221))
+* **methodology:** check mixed territory spellings and semicolon query fields ([77a98b8](https://github.com/brechas-cl/brechas.cl/commit/77a98b88c758fe218b8e0d14e2914f3345f66701101426d9b7f5257c341b7002))
+* **methodology:** check territory symbols and unnormalized citation paths ([543392d](https://github.com/brechas-cl/brechas.cl/commit/543392d2a6ec7403601843e23ed9b68d885527a79bd5ee91073140ef92134d1c))
+* **methodology:** clarify publication approval and undetermined risk ([a7f016f](https://github.com/brechas-cl/brechas.cl/commit/a7f016f3491c9d53bade087daeac12c9654a18b0a993b4d3851d665a8d9469f9))
+* **methodology:** flag conflicting denials and inconsistent scenario selection ([3ce69d6](https://github.com/brechas-cl/brechas.cl/commit/3ce69d61d3889930bbccafee1eec9cb5eb58e4c55edd3f21989b05fa8041ae92))
+* **methodology:** flag conflicting local counts and guard source citations ([bf6eb24](https://github.com/brechas-cl/brechas.cl/commit/bf6eb24c7b20e45e166ae9ca61071a71d24300b79ce645d41f08ee4dcbd2fb0c))
+* **methodology:** guard citation variants, local scope and exposure conflicts ([c918021](https://github.com/brechas-cl/brechas.cl/commit/c9180213f39fc4f58d46bcb8b177cd789feaf3ffea374acfff6e0947fc74da31))
+* **methodology:** guard territory labels and session parameters in citation paths ([5845a54](https://github.com/brechas-cl/brechas.cl/commit/5845a549e90d7a1d27d5362254e4e0f58cacfd24377437207cefeaac431d04c0))
+* **methodology:** keep matrix cells readable and clarify document checks ([0931639](https://github.com/brechas-cl/brechas.cl/commit/093163902461d36b502eba4b6b7eae25de1f6b1ab2763659795bbe9f3c513ce4))
+* **methodology:** recognize empty reading fields and authentication aliases ([c80a5f0](https://github.com/brechas-cl/brechas.cl/commit/c80a5f0e92a2c2b5bd2ef9efed327efb2cbd7600a04ce1fbc409cc7fe74ad7da))
+* **methodology:** recognize reading anchors, Chile labels and session parameters ([1713fff](https://github.com/brechas-cl/brechas.cl/commit/1713fff52e4ce52479bc84684d6d8a879d89934d294ccae13139c9cd7a15e58b))
+* **methodology:** reject access parameters and conflicting source types ([a064edf](https://github.com/brechas-cl/brechas.cl/commit/a064edffa113476fb37ec5c15516750050e6f48b70b3892e74ec060007933622))
+* **methodology:** retain exposure across scenarios without inflating risk ([443a79a](https://github.com/brechas-cl/brechas.cl/commit/443a79a2489e3b3d6397854465573f9de31dc34cc6ef38ca2bb1b64629047b6e))
+* **organizations:** distinguish public labels and guard omitted routes by collection ([dfd0b72](https://github.com/brechas-cl/brechas.cl/commit/dfd0b72f545be8dfc71f920dca133cea9c0735929a3e41a402e0c29ba1af3dc6))
+* **organizations:** distinguish public namesakes across profiles and incidents ([a8498df](https://github.com/brechas-cl/brechas.cl/commit/a8498df59abe8fe89594f96d1a12979cc9081256272cf44164d1ebcd2519dbbe))
+* **privacy:** detect omitted incident IDs and escaped copy while allowing longer public links ([f247364](https://github.com/brechas-cl/brechas.cl/commit/f247364d4d908d48e8aa647175dda076cf2a4a0fd079e66ae0148f7cb110d875))
+* **privacy:** detect omitted names in unquoted metadata ([aa56404](https://github.com/brechas-cl/brechas.cl/commit/aa56404d3ab69b6c465f392e086bc80796db1166bd9da0d2d24912975801a495))
+* **privacy:** distinguish omitted names and incident paths from public output ([3d9479d](https://github.com/brechas-cl/brechas.cl/commit/3d9479d8d545d7ec9a3dd1f01696e332146365012bf9df474a3baa566a7a292f))
+* **privacy:** distinguish projected citations from omitted collection links ([467407a](https://github.com/brechas-cl/brechas.cl/commit/467407ab9cb655afbd01b00493af73b0c4d43b76727b047ddbe8b832624a7b5d))
+* **privacy:** merge document version checks and keep editorial syntax out of the methodology ([6db28b2](https://github.com/brechas-cl/brechas.cl/commit/6db28b2c8cc43376d8352cc1f56734bf730af3b639366e48c8366612f28e1463))
+* **privacy:** reject withdrawn HTML files and omitted names after metadata ([3ad7308](https://github.com/brechas-cl/brechas.cl/commit/3ad73084a0fe8b558d3392cf4d54f07fdf49a7cf303829de289b2ccca43b565c))
+* **registry:** detect withdrawn link variants and omitted names in HTML ([ff7a249](https://github.com/brechas-cl/brechas.cl/commit/ff7a2490c5e169110438a5ba87ade1c70ca58f3378a6366390e7cc1609b21572))
+* **registry:** distinguish public controls from withdrawn incident IDs ([bb05c1b](https://github.com/brechas-cl/brechas.cl/commit/bb05c1bee46430a99b8da6f320a05219638743b73f6c046cc3fae51e5ec07979))
+* **registry:** distinguish withdrawn IDs and retain public sector labels ([4dba5a0](https://github.com/brechas-cl/brechas.cl/commit/4dba5a0ed46d737950041eb16507c48b462bd58807d7bad01dc463b4fbca272b))
+* **registry:** distinguish withdrawn incident routes from public labels and citations ([330a184](https://github.com/brechas-cl/brechas.cl/commit/330a184aa94586b0d5181a850465f3d3c43c5e319b3af6ef4c021163a50b4b8e))
+* **registry:** inspect escaped titles and organization mentions in static output ([f1006c1](https://github.com/brechas-cl/brechas.cl/commit/f1006c1f3530aa4a709e1e467288a59ddb896e529564b83f8d8d3f1d8c6e1457))
+* **risk:** require containment of every documented exposure pathway ([e6ee54c](https://github.com/brechas-cl/brechas.cl/commit/e6ee54c6998dd054089a51e2c5f57541410ad53f7e2c2d05918fd810ca6f618a))
+* **search:** distinguish public namesakes across incident results ([4ee800c](https://github.com/brechas-cl/brechas.cl/commit/4ee800c0462af99de702919343ff0860cb38a014d42d7b726cc6a6bada504192))
+* **search:** isolate sector tokens and restore focus for hidden results ([46f0bde](https://github.com/brechas-cl/brechas.cl/commit/46f0bde1e99eb495f12c970ff9c2220a373995205ceb4ee82686262d5555e5ff))
+* **search:** keep home input readable and match repeated spaces within fields ([04093ff](https://github.com/brechas-cl/brechas.cl/commit/04093ffce468b15ea29861605addc5204783e520b59eff65b795dc9d430628b3))
+* **ui:** keep native filters legible with enlarged text on small screens ([43bdaa1](https://github.com/brechas-cl/brechas.cl/commit/43bdaa14fa66c6aa7892318a5a4c905b70d0ef544267cfb96c1055870eaf8aba))
+* **verification:** detect conflicting source kinds across citation variants ([25c7f9b](https://github.com/brechas-cl/brechas.cl/commit/25c7f9b91c64524787785991527ba0a0c0383d61ced73e643a0bcefada5363fd))
+
+
+### Reverts
+
+* **ci:** isolate the Labeler migration from methodology ([323d766](https://github.com/brechas-cl/brechas.cl/commit/323d766b234ce8a7cd062aa5e45534dc410b81ce0fc3a3d86d1bfa1be763cc90))
