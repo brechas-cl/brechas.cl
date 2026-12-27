@@ -97,6 +97,8 @@ const license = "https://creativecommons.org/licenses/by/4.0/deed.es";
 type PortalContext =
 	| "directory"
 	| "navigation"
+	| "brechas"
+	| "organizaciones"
 	| "home"
 	| "metodologia"
 	| "datos"
@@ -115,6 +117,7 @@ function portalContexts(
 				? "location"
 				: undefined;
 	let navigation = true;
+	let detail = page === "brechas" || page === "organizaciones";
 	let badge = page === "datos";
 	const alternates = new Set([
 		'<link rel="alternate" type="application/rss+xml" title="brechas.cl · RSS" href="/rss.xml">',
@@ -139,8 +142,12 @@ function portalContexts(
 				: [],
 	);
 	return html.replace(
-		/<script\b[^>]*>.*?<\/script>|(<span class="badge" data-astro-cid-\w+>Contrato v1<\/span>)|(<a href="\/datos\/"(?: aria-current="(location|page)")? data-astro-cid-\w+>Datos<\/a>)|<[a-z][^>]*>/gis,
-		(tag, version, nav, active) => {
+		/<script\b[^>]*>.*?<\/script>|(<span class="badge" data-astro-cid-\w+>Contrato v1<\/span>)|(<a href="\/datos\/"(?: aria-current="(location|page)")? data-astro-cid-\w+>Datos<\/a>)|<a href="\/(brechas|organizaciones)\/" aria-current="location" data-astro-cid-\w+>(Brechas|Organizaciones)<\/a>|<[a-z][^>]*>/gis,
+		(tag, version, nav, active, section, label) => {
+			if (detail && section === page && label.toLowerCase() === page) {
+				detail = false;
+				return tag.replace('"location"', '""');
+			}
 			if (alternates.delete(tag)) return tag.replace('rel="alternate"', "");
 			if (badge && version) {
 				badge = false;
@@ -389,6 +396,11 @@ function inspect(registry: Registry, dist: string, options: OutputOptions) {
 		return ids;
 	}
 	const incidents = omittedIds("incidents");
+	const details = new Map<string, PortalContext>();
+	for (const { id } of projected.incidents)
+		details.set(join(dist, "brechas", id), "brechas");
+	for (const { id } of projected.organizations)
+		details.set(join(dist, "organizaciones", id), "organizaciones");
 	const collections = [
 		["brechas", incidents],
 		["organizaciones", omittedIds("organizations")],
@@ -539,7 +551,10 @@ function inspect(registry: Registry, dist: string, options: OutputOptions) {
 					: undefined;
 				let context: PortalContext | undefined;
 				if (requireOpenData && file.name === "index.html") {
-					context = directory === dist ? "home" : "navigation";
+					context =
+						directory === dist
+							? "home"
+							: (details.get(directory) ?? "navigation");
 					for (const section of [
 						"datos",
 						"estadisticas",

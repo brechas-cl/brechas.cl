@@ -178,6 +178,48 @@ function validate(dist: string, data: Registry) {
 	return { read, incidents, rows };
 }
 
+test("cached withdrawal of location preserves other detail pages and rejects stale references", () => {
+	const { build, dist } = createAstroSite();
+	const data = registrySchema.parse({
+		...registry,
+		incidents: [original, update, { ...original, id: "location" }],
+	});
+	const authorized = data.incidents.map((item) =>
+		syntheticAuthorization(item, data),
+	);
+	data.incidents = [...authorized];
+	build(data);
+	const withdrawn = join(dist, "brechas/location");
+	expect(existsSync(withdrawn)).toBe(true);
+	const decision = authorized[2].publicationDecision;
+	data.incidents[2].publicationDecision = {
+		decision: "withdrawn",
+		revision: decision.revision,
+		withdrawnBy: decision.authorizedBy,
+		withdrawnOn: "2026-01-25",
+		rationale: decision.rationale,
+	};
+	const generatedAt = "2026-02-01T12:30:10Z";
+	build(data, generatedAt);
+	expect(existsSync(withdrawn)).toBe(false);
+	const { read, incidents } = validate(dist, data);
+	expect(incidents).toHaveLength(2);
+	const page = `brechas/${original.id}/index.html`;
+	const html = read(page);
+	expect(html).toContain('aria-current="location"');
+	for (const leak of [
+		'<script>const id = "location";</script>',
+		"<p>location</p>",
+		'<a href="/brechas/location/">Ficha</a>',
+		'<a href="/otro/location/">Otra</a>',
+	]) {
+		writeFileSync(join(dist, page), html + leak);
+		expect(() =>
+			assertPublicOutput(data, dist, { requireOpenData: true, generatedAt }),
+		).toThrow("Unsafe static output");
+	}
+}, 60_000);
+
 test("cached channels advance when the newest and then the last incident are withdrawn", () => {
 	const { build, dist } = createAstroSite();
 	const data = registrySchema.parse({

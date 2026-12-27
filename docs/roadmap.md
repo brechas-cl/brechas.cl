@@ -5,7 +5,8 @@
 - **0.2 · Registro.** Implementar fichas, búsqueda y filtros con revisión humana.
 - **0.3 · Transparencia.** Incorporar cronología, respuestas por organización, actuaciones de autoridades y tribunales e historial editorial en las [fichas](ficha.md). Explicar en `/proyecto/` las responsabilidades y cómo se tratarán las solicitudes de rectificación.
 - **0.4 · [Datos abiertos](datos-abiertos.md).** Publicar [estadísticas](estadisticas.md), límites de cobertura, [JSON y CSV con contrato v1](contrato-datos.md) y [RSS y Atom](suscripciones.md). Revisar los riesgos de reidentificación y probar la regeneración tras una corrección o retiro. Aplicar el diseño accesible a la consulta y [probarlo en un navegador](pruebas-visuales.md).
-- **0.5 · Comunidad.** Evaluar un buzón privado con eliminación automática y acceso restringido.
+- **0.5 · [Transparencia y confianza](transparencia.md).** Separar el software, el [registro público](https://github.com/brechas-cl/registro) y el trabajo editorial privado. Comparar cambios con la última publicación confirmada, ensayar retiros y recuperaciones y explicar qué puede quedar en un historial público. Validar el ciclo con casos sintéticos.
+- **0.6 · Comunidad.** Evaluar un buzón privado con eliminación automática y acceso restringido. La decisión requiere revisión jurídica, editorial y de privacidad. Descartarlo o aplazarlo no impide llegar a 1.0.
 - **1.0 · Lanzamiento.** Completar revisión editorial, técnica, de accesibilidad y jurídica.
 
 Antes de publicar el primer caso, verificar la normativa chilena vigente, las responsabilidades editoriales y los canales privados de seguridad y rectificación. El sitio seguirá en preparación hasta completar estas tareas.

@@ -6,7 +6,7 @@
 
 Revisa la [carta fundacional](fundamentos.md) y la [metodología](metodologia.md). Prepara la ficha fuera del repositorio. GitHub es público, incluidas las ramas, las solicitudes de cambio y el historial. No subas borradores, reportes privados, datos personales, muestras ni enlaces a filtraciones. Tampoco los pegues en mensajes de error. Consulta la [política de seguridad](../SECURITY.md).
 
-Antes de incorporar cualquier antecedente a Git, el equipo editorial debe comprobar las fuentes y revisar si alguien podría identificar a una persona al combinar los datos. Solo se pueden incorporar antecedentes aptos para difusión pública. Esto incluye los motivos de las decisiones: deja las notas de trabajo y las consultas privadas fuera del repositorio. El estado de la ficha no oculta su contenido en Git ni en la caché de compilación.
+El expediente editorial y las decisiones sobre cada versión se mantienen fuera de Git. El equipo editorial debe comprobar las fuentes y revisar si alguien podría identificar a una persona al combinar los datos. Para el [registro público](https://github.com/brechas-cl/registro) se necesita además autorización de conservación permanente. Su contrato v1 solo permite el estado inicial vacío. Se genera en un directorio nuevo con `node scripts/export-contract.ts <directorio>` y se revisa antes de transferirlo. Consulta la [política de transparencia](transparencia.md).
 
 Revisa también los nombres de archivo, los enlaces completos y los archivos que se copiarán desde `public/`. Hazlo antes de `git add`. Borrar el contenido en otro commit o retirar la autorización no lo elimina del historial público.
 
@@ -103,7 +103,7 @@ Si cambia la huella, para publicar debes renovar las **tres** decisiones. Nunca 
 
 La huella incluye `publicCopy`, la cronología, las respuestas, las actuaciones, el historial público, las organizaciones vinculadas y cada fuente citada con su `documentVersion`. El formato del JSON y el orden de las colecciones no cambian la huella. Sí pueden cambiarla el texto y el orden de las listas dentro de la ficha. `editorialReview`, `privacyReview` y `publicationDecision` quedan fuera de la huella. El [formato 3](architecture/decisions/0005-transparency.md) exige renovar las decisiones anteriores incluso en fichas sin los campos nuevos.
 
-Conserva en el historial la ficha revisada, sus dependencias y sus decisiones juntas. Revisa los cambios con `git log -p -- src/content/registry.json` para ver también las decisiones posteriores sobre una misma huella. En cada commit pertinente, consulta el archivo completo con `git show <commit>:src/content/registry.json` y ubica la ficha por su `id`. Para comprobar la huella, ejecuta `node src/registry/revisions.ts` en una copia de ese commit con sus dependencias. Así recuperas los antecedentes registrados, no el contenido histórico de un sitio externo.
+Consulta las decisiones en la custodia privada, con acceso y retención limitados. Una misma huella puede tener decisiones distintas en momentos distintos. El historial de Git no demuestra vigencia, autoría editorial ni publicación efectiva. Antes de recuperar una versión, contrástala con la última publicación confirmada y con los retiros posteriores.
 
 ## Cómo retirar la autorización
 
