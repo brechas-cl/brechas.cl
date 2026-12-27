@@ -4,15 +4,17 @@ export const themeScript = `
       {
         const key = "brechas:theme";
         const root = document.documentElement;
+        let preference = "system";
         function apply(theme) {
-          if (theme === "light" || theme === "dark") root.dataset.theme = theme;
-          else delete root.dataset.theme;
+          preference = theme === "light" || theme === "dark" ? theme : "system";
+          root.classList.toggle("themeLight", preference === "light");
+          root.classList.toggle("themeDark", preference === "dark");
           for (const button of document.querySelectorAll(
-            "#theme-switcher button",
+            "#themeSwitcher button",
           )) {
             button.setAttribute(
               "aria-pressed",
-              String(button.value === (root.dataset.theme || "system")),
+              String(button.value === preference),
             );
           }
         }
@@ -25,7 +27,7 @@ export const themeScript = `
         }
         restore();
         document.addEventListener("DOMContentLoaded", () => {
-          const group = document.getElementById("theme-switcher");
+          const group = document.getElementById("themeSwitcher");
           const trigger = group.querySelector("summary");
           const options = [...group.querySelectorAll("button")];
           function close() {
@@ -49,7 +51,7 @@ export const themeScript = `
                 : options[index - 1] || options.at(-1);
             next.focus();
           });
-          apply(root.dataset.theme);
+          apply(preference);
           for (const button of options) {
             button.addEventListener("click", () => {
               apply(button.value);

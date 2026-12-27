@@ -72,11 +72,11 @@
   --control-height: 2.5rem;
 }
 
-:root[data-theme="light"] {
+:root.themeLight {
   color-scheme: light;
 }
 
-:root[data-theme="dark"] {
+:root.themeDark {
   color-scheme: dark;
 }
 

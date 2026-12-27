@@ -100,11 +100,11 @@ function idContexts(
 		/<script\b[^>]*>.*?<\/script>|<code>#\/[^\s<]+<\/code>|<\/[a-z][\w-]*>|<([a-z][\w-]*)\b[^>]*>/gis,
 		(tag, element) => {
 			if (/^<script\b/i.test(tag))
-				return tag === `<script data-theme-init>${themeScript}</script>`
+				return tag === `<script id="themeInit">${themeScript}</script>`
 					? ""
 					: tag;
 			if (element === "details" || tag === "</details>")
-				inThemeSwitcher = /^<details id="theme-switcher" hidden\b/.test(tag);
+				inThemeSwitcher = /^<details id="themeSwitcher" hidden\b/.test(tag);
 			if (inThemeSwitcher && element === "button")
 				tag = tag.replace(
 					/^<button type="button" value="(?:light|dark|system)"(?=[ >])/,

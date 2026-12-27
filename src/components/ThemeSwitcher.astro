@@ -11,13 +11,13 @@ const options = [
 ];
 ---
 
-<details id="theme-switcher" hidden>
+<details id="themeSwitcher" hidden>
   <summary aria-label="Cambiar tema" title="Cambiar tema">
     <Sun class="sun" size={18} aria-hidden="true" />
     <Moon class="moon" size={18} aria-hidden="true" />
   </summary>
-  <div role="group" aria-labelledby="theme-label">
-    <span id="theme-label">Tema</span>
+  <div role="group" aria-labelledby="themeLabel">
+    <span id="themeLabel">Tema</span>
     {options.map(({ value, label, Icon }) => (
       <button type="button" {value}>
         <Icon size={16} aria-hidden="true" />
@@ -53,19 +53,19 @@ const options = [
     display: none;
   }
 
-  :global(:root[data-theme="light"]) summary :global(.moon),
-  :global(:root[data-theme="dark"]) summary :global(.sun) {
+  :global(:root.themeLight) summary :global(.moon),
+  :global(:root.themeDark) summary :global(.sun) {
     display: none;
   }
 
   @media (prefers-color-scheme: light) {
-    :global(:root:not([data-theme])) summary :global(.moon) {
+    :global(:root:not(.themeDark)) summary :global(.moon) {
       display: none;
     }
   }
 
   @media (prefers-color-scheme: dark) {
-    :global(:root:not([data-theme])) summary :global(.sun) {
+    :global(:root:not(.themeLight)) summary :global(.sun) {
       display: none;
     }
   }

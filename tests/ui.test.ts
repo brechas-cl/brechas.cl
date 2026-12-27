@@ -29,13 +29,13 @@ test("a layout without destinations does not show empty navigation", async () =>
 test("the theme disclosure starts hidden and names each choice in text", () => {
 	const switcher =
 		html.match(
-			/<details\b[^>]*\bid="theme-switcher"[^>]*>.*?<\/details>/s,
+			/<details\b[^>]*\bid="themeSwitcher"[^>]*>.*?<\/details>/s,
 		)?.[0] ?? "";
 	expect(switcher).toMatch(/^<details\b[^>]*\shidden\b/);
 	expect(switcher).toMatch(/<summary\b[^>]*aria-label="Cambiar tema"/);
 	expect(switcher).toContain('role="group"');
-	expect(switcher).toContain('aria-labelledby="theme-label"');
-	expect(switcher).toMatch(/id="theme-label"[^>]*>Tema<\/span>/);
+	expect(switcher).toContain('aria-labelledby="themeLabel"');
+	expect(switcher).toMatch(/id="themeLabel"[^>]*>Tema<\/span>/);
 	const buttons = switcher.match(/<button\b[^>]*>.*?<\/button>/gs) ?? [];
 	expect(
 		buttons.map((button) => button.replace(/<[^>]*>/g, "").trim()),

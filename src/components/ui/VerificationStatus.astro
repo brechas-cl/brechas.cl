@@ -24,7 +24,15 @@ const Icon = {
 }[status];
 ---
 
-<span class="badge" data-verification={status}>
+<span
+  class:list={[
+    "badge",
+    {
+      verificationVerified: status === "verified",
+      verificationInReview: status === "in_review",
+    },
+  ]}
+>
   <Icon size={15} aria-hidden="true" />
   {labels[status]}
 </span>
@@ -33,10 +41,10 @@ const Icon = {
   span {
     color: var(--muted-foreground);
   }
-  [data-verification="verified"] {
+  .verificationVerified {
     color: var(--verified);
   }
-  [data-verification="in_review"] {
+  .verificationInReview {
     color: var(--in-review);
   }
 </style>

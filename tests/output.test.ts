@@ -608,18 +608,41 @@ const simpleIds = registrySchema.parse({
 	incidents: ["pruebasintetica", "791"].map((id) => ({ ...incident, id })),
 });
 
-test("only the compiled theme controls can use matching omitted IDs", () => {
+test("compiled theme and verification controls do not expose omitted IDs", () => {
 	const site = createAstroSite();
+	const omitted = [
+		"dark",
+		"light",
+		"system",
+		"focusin",
+		"summary",
+		"theme-switcher",
+		"theme-label",
+		"data-theme-init",
+		"data-theme",
+		"verified",
+		"data-verification",
+		"in-review",
+		"unverified",
+		"excluded",
+		"sun",
+		"moon",
+		"check",
+		"badge",
+	];
 	const data = registrySchema.parse({
 		...registry,
-		incidents: ["dark", "light", "system", "focusin", "summary"].map((id) => ({
-			...incident,
-			id,
-		})),
+		incidents: [current, ...omitted.map((id) => ({ ...incident, id }))],
 	});
 	site.build(data);
 	const page = readFileSync(join(site.dist, "index.html"), "utf8");
+	expect(page).toContain("Verificado");
 	for (const altered of [
+		page.replace("</script>", " </script>"),
+		`${page}<a href="/brechas/theme-switcher/">Ver</a>`,
+		`${page}<span data-verification="verified">Verificado</span>`,
+		`${page}<p>theme-label</p>`,
+		`${page}<div data-id="data-theme-init"></div>`,
 		page.replace("</script>", 'const id = "focusin";</script>'),
 		page.replace('value="dark"', 'value="dark" data-id="dark"'),
 		`${page}<button type="button" value="light">Otro</button>`,
