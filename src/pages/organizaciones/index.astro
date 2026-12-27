@@ -3,7 +3,7 @@ import ChevronRight from "@lucide/astro/icons/chevron-right";
 import Facts from "../../components/organization/Facts.astro";
 import EditorialList from "../../components/ui/EditorialList.astro";
 import EmptyState from "../../components/ui/EmptyState.astro";
-import SiteLayout from "../../layouts/SiteLayout.astro";
+import PageLayout from "../../layouts/PageLayout.astro";
 import { labelOrganizations } from "../../registry/presentation";
 import { getPublicRegistry } from "../../registry/public";
 
@@ -18,10 +18,12 @@ const coverage =
   "Que una organización no aparezca aquí no significa que no haya tenido incidentes.";
 ---
 
-<SiteLayout title="Organizaciones" {description}>
-  <p class="kicker">Directorio</p>
-  <h1>Organizaciones</h1>
-  <p class="lead">{description}</p>
+<PageLayout
+  title="Organizaciones"
+  {description}
+  kicker="Directorio"
+  lead={description}
+>
   {directory.length ? (
     <>
       <p class="coverage">
@@ -46,7 +48,7 @@ const coverage =
       <p>{coverage}</p>
     </EmptyState>
   )}
-</SiteLayout>
+</PageLayout>
 
 <style>
   .coverage {

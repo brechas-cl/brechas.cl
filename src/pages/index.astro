@@ -8,7 +8,7 @@ import HomeSearch from "../components/HomeSearch.astro";
 import Link from "../components/ui/Link.astro";
 import RiskBadge from "../components/ui/RiskBadge.astro";
 import VerificationStatus from "../components/ui/VerificationStatus.astro";
-import SiteLayout from "../layouts/SiteLayout.astro";
+import PageLayout from "../layouts/PageLayout.astro";
 import { formatDate, labelOrganizations } from "../registry/presentation";
 import { getPublicRegistry } from "../registry/public";
 
@@ -44,24 +44,20 @@ const title = "Registro público de brechas de seguridad en Chile";
 const repo = "https://github.com/brechas-cl/brechas.cl";
 ---
 
-<SiteLayout
+<PageLayout
   {title}
   description={
     title + ". Iniciativa independiente, gratuita y de código abierto."
   }
+  kicker={recent.length ? "Registro público" : "Registro en preparación"}
+  heading="Brechas de seguridad en Chile"
+  lead={
+    recent.length
+      ? "Revisa qué pasó, qué datos podrían estar en riesgo y cómo protegerte."
+      : "Somos una iniciativa independiente, gratuita y de código abierto. Aún no hay fichas publicadas ni recibimos denuncias."
+  }
 >
-  <div class="intro">
-    <div>
-      <p class="kicker">
-        {recent.length ? "Registro público" : "Registro en preparación"}
-      </p>
-      <h1>Brechas de seguridad en Chile</h1>
-      <p class="lead">
-        {recent.length
-          ? "Revisa qué pasó, qué datos podrían estar en riesgo y cómo protegerte."
-          : "Somos una iniciativa independiente, gratuita y de código abierto. Aún no hay fichas publicadas ni recibimos denuncias."}
-      </p>
-    </div>
+  <Fragment slot="aside">
     {recent.length > 0 && (
       <ul class="panel" role="list" aria-label="Totales del registro público">
         {totals.map(({ Icon, count, label }) => (
@@ -72,7 +68,7 @@ const repo = "https://github.com/brechas-cl/brechas.cl";
         ))}
       </ul>
     )}
-  </div>
+  </Fragment>
 
   {recent.length ? (
     <>
@@ -128,10 +124,9 @@ const repo = "https://github.com/brechas-cl/brechas.cl";
   <a slot="footer" href={repo}>
     Código en GitHub
   </a>
-</SiteLayout>
+</PageLayout>
 
 <style>
-  .intro,
   .recent-heading,
   .actions,
   article {
@@ -142,13 +137,6 @@ const repo = "https://github.com/brechas-cl/brechas.cl";
     gap: var(--space-4);
   }
 
-  .intro {
-    margin-block-end: var(--space-5);
-  }
-  h1,
-  .kicker {
-    margin-block-end: var(--space-2);
-  }
   h2,
   h3 {
     margin: 0;

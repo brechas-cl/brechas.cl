@@ -1,0 +1,34 @@
+---
+interface Props {
+  sidebar?: "start" | "end";
+}
+
+const { sidebar = "end" } = Astro.props;
+---
+
+<div class:list={["pageColumns", { sidebarFirst: sidebar === "start" }]}>
+  {sidebar === "start" && <slot name="sidebar" />}
+  <slot />
+  {sidebar === "end" && <slot name="sidebar" />}
+</div>
+
+<style>
+  .pageColumns {
+    display: grid;
+    align-items: start;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-section);
+  }
+
+  @media (min-width: 60rem) {
+    .pageColumns {
+      --primary-column: minmax(0, 1.8fr);
+      --secondary-column: minmax(0, 1fr);
+      grid-template-columns: var(--primary-column) var(--secondary-column);
+    }
+
+    .sidebarFirst {
+      grid-template-columns: var(--secondary-column) var(--primary-column);
+    }
+  }
+</style>

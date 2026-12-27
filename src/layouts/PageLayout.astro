@@ -1,0 +1,56 @@
+---
+import type { ComponentProps } from "astro/types";
+import SiteLayout from "./SiteLayout.astro";
+
+interface Props extends ComponentProps<typeof SiteLayout> {
+  as?: "article" | "div";
+  heading?: string;
+  kicker?: string;
+  lead?: string;
+}
+
+const { as: Root = "div", heading, kicker, lead, ...site } = Astro.props;
+---
+
+<SiteLayout {...site}>
+  <Root>
+    <header class:list={{ withAside: Astro.slots.has("aside") }}>
+      <div class="pageIntro">
+        <slot name="before">{kicker && <p class="kicker">{kicker}</p>}</slot>
+        <slot name="heading">
+          <h1>{heading ?? site.title}</h1>
+        </slot>
+        {lead && <p class="lead">{lead}</p>}
+        <slot name="meta" />
+      </div>
+      <slot name="aside" />
+    </header>
+    <slot />
+  </Root>
+  <slot name="footer" slot="footer" />
+</SiteLayout>
+
+<style>
+  header {
+    margin-block-end: var(--space-5);
+  }
+
+  .withAside {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  .pageIntro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+    min-inline-size: 0;
+  }
+
+  .pageIntro > :global(:is(h1, p)) {
+    margin-block: 0;
+  }
+</style>

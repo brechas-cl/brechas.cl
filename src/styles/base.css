@@ -87,6 +87,36 @@ body {
   font-size: var(--text-lead);
 }
 
+.sectionStack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-section);
+}
+
+.sectionStack > p {
+  margin-block-end: 0;
+}
+
+.prose h2:not(:first-child) {
+  margin-block-start: var(--space-section);
+  padding-block-start: var(--space-5);
+  border-block-start: 1px solid var(--border);
+}
+
+.prose :is(ul, ol) {
+  max-inline-size: var(--reading-width);
+  padding-inline-start: var(--space-5);
+}
+
+.prose li + li {
+  margin-block-start: var(--space-3);
+}
+
+.prose li::marker {
+  color: var(--link);
+  font-weight: 700;
+}
+
 .action {
   display: inline-flex;
   align-items: center;

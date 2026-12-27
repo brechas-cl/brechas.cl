@@ -3,7 +3,7 @@ import IncidentRow from "../../components/search/IncidentRow.astro";
 import SearchControls from "../../components/search/SearchControls.astro";
 import EditorialList from "../../components/ui/EditorialList.astro";
 import EmptyState from "../../components/ui/EmptyState.astro";
-import SiteLayout from "../../layouts/SiteLayout.astro";
+import PageLayout from "../../layouts/PageLayout.astro";
 import { labelKey, labelOrganizations } from "../../registry/presentation";
 import { getPublicRegistry } from "../../registry/public";
 
@@ -32,12 +32,14 @@ const description =
   "Revisa los incidentes con impacto documentado en personas en Chile. Las fichas más recientes aparecen primero.";
 ---
 
-<SiteLayout title="Brechas de seguridad" {description}>
-  <p class="kicker">Registro</p>
-  <h1>Brechas de seguridad</h1>
+<PageLayout
+  title="Brechas de seguridad"
+  {description}
+  kicker="Registro"
+  lead={incidents.length ? description : undefined}
+>
   {incidents.length ? (
     <>
-      <p class="lead">{description}</p>
       <SearchControls {sectors} {categories} count={incidents.length} />
       <div id="results">
         <EditorialList>
@@ -92,4 +94,4 @@ const description =
       </p>
     </EmptyState>
   )}
-</SiteLayout>
+</PageLayout>

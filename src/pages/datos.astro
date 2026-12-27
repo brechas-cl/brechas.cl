@@ -1,6 +1,7 @@
 ---
 import Link from "../components/ui/Link.astro";
-import SiteLayout from "../layouts/SiteLayout.astro";
+import PageColumns from "../layouts/PageColumns.astro";
+import PageLayout from "../layouts/PageLayout.astro";
 import { formatDate } from "../registry/presentation";
 import { getPublicRegistry } from "../registry/public";
 
@@ -22,125 +23,126 @@ const contract =
   "https://github.com/brechas-cl/brechas.cl/blob/main/docs/contrato-datos.md";
 ---
 
-<SiteLayout title="Datos" {description}>
-  <div class="portal">
-    <header>
-      <p class="kicker">Registro público</p>
-      <h1>Datos del registro</h1>
-      <p class="lead">{description}</p>
-      <p class="edition">
-        <span class="badge">Contrato v1</span>
-        {latestVersionDate ? (
-          <span>
-            Fecha de la versión más reciente de las fichas:{" "}
-            <time datetime={latestVersionDate}>
-              {formatDate(latestVersionDate)}
-            </time>
-            .
-          </span>
-        ) : (
-          <span>
-            Aún no hay fichas publicadas ni fecha de versión de una ficha.
-          </span>
-        )}
-      </p>
-    </header>
+<PageLayout
+  title="Datos"
+  {description}
+  heading="Datos del registro"
+  kicker="Registro público"
+  lead={description}
+>
+  <p slot="meta" class="edition">
+    <span class="badge">Contrato v1</span>
+    {latestVersionDate ? (
+      <span>
+        Fecha de la versión más reciente de las fichas:{" "}
+        <time datetime={latestVersionDate}>
+          {formatDate(latestVersionDate)}
+        </time>
+        .
+      </span>
+    ) : (
+      <span>
+        Aún no hay fichas publicadas ni fecha de versión de una ficha.
+      </span>
+    )}
+  </p>
 
-    <section aria-labelledby="downloads">
-      <h2 id="downloads">Descargas</h2>
-      <ul class="panel files" role="list">
-        {files.map(({ name, label }) => (
+  <PageColumns>
+    <div class="sectionStack">
+      <section class="downloadSection" aria-labelledby="downloads">
+        <h2 id="downloads">Descargas</h2>
+        <ul class="panel files" role="list">
+          {files.map(({ name, label }) => (
+            <li>
+              <Link href={`/data/v1/${name}`} download>
+                {/* Inline Lucide Download to avoid an incident-shaped class name. */}
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 15V3" />
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <path d="m7 10 5 5 5-5" />
+                </svg>
+                <span>
+                  {label} <code>{name}</code>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="scope">
+        <h2 id="scope">Formato y límites</h2>
+        <p>
+          Se incluye una fila CSV por ficha. En CSV, las listas se representan
+          en JSON dentro de sus celdas. Los archivos JSON de fichas,
+          organizaciones y fuentes contienen listas.
+        </p>
+        <p>
+          Los archivos incluyen solo campos seleccionados de las fichas
+          autorizadas para publicación y de las organizaciones y fuentes
+          asociadas. Se omiten las cifras menores de 5. La fecha de cada ficha
+          es la de publicación de su versión vigente, no la fecha del incidente.
+        </p>
+        <p>
+          Los ejemplos sintéticos están solo en la documentación y las pruebas.
+          Consulta la{" "}
+          <Link href={contract}>documentación del contrato de datos</Link> y la{" "}
+          <Link href="/metodologia/">metodología editorial</Link>.
+        </p>
+      </section>
+    </div>
+
+    <aside slot="sidebar" class="sectionStack">
+      <section aria-labelledby="related">
+        <h2 id="related">Estadísticas y suscripciones</h2>
+        <ul class="related" role="list">
           <li>
-            <Link href={`/data/v1/${name}`} download>
-              {/* Inline Lucide Download to avoid an incident-shaped class name. */}
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M12 15V3" />
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                <path d="m7 10 5 5 5-5" />
-              </svg>
-              <span>
-                {label} <code>{name}</code>
-              </span>
-            </Link>
+            <Link href="/estadisticas/">Estadísticas del registro</Link>
           </li>
-        ))}
-      </ul>
-    </section>
+          <li>
+            <Link href="/rss.xml">Canal RSS</Link>
+          </li>
+          <li>
+            <Link href="/atom.xml">Canal Atom</Link>
+          </li>
+        </ul>
+      </section>
 
-    <section aria-labelledby="scope">
-      <h2 id="scope">Formato y límites</h2>
-      <p>
-        Se incluye una fila CSV por ficha. En CSV, las listas se representan en
-        JSON dentro de sus celdas. Los archivos JSON de fichas, organizaciones y
-        fuentes contienen listas.
-      </p>
-      <p>
-        Los archivos incluyen solo campos seleccionados de las fichas
-        autorizadas para publicación y de las organizaciones y fuentes
-        asociadas. Se omiten las cifras menores de 5. La fecha de cada ficha es
-        la de publicación de su versión vigente, no la fecha del incidente.
-      </p>
-      <p>
-        Los ejemplos sintéticos están solo en la documentación y las pruebas.
-        Consulta la{" "}
-        <Link href={contract}>documentación del contrato de datos</Link> y la{" "}
-        <Link href="/metodologia/">metodología editorial</Link>.
-      </p>
-    </section>
-
-    <section aria-labelledby="related">
-      <h2 id="related">Estadísticas y suscripciones</h2>
-      <ul class="related" role="list">
-        <li>
-          <Link href="/estadisticas/">Estadísticas del registro</Link>
-        </li>
-        <li>
-          <Link href="/rss.xml">Canal RSS</Link>
-        </li>
-        <li>
-          <Link href="/atom.xml">Canal Atom</Link>
-        </li>
-      </ul>
-    </section>
-
-    <section class="panel conditions" aria-labelledby="condiciones">
-      <h2 id="condiciones">Condiciones de reutilización</h2>
-      <p>
-        La licencia MIT del código no se extiende a los textos, los materiales
-        de terceros ni los metadatos. La licencia{" "}
-        <Link href="https://creativecommons.org/licenses/by/4.0/deed.es">
-          CC BY 4.0
-        </Link>{" "}
-        cubre solo los derechos de brechas.cl sobre la selección y organización
-        de los metadatos propios.
-      </p>
-      <p>
-        Al reutilizarlos, cita a brechas.cl, enlaza el registro y la licencia e
-        indica tus modificaciones. Reemplaza las descargas anteriores para
-        incorporar correcciones y retiros. Consulta las condiciones de cada
-        titular para otros usos.
-      </p>
-    </section>
-  </div>
-</SiteLayout>
+      <section class="panel conditions" aria-labelledby="condiciones">
+        <h2 id="condiciones">Condiciones de reutilización</h2>
+        <p>
+          La licencia MIT del código no se extiende a los textos, los materiales
+          de terceros ni los metadatos. La licencia{" "}
+          <Link href="https://creativecommons.org/licenses/by/4.0/deed.es">
+            CC BY 4.0
+          </Link>{" "}
+          cubre solo los derechos de brechas.cl sobre la selección y
+          organización de los metadatos propios.
+        </p>
+        <p>
+          Al reutilizarlos, cita a brechas.cl, enlaza el registro y la licencia
+          e indica tus modificaciones. Reemplaza las descargas anteriores para
+          incorporar correcciones y retiros. Consulta las condiciones de cada
+          titular para otros usos.
+        </p>
+      </section>
+    </aside>
+  </PageColumns>
+</PageLayout>
 
 <style>
-  .portal {
-    max-inline-size: var(--reading-width);
-    margin-inline: auto;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-section);
+  .downloadSection {
+    container-type: inline-size;
   }
 
   .edition,
@@ -182,6 +184,10 @@ const contract =
     background: var(--accent);
   }
 
+  .files svg {
+    flex-shrink: 0;
+  }
+
   code {
     display: block;
     font: 400 var(--text-label) / var(--leading) var(--font-label);
@@ -197,7 +203,7 @@ const contract =
     padding: var(--space-4);
   }
 
-  @media (min-width: 34rem) {
+  @container (min-width: 30rem) {
     .files {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));

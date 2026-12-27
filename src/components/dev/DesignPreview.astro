@@ -1,7 +1,7 @@
 ---
 import Info from "@lucide/astro/icons/info";
 import RotateCcw from "@lucide/astro/icons/rotate-ccw";
-import SiteLayout from "../../layouts/SiteLayout.astro";
+import PageLayout from "../../layouts/PageLayout.astro";
 import Button from "../ui/Button.astro";
 import Disclosure from "../ui/Disclosure.astro";
 import EditorialCard from "../ui/EditorialCard.astro";
@@ -39,21 +39,14 @@ const swatches = [
 ];
 ---
 
-<SiteLayout
+<PageLayout
   title="Muestra de diseño"
   description="Componentes de brechas.cl con ejemplos sintéticos."
+  kicker="Solo para desarrollo"
+  lead="Explora los componentes de brechas.cl. Los ejemplos son ficticios: no corresponden a casos ni a fuentes reales."
   links={links}
   active="/dev/diseno/"
 >
-  <div class="intro">
-    <p class="kicker">Solo para desarrollo</p>
-    <h1>Muestra de diseño</h1>
-    <p class="lead">
-      Explora los componentes de brechas.cl. Los ejemplos son ficticios: no
-      corresponden a casos ni a fuentes reales.
-    </p>
-  </div>
-
   <div class="gallery">
     <div class="gallery-row">
       <section
@@ -267,17 +260,9 @@ const swatches = [
   <Link slot="footer" href="#contenido" variant="forward">
     Volver al inicio
   </Link>
-</SiteLayout>
+</PageLayout>
 
 <style>
-  .intro {
-    margin-block-end: var(--space-5);
-  }
-
-  .intro :is(.kicker, h1) {
-    margin-block-end: var(--space-2);
-  }
-
   .gallery,
   .gallery-row,
   .gallery-stack {

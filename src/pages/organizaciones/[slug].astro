@@ -2,7 +2,7 @@
 import IncidentRow from "../../components/search/IncidentRow.astro";
 import Facts from "../../components/organization/Facts.astro";
 import EditorialList from "../../components/ui/EditorialList.astro";
-import SiteLayout from "../../layouts/SiteLayout.astro";
+import PageLayout from "../../layouts/PageLayout.astro";
 import {
   labelOrganizations,
   type OrganizationPresentation,
@@ -84,12 +84,11 @@ const title = organization.displayName ?? organization.name;
 const description = `Incidentes vinculados a ${title} con impacto documentado en personas en Chile.`;
 ---
 
-<SiteLayout {title} {description}>
-  <p class="kicker">
+<PageLayout {title} {description}>
+  <p class="kicker" slot="before">
     <a href="/organizaciones/">Directorio de organizaciones</a>
   </p>
-  <h1>{title}</h1>
-  <div class="panel profile">
+  <div class="panel profile" slot="meta">
     <Facts {organization} />
   </div>
   <section aria-labelledby="historyTitle">
@@ -117,20 +116,11 @@ const description = `Incidentes vinculados a ${title} con impacto documentado en
       )}
     </EditorialList>
   </section>
-</SiteLayout>
+</PageLayout>
 
 <style>
-  h1 {
-    max-inline-size: 32ch;
-    margin-block-end: var(--space-4);
-  }
-
   .profile {
     padding: var(--space-4);
-  }
-
-  section {
-    margin-block-start: var(--space-5);
   }
 
   section p {

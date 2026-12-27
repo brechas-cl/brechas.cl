@@ -89,10 +89,21 @@ const {
 </html>
 
 <style>
+  html {
+    scrollbar-gutter: stable;
+  }
+
+  body {
+    min-block-size: 100svh;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .bar,
   main,
   footer {
-    max-inline-size: calc(var(--page-width) + 2 * var(--gutter));
+    inline-size: min(100%, var(--page-width) + 2 * var(--gutter));
     margin-inline: auto;
     padding-inline: var(--gutter);
   }
@@ -171,7 +182,6 @@ const {
 
   @media (max-width: 22rem) {
     .bar {
-      padding-inline: var(--space-3);
       column-gap: var(--space-1);
     }
   }

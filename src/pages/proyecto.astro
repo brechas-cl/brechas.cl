@@ -1,81 +1,61 @@
 ---
-import { Content as Charter } from "../../docs/fundamentos.md";
+import { compiledContent } from "../../docs/fundamentos.md";
 import Link from "../components/ui/Link.astro";
-import SiteLayout from "../layouts/SiteLayout.astro";
+import PageColumns from "../layouts/PageColumns.astro";
+import PageLayout from "../layouts/PageLayout.astro";
 
+const parts = (await compiledContent()).split(/(?<=<\/h1>)/);
+if (parts.length !== 2) {
+  throw new Error("Expected one charter heading.");
+}
+const [title, charter] = parts;
 const description =
   "Conoce la misión, los valores y las responsabilidades de quienes revisan las fichas de brechas.cl.";
 ---
 
-<SiteLayout title="El proyecto" {description}>
-  <article>
-    <p class="kicker">El proyecto</p>
-    <div class="charter">
-      <Charter />
+<PageLayout as="article" title="El proyecto" {description} kicker="El proyecto">
+  <Fragment slot="heading" set:html={title} />
+  <PageColumns>
+    <div class="prose" set:html={charter} />
+    <div slot="sidebar" class="sectionStack">
+      <section class="panel" aria-labelledby="funding">
+        <h2 id="funding">Independencia y financiamiento</h2>
+        <p>
+          Las declaraciones de financiamiento y conflictos de interés aún
+          requieren validación humana antes de publicarse.
+        </p>
+      </section>
+      <section class="panel" aria-labelledby="corrections">
+        <h2 id="corrections">Aclaraciones y rectificaciones</h2>
+        <p>
+          El registro está en preparación. El canal privado todavía no está
+          abierto: no envíes antecedentes sensibles por medios públicos.
+        </p>
+        <p>
+          Si hay riesgo de identificar a alguien, retiraremos la ficha de forma
+          preventiva. Antes de volver a publicarla, el equipo revisará las
+          fuentes y la privacidad de la nueva versión y deberá autorizar su
+          publicación. El historial explicará qué cambió, cuándo y por qué, sin
+          identificar a quien lo solicitó ni repetir información retirada.
+        </p>
+        <Link href="/metodologia/" variant="forward">
+          Cómo evaluamos cada caso
+        </Link>
+      </section>
     </div>
-    <section class="panel" aria-labelledby="funding">
-      <h2 id="funding">Independencia y financiamiento</h2>
-      <p>
-        Las declaraciones de financiamiento y conflictos de interés aún
-        requieren validación humana antes de publicarse.
-      </p>
-    </section>
-    <section class="panel" aria-labelledby="corrections">
-      <h2 id="corrections">Aclaraciones y rectificaciones</h2>
-      <p>
-        El registro está en preparación. El canal privado todavía no está
-        abierto: no envíes antecedentes sensibles por medios públicos.
-      </p>
-      <p>
-        Si hay riesgo de identificar a alguien, retiraremos la ficha de forma
-        preventiva. Antes de volver a publicarla, el equipo revisará las fuentes
-        y la privacidad de la nueva versión y deberá autorizar su publicación.
-        El historial explicará qué cambió, cuándo y por qué, sin identificar a
-        quien lo solicitó ni repetir información retirada.
-      </p>
-      <Link href="/metodologia/" variant="forward">
-        Cómo evaluamos cada caso
-      </Link>
-    </section>
-  </article>
+  </PageColumns>
   <Link slot="footer" href="/">
     Volver a la portada
   </Link>
-</SiteLayout>
+</PageLayout>
 
 <style>
-  article {
-    max-inline-size: var(--reading-width);
-    margin-inline: auto;
-  }
-
-  .charter :global(h1 + p) {
+  .prose > :global(p:first-child) {
     color: var(--muted-foreground);
     font-size: var(--text-lead);
   }
 
-  .charter :global(h2) {
-    margin-block-start: var(--space-6);
-    padding-block-start: var(--space-5);
-    border-block-start: 1px solid var(--border);
-  }
-
-  .charter :global(ul),
-  .charter :global(ol) {
-    padding-inline-start: var(--space-5);
-  }
-
-  .charter :global(li + li) {
-    margin-block-start: var(--space-3);
-  }
-
-  .charter :global(li::marker) {
-    color: var(--link);
-    font-weight: 700;
-  }
-
   section {
-    margin-block-start: var(--space-5);
-    padding: var(--space-5) clamp(var(--space-4), 4vw, var(--space-6));
+    padding: var(--space-4);
   }
 </style>

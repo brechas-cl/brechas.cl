@@ -12,7 +12,7 @@ import Sources from "../../components/incident/Sources.astro";
 import Timeline from "../../components/incident/Timeline.astro";
 import RiskBadge from "../../components/ui/RiskBadge.astro";
 import VerificationStatus from "../../components/ui/VerificationStatus.astro";
-import SiteLayout from "../../layouts/SiteLayout.astro";
+import PageLayout from "../../layouts/PageLayout.astro";
 import {
   formatDate,
   labelOrganizations,
@@ -48,44 +48,43 @@ interface Props {
 const { incident, organizations, sources } = Astro.props;
 ---
 
-<SiteLayout title={incident.title} description={incident.summary}>
-  <article>
-    <header>
-      <div class="dateline">
-        <nav aria-label="Ruta de navegación">
-          <a href="/brechas/">Brechas</a>
-          <ChevronRight size={16} aria-hidden="true" />
-          <span aria-current="page">Ficha</span>
-        </nav>
-        <span>
-          Ficha publicada el{" "}
-          <time datetime={incident.publishedOn}>
-            {formatDate(incident.publishedOn)}
-          </time>
-          . Esta fecha no indica cuándo ocurrió la brecha.
-        </span>
-      </div>
-      <h1>{incident.title}</h1>
-      <div class="status">
-        <VerificationStatus status={incident.verification} />
-        <RiskBadge level={incident.risk.level} />
-      </div>
-      <div class="organizations">
-        <strong>
-          <Building size={16} aria-hidden="true" />
-          Organizaciones vinculadas
-        </strong>
-        <ul role="list">
-          {organizations.map((organization) => (
-            <li>
-              <a href={`/organizaciones/${organization.id}/`}>
-                {organization.displayName ?? organization.name}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </header>
+<PageLayout as="article" title={incident.title} description={incident.summary}>
+  <div class="dateline" slot="before">
+    <nav aria-label="Ruta de navegación">
+      <a href="/brechas/">Brechas</a>
+      <ChevronRight size={16} aria-hidden="true" />
+      <span aria-current="page">Ficha</span>
+    </nav>
+    <span>
+      Ficha publicada el{" "}
+      <time datetime={incident.publishedOn}>
+        {formatDate(incident.publishedOn)}
+      </time>
+      . Esta fecha no indica cuándo ocurrió la brecha.
+    </span>
+  </div>
+  <Fragment slot="meta">
+    <div class="status">
+      <VerificationStatus status={incident.verification} />
+      <RiskBadge level={incident.risk.level} />
+    </div>
+    <div class="organizations">
+      <strong>
+        <Building size={16} aria-hidden="true" />
+        Organizaciones vinculadas
+      </strong>
+      <ul role="list">
+        {organizations.map((organization) => (
+          <li>
+            <a href={`/organizaciones/${organization.id}/`}>
+              {organization.displayName ?? organization.name}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </Fragment>
+  <div class="stack">
     <div class="columns">
       <div class="stack">
         <section class="panel">
@@ -131,11 +130,10 @@ const { incident, organizations, sources } = Astro.props;
     <OfficialProceedings proceedings={incident.proceedings} {sources} />
     <EditorialHistory changes={incident.changes} />
     <Sources {sources} />
-  </article>
-</SiteLayout>
+  </div>
+</PageLayout>
 
 <style>
-  article,
   .columns,
   .stack {
     display: grid;
@@ -160,15 +158,6 @@ const { incident, organizations, sources } = Astro.props;
 
   .dateline {
     justify-content: space-between;
-    margin-block-end: var(--space-4);
-  }
-
-  .organizations {
-    margin-block: var(--space-3) var(--space-1);
-  }
-
-  h1 {
-    max-inline-size: 46ch;
   }
 
   ul {

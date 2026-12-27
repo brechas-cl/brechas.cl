@@ -111,6 +111,32 @@ function inspectPage() {
 	const root = document.documentElement;
 	if (root.scrollWidth > root.clientWidth)
 		failures.push(`Desborde: ${root.scrollWidth}px`);
+	const main = document.querySelector("main");
+	if (!main) throw new Error("Contenido principal");
+	const box = main.getBoundingClientRect();
+	const padding = getComputedStyle(main);
+	const left = box.left + Number.parseFloat(padding.paddingLeft);
+	const right = box.right - Number.parseFloat(padding.paddingRight);
+	const top = box.top + Number.parseFloat(padding.paddingTop);
+	for (const selector of [
+		"body > header a[href='/']",
+		"main h1",
+		"body > footer svg",
+	]) {
+		const rect = document.querySelector(selector)?.getBoundingClientRect();
+		if (!rect || Math.abs(rect.left - left) > 1)
+			failures.push(`${selector}: margen izquierdo distinto al del contenido`);
+	}
+	const header = main
+		.querySelector("h1")
+		?.closest("header")
+		?.getBoundingClientRect();
+	if (
+		!header ||
+		Math.abs(header.right - right) > 1 ||
+		Math.abs(header.top - top) > 1
+	)
+		failures.push("Encabezado fuera de los márgenes del contenido");
 	let samples = 0;
 	for (const element of document.querySelectorAll(
 		"h1,h2,h3,p,a,li,label,td,th,summary,button,dt,dd",
@@ -151,6 +177,7 @@ function inspectPage() {
 	return {
 		samples,
 		failures,
+		bounds: [left, right, top].map(Math.round),
 		background: getComputedStyle(document.body).backgroundColor,
 	};
 }
@@ -181,6 +208,7 @@ async function run({
 	}
 	const backgrounds = new Map<string, string>();
 	for (const width of [320, 768, 1280]) {
+		let bounds: number[] | undefined;
 		await send("Emulation.setDeviceMetricsOverride", {
 			width,
 			height: 800,
@@ -212,6 +240,12 @@ async function run({
 				assert(
 					audit.samples > 0 && !audit.failures.length,
 					`${label}: ${audit.failures.join(", ")}`,
+				);
+				bounds ??= audit.bounds;
+				assert.deepEqual(
+					audit.bounds,
+					bounds,
+					`${label}: márgenes distintos a la portada`,
 				);
 				if (theme === "light") backgrounds.set(path, audit.background);
 				else

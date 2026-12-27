@@ -1,6 +1,6 @@
 ---
 import Link from "../components/ui/Link.astro";
-import SiteLayout from "../layouts/SiteLayout.astro";
+import PageLayout from "../layouts/PageLayout.astro";
 import { getPublicRegistry } from "../registry/public";
 import { statistics } from "../registry/statistics";
 
@@ -16,132 +16,121 @@ const number = new Intl.NumberFormat("es-CL");
 const title = "Estadísticas del registro";
 ---
 
-<SiteLayout
+<PageLayout
   {title}
   description="Fichas públicas por año de publicación, sector, categoría de datos y riesgo, y tiempo hasta la detección."
+  kicker="Registro público"
+  lead="Contamos fichas publicadas, no personas afectadas. El registro no abarca todas las brechas que ocurren en Chile."
 >
-  <p class="kicker">Registro público</p>
-  <h1>{title}</h1>
-  <p class="lead">
-    Contamos fichas publicadas, no personas afectadas. El registro no abarca
-    todas las brechas que ocurren en Chile.
-  </p>
-  <p>
+  <p slot="meta">
     La cobertura depende de la disponibilidad de evidencia pública y de la
     revisión editorial. Las diferencias en los recuentos entre sectores o años
     no miden la incidencia real de brechas.
   </p>
-  <div class="panel summary">
-    <strong>
-      {number.format(total)}{" "}
-      {total === 1 ? "ficha publicada" : "fichas publicadas"}
-    </strong>
-    {total ? (
-      <p>
-        Usamos el año de publicación de la versión vigente. Una ficha puede
-        aparecer en varios sectores o categorías, pero solo una vez en cada
-        grupo.
-      </p>
-    ) : (
-      <p>
-        Aún no hay fichas publicadas. Cuando haya suficientes, podrás consultar
-        los recuentos y el tiempo hasta la detección.
-      </p>
-    )}
-  </div>
-  {total > 0 && (
-    <>
-      <p>
-        Por privacidad, omitimos la tabla completa si un grupo o las fichas que
-        quedan fuera de él suman entre 1 y 4. También consideramos las fichas
-        sin información. En las tablas de sectores y categorías de datos,
-        aplicamos el mismo umbral a cada combinación exacta de etiquetas.
-      </p>
-      <div class="grid">
-        {tables.map(({ title, rows }) => (
-          <section class="panel">
-            <h2>{title}</h2>
-            {rows ? (
-              <table aria-label={`Fichas por ${title.toLowerCase()}`}>
-                <thead>
-                  <tr>
-                    <th scope="col">Grupo</th>
-                    <th scope="col">Fichas</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map(({ label, count }) => (
-                    <tr>
-                      <th scope="row">
-                        {rows === stats.years ? `Año ${label}` : label}
-                      </th>
-                      <td>{number.format(count)} fichas</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            ) : (
-              <p>Tabla omitida por privacidad.</p>
-            )}
-          </section>
-        ))}
-      </div>
-      <section class="panel">
-        <h2>Tiempo hasta la detección</h2>
-        {detection ? (
-          <p>
-            <strong>
-              Mediana: {number.format(detection.median)}{" "}
-              {detection.median === 1 ? "día" : "días"}
-            </strong>{" "}
-            en {number.format(detection.count)} fichas comparables.
-          </p>
-        ) : (
-          <p>
-            No hay suficientes datos para publicar la mediana sin comprometer la
-            privacidad.
-          </p>
-        )}
+  <div class="sectionStack">
+    <div class="panel summary">
+      <strong>
+        {number.format(total)}{" "}
+        {total === 1 ? "ficha publicada" : "fichas publicadas"}
+      </strong>
+      {total ? (
         <p>
-          Comparamos solo fichas con una fecha exacta y sin disputa para cada
-          hito. La detección debe ser el mismo día de la brecha o después.
-          Aplicamos el mismo umbral a las fichas comparables y a las demás.
+          Usamos el año de publicación de la versión vigente. Una ficha puede
+          aparecer en varios sectores o categorías, pero solo una vez en cada
+          grupo.
         </p>
-      </section>
-    </>
-  )}
-  <div class="links">
-    <Link href="/datos/" variant="forward">
-      Consultar datos
-    </Link>
-    <Link href="/metodologia/">Revisar metodología</Link>
+      ) : (
+        <p>
+          Aún no hay fichas publicadas. Cuando haya suficientes, podrás
+          consultar los recuentos y el tiempo hasta la detección.
+        </p>
+      )}
+    </div>
+    {total > 0 && (
+      <>
+        <p>
+          Por privacidad, omitimos la tabla completa si un grupo o las fichas
+          que quedan fuera de él suman entre 1 y 4. También consideramos las
+          fichas sin información. En las tablas de sectores y categorías de
+          datos, aplicamos el mismo umbral a cada combinación exacta de
+          etiquetas.
+        </p>
+        <div class="grid">
+          {tables.map(({ title, rows }) => (
+            <section class="panel">
+              <h2>{title}</h2>
+              {rows ? (
+                <table aria-label={`Fichas por ${title.toLowerCase()}`}>
+                  <thead>
+                    <tr>
+                      <th scope="col">Grupo</th>
+                      <th scope="col">Fichas</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rows.map(({ label, count }) => (
+                      <tr>
+                        <th scope="row">
+                          {rows === stats.years ? `Año ${label}` : label}
+                        </th>
+                        <td>{number.format(count)} fichas</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              ) : (
+                <p>Tabla omitida por privacidad.</p>
+              )}
+            </section>
+          ))}
+        </div>
+        <section class="panel">
+          <h2>Tiempo hasta la detección</h2>
+          {detection ? (
+            <p>
+              <strong>
+                Mediana: {number.format(detection.median)}{" "}
+                {detection.median === 1 ? "día" : "días"}
+              </strong>{" "}
+              en {number.format(detection.count)} fichas comparables.
+            </p>
+          ) : (
+            <p>
+              No hay suficientes datos para publicar la mediana sin comprometer
+              la privacidad.
+            </p>
+          )}
+          <p>
+            Comparamos solo fichas con una fecha exacta y sin disputa para cada
+            hito. La detección debe ser el mismo día de la brecha o después.
+            Aplicamos el mismo umbral a las fichas comparables y a las demás.
+          </p>
+        </section>
+      </>
+    )}
+    <div class="links">
+      <Link href="/datos/" variant="forward">
+        Consultar datos
+      </Link>
+      <Link href="/metodologia/">Revisar metodología</Link>
+    </div>
   </div>
-</SiteLayout>
+</PageLayout>
 
 <style>
-  p {
-    max-width: 75ch;
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: var(--space-4);
   }
   .panel {
     padding: var(--space-4);
     overflow-wrap: anywhere;
   }
-  .panel p:last-child {
-    margin-bottom: 0;
-  }
-  .summary,
-  .grid {
-    margin-block: var(--space-5);
-  }
   .summary strong {
     display: block;
     font-size: var(--text-section);
     margin-bottom: var(--space-2);
-  }
-  .grid {
-    display: grid;
-    gap: var(--space-4);
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
   }
   h2 {
     font-size: var(--text-title);
@@ -176,6 +165,5 @@ const title = "Estadísticas del registro";
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-links);
-    margin-top: var(--space-5);
   }
 </style>

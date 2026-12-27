@@ -2,7 +2,8 @@
 import { compiledContent, getHeadings } from "../../docs/metodologia.md";
 import EditorialTable from "../components/ui/EditorialTable.astro";
 import Link from "../components/ui/Link.astro";
-import SiteLayout from "../layouts/SiteLayout.astro";
+import PageColumns from "../layouts/PageColumns.astro";
+import PageLayout from "../layouts/PageLayout.astro";
 
 // Sibling documents live on GitHub, not under the public route.
 const docs = "https://github.com/brechas-cl/brechas.cl/blob/main/docs/";
@@ -24,13 +25,16 @@ const description =
   "Cómo verificamos las brechas de datos personales en Chile, evaluamos el riesgo para las personas y revisamos cada caso antes de publicar.";
 ---
 
-<SiteLayout title="Metodología" {description}>
-  <article>
-    <header>
-      <Fragment set:html={title} />
-      <p class="lead">{description}</p>
-    </header>
-    <nav class="panel" aria-labelledby="methodologyIndex">
+<PageLayout
+  as="article"
+  title="Metodología"
+  {description}
+  kicker="Metodología"
+  lead={description}
+>
+  <Fragment slot="heading" set:html={title} />
+  <PageColumns sidebar="start">
+    <nav slot="sidebar" class="panel" aria-labelledby="methodologyIndex">
       <p class="indexHeading" id="methodologyIndex">
         En esta página
       </p>
@@ -52,27 +56,14 @@ const description =
       </EditorialTable>
       <Fragment set:html={explanation} />
     </div>
-  </article>
+  </PageColumns>
   <Link slot="footer" href="#contenido">
     Volver al inicio de la página
   </Link>
-</SiteLayout>
+</PageLayout>
 
 <style>
-  article {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-6);
-  }
-
-  header {
-    grid-column: 1 / -1;
-    padding-block-end: var(--space-5);
-    border-block-end: 1px solid var(--border);
-  }
-
   nav {
-    align-self: start;
     padding: var(--space-4);
     font-size: var(--text-small);
   }
@@ -107,31 +98,8 @@ const description =
     font-weight: 400;
   }
 
-  .prose {
-    max-inline-size: var(--reading-width);
-  }
-
-  .prose :global(h2:not(:first-child)) {
-    margin-block-start: var(--space-7);
-    padding-block-start: var(--space-5);
-    border-block-start: 1px solid var(--border);
-  }
-
   .prose :global(h3) {
     margin-block-start: var(--space-6);
-  }
-
-  .prose :global(:is(ul, ol)) {
-    padding-inline-start: var(--space-5);
-  }
-
-  .prose :global(li + li) {
-    margin-block-start: var(--space-3);
-  }
-
-  .prose :global(li::marker) {
-    color: var(--link);
-    font-weight: 700;
   }
 
   .prose :global(code) {
@@ -181,17 +149,6 @@ const description =
       .prose :global(th:first-child) {
         position: static;
       }
-    }
-  }
-
-  @media (min-width: 60rem) {
-    article {
-      grid-template-columns: minmax(15rem, 19rem) minmax(
-          0,
-          var(--reading-width)
-        );
-      column-gap: var(--space-7);
-      justify-content: space-between;
     }
   }
 </style>
