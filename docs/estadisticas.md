@@ -20,6 +20,8 @@ Restamos días calendario en UTC. La detección el mismo día cuenta como cero. 
 
 Si un grupo o su complemento respecto del total tiene entre una y cuatro fichas, omitimos la tabla completa, incluidos los grupos sin información. Así evitamos revelar recuentos pequeños por resta. Si las fichas comparables son menos de cinco o quedan entre una y cuatro fuera del cálculo, omitimos tanto la mediana como la cantidad de fichas comparables.
 
-La página no ofrece filtros ni envía valores omitidos al navegador. El umbral se aplica a esta vista, no anonimiza las fichas públicas. Consulta [Datos](/datos/) para conocer los archivos disponibles y sus condiciones.
+En sectores y categorías de datos también contamos cuántas fichas tienen exactamente el mismo conjunto de etiquetas, sin importar el orden ni las repeticiones. Si algún conjunto aparece en una a cuatro fichas, omitimos solo la tabla correspondiente. Por ejemplo, si de 11 fichas cinco tienen solo A, cinco solo B y una ambas etiquetas, publicar los recuentos de A y B revelaría la coincidencia: 6 + 6 − 11 = 1.
+
+La página no ofrece filtros ni envía valores omitidos al navegador. Este umbral no anonimiza las fichas ni sustituye la revisión de cruces entre tablas, descargas, versiones anteriores y fuentes externas. Consulta [Datos](/datos/) para conocer los archivos disponibles y sus condiciones.
 
 Ejecuta `pnpm test tests/statistics.test.ts` para verificar los cálculos con datos sintéticos de `tests/fixtures/registry.ts`.

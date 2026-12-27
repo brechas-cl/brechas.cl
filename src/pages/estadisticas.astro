@@ -54,7 +54,8 @@ const title = "Estadísticas del registro";
       <p>
         Por privacidad, omitimos la tabla completa si un grupo o las fichas que
         quedan fuera de él suman entre 1 y 4. También consideramos las fichas
-        sin información.
+        sin información. En las tablas de sectores y categorías de datos,
+        aplicamos el mismo umbral a cada combinación exacta de etiquetas.
       </p>
       <div class="grid">
         {tables.map(({ title, rows }) => (

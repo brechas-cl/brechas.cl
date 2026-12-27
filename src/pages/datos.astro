@@ -1,5 +1,4 @@
 ---
-import Download from "@lucide/astro/icons/download";
 import Link from "../components/ui/Link.astro";
 import SiteLayout from "../layouts/SiteLayout.astro";
 import { formatDate } from "../registry/presentation";
@@ -53,7 +52,22 @@ const contract =
         {files.map(({ name, label }) => (
           <li>
             <Link href={`/data/v1/${name}`} download>
-              <Download size={18} aria-hidden="true" />
+              {/* Inline Lucide Download to avoid an incident-shaped class name. */}
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 15V3" />
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <path d="m7 10 5 5 5-5" />
+              </svg>
               <span>
                 {label} <code>{name}</code>
               </span>

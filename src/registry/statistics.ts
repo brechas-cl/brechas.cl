@@ -18,10 +18,17 @@ function distribution(
 	groups: (incident: PublicIncident) => (string | undefined)[],
 ) {
 	const counts = new Map<string | undefined, number>();
+	const combinations = new Map<string, number>();
 	for (const incident of incidents) {
 		const labels = new Set(groups(incident));
 		if (!labels.size) labels.add(undefined);
+		// JSON arrays keep missing labels (null) distinct from any sector text.
+		const key = JSON.stringify([...labels].sort());
+		combinations.set(key, (combinations.get(key) ?? 0) + 1);
 		for (const label of labels) counts.set(label, (counts.get(label) ?? 0) + 1);
+	}
+	for (const count of combinations.values()) {
+		if (count < 5) return null;
 	}
 	if (
 		!counts.size ||

@@ -58,6 +58,33 @@ test.each([
 			syntheticAuthorization(item, data),
 		);
 		data.incidents.push(...ids.map((id) => ({ ...incident, id })));
+		for (const id of [
+			"methodology-index",
+			"index-heading",
+			"history-title",
+			"data-search-text",
+			"lucide-download",
+			"downloads",
+			"scope",
+			"related",
+			"condiciones",
+			"funding",
+			"corrections",
+			"files",
+			"names",
+		]) {
+			const item = syntheticAuthorization({ ...original, id }, data);
+			data.incidents.push({
+				...item,
+				publicationDecision: {
+					decision: "withdrawn",
+					revision: item.publicationDecision.revision,
+					withdrawnBy: item.publicationDecision.authorizedBy,
+					withdrawnOn: "2026-01-25",
+					rationale: item.publicationDecision.rationale,
+				},
+			});
+		}
 		build(data);
 		const recheck = () =>
 			assertPublicOutput(data, dist, { requireOpenData: true });

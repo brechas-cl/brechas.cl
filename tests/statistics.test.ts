@@ -27,6 +27,27 @@ function sample(size: number): PublicRegistry {
 	};
 }
 
+function overlapping(shared: number) {
+	const data = sample(10 + shared);
+	const other = { ...organization, id: "other", sector: "B" };
+	data.organizations.push(other);
+	const contact = { category: "contact" as const, sourceId: original.id };
+	for (const [i, item] of data.incidents.entries()) {
+		if (i < 5) continue;
+		if (i < 10) {
+			item.organizationIds = [other.id];
+			item.dataCategories = [contact];
+		} else if (i % 2) {
+			item.organizationIds.unshift(other.id);
+			item.dataCategories.unshift(contact, contact);
+		} else {
+			item.organizationIds.push(other.id);
+			item.dataCategories.push(contact);
+		}
+	}
+	return data;
+}
+
 function timed(days: number[], missing = 0) {
 	const data = sample(days.length + missing);
 	const start = Date.parse(original.publishedOn);
@@ -117,6 +138,32 @@ describe("public statistics", () => {
 			}
 			expect(result.sectors).toHaveLength(1);
 		}
+	});
+
+	it.each([1, 4])("withholds both tables for %i shared incidents", (shared) => {
+		expect(statistics(overlapping(shared))).toMatchObject({
+			total: 10 + shared,
+			sectors: null,
+			categories: null,
+			years: [{ count: 10 + shared }],
+			risks: [{ count: 10 + shared }],
+		});
+	});
+
+	it("publishes five identical sets regardless of order and repetition", () => {
+		const result = statistics(overlapping(5));
+		expect(result.sectors?.map((row) => row.count)).toEqual([10, 10]);
+		expect(result.categories?.map((row) => row.count)).toEqual([10, 10]);
+	});
+
+	it("withholds only sectors when four incidents share an exact triple", () => {
+		const data = overlapping(5);
+		data.organizations.push({ ...organization, id: "third", sector: "C" });
+		for (const item of data.incidents.slice(5, 14))
+			item.organizationIds.push("third");
+		const result = statistics(data);
+		expect(result.sectors).toBeNull();
+		expect(result.categories).toHaveLength(2);
 	});
 
 	it("protects small complements even with overlapping categories", () => {

@@ -30,20 +30,14 @@ const {
 
 <article>
   <div class="case">
-    <Heading data-search-text>
+    <Heading class="searchText">
       <a href={`/brechas/${id}/`}>
         {title}
         <ChevronRight size={16} aria-hidden="true" />
       </a>
     </Heading>
-    {names && (
-      <p class="names" data-search-text>
-        {names}
-      </p>
-    )}
-    <p class="summary" data-search-text>
-      {summary}
-    </p>
+    {names && <p class="names searchText">{names}</p>}
+    <p class="summary searchText">{summary}</p>
   </div>
   <div class="publication">
     Ficha publicada el{" "}

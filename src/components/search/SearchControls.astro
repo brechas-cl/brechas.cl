@@ -99,7 +99,7 @@ const sortedCategories = [...categories].sort((a, b) =>
         return {
           item,
           text: Array.from(
-            item.querySelectorAll("[data-search-text]"),
+            item.querySelectorAll(".searchText"),
             (node) => node.textContent,
           ).join("\n"),
           sectors: item.dataset.sectors!.split(" "),
