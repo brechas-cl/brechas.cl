@@ -25,10 +25,11 @@ const timestamp = z
 	.nonnegative()
 	.lt(Date.UTC(10000, 0, 1));
 const deadline = timestamp.positive();
+const instant = timestamp.transform((at) => (at === 0 ? 0 : at));
 const eventIdSchema = z.string().regex(/^[a-zA-Z0-9_-]{1,80}$/);
 const eventSchema = z.strictObject({
 	cycle: z.uuidv4(),
-	at: timestamp,
+	at: instant,
 	role: roles.or(z.literal("system")),
 	kind: decisions.or(releases).or(stops).or(z.literal("opened")),
 });
@@ -55,7 +56,7 @@ const versionKey = z
 	);
 const stateSchema = z.strictObject({
 	retainUntil: deadline,
-	latest: timestamp,
+	latest: instant,
 	closed: z.boolean(),
 	entries: z.array(entrySchema),
 	used: z.array(eventIdSchema),
@@ -265,8 +266,9 @@ export function createEditorialVault(
 	}
 
 	function now() {
-		const at = clock();
-		requireValid(timestamp.safeParse(at).success && at >= latest);
+		const reading = instant.safeParse(clock());
+		requireValid(reading.success && reading.data >= latest);
+		const at = reading.data;
 		expire(at);
 		requireValid(!closed);
 		latest = at;
@@ -275,9 +277,8 @@ export function createEditorialVault(
 
 	function observeClock() {
 		try {
-			const observed = clock();
-			if (timestamp.safeParse(observed).success)
-				latest = Math.max(latest, observed);
+			const reading = instant.safeParse(clock());
+			if (reading.success) latest = Math.max(latest, reading.data);
 		} catch {}
 		expire(latest);
 	}

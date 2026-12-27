@@ -8,6 +8,7 @@ import {
 	projectTransparency,
 } from "../../src/domain/disclosure.ts";
 import {
+	type Cycle,
 	createEditorialVault,
 	type VaultState,
 } from "../../src/domain/editorial.ts";
@@ -22,6 +23,10 @@ import type { createRenderer } from "./render.ts";
 import { createStore, transact } from "./storage.ts";
 
 type Vault = ReturnType<typeof createEditorialVault>;
+type ConfirmedCycle = Pick<Cycle, "id" | "cycle">;
+type StopArgs =
+	| Parameters<Vault["stop"]>
+	| ["editor" | "privacy", ConfirmedCycle, "preventive_withdrawal"];
 type Ledger = ReturnType<typeof createReconciliation>;
 type Reviews = Pick<DisclosureInput, "events" | "balance">;
 
@@ -197,7 +202,7 @@ export function openRehearsal(root: string, clock: () => number) {
 			run((vault) => vault.decide(...args)),
 		history: (...args: Parameters<Vault["history"]>) =>
 			run((vault) => vault.history(...args)),
-		stop: (...args: Parameters<Vault["stop"]>) =>
+		stop: (...args: StopArgs) =>
 			run((vault, ledger) => {
 				const [role, target, kind] = args;
 				const { closed, entries } = vault.snapshot();
@@ -211,9 +216,11 @@ export function openRehearsal(root: string, clock: () => number) {
 						(entry) => entry.target.id === target.id,
 					)?.target;
 					ensure(current);
-					const pending = current.cycle !== target.cycle;
-					vault.stop(role, pending ? current : target, kind);
-				} else vault.stop(...args);
+					vault.stop(role, current, kind);
+				} else {
+					ensure("revision" in target);
+					vault.stop(role, target, kind);
+				}
 				if (kind !== "review_required") ledger.suppress(target.id);
 			}),
 		confirmed: () =>

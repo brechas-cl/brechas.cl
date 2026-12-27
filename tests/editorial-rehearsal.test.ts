@@ -312,7 +312,8 @@ test("confirmed output survives restart, suppresses on withdrawal and cannot be 
 			),
 		).toThrow();
 		expect(reopened.confirmed()).toEqual(last);
-		reopened.stop("privacy", next, "preventive_withdrawal");
+		const { id, cycle } = next;
+		reopened.stop("privacy", { id, cycle }, "preventive_withdrawal");
 		restart(root, [ids[1]]);
 		expect(reopened.confirmed().receipt).toBe(last.receipt);
 		expect(readFileSync(file, "utf8")).not.toContain(next.cycle);
@@ -346,7 +347,8 @@ test("a preventive stop with an invalid clock survives restart until absence is 
 		).toThrow();
 		expect(copied).toBe(false);
 		expect(invalid.confirmed()).toEqual(before);
-		invalid.stop("privacy", target, "preventive_withdrawal");
+		const { id, cycle } = target;
+		invalid.stop("privacy", { id, cycle }, "preventive_withdrawal");
 
 		restart(root, [other.id], { data, id: target.id, receipt: before.receipt });
 		const reopened = openRehearsal(root, clock);
@@ -394,12 +396,17 @@ test("stopping confirmed cycles invalidates an open renewal and an authorized co
 		expect(correction.revision).not.toBe(other.revision);
 		for (const role of ["auditor", "publisher"] as const)
 			expect(() => session.stop(role, a, "preventive_withdrawal")).toThrow();
-		for (const target of [stale, { ...a, id: other.id }])
+		for (const { id, cycle } of [
+			stale,
+			{ id: other.id, cycle: a.cycle },
+			renewal,
+		])
 			expect(() =>
-				session.stop("privacy", target, "preventive_withdrawal"),
+				session.stop("privacy", { id, cycle }, "preventive_withdrawal"),
 			).toThrow();
 		expect(session.confirmed()).toEqual(before);
-		session.stop("privacy", a, "preventive_withdrawal");
+		const { id, cycle } = a;
+		session.stop("privacy", { id, cycle }, "preventive_withdrawal");
 		restart(root, [other.id]);
 		session.stop("editor", other, "preventive_withdrawal");
 		restart(root, []);

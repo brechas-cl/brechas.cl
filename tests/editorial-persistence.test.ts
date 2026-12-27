@@ -1,3 +1,4 @@
+import { rmSync } from "node:fs";
 import { expect, onTestFinished, test } from "vitest";
 import { openRehearsal, startRehearsal } from "../scripts/editorial/session";
 import { discardStore } from "../scripts/editorial/storage";
@@ -158,6 +159,54 @@ test("confirmed preserves decisions through a corrupt clock until valid expiry",
 	]);
 	openRehearsal(root, () => 100).confirmed();
 	expect(() => openRehearsal(root, clock).history("auditor", id)).toThrow();
+});
+
+test("a persistent session accepts negative zero as the epoch", () => {
+	const read = () => -0;
+	const root = startRehearsal(100, read);
+	onTestFinished(() => rmSync(root, { recursive: true, force: true }));
+	const session = openRehearsal(root, read);
+	const target = session.begin("editor", data, id, "publication", 20);
+	session.decide("editor", data, target, "confirm", "one");
+	session.decide("privacy", data, target, "approve_privacy", "two");
+	session.decide("publisher", data, target, "authorize", "three");
+
+	const reopened = openRehearsal(root, () => 0);
+	const history = reopened.history("auditor", id);
+	expect(history.map(({ kind }) => kind)).toEqual([
+		"opened",
+		"confirm",
+		"approve_privacy",
+		"authorize",
+		"publication",
+	]);
+	for (const { at } of history) expect(at).toBe(0);
+
+	reopened.stop("privacy", target, "preventive_withdrawal");
+	const stopped = openRehearsal(root, () => 0);
+	expect(stopped.history("auditor", id)).toEqual([
+		...history,
+		{
+			cycle: target.cycle,
+			role: "privacy",
+			kind: "preventive_withdrawal",
+			at: 0,
+		},
+	]);
+	expect(() =>
+		stopped.begin("editor", data, id, "republication", 40),
+	).toThrow();
+});
+
+test("rehydrating epoch timestamps canonicalizes negative zero", () => {
+	const vault = createEditorialVault(100, () => 0);
+	vault.begin("editor", data, id, "publication", 20);
+	const state = vault.snapshot();
+	state.latest = -0;
+	state.entries[0].history[0].at = -0;
+	const restored = createEditorialVault(100, () => -0, state).snapshot();
+	expect(restored.latest).toBe(0);
+	expect(restored.entries[0].history[0].at).toBe(0);
 });
 
 const invalidReadings = [
