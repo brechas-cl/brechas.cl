@@ -432,17 +432,27 @@ async function interactions(browser: Browser) {
 		"document.querySelectorAll('main details').length",
 	);
 	assert(details >= 3, "Faltan detalles de la ficha");
+	await expect(
+		`document.querySelectorAll('main details summary').length===${details}`,
+		"Se espera un resumen por detalle",
+	);
 	for (let i = 0; i < details; i++) {
+		const detail = `document.querySelectorAll('main details')[${i}]`;
+		const focused = `document.activeElement===${detail}.querySelector(':scope > summary') && document.activeElement.matches(':focus-visible')`;
 		await tabTo("main details summary");
-		await press("Enter");
 		await expect(
-			`document.activeElement.matches('main details[open] summary') && document.activeElement.nextElementSibling.checkVisibility()`,
-			"Desplegar detalle sin JavaScript",
+			`${focused} && !${detail}.open`,
+			`Foco de teclado en el detalle ${i + 1} cerrado`,
 		);
 		await press("Enter");
 		await expect(
-			`document.activeElement.matches('main details:not([open]) summary')`,
-			"Cerrar detalle sin JavaScript",
+			`${focused} && ${detail}.open && document.activeElement.nextElementSibling.checkVisibility()`,
+			`Desplegar detalle ${i + 1} sin JavaScript`,
+		);
+		await press("Enter");
+		await expect(
+			`${focused} && !${detail}.open`,
+			`Cerrar detalle ${i + 1} sin JavaScript`,
 		);
 	}
 }
@@ -588,7 +598,7 @@ async function run(browser: Browser) {
 			}
 		}
 	}
-	for (const [path, fragments] of destinations) {
+	for (const path of destinations.keys()) {
 		if (!anchors.has(path)) {
 			const url = new URL(base);
 			url.pathname = path;
@@ -614,10 +624,12 @@ async function run(browser: Browser) {
 				await checkNames(browser, path);
 			}
 		}
+	}
+	for (const [path, fragments] of destinations) {
 		for (const fragment of fragments)
 			assert(
 				anchors.get(path)?.includes(fragment),
-				`${path}: fragmento sin destino`,
+				`${path}#${fragment}: fragmento sin destino`,
 			);
 	}
 	await interactions(browser);
