@@ -73,6 +73,37 @@ test("counts JavaScript line terminators, treating CRLF as one", () => {
 	expect(stderr).toContain("block.mjs:5: comments are not allowed");
 });
 
+test("checks raw Astro content in its own language", () => {
+	const { status, stderr } = run({
+		"raw.astro": "<div is:raw><!-- marker --></div>",
+		"nested.astro": `<div is:raw><b title="> <!-- literal -->">á</b>\n<!-- marker --></div>`,
+		"style.astro": "<style is:raw>\np { color: red/**/blue }</style>",
+		"script.astro": "<script is:raw>\n// marker\n</script>",
+	});
+	expect(status).toBe(1);
+	expect(stderr).toContain("raw.astro:1: comments are not allowed");
+	for (const name of ["nested", "style", "script"]) {
+		expect(stderr).toContain(`${name}.astro:2: comments are not allowed`);
+	}
+	expect(stderr).not.toContain("marker");
+});
+
+test("counts Unicode line breaks in Astro JavaScript only", () => {
+	const { status, stderr } = run({
+		"front.astro": "---\r\nconst x = 1;\u2028\u2029// marker\n---\n<p />",
+		"embedded.astro": "<script>const x = 1;\u2029/* marker */</script>",
+		"raw.astro": "<script is:raw>\r\n\u2028// marker\n</script>",
+		"nested.astro": "<div is:raw><script>\u2029// marker\n</script></div>",
+		"text.astro": "<div is:raw>\u2028<!-- marker --></div>",
+	});
+	expect(status).toBe(1);
+	expect(stderr).toContain("front.astro:4: comments are not allowed");
+	expect(stderr).toContain("embedded.astro:2: comments are not allowed");
+	expect(stderr).toContain("raw.astro:3: comments are not allowed");
+	expect(stderr).toContain("nested.astro:2: comments are not allowed");
+	expect(stderr).toContain("text.astro:1: comments are not allowed");
+});
+
 test("accepts literal markers and skips generated files in a Git-free copy", () => {
 	const { status, stderr } = run({
 		"literal.cjs": "const s = '<!-- -->'; const t = `<!--\n -->`;",
@@ -82,6 +113,9 @@ test("accepts literal markers and skips generated files in a Git-free copy", () 
 		"src/a.ts": `const pattern = /[/*]/; const url = 'https://example.invalid';`,
 		"tests/a.test.js": "const glob = `**/*.astro`;",
 		"a.astro": `<p title="<!-- -->">// example</p><script>const s = '/*';</script>`,
+		"raw.astro": `<div is:raw><b title="<!-- -->">&lt;!-- --> {/* text */}</b><textarea><!-- text --></textarea></div>`,
+		"style.astro": `<style is:raw>p{content:'<!-- --> /**/'}</style>`,
+		"script.astro": `<script is:raw>const s = '<!-- --> //';</script>`,
 		"base.css": `a{content:'/**/'; background:url(https://example.invalid/*)}`,
 		".github/workflows/a.yml": `name: '# text'\nurl: https://example.invalid/#a\nrun: |\n  echo "# text"`,
 		"README.md": "<!-- example -->",

@@ -64,23 +64,64 @@ function yaml(source: string) {
 	}
 }
 
+const textElement =
+	/^(script|style|textarea|title|iframe|noembed|noframes|xmp)$/i;
+
+function rawHtml(source: string, start: number) {
+	const tags = /<!--|<([a-z][^\s/>]*)(?=[\s/>])(?:[^"'<>]|"[^"]*"|'[^']*')*>/gi;
+	let tag = tags.exec(source);
+	while (tag) {
+		if (tag[0] === "<!--") return start + tag.index;
+		const name = tag[1];
+		if (name && textElement.test(name)) {
+			const end = new RegExp(`</${name}\\s*>`, "gi");
+			end.lastIndex = tags.lastIndex;
+			const closing = end.exec(source);
+			const body = source.slice(tags.lastIndex, closing?.index);
+			const bodyStart = start + tags.lastIndex;
+			if (/^style$/i.test(name)) {
+				const offset = css(body);
+				if (offset !== undefined) return bodyStart + offset;
+			} else if (/^script$/i.test(name)) {
+				const offset = script(body, "inline.js");
+				if (offset !== undefined) return { scriptOffset: bodyStart + offset };
+			}
+			if (!closing) return;
+			tags.lastIndex = end.lastIndex;
+		}
+		tag = tags.exec(source);
+	}
+}
+
 function astro(source: string) {
 	const { ast, diagnostics } = parse(source);
 	if (diagnostics.some((item) => item.severity === "error")) {
 		throw new Error("Invalid Astro source");
 	}
 	for (const node of nodes(ast)) {
-		if (["AstroComment", "Block", "Line"].includes(String(node.type))) {
-			return Number(node.start);
+		if (node.type === "AstroComment") return Number(node.start);
+		if (node.type === "Block" || node.type === "Line") {
+			return { scriptOffset: Number(node.start) };
 		}
 		if (node.type !== "JSXElement") continue;
 		const opening = node.openingElement as {
 			name: { name: string };
+			attributes: { name?: { name: string } }[];
 			end: number;
 		};
 		const closing = node.closingElement as { start: number } | null;
-		if (opening.name.name === "style" && closing) {
-			const offset = css(source.slice(opening.end, closing.start));
+		if (!closing) continue;
+		const name = opening.name.name;
+		const raw =
+			!textElement.test(name) &&
+			opening.attributes.some((attr) => attr.name?.name === "is:raw");
+		if (name !== "style" && !raw) continue;
+		const body = source.slice(opening.end, closing.start);
+		if (raw) {
+			const result = rawHtml(body, opening.end);
+			if (result !== undefined) return result;
+		} else {
+			const offset = css(body);
 			if (offset !== undefined) return opening.end + offset;
 		}
 	}
@@ -118,9 +159,11 @@ function* violations(directory: string): Generator<string> {
 		if (!check) continue;
 		try {
 			const source = readFileSync(path, "utf8");
-			const offset = check(source, path);
-			if (offset !== undefined) {
-				const breaks = check === script ? scriptBreak : /\r\n?|\n/;
+			const result = check(source, path);
+			if (result !== undefined) {
+				const embedded = typeof result === "object";
+				const offset = embedded ? result.scriptOffset : result;
+				const breaks = check === script || embedded ? scriptBreak : /\r\n?|\n/;
 				const line = source.slice(0, offset).split(breaks).length;
 				yield `${path}:${line}: comments are not allowed`;
 			}

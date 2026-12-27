@@ -17,6 +17,7 @@ El control recorre la copia local sin consultar Git. Así incluye archivos nuevo
 
 - TypeScript identifica comentarios entre tokens de JS y TS, incluidas las variantes de módulos y JSX. Los patrones de búsqueda, expresiones regulares, URL y cadenas literales no son comentarios.
 - El compilador de Astro reconoce comentarios de plantilla, frontmatter, expresiones y scripts. El tokenizador de CSS revisa tanto los bloques `style` como los archivos `.css`.
+- En bloques `is:raw`, el control distingue los comentarios HTML de los marcadores literales en atributos y elementos de texto. Revisa los estilos y scripts según su lenguaje. Para informar la línea de un comentario de JavaScript, incluso en scripts y frontmatter de Astro, cuenta U+2028 y U+2029 como saltos de línea y CRLF como un solo salto.
 - Se revisan JSON, JSONC y `.prettierrc` en formato JSON. En YAML (`.yml` y `.yaml`), incluidos los flujos de GitHub Actions, se revisan los comentarios de la sintaxis YAML. Los valores de `run` y `script` son texto: revisa manualmente los lenguajes incrustados.
 
 El control no valida toda la sintaxis ni interpreta código generado desde cadenas. Al incorporar otro formato, preprocesador o directorio de salida, revisa el alcance y agrega casos sintéticos a las pruebas.
