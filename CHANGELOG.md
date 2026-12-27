@@ -1,5 +1,13 @@
 # Historial de cambios
 
+## [0.4.0](https://github.com/brechas-cl/brechas.cl/compare/v0.3.0...v0.4.0) (2026-12-27)
+
+
+### Features
+
+* **data:** publish versioned downloads, statistics and syndication feeds ([#68](https://github.com/brechas-cl/brechas.cl/issues/68)) ([63a35c9](https://github.com/brechas-cl/brechas.cl/commit/63a35c93734218e9460c5ec593a129b782c8416fe93985aefc837ca97b654cb7))
+* **ui:** refresh the registry and add a theme selector ([#61](https://github.com/brechas-cl/brechas.cl/issues/61)) ([ff25c78](https://github.com/brechas-cl/brechas.cl/commit/ff25c781249972d1a3c9aa165862bf38ef97b911c8549bad2d3a91e3cd49508c))
+
 ## [0.3.0](https://github.com/brechas-cl/brechas.cl/compare/v0.2.1...v0.3.0) (2026-12-27)
 
 
