@@ -537,7 +537,11 @@ function inspect(registry: Registry, dist: string, options: OutputOptions) {
 				files++;
 				continue;
 			}
-			if (
+			// Reserve only the fallback filename; inspect its contents below.
+			if (file.name === "404.html") {
+				if (directory !== dist || !file.isFile())
+					throw new Error("Unsafe static output");
+			} else if (
 				requireOpenData &&
 				(directory === dataRoot || directory === join(dataRoot, "v1"))
 			) {

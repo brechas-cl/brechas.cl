@@ -183,6 +183,56 @@ function validate(dist: string, data: Registry) {
 	return { read, incidents, rows };
 }
 
+test("cached withdrawal of 404 preserves only the generic root fallback", () => {
+	const { build, dist } = createAstroSite();
+	const data = registrySchema.parse({
+		...registry,
+		incidents: [{ ...original, id: "404" }],
+	});
+	const authorized = syntheticAuthorization(data.incidents[0], data);
+	data.incidents = [authorized];
+	build(data);
+	const detail = join(dist, "brechas/404");
+	expect(existsSync(join(detail, "index.html"))).toBe(true);
+	const fallback = join(dist, "404.html");
+	const html = readFileSync(fallback, "utf8");
+	expect(html).toContain("Página no disponible");
+
+	const decision = authorized.publicationDecision;
+	data.incidents[0].publicationDecision = {
+		decision: "withdrawn",
+		revision: decision.revision,
+		withdrawnBy: decision.authorizedBy,
+		withdrawnOn: "2026-01-25",
+		rationale: decision.rationale,
+	};
+	const generatedAt = "2026-02-01T12:30:10Z";
+	build(data, generatedAt);
+	expect(existsSync(detail)).toBe(false);
+	expect(readFileSync(fallback, "utf8")).toBe(html);
+	const verify = () =>
+		assertPublicOutput(data, dist, { requireOpenData: true, generatedAt });
+	verify();
+	for (const leak of [
+		'<a href="/brechas/404/">Ficha</a>',
+		'<a href="brechas/404/">Ficha</a>',
+		'<script>const id = "404";</script>',
+		"<p>&quot;404&quot;</p>",
+	]) {
+		writeFileSync(fallback, html + leak);
+		expect(verify).toThrow("Unsafe static output");
+	}
+	writeFileSync(fallback, html);
+	for (const path of ["brechas/404.html", "datos/404.html", "404.html.bak"]) {
+		writeFileSync(join(dist, path), html);
+		expect(verify).toThrow("Unsafe static output");
+		unlinkSync(join(dist, path));
+	}
+	unlinkSync(fallback);
+	mkdirSync(fallback);
+	expect(verify).toThrow("Unsafe static output");
+}, 60_000);
+
 test("cached withdrawal of location preserves other detail pages and rejects stale references", () => {
 	const { build, dist } = createAstroSite();
 	const data = registrySchema.parse({
