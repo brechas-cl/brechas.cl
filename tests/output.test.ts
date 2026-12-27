@@ -3,6 +3,7 @@ import {
 	cpSync,
 	mkdirSync,
 	mkdtempSync,
+	readFileSync,
 	rmSync,
 	symlinkSync,
 	writeFileSync,
@@ -22,6 +23,7 @@ import {
 	syntheticAuthorization,
 	syntheticReview,
 } from "./fixtures/registry";
+import { createAstroSite } from "./helpers/astro-site";
 
 function output() {
 	const root = mkdtempSync(join(tmpdir(), "brechas-output-"));
@@ -605,6 +607,32 @@ const simpleIds = registrySchema.parse({
 	...registry,
 	incidents: ["pruebasintetica", "791"].map((id) => ({ ...incident, id })),
 });
+
+test("only the compiled theme controls can use matching omitted IDs", () => {
+	const site = createAstroSite();
+	const data = registrySchema.parse({
+		...registry,
+		incidents: ["dark", "light", "system", "focusin", "summary"].map((id) => ({
+			...incident,
+			id,
+		})),
+	});
+	site.build(data);
+	const page = readFileSync(join(site.dist, "index.html"), "utf8");
+	for (const altered of [
+		page.replace("</script>", 'const id = "focusin";</script>'),
+		page.replace('value="dark"', 'value="dark" data-id="dark"'),
+		`${page}<button type="button" value="light">Otro</button>`,
+		`${page}<a href="/brechas/dark/">Ver</a>`,
+		`${page}<p>summary</p>`,
+		`${page}<meta name="description" content="system">`,
+	]) {
+		add(site.dist, "index.html", altered);
+		expect(() => assertPublicOutput(data, site.dist)).toThrow(
+			/^Unsafe static output$/,
+		);
+	}
+}, 30000);
 
 test("only accepts unmodified local fonts, even for a registry without omitted markers", () => {
 	const dist = output();

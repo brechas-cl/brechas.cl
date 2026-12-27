@@ -1,6 +1,7 @@
 import { lstatSync, readdirSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { visit as visitJson } from "jsonc-parser";
+import { themeScript } from "../components/theme-script.ts";
 import {
 	type PublicRegistry,
 	projectPublicRegistry,
@@ -88,16 +89,27 @@ function routePath(path: string) {
 }
 
 // Ignore only the interface's own attributes and printed fragment examples.
-// Keep scripts, links, metadata and independent ID attributes on the same tag.
+// Keep altered scripts, links, metadata and independent ID attributes on the same tag.
 function idContexts(
 	html: string,
 	publicCategories: ReadonlySet<string>,
 	levels: ReadonlySet<string>,
 ) {
+	let inThemeSwitcher = false;
 	return html.replace(
 		/<script\b[^>]*>.*?<\/script>|<code>#\/[^\s<]+<\/code>|<\/[a-z][\w-]*>|<([a-z][\w-]*)\b[^>]*>/gis,
 		(tag, element) => {
-			if (/^<script\b/i.test(tag)) return tag;
+			if (/^<script\b/i.test(tag))
+				return tag === `<script data-theme-init>${themeScript}</script>`
+					? ""
+					: tag;
+			if (element === "details" || tag === "</details>")
+				inThemeSwitcher = /^<details id="theme-switcher" hidden\b/.test(tag);
+			if (inThemeSwitcher && element === "button")
+				tag = tag.replace(
+					/^<button type="button" value="(?:light|dark|system)"(?=[ >])/,
+					"<button",
+				);
 			if (/^<code>#\//i.test(tag)) return "";
 			// A closing tag is not a path. Preserve the visible text boundary.
 			if (tag.startsWith("</")) return "</>";
