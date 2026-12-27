@@ -2,6 +2,7 @@ node_modules/
 dist/
 coverage/
 .astro/
+/.registry-*.pack
 .env*
 !.env.example
 *.log

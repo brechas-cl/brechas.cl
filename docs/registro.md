@@ -12,7 +12,9 @@ Revisa también los nombres de archivo, los enlaces completos y los archivos que
 
 ## Cómo completar el registro
 
-Las tres colecciones están en [src/content/registry.json](../src/content/registry.json). Actualízalas juntas. Cada entrada lleva un `id` estable y único dentro de su colección. Usa letras minúsculas sin tildes, números y guiones entre palabras. El `id` de la ficha también sirve para su dirección web.
+El sitio toma una [revisión exacta del registro externo](adquisicion.md). Las instrucciones siguientes describen el modelo editorial que se ensaya con [ejemplos sintéticos](vista-previa.md) en copias desechables. No agregues expedientes a ninguno de los dos repositorios. Para casos reales se requiere [custodia privada](architecture/decisions/0008-registry-boundaries.md) y un contrato público posterior a v1.
+
+Actualiza las tres colecciones juntas. Cada entrada lleva un `id` estable y único dentro de su colección. Usa letras minúsculas sin tildes, números y guiones entre palabras. El `id` de la ficha también sirve para su dirección web.
 
 Guarda el archivo en UTF-8 sin marca de orden de bytes (BOM). Usa JSON estricto, sin comentarios ni comas finales. Escribe cada campo una sola vez por objeto, incluso en la raíz del archivo. `sourceId` y `source\u0049d` representan el mismo nombre. Puedes usar ese campo en distintas entradas de `evidence`.
 
@@ -61,7 +63,7 @@ Cada decisión es humana y se registra por separado. Usa un rol o alias público
 
 ### 1. Confirmar los hechos
 
-1. Desde la raíz del proyecto, ejecuta `node src/registry/revisions.ts`. El comando valida el registro sin modificarlo. Por cada ficha muestra, en orden, su posición en el archivo (desde `registry.incidents[0]`), la huella de la versión actual (`revision`), la decisión vigente y el estado de verificación. Si no hay fichas, no muestra filas.
+1. En una copia aislada de prueba con ejemplos sintéticos, ejecuta `node src/registry/revisions.ts`. El comando valida el registro sin modificarlo. Por cada ficha ficticia muestra su posición en el archivo (desde `registry.incidents[0]`), la huella de la versión actual (`revision`), la decisión vigente y el estado de verificación. En el proyecto consulta el registro externo vacío y no muestra filas. No uses esta herramienta para procesar material privado.
 2. Coteja el resumen, las conclusiones, ambos hechos, el alcance territorial, las cifras y el riesgo con las fuentes. Revisa también cada fecha, respuesta, actuación y cambio editorial. Si cambió una organización o una fuente compartida, revisa **cada ficha que la cite**, aunque solo se cite en la cronología. Una decisión sobre otra versión queda pendiente, aun si el archivo conserva la decisión anterior. Las contradicciones, refutaciones y faltas de respaldo se siguen evaluando según la metodología.
 3. Si aún no hay decisión, conserva `pending` sin otros campos. Para confirmar o descartar el caso, reemplaza el objeto `editorialReview` completo:
 
