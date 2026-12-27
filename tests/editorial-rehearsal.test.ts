@@ -153,22 +153,35 @@ function checkAbsent(root: string, marker: string) {
 	}
 }
 
-function restart(root: string, expected: string[]) {
+function restart(
+	root: string,
+	expected: string[],
+	pending?: { data: Registry; id: string; receipt: string | null },
+) {
 	const child = spawnSync(
 		process.execPath,
 		[
 			"--input-type=module",
 			"-e",
 			`
-		import { openRehearsal } from './scripts/editorial/session.ts';
+		import assert from 'node:assert/strict';
 		import { readFileSync } from 'node:fs';
-		const { root, at, expected } = JSON.parse(readFileSync(0, 'utf8'));
+		import { decodeExchange } from './scripts/editorial/exchange.ts';
+		import { openRehearsal } from './scripts/editorial/session.ts';
+		const { root, at, expected, pending, empty, expires } = JSON.parse(readFileSync(0, 'utf8'));
 		const session = openRehearsal(root, () => at);
-		if (JSON.stringify(session.confirmed().active) !== JSON.stringify(expected)) process.exit(2);
+		const { active, receipt } = session.confirmed();
+		assert.deepEqual(active, expected);
+		if (pending) {
+			assert.equal(receipt, pending.receipt);
+			const { registry } = decodeExchange(session.exchange(pending.data, empty));
+			assert.deepEqual(registry.incidents.map(({ id }) => id), expected);
+			assert.throws(() => session.begin('editor', pending.data, pending.id, 'republication', expires));
+		}
 	`,
 		],
 		{
-			input: JSON.stringify({ root, at, expected }),
+			input: JSON.stringify({ root, at, expected, pending, empty, expires }),
 			stdio: ["pipe", "ignore", "ignore"],
 		},
 	);
@@ -305,6 +318,55 @@ test("confirmed output survives restart, suppresses on withdrawal and cannot be 
 		expect(readFileSync(file, "utf8")).not.toContain(next.cycle);
 		discardStore(root);
 		expect(existsSync(root)).toBe(false);
+	} finally {
+		renderer.dispose();
+	}
+}, 180_000);
+
+test("a preventive stop with an invalid clock survives restart until absence is confirmed", () => {
+	const root = start();
+	const data = material(1);
+	const renderer = createRenderer();
+	try {
+		const [target, other] = ids.map((id) =>
+			authorize(root, data, id, "publication"),
+		);
+		const session = openRehearsal(root, clock);
+		expect(session.publish(data, empty, renderer).added).toEqual(ids);
+		const before = session.confirmed();
+		expect(before.receipt).toMatch(/^[a-f0-9]{64}$/);
+
+		const invalid = openRehearsal(root, () => Number.NaN);
+		expect(() => invalid.exchange(data, empty)).toThrow();
+		let copied = false;
+		expect(() =>
+			invalid.publish(data, empty, renderer, () => {
+				copied = true;
+			}),
+		).toThrow();
+		expect(copied).toBe(false);
+		expect(invalid.confirmed()).toEqual(before);
+		invalid.stop("privacy", target, "preventive_withdrawal");
+
+		restart(root, [other.id], { data, id: target.id, receipt: before.receipt });
+		const reopened = openRehearsal(root, clock);
+		expect(reopened.history("auditor", target.id).at(-1)).toMatchObject({
+			cycle: target.cycle,
+			kind: "preventive_withdrawal",
+		});
+		reopened.stop("publisher", target, "withdrawal");
+		const republish = () =>
+			reopened.begin("editor", data, target.id, "republication", expires);
+		expect(republish).toThrow();
+		const absence = reopened.publish(data, empty, renderer, (path) => {
+			checkAbsent(path, target.id);
+			expect(existsSync(join(path, `brechas/${other.id}/index.html`))).toBe(
+				true,
+			);
+		});
+		expect(absence.withdrawals).toEqual([target.id]);
+		expect(reopened.confirmed().receipt).not.toBe(before.receipt);
+		expect(republish().cycle).not.toBe(target.cycle);
 	} finally {
 		renderer.dispose();
 	}

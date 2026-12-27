@@ -65,9 +65,18 @@ export function openRehearsal(root: string, clock: () => number) {
 			const control = checkpoint.parse(state.control);
 			ensure(state.vault != null);
 			const ledger = createReconciliation(control.ledger);
+			let sampled = false;
+			let instant = Number.NaN;
+			function operationClock() {
+				if (!sampled) {
+					sampled = true;
+					instant = clock();
+				}
+				return instant;
+			}
 			const vault = createEditorialVault(
 				control.retainUntil,
-				clock,
+				operationClock,
 				state.vault as VaultState,
 				ledger.isSuppressed,
 			);
@@ -90,7 +99,7 @@ export function openRehearsal(root: string, clock: () => number) {
 	) {
 		const registry = vault.publicRegistry(data);
 		ensure(!registry.incidents.some(({ id }) => ledger.isSuppressed(id)));
-		const generatedAt = new Date(clock())
+		const generatedAt = new Date(vault.snapshot().latest)
 			.toISOString()
 			.replace(/\.\d{3}Z$/, "Z");
 		const periods = new Set(
