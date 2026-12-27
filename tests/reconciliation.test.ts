@@ -1,0 +1,189 @@
+import { expect, test } from "vitest";
+import { projectPublicRegistry } from "../src/domain/publication";
+import {
+	type Candidate,
+	createReconciliation,
+} from "../src/domain/reconciliation";
+import { registrySchema } from "../src/domain/validation";
+import {
+	incident,
+	publicCopy,
+	registry,
+	syntheticAuthorization,
+} from "./fixtures/registry";
+
+const id = incident.id;
+const empty: Candidate = {
+	registry: { incidents: [], organizations: [], sources: [] },
+	cycles: new Map(),
+	artifact: "empty",
+};
+
+function candidate(cycle = "first"): Candidate {
+	const data = registrySchema.parse({
+		...registry,
+		incidents: [{ ...incident, publicCopy }],
+	});
+	data.incidents = [syntheticAuthorization(data.incidents[0], data)];
+	return {
+		registry: projectPublicRegistry(data),
+		cycles: new Map([[id, cycle]]),
+		artifact: "release",
+	};
+}
+
+function proof(attempt: symbol | null, observed: Candidate) {
+	if (!attempt) throw new Error("Expected a valid plan");
+	return {
+		attempt,
+		observed,
+		artifactVerified: true,
+		routesVerified: true,
+		derivativesVerified: true,
+	};
+}
+
+function published() {
+	const state = createReconciliation();
+	const initial = candidate();
+	const base = state.reference();
+	const plan = state.prepare(base, initial);
+	expect(plan.added).toEqual([id]);
+	expect(state.activeIds()).toEqual([]);
+	expect(state.reference()).toBe(base);
+	expect(state.confirm(proof(plan.attempt, structuredClone(initial)))).toBe(
+		true,
+	);
+	return state;
+}
+
+test("an unexplained omission requires review and never creates a withdrawal", () => {
+	const state = published();
+	const base = state.reference();
+	expect(state.prepare(base, empty)).toMatchObject({
+		missing: [id],
+		withdrawals: [],
+		attempt: null,
+	});
+	expect(state.activeIds()).toEqual([id]);
+	expect(state.prepare(base, candidate()).changed).toEqual([]);
+});
+
+test.each(["sources", "organizations", "incidents"] as const)(
+	"changes in %s require a fresh cycle",
+	(field) => {
+		const state = published();
+		const base = state.reference();
+		const next = candidate();
+		const data = next.registry;
+		if (field === "sources") data.sources[0].title += "!";
+		if (field === "organizations") data.organizations[0].name += "!";
+		if (field === "incidents") data.incidents[0].facts[0].fact += "!";
+		expect(state.prepare(base, next)).toMatchObject({
+			changed: [id],
+			blocked: [id],
+			attempt: null,
+		});
+		next.cycles = new Map([[id, "second"]]);
+		expect(state.confirm(proof(state.prepare(base, next).attempt, next))).toBe(
+			true,
+		);
+		expect(state.prepare(state.reference(), candidate()).blocked).toEqual([id]);
+	},
+);
+
+test("urgent suppression survives failure and forbids restoring even identical material with old cycles", () => {
+	const state = published();
+	const old = state.reference();
+	const renewal = candidate("renewal");
+	const plan = state.prepare(old, renewal);
+	expect(plan.changed).toEqual([id]);
+	state.suppress(id);
+	expect(state.confirm(proof(plan.attempt, renewal))).toBe(false);
+	expect(() => state.prepare(old, empty)).toThrow();
+	const base = state.reference();
+	const removal = state.prepare(base, empty);
+	expect(removal.withdrawals).toEqual([id]);
+	const check = proof(removal.attempt, empty);
+	expect(state.confirm({ ...check, routesVerified: false })).toBe(false);
+	expect(state.confirm(check)).toBe(false);
+	expect(state.activeIds()).toEqual([]);
+	expect(state.prepare(base, candidate()).blocked).toEqual([id]);
+	expect(state.confirm(proof(state.prepare(base, empty).attempt, empty))).toBe(
+		true,
+	);
+	const current = state.reference();
+	for (const stale of [candidate(), renewal]) {
+		expect(state.prepare(current, stale)).toMatchObject({
+			restored: [id],
+			blocked: [id],
+			attempt: null,
+		});
+	}
+	const fresh = candidate("fresh");
+	expect(
+		state.confirm(proof(state.prepare(current, fresh).attempt, fresh)),
+	).toBe(true);
+	expect(state.activeIds()).toEqual([id]);
+});
+
+test("only the latest attempt can confirm once, even for an empty registry", () => {
+	const state = createReconciliation();
+	const base = state.reference();
+	const first = proof(state.prepare(base, empty).attempt, empty);
+	const second = proof(state.prepare(base, empty).attempt, empty);
+	expect(state.confirm(first)).toBe(false);
+	expect(state.confirm(second)).toBe(true);
+	expect(state.confirm(second)).toBe(false);
+	expect(() => state.prepare(base, empty)).toThrow();
+});
+
+test.each([
+	"artifact",
+	"cycle",
+	"content",
+	"artifactVerified",
+	"derivativesVerified",
+])("rejects mismatch or failure: %s", (field) => {
+	const state = createReconciliation();
+	const base = state.reference();
+	const next = candidate();
+	const check = proof(state.prepare(base, next).attempt, next);
+	if (field === "artifact") next.artifact = "other";
+	if (field === "cycle") next.cycles = new Map([[id, "other"]]);
+	if (field === "content") next.registry.sources[0].title += "!";
+	if (field === "artifactVerified" || field === "derivativesVerified")
+		check[field] = false;
+	expect(state.confirm(check)).toBe(false);
+	expect(state.reference()).toBe(base);
+	expect(state.activeIds()).toEqual([]);
+	const retry = candidate();
+	expect(state.confirm(proof(state.prepare(base, retry).attempt, retry))).toBe(
+		true,
+	);
+});
+
+test("rejects incomplete projections and ambiguous cycle assignments", () => {
+	const state = createReconciliation();
+	const previous = proof(
+		state.prepare(state.reference(), empty).attempt,
+		empty,
+	);
+	const next = candidate();
+	const prepare = () => state.prepare(state.reference(), next);
+	next.cycles = new Map();
+	expect(prepare).toThrow();
+	expect(state.confirm(previous)).toBe(false);
+	next.cycles = new Map([
+		[id, "one"],
+		["other", "one"],
+	]);
+	next.registry.incidents.push({ ...next.registry.incidents[0], id: "other" });
+	expect(prepare).toThrow();
+	next.cycles = new Map([
+		[id, "one"],
+		["other", "two"],
+	]);
+	next.registry.sources = [];
+	expect(prepare).toThrow();
+});
