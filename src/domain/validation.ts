@@ -31,7 +31,7 @@ function isReadingPosition(fragment: string): boolean {
 	);
 }
 
-function documentKey(citation: string): string | undefined {
+export function documentKey(citation: string): string | undefined {
 	const url = URL.parse(citation);
 	if (!url) return;
 

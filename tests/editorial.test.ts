@@ -216,6 +216,59 @@ test("base permission loss and source changes invalidate cycles even after resto
 	expect(vault.history("auditor", id).at(-1)?.kind).toBe("review_required");
 });
 
+function sharedCandidates(notice: number, findings: number) {
+	const data = candidate();
+	data.sources[0].documentVersion = notice;
+	data.sources[1].documentVersion = findings;
+	data.incidents.push({ ...data.incidents[0], id: "second-incident" });
+	data.incidents = data.incidents.map((item) =>
+		syntheticAuthorization(item, data),
+	);
+	return registrySchema.parse(data);
+}
+
+test("a shared source advances even when an earlier source regresses", () => {
+	const vault = createEditorialVault(100, () => 1);
+	const initial = sharedCandidates(2, 1);
+	for (const item of initial.incidents)
+		vault.begin("editor", initial, item.id, "publication", 10);
+	const mixed = sharedCandidates(1, 2);
+	expect(() => vault.publicRegistry(mixed)).toThrow();
+	for (const item of initial.incidents)
+		expect(vault.history("auditor", item.id).at(-1)?.kind).toBe(
+			"review_required",
+		);
+	expect(() => vault.publicRegistry(initial)).toThrow();
+	expect(() => vault.publicRegistry(mixed)).toThrow();
+	expect(vault.publicRegistry(sharedCandidates(2, 2))).toEqual(empty);
+});
+
+test.each(["", "#:~:text=notice"])(
+	"an unreferenced document blocks older shared copies across IDs (%s)",
+	(fragment) => {
+		const vault = createEditorialVault(100, () => 1);
+		const stale = sharedCandidates(1, 1);
+		const [notice] = stale.sources;
+		const alias = {
+			...notice,
+			id: "notice-alt",
+			url: notice.url + fragment,
+			documentVersion: 2,
+		};
+		expect(vault.publicRegistry({ ...empty, sources: [alias] })).toEqual(empty);
+		for (const item of stale.incidents)
+			expect(() =>
+				vault.begin("editor", stale, item.id, "publication", 10),
+			).toThrow();
+		const newer = sharedCandidates(3, 1);
+		const target = vault.begin("editor", newer, id, "publication", 10);
+		vault.decide("editor", newer, target, "confirm", "one");
+		vault.decide("privacy", newer, target, "approve_privacy", "two");
+		vault.decide("publisher", newer, target, "authorize", "three");
+		expect(vault.publicRegistry(newer).incidents).toHaveLength(1);
+	},
+);
+
 test("the retention cutoff closes access to the whole vault even after moving the clock back", () => {
 	let at = 1;
 	const vault = createEditorialVault(8, () => at);

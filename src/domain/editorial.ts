@@ -1,6 +1,6 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { type PublicRegistry, projectPublicRegistry } from "./publication.ts";
-import { type Registry, registrySchema } from "./validation.ts";
+import { documentKey, type Registry, registrySchema } from "./validation.ts";
 import { verifyIncident } from "./verification.ts";
 
 export type EditorialRole = "editor" | "privacy" | "publisher" | "auditor";
@@ -75,17 +75,31 @@ export function createEditorialVault(
 		return at;
 	}
 
+	function observeVersions(sources: Registry["sources"]) {
+		let current = true;
+		// Even a rejected snapshot can advance other sources.
+		for (const { id, url, documentVersion } of sources) {
+			const document = documentKey(url);
+			const keys = [`id:${id}`];
+			if (document)
+				keys.push(`doc:${createHash("sha256").update(document).digest("hex")}`);
+			else current = false;
+			for (const key of keys) {
+				const previous = versions.get(key) ?? 0;
+				if (documentVersion < previous) current = false;
+				else versions.set(key, documentVersion);
+			}
+		}
+		return current;
+	}
+
 	function inspect(input: Registry) {
 		const at = now();
 		const parsed = registrySchema.safeParse(input);
 		const data = parsed.data;
-		const current = data?.sources.every(
-			({ id, documentVersion }) => documentVersion >= (versions.get(id) ?? 0),
-		);
+		const current = data && observeVersions(data.sources);
 		const revisions = new Map<string, string>();
 		if (data && current) {
-			for (const source of data.sources)
-				versions.set(source.id, source.documentVersion);
 			const eligible = new Set(
 				projectPublicRegistry(data).incidents.map((item) => item.id),
 			);
