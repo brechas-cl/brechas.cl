@@ -38,7 +38,7 @@ function finish(code: number, message: string) {
 	setTimeout(() => {
 		stop(visual?.pid, "SIGKILL");
 		stop(demo.pid, "SIGKILL");
-	}, 3000).unref();
+	}, 3000);
 }
 
 const timeout = setTimeout(

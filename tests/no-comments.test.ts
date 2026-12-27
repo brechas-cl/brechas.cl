@@ -88,6 +88,22 @@ test("checks raw Astro content in its own language", () => {
 	expect(stderr).not.toContain("marker");
 });
 
+test("distinguishes classic scripts and SVG markup in raw fragments", () => {
+	const files = {
+		"classic.astro":
+			"<div is:raw><script><!-- marker\nconst x=1;</script></div>",
+		"close.astro": "<div is:raw><script> --> marker\n</script></div>",
+		"svg.astro": "<div is:raw><svg><title><!-- marker --></title></svg></div>",
+		"root.astro": "<svg is:raw><title><!-- marker --></title></svg>",
+		"template.astro": "<div is:raw><template><!-- marker --></template></div>",
+	};
+	const { status, stderr } = run(files);
+	expect(status).toBe(1);
+	for (const path of Object.keys(files)) {
+		expect(stderr).toContain(`${path}:1: comments are not allowed`);
+	}
+});
+
 test("counts Unicode line breaks in Astro JavaScript only", () => {
 	const { status, stderr } = run({
 		"front.astro": "---\r\nconst x = 1;\u2028\u2029// marker\n---\n<p />",
@@ -95,6 +111,8 @@ test("counts Unicode line breaks in Astro JavaScript only", () => {
 		"raw.astro": "<script is:raw>\r\n\u2028// marker\n</script>",
 		"nested.astro": "<div is:raw><script>\u2029// marker\n</script></div>",
 		"text.astro": "<div is:raw>\u2028<!-- marker --></div>",
+		"before.astro": "<p>\u2028</p>\n<script>// marker\n</script>",
+		"mixed.astro": "<div is:raw>\u2029<script>\u2028// marker\n</script></div>",
 	});
 	expect(status).toBe(1);
 	expect(stderr).toContain("front.astro:4: comments are not allowed");
@@ -102,6 +120,8 @@ test("counts Unicode line breaks in Astro JavaScript only", () => {
 	expect(stderr).toContain("raw.astro:3: comments are not allowed");
 	expect(stderr).toContain("nested.astro:2: comments are not allowed");
 	expect(stderr).toContain("text.astro:1: comments are not allowed");
+	expect(stderr).toContain("before.astro:2: comments are not allowed");
+	expect(stderr).toContain("mixed.astro:2: comments are not allowed");
 });
 
 test("accepts literal markers and skips generated files in a Git-free copy", () => {
@@ -116,6 +136,9 @@ test("accepts literal markers and skips generated files in a Git-free copy", () 
 		"raw.astro": `<div is:raw><b title="<!-- -->">&lt;!-- --> {/* text */}</b><textarea><!-- text --></textarea></div>`,
 		"style.astro": `<style is:raw>p{content:'<!-- --> /**/'}</style>`,
 		"script.astro": `<script is:raw>const s = '<!-- --> //';</script>`,
+		"module.astro": `<div is:raw><script TYPE="MoDuLe">let x=2;1<!--x;</script></div>`,
+		"classic.astro": `<div is:raw><script>const s='<!-- -->'; const r=/<!--|-->/;</script></div>`,
+		"title.astro": `<div is:raw><title><!-- text --></title><svg><foreignObject><title><!-- text --></title></foreignObject></svg></div>`,
 		"base.css": `a{content:'/**/'; background:url(https://example.invalid/*)}`,
 		".github/workflows/a.yml": `name: '# text'\nurl: https://example.invalid/#a\nrun: |\n  echo "# text"`,
 		"README.md": "<!-- example -->",
