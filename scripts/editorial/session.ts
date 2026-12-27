@@ -64,12 +64,13 @@ export function openRehearsal(root: string, clock: () => number) {
 		return transact(root, (state) => {
 			const control = checkpoint.parse(state.control);
 			ensure(state.vault != null);
+			const ledger = createReconciliation(control.ledger);
 			const vault = createEditorialVault(
 				control.retainUntil,
 				clock,
 				state.vault as VaultState,
+				ledger.isSuppressed,
 			);
-			const ledger = createReconciliation(control.ledger);
 			try {
 				return operation(vault, ledger, control);
 			} finally {
@@ -182,15 +183,9 @@ export function openRehearsal(root: string, clock: () => number) {
 
 	return {
 		begin: (...args: Parameters<Vault["begin"]>) =>
-			run((vault, ledger) => {
-				ensure(!ledger.isSuppressed(args[2]));
-				return vault.begin(...args);
-			}),
+			run((vault) => vault.begin(...args)),
 		decide: (...args: Parameters<Vault["decide"]>) =>
-			run((vault, ledger) => {
-				ensure(!ledger.isSuppressed(args[2].id));
-				vault.decide(...args);
-			}),
+			run((vault) => vault.decide(...args)),
 		history: (...args: Parameters<Vault["history"]>) =>
 			run((vault) => vault.history(...args)),
 		stop: (...args: Parameters<Vault["stop"]>) =>

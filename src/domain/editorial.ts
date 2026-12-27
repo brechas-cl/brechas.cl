@@ -200,6 +200,7 @@ export function createEditorialVault(
 	retainUntil: number,
 	clock: () => number = Date.now,
 	state?: VaultState,
+	isSuppressed?: (id: string) => boolean,
 ) {
 	requireValid(Number.isSafeInteger(retainUntil) && retainUntil > 0);
 	const parsed = stateSchema.safeParse(
@@ -369,6 +370,7 @@ export function createEditorialVault(
 		): Cycle {
 			requireValid(role === "editor");
 			const { at, revisions, data } = inspect(input);
+			requireValid(!isSuppressed?.(id));
 			const revision = revisions.get(id);
 			const prior = entries.get(id);
 			requireValid(revision && allowed(prior, release, revision));
@@ -407,6 +409,7 @@ export function createEditorialVault(
 		) {
 			requireValid(canDecide(role, decision));
 			const { at } = inspect(input);
+			requireValid(!isSuppressed?.(target.id));
 			const entry = match(target);
 			requireValid(
 				entry.stage === decision &&

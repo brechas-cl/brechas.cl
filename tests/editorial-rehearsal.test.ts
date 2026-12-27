@@ -310,6 +310,52 @@ test("confirmed output survives restart, suppresses on withdrawal and cannot be 
 	}
 }, 180_000);
 
+test.each(["begin", "decide"])(
+	"suppressed %s persists shared source changes only for authorized roles",
+	(operation) => {
+		const root = start();
+		const session = openRehearsal(root, clock);
+		const first = material(1);
+		const revised = structuredClone(first);
+		revised.sources[0].documentVersion++;
+		revised.incidents = revised.incidents.map((item) =>
+			syntheticAuthorization(item, revised),
+		);
+		const target = authorize(root, first, ids[0], "publication");
+		authorize(root, first, ids[1], "publication");
+		session.stop("privacy", target, "preventive_withdrawal");
+		const stopped = session.history("auditor", target.id);
+		function attempt(role: "editor" | "privacy") {
+			if (operation === "begin")
+				return session.begin(
+					role,
+					revised,
+					target.id,
+					"republication",
+					expires,
+				);
+			session.decide(role, revised, target, "confirm", "blocked-confirm");
+		}
+		expect(() => attempt("privacy")).toThrow();
+		expect(session.exchange(first, empty)).toContain(ids[1]);
+		expect(() => attempt("editor")).toThrow();
+		const reopened = openRehearsal(root, clock);
+		expect(reopened.history("auditor", target.id)).toEqual(stopped);
+		expect(reopened.history("auditor", ids[1]).at(-1)).toMatchObject({
+			role: "system",
+			kind: "review_required",
+		});
+		const renderer = createRenderer();
+		try {
+			expect(() => reopened.publish(first, empty, renderer)).toThrow();
+			expect(() => reopened.exchange(first, empty)).toThrow();
+			expect(reopened.confirmed()).toEqual({ active: [], receipt: null });
+		} finally {
+			renderer.dispose();
+		}
+	},
+);
+
 test("expiry erases private records without clearing a preventive stop", () => {
 	const root = start();
 	const data = material(1);

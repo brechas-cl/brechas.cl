@@ -4,8 +4,20 @@ import {
 	type Exchange,
 	encodeExchange,
 } from "../scripts/editorial/exchange";
+import {
+	type DisclosureInput,
+	projectTransparency,
+} from "../src/domain/disclosure";
+import { createEditorialVault } from "../src/domain/editorial";
 import { projectPublicRegistry } from "../src/domain/publication";
+import { registrySchema } from "../src/domain/validation";
 import { loadRegistry } from "../src/registry/load";
+import {
+	incident,
+	publicCopy,
+	registry as synthetic,
+	syntheticAuthorization,
+} from "./fixtures/registry";
 
 function demo(): Exchange {
 	return {
@@ -40,6 +52,102 @@ test("all five synthetic public cases round trip without review material", () =>
 	expect(encodeExchange(decoded.registry, decoded.transparency)).toBe(text);
 	expect(text).not.toMatch(
 		/documentVersion|evidence|position|Review|Decision|revision|cycle|eventId|demo-interno/,
+	);
+});
+
+function approvedEvent(
+	eventId: string,
+	kind: "update" | "publication",
+): DisclosureInput["events"][number] {
+	const event = { eventId, kind, month: "2024-03", revision: "synthetic" };
+	const review = {
+		...event,
+		approved: true,
+		permanentRetention: true,
+		mode: "notice",
+	} as const;
+	return {
+		...event,
+		status: "final",
+		editorial: { ...review, role: "editorial" },
+		privacy: { ...review, role: "privacy" },
+	};
+}
+
+test("distinct approved events share one public notice without reviving ambiguous events", () => {
+	const events = [
+		approvedEvent("one", "update"),
+		approvedEvent("two", "publication"),
+		approvedEvent("three", "update"),
+	];
+	const input: DisclosureInput = {
+		currentMonth: "2024-03",
+		historyByPeriod: { 2024: "none" },
+		balance: null,
+		events,
+	};
+	const { registry } = demo();
+	for (const event of events) {
+		const single = projectTransparency({ ...input, events: [event] });
+		expect(single.notices).toHaveLength(1);
+		const text = encodeExchange(registry, single);
+		expect(decodeExchange(text).transparency).toEqual(single);
+	}
+	const transparency = projectTransparency(input);
+	const { notices } = transparency;
+	expect(notices).toHaveLength(3);
+	const value = decodeExchange(encodeExchange(registry, transparency));
+	expect(value.transparency.notices).toEqual(notices.slice(0, 2));
+	expect(transparency).toStrictEqual(projectTransparency(input));
+	value.transparency.notices.push(notices[0]);
+	expect(() => decodeExchange(JSON.stringify(value))).toThrow(
+		"Invalid exchange",
+	);
+	Object.assign(notices[2], { eventId: "three" });
+	expect(() => encodeExchange(registry, transparency)).toThrow(
+		"Invalid exchange",
+	);
+	const blocked = projectTransparency({
+		...input,
+		events: [events[0], events[0], { ...events[1], privacy: null }],
+	});
+	const text = encodeExchange(registry, blocked);
+	expect(decodeExchange(text).transparency.notices).toEqual([]);
+});
+
+test("approved evidence keeps distinct sources and figures in first appearance order", () => {
+	const data = registrySchema.parse({
+		...synthetic,
+		incidents: [{ ...incident, publicCopy }],
+	});
+	const item = data.incidents[0];
+	item.evidence.push(
+		{ ...item.evidence[0], sourceId: "findings" },
+		item.evidence[0],
+	);
+	item.figures.push({ ...item.figures[0], value: 101 }, item.figures[0]);
+	data.incidents[0] = syntheticAuthorization(item, data);
+	const vault = createEditorialVault(100, () => 1);
+	const target = vault.begin("editor", data, item.id, "publication", 10);
+	vault.decide("editor", data, target, "confirm", "one");
+	vault.decide("privacy", data, target, "approve_privacy", "two");
+	vault.decide("publisher", data, target, "authorize", "three");
+	const registry = projectPublicRegistry(data);
+	expect(vault.publicRegistry(data)).toStrictEqual(registry);
+	const { facts, figures } = registry.incidents[0];
+	expect(facts).toHaveLength(4);
+	const { transparency } = demo();
+	const value = decodeExchange(encodeExchange(registry, transparency));
+	expect(value.registry.incidents[0].facts).toEqual(facts.slice(0, 3));
+	expect(value.registry.incidents[0].figures).toEqual(figures.slice(0, 2));
+	expect(registry).toStrictEqual(projectPublicRegistry(data));
+	value.registry.incidents[0].facts.push(facts[0]);
+	expect(() => decodeExchange(JSON.stringify(value))).toThrow(
+		"Invalid exchange",
+	);
+	Object.assign(facts[3], { position: "supports" });
+	expect(() => encodeExchange(registry, transparency)).toThrow(
+		"Invalid exchange",
 	);
 });
 
@@ -141,7 +249,10 @@ test("orphaned or duplicate lists and inconsistent citations fail", () => {
 test("public assertions, dates, types and risk must agree", () => {
 	reject(({ registry: r }) => r.incidents[0].facts.pop());
 	reject(({ registry: r }) =>
-		r.incidents[0].facts.push(r.incidents[0].facts[0]),
+		r.incidents[0].sourceIds.push(r.incidents[0].sourceIds[0]),
+	);
+	reject(({ registry: r }) =>
+		r.incidents[1].proceedings.push(r.incidents[1].proceedings[0]),
 	);
 	reject(({ registry: r }) =>
 		Object.assign(r.incidents[0].facts[0], { position: "supports" }),

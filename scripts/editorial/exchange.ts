@@ -244,10 +244,14 @@ function checkRegistry({ incidents, organizations, sources }: PublicRegistry) {
 	for (const item of incidents) checkIncident(item, byId);
 }
 
-function validate(input: unknown, generatedAt: string): Exchange {
-	const current = instant.parse(generatedAt).slice(0, 7);
+function parseExchange(input: unknown): Exchange {
 	const value = exchange.parse(input);
 	requireValid(isDeepStrictEqual(input, value));
+	return value;
+}
+
+function validate(value: Exchange, generatedAt: string) {
+	const current = instant.parse(generatedAt).slice(0, 7);
 	checkRegistry(value.registry);
 	const { notices, indicator } = value.transparency;
 	unique(notices);
@@ -261,15 +265,36 @@ function validate(input: unknown, generatedAt: string): Exchange {
 	return value;
 }
 
+function distinct<T>(items: T[]) {
+	const seen = new Set<string>();
+	return items.filter((item) => {
+		const key = JSON.stringify(item);
+		if (seen.has(key)) return false;
+		seen.add(key);
+		return true;
+	});
+}
+
 export function encodeExchange(
 	registry: PublicRegistry,
 	transparency: PublicTransparency,
 	generatedAt = generationTime(),
 ): string {
 	try {
-		return JSON.stringify(
-			validate({ version: 2, registry, transparency }, generatedAt),
-		);
+		const value = parseExchange({ version: 2, registry, transparency });
+		value.transparency.notices = distinct(value.transparency.notices);
+		for (const item of value.registry.incidents) {
+			item.facts = distinct(item.facts);
+			item.figures = distinct(item.figures);
+			item.dataCategories = distinct(item.dataCategories);
+			item.recommendedActions = distinct(item.recommendedActions);
+			item.timeline = distinct(item.timeline);
+			item.responses = distinct(item.responses);
+			item.changes = distinct(item.changes);
+			if (item.risk.level === "undetermined")
+				item.risk.reasons = distinct(item.risk.reasons);
+		}
+		return JSON.stringify(validate(value, generatedAt));
 	} catch {
 		throw new Error("Invalid exchange");
 	}
@@ -280,7 +305,7 @@ export function decodeExchange(
 	generatedAt = generationTime(),
 ): Exchange {
 	try {
-		const value = validate(JSON.parse(text), generatedAt);
+		const value = validate(parseExchange(JSON.parse(text)), generatedAt);
 		requireValid(JSON.stringify(value) === text);
 		return value;
 	} catch {
