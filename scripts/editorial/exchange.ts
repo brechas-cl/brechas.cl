@@ -251,7 +251,10 @@ function parseExchange(input: unknown): Exchange {
 }
 
 function validate(value: Exchange, generatedAt: string) {
-	const current = instant.parse(generatedAt).slice(0, 7);
+	const day = instant.parse(generatedAt).slice(0, 10);
+	const current = day.slice(0, 7);
+	for (const { publishedOn } of value.registry.incidents)
+		requireValid(publishedOn <= day);
 	checkRegistry(value.registry);
 	const { notices, indicator } = value.transparency;
 	unique(notices);

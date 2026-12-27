@@ -32,7 +32,8 @@ const text = encodeExchange(registry, {
 	indicator: { period: "2022", total: 5 },
 });
 const downloads = downloadFiles(registry);
-const feeds = feedFiles(registry, "2026-01-01T00:00:00Z");
+const sessionTime = "2026-03-01T00:00:00Z";
+const feeds = feedFiles(registry, sessionTime);
 const first = `brechas/${registry.incidents[0].id}/index.html`;
 const second = `brechas/${registry.incidents[1].id}/index.html`;
 const profile = `organizaciones/${registry.organizations[0].id}/index.html`;
@@ -57,7 +58,7 @@ function inspect() {
 beforeAll(() => {
 	const renderer = createRenderer();
 	try {
-		({ dist: original, generatedAt } = renderer.render(text));
+		({ dist: original, generatedAt } = renderer.render(text, sessionTime));
 		verify = createInspection(text, generatedAt);
 		expect(verify(original)).toHaveLength(64);
 		return renderer.dispose;
@@ -144,7 +145,7 @@ test("rejects noncanonical exchanges, stale feeds and inconsistent history", () 
 	expect(() => measureArtifact(dist, `${text}\n`, generatedAt)).toThrow(
 		failure,
 	);
-	expect(() => measureArtifact(dist, text, "2026-01-01T00:00:01Z")).toThrow(
+	expect(() => measureArtifact(dist, text, "2026-03-01T00:00:01Z")).toThrow(
 		failure,
 	);
 	expect(() =>

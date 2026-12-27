@@ -1,4 +1,6 @@
-import { expect, test } from "vitest";
+import { expect, onTestFinished, test } from "vitest";
+import { openRehearsal, startRehearsal } from "../scripts/editorial/session";
+import { discardStore } from "../scripts/editorial/storage";
 import { createEditorialVault, type VaultState } from "../src/domain/editorial";
 import { registrySchema } from "../src/domain/validation";
 import {
@@ -115,7 +117,59 @@ test("a rejected decision persists review and both source and document high wate
 	}
 });
 
-test.each([NaN, Infinity, 100.5, Number.MAX_SAFE_INTEGER + 1])(
+const year10000 = Date.UTC(10000, 0, 1);
+
+test("custody accepts the epoch and expires at the last four-digit UTC instant", () => {
+	const end = year10000 - 1;
+	const vault = createEditorialVault(end, () => 0);
+	vault.begin("editor", data, id, "publication", end);
+	const state = vault.snapshot();
+	expect(state.entries[0].history[0].at).toBe(0);
+	expect(() => createEditorialVault(year10000, clock)).toThrow();
+	expect(() =>
+		createEditorialVault(year10000, clock, {
+			...state,
+			retainUntil: year10000,
+		}),
+	).toThrow();
+	const expired = createEditorialVault(end, () => end, state);
+	expect(expired.snapshot()).toMatchObject({ closed: true, entries: [] });
+});
+
+test("confirmed preserves decisions through a corrupt clock until valid expiry", () => {
+	const root = startRehearsal(100, clock);
+	onTestFinished(() => discardStore(root));
+	const session = openRehearsal(root, clock);
+	const target = session.begin("editor", data, id, "publication", 20);
+	session.decide("editor", data, target, "confirm", "one");
+	const history = session.history("auditor", id);
+	const corrupt = openRehearsal(root, () => Number.MAX_SAFE_INTEGER);
+	corrupt.confirmed();
+	expect(openRehearsal(root, clock).history("auditor", id)).toEqual(history);
+	corrupt.stop("privacy", target, "preventive_withdrawal");
+	expect(openRehearsal(root, clock).history("auditor", id)).toEqual([
+		...history,
+		{
+			cycle: target.cycle,
+			role: "privacy",
+			kind: "preventive_withdrawal",
+			at: 3,
+		},
+	]);
+	openRehearsal(root, () => 100).confirmed();
+	expect(() => openRehearsal(root, clock).history("auditor", id)).toThrow();
+});
+
+const invalidReadings = [
+	NaN,
+	Infinity,
+	100.5,
+	year10000,
+	Number.MAX_SAFE_INTEGER,
+	Number.MAX_SAFE_INTEGER + 1,
+];
+
+test.each(invalidReadings)(
 	"a rejected clock reading of %s preserves custody across restarts",
 	(at) => {
 		const { state, target } = live();

@@ -31,10 +31,10 @@ test("Astro renders public incidents and approved history from the exchange", ()
 	let root: string;
 	try {
 		const text = demo();
-		const sessionTime = "2024-04-01T00:00:00Z";
+		const sessionTime = "2026-04-01T00:00:00Z";
 		vi.useFakeTimers({ toFake: ["Date"] });
 		vi.setSystemTime(new Date("2024-02-29T23:59:59Z"));
-		expect(() => renderer.render(text, "2024-04-01")).toThrow(
+		expect(() => renderer.render(text, "2026-04-01")).toThrow(
 			"Invalid exchange",
 		);
 		const { dist, generatedAt } = renderer.render(text, sessionTime);

@@ -20,7 +20,11 @@ const stops = z.enum([
 	"withdrawal",
 	"review_required",
 ]);
-const timestamp = z.int().nonnegative();
+const timestamp = z
+	.int()
+	.nonnegative()
+	.lt(Date.UTC(10000, 0, 1));
+const deadline = timestamp.positive();
 const eventIdSchema = z.string().regex(/^[a-zA-Z0-9_-]{1,80}$/);
 const eventSchema = z.strictObject({
 	cycle: z.uuidv4(),
@@ -35,7 +39,7 @@ const entrySchema = z.strictObject({
 		cycle: z.uuidv4(),
 	}),
 	release: releases,
-	expiresAt: z.int().positive(),
+	expiresAt: deadline,
 	stage: decisions.or(stops).or(z.literal("live")),
 	lastPublished: revisionSchema.nullable(),
 	withdrawn: z.boolean(),
@@ -50,7 +54,7 @@ const versionKey = z
 				revisionSchema.safeParse(key.slice(4)).success,
 	);
 const stateSchema = z.strictObject({
-	retainUntil: z.int().positive(),
+	retainUntil: deadline,
 	latest: timestamp,
 	closed: z.boolean(),
 	entries: z.array(entrySchema),
@@ -202,7 +206,6 @@ export function createEditorialVault(
 	state?: VaultState,
 	isSuppressed?: (id: string) => boolean,
 ) {
-	requireValid(Number.isSafeInteger(retainUntil) && retainUntil > 0);
 	const parsed = stateSchema.safeParse(
 		state === undefined
 			? {
@@ -263,7 +266,7 @@ export function createEditorialVault(
 
 	function now() {
 		const at = clock();
-		requireValid(Number.isSafeInteger(at) && at >= latest);
+		requireValid(timestamp.safeParse(at).success && at >= latest);
 		expire(at);
 		requireValid(!closed);
 		latest = at;
@@ -273,7 +276,8 @@ export function createEditorialVault(
 	function observeClock() {
 		try {
 			const observed = clock();
-			if (Number.isSafeInteger(observed)) latest = Math.max(latest, observed);
+			if (timestamp.safeParse(observed).success)
+				latest = Math.max(latest, observed);
 		} catch {}
 		expire(latest);
 	}
@@ -376,7 +380,7 @@ export function createEditorialVault(
 			const prior = entries.get(id);
 			requireValid(revision && allowed(prior, release, revision));
 			requireValid(
-				Number.isSafeInteger(expiresAt) &&
+				deadline.safeParse(expiresAt).success &&
 					expiresAt > at &&
 					expiresAt <= retainUntil,
 			);

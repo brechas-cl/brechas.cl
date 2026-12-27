@@ -277,17 +277,29 @@ test("public assertions, dates, types and risk must agree", () => {
 	);
 });
 
+test("every incident must reach its publication day in UTC", () => {
+	const { registry, transparency } = demo();
+	const before = "2026-02-09T23:59:59Z";
+	const midnight = "2026-02-10T00:00:00Z";
+	const text = encodeExchange(registry, transparency, midnight);
+	expect(decodeExchange(text, midnight).registry).toEqual(registry);
+	expect(() => encodeExchange(registry, transparency, before)).toThrow(
+		"Invalid exchange",
+	);
+	expect(() => decodeExchange(text, before)).toThrow("Invalid exchange");
+});
+
 test("the session clock controls annual balances and notice months independently", () => {
-	const january = "2025-01-31T23:59:59Z";
-	const february = "2025-02-01T00:00:00Z";
+	const january = "2027-01-31T23:59:59Z";
+	const february = "2027-02-01T00:00:00Z";
 	const { registry } = demo();
 	vi.useFakeTimers();
 	try {
 		for (const transparency of [
-			{ notices: [], indicator: { period: "2024", total: 5 } },
-			{ notices: [{ kind: "publication", month: "2025-02" }], indicator: null },
+			{ notices: [], indicator: { period: "2026", total: 5 } },
+			{ notices: [{ kind: "publication", month: "2027-02" }], indicator: null },
 		] satisfies Exchange["transparency"][]) {
-			vi.setSystemTime(new Date("2024-12-01T00:00:00Z"));
+			vi.setSystemTime(new Date("2026-12-01T00:00:00Z"));
 			const text = encodeExchange(registry, transparency, february);
 			expect(decodeExchange(text, february).transparency).toEqual(transparency);
 			vi.setSystemTime(new Date(february));
@@ -323,10 +335,10 @@ test("even empty exchanges require a canonical UTC instant", () => {
 test("annual disclosure waits until February and cannot overlap notices", () => {
 	vi.useFakeTimers();
 	try {
-		vi.setSystemTime(new Date("2025-01-31T23:59:59Z"));
+		vi.setSystemTime(new Date("2027-01-31T23:59:59Z"));
 		for (const indicator of [
-			{ period: "2024", total: 5 },
-			{ period: "2025", total: 5 },
+			{ period: "2026", total: 5 },
+			{ period: "2027", total: 5 },
 			{ period: "2022", total: 4 },
 			{ period: "2022", total: 5.5 },
 			{ period: "2022-03", total: 5 },
@@ -334,16 +346,17 @@ test("annual disclosure waits until February and cannot overlap notices", () => 
 			reject((x) => {
 				x.transparency.indicator = indicator;
 			});
-		for (const month of ["2022-01", "2024-13", "2025-02"])
+		for (const month of ["2022-01", "2026-13", "2027-02"])
 			reject((x) => {
 				x.transparency.notices[0].month = month;
 			});
 		reject((x) =>
 			Object.assign(x.transparency.notices[0], { kind: "preventive" }),
 		);
-		vi.setSystemTime(new Date("2025-02-01T00:00:00Z"));
+		vi.setSystemTime(new Date("2027-02-01T00:00:00Z"));
 		const { registry, transparency } = demo();
-		transparency.indicator = { period: "2024", total: 5 };
+		transparency.notices[0].month = "2026-03";
+		transparency.indicator = { period: "2026", total: 5 };
 		reject((x) => {
 			x.transparency = transparency;
 		});
