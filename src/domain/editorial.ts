@@ -188,8 +188,9 @@ export function createEditorialVault(
 					(decision === "approve_privacy" && role === "privacy") ||
 					(decision === "authorize" && role === "publisher"),
 			);
-			const entry = match(target);
+			// A superseded cycle can still bring newer source versions.
 			const { at } = inspect(input);
+			const entry = match(target);
 			requireValid(
 				entry.stage === decision &&
 					typeof eventId === "string" &&

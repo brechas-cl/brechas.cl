@@ -227,6 +227,48 @@ function sharedCandidates(notice: number, findings: number) {
 	return registrySchema.parse(data);
 }
 
+test.each(["decide", "begin", "publicRegistry"])(
+	"%s observes newer evidence even when no editorial action succeeds",
+	(operation) => {
+		const vault = createEditorialVault(100, () => 1);
+		const initial = sharedCandidates(1, 1);
+		const newer = sharedCandidates(2, 1);
+		const old = vault.begin("editor", initial, id, "publication", 10);
+		const current = vault.begin("editor", initial, id, "publication", 10);
+
+		if (operation === "decide") {
+			expect(() =>
+				vault.decide("editor", newer, old, "confirm", "late"),
+			).toThrow();
+		} else if (operation === "begin") {
+			expect(() => vault.begin("editor", newer, id, "renewal", 10)).toThrow();
+		} else {
+			expect(vault.publicRegistry(newer)).toEqual(empty);
+		}
+
+		expect(vault.history("auditor", id).at(-1)).toMatchObject({
+			cycle: current.cycle,
+			role: "system",
+			kind: "review_required",
+		});
+		expect(() => vault.publicRegistry(initial)).toThrow();
+	},
+);
+
+test("wrong roles cannot advance sources and a replaced cycle cannot confirm its successor", () => {
+	const vault = createEditorialVault(100, () => 1);
+	const initial = sharedCandidates(1, 1);
+	const newer = sharedCandidates(2, 1);
+	const old = vault.begin("editor", initial, id, "publication", 10);
+	const current = vault.begin("editor", initial, id, "publication", 10);
+	expect(() => vault.begin("auditor", newer, id, "publication", 10)).toThrow();
+	expect(() => vault.decide("privacy", newer, old, "confirm", "one")).toThrow();
+	expect(() =>
+		vault.decide("editor", initial, old, "confirm", "one"),
+	).toThrow();
+	vault.decide("editor", initial, current, "confirm", "one");
+});
+
 test("a shared source advances even when an earlier source regresses", () => {
 	const vault = createEditorialVault(100, () => 1);
 	const initial = sharedCandidates(2, 1);
