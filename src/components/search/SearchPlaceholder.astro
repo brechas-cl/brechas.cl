@@ -1,0 +1,17 @@
+<script is:inline>
+  // Reserve the controls' actual size while the search module is deferred.
+  {
+    const controls = document.currentScript.parentElement;
+    if ("inert" in controls) {
+      controls.inert = true;
+      controls.hidden = false;
+      if (location.hash.startsWith("#q=")) controls.dataset.pendingQuery = "";
+
+      // If initialization failed, fall back to the static page.
+      document.addEventListener("DOMContentLoaded", () => {
+        if (controls.inert) controls.hidden = true;
+        delete controls.dataset.pendingQuery;
+      });
+    }
+  }
+</script>

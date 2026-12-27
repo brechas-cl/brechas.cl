@@ -1,4 +1,5 @@
 ---
+import SearchPlaceholder from "./search/SearchPlaceholder.astro";
 import Button from "./ui/Button.astro";
 import SearchField from "./ui/SearchField.astro";
 ---
@@ -10,6 +11,7 @@ import SearchField from "./ui/SearchField.astro";
   action="/brechas/"
   autocomplete="off"
 >
+  <SearchPlaceholder />
   <div class="controls">
     <SearchField
       id="query"
@@ -37,6 +39,7 @@ import SearchField from "./ui/SearchField.astro";
       const hash = text ? `#${new URLSearchParams({ q: text })}` : "";
       location.assign(form.action + hash);
     });
+    form.inert = false;
     form.hidden = false;
   }
 </script>
@@ -44,6 +47,10 @@ import SearchField from "./ui/SearchField.astro";
 <style>
   form {
     container-type: inline-size;
+  }
+
+  form[inert] {
+    opacity: 0.65;
   }
 
   .controls {

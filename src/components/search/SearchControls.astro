@@ -5,6 +5,7 @@ import EmptyState from "../ui/EmptyState.astro";
 import FilterSelect from "../ui/FilterSelect.astro";
 import SearchField from "../ui/SearchField.astro";
 import { resultCount } from "./filters";
+import SearchPlaceholder from "./SearchPlaceholder.astro";
 
 interface Props {
   sectors: Map<string, string>;
@@ -19,6 +20,7 @@ const sortedCategories = [...categories].sort((a, b) =>
 ---
 
 <search hidden aria-label="Buscar incidentes" id="filters">
+  <SearchPlaceholder />
   <div class="query">
     <SearchField
       id="query"
@@ -164,6 +166,7 @@ const sortedCategories = [...categories].sort((a, b) =>
       if (focusedLink?.closest("li[hidden]")) query.focus();
     });
     loadQuery();
+    controls.inert = false;
     controls.hidden = false;
   }
 </script>
@@ -177,6 +180,15 @@ const sortedCategories = [...categories].sort((a, b) =>
     padding: var(--space-4) min(var(--space-4), 4%);
     background: var(--muted);
     border-radius: var(--radius);
+  }
+
+  search[inert] {
+    opacity: 0.65;
+  }
+
+  search[data-pending-query] ~ #count,
+  search[data-pending-query] ~ :global(#results) {
+    visibility: hidden;
   }
 
   .query,

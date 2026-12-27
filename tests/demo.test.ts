@@ -85,6 +85,31 @@ function expectFontLicense(license: string) {
 	expect(normalize(license)).toBe(normalize(original));
 }
 
+function expectFontLoading(dist: string) {
+	const assets = readdirSync(join(dist, "_astro"));
+	const latin = assets.find((name) =>
+		/^dm-sans-latin-wght-normal\..+\.woff2$/.test(name),
+	);
+	assert(latin);
+	const html = readFileSync(join(dist, "index.html"), "utf8");
+	const preloads = (html.match(/<link\b[^>]+>/g) ?? []).filter(
+		(link) => link.includes('rel="preload"') && link.includes('as="font"'),
+	);
+	expect(preloads).toHaveLength(1);
+	expect(preloads[0]).toContain(`href="/_astro/${latin}"`);
+	expect(preloads[0]).toContain("crossorigin");
+
+	const css = assets
+		.filter((name) => name.endsWith(".css"))
+		.map((name) => readFileSync(join(dist, "_astro", name), "utf8"))
+		.join("\n");
+	const faces = (css.match(/@font-face\s*\{[^}]+\}/g) ?? []).filter((face) =>
+		face.includes("dm-sans-"),
+	);
+	expect(faces.some((face) => face.includes(`/_astro/${latin}`))).toBe(true);
+	for (const face of faces) expect(face).toMatch(/font-display:\s*optional/);
+}
+
 function expectEmptyBuild(root: string) {
 	const result = spawnSync(process.execPath, ["src/registry/build-site.ts"], {
 		cwd: root,
@@ -92,9 +117,7 @@ function expectEmptyBuild(root: string) {
 	});
 	expect(result.status).toBe(0);
 	const dist = join(root, "dist");
-	expect(
-		readdirSync(join(dist, "_astro")).some((asset) => asset.endsWith(".woff2")),
-	).toBe(true);
+	expectFontLoading(dist);
 	expectFontLicense(readFileSync(join(dist, "dm-sans-OFL.txt"), "utf8"));
 	const empty = { organizations: [], incidents: [], sources: [] };
 	const probe = readFileSync(join(dist, "public-probe.json"), "utf8");

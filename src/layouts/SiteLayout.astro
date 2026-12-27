@@ -1,5 +1,6 @@
 ---
 import type { ComponentProps } from "astro/types";
+import latinFont from "@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2?url";
 import SiteNav from "../components/SiteNav.astro";
 import Wordmark from "../components/Wordmark.astro";
 import "../styles/base.css";
@@ -30,6 +31,13 @@ const {
     <title>{title} | brechas.cl</title>
     <meta name="description" content={description} />
     <meta name="referrer" content="no-referrer" />
+    <link
+      rel="preload"
+      href={latinFont}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
   <body>

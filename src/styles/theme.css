@@ -1,4 +1,4 @@
-@import "@fontsource-variable/dm-sans/wght.css";
+@import "./fonts.css";
 
 :root {
   --background: #fbfaf7;

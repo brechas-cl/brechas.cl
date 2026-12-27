@@ -23,6 +23,12 @@ Consulta la [guía de Huella de alerta](identidad/README.md) para elegir los arc
 
 El rojo de la marca no comunica gravedad. Sobre marfil, el contraste de las etiquetas es de 7,39:1 para bajo, 7,23:1 para medio, 6,64:1 para alto, 8,99:1 para crítico y 8,64:1 para indeterminado. Si cambias el tema, vuelve a medir los contrastes y revisa los cinco estados con [datos ficticios](vista-previa.md).
 
+## Estabilidad durante la carga
+
+`SiteLayout` precarga solo el archivo latino de DM Sans. Si demora, `font-display: optional` permite mantener la fuente del sistema durante esa visita para que no cambien los saltos de línea. Al actualizar Fontsource, revisa que los archivos, pesos y rangos Unicode de [fonts.css](../src/styles/fonts.css) coincidan con `@fontsource-variable/dm-sans/wght.css`.
+
+Con JavaScript, el buscador y los filtros ocupan su espacio desde el inicio, pero solo reciben foco cuando están listos. Si la dirección incluye una búsqueda, primero se aplica el filtro y luego se muestran el total y las fichas. Sin JavaScript, los controles no ocupan espacio y se puede recorrer la lista completa.
+
 ## Componer una página
 
 Importa [SiteLayout](../src/layouts/SiteLayout.astro) y los componentes que necesites desde [src/components/ui/](../src/components/ui/). La página entrega solo datos autorizados para publicación, con enlaces y fechas ya validados. Los componentes no cargan casos, no calculan el riesgo ni deciden qué se publica. El `id` del registro es su identificador de ruta; la página construye el `href` y solo lo pasa si hay destino.
@@ -45,3 +51,4 @@ La propuesta queda pendiente de revisión visual humana con la muestra sintétic
 2. Comprueba la lectura a 320 y 390 px de ancho y con zoom de 200 % y 400 %. Ningún texto o control debe quedar oculto. Revisa con un lector de pantalla los títulos, las etiquetas y la asociación de filas y columnas.
 3. Mide el contraste sobre cada fondo: al menos 4,5:1 para texto normal y 3:1 para texto grande, límites necesarios de controles e indicadores de foco. Comprueba también los estados al pasar el puntero.
 4. Lee las fichas sin depender del color. ¿Se entiende por qué un caso verificado puede tener riesgo indeterminado? ¿Queda claro que una cantidad desconocida no equivale a cero? Registra las observaciones del equipo antes de cerrar la propuesta.
+5. Con la caché desactivada y una conexión lenta, recarga la portada y `/brechas/` en la [vista previa](vista-previa.md). Revisa que los títulos mantengan sus líneas y que la imagen y el contador no se desplacen al activarse los controles. En `/brechas/#q=NUBULA` deben aparecer solo las dos coincidencias. Sin JavaScript deben verse las cinco fichas.
