@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## [0.4.1](https://github.com/brechas-cl/brechas.cl/compare/v0.4.0...v0.4.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* **ui:** align page widths and spacing across the site ([#70](https://github.com/brechas-cl/brechas.cl/issues/70)) ([56b4e7e](https://github.com/brechas-cl/brechas.cl/commit/56b4e7e6b26ee09e33430207a408339da8ea6c6e020b9a6720f2e134483035f9))
+
 ## [0.4.0](https://github.com/brechas-cl/brechas.cl/compare/v0.3.0...v0.4.0) (2026-12-27)
 
 
