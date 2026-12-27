@@ -48,15 +48,21 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: 2 # Resolve the PR head from the merge commit.
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: lcov.info
           path: coverage
           skip-decompress: true
+      # Full SHA-256 IDs leave uploads stuck in STARTED: https://github.com/codecov/feedback/issues/1004
+      - name: Prepare the 40-character commit ID for Codecov
+        id: commit
+        env:
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: echo "sha=${COMMIT_SHA:0:40}" >> "$GITHUB_OUTPUT"
       - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           version: v11.4.0
+          override_commit: ${{ steps.commit.outputs.sha }}
           use_oidc: >-
             ${{ github.event_name == 'push' ||
                 (github.event.pull_request.head.repo.full_name == github.repository &&
@@ -70,3 +76,8 @@ jobs:
           plugins: noop
           disable_telem: true
           fail_ci_if_error: true
+      - name: Link to the coverage report
+        env:
+          CODECOV_SHA: ${{ steps.commit.outputs.sha }}
+        run: |
+          echo "[Ver cobertura en Codecov](https://app.codecov.io/gh/$GITHUB_REPOSITORY/commit/$CODECOV_SHA)" >> "$GITHUB_STEP_SUMMARY"
