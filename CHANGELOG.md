@@ -1,5 +1,19 @@
 # Historial de cambios
 
+## [0.5.0](https://github.com/brechas-cl/brechas.cl/compare/v0.4.1...v0.5.0) (2026-12-27)
+
+
+### Features
+
+* **editorial:** reconcile publication cycles and limit public notices ([#89](https://github.com/brechas-cl/brechas.cl/issues/89)) ([8110023](https://github.com/brechas-cl/brechas.cl/commit/8110023916a5bfb457c88cc2132bf0e9f4d55341234f1e6119a26dceac427be9))
+* **registry:** load the public archive at a verified revision ([#90](https://github.com/brechas-cl/brechas.cl/issues/90)) ([8a340d0](https://github.com/brechas-cl/brechas.cl/commit/8a340d041d33193a8f552fa53320a6d3f24e11b8e59c7ad9907797eb5c90a32c))
+* **ui:** explain editorial changes and withdrawals in a transparency portal ([#91](https://github.com/brechas-cl/brechas.cl/issues/91)) ([402220d](https://github.com/brechas-cl/brechas.cl/commit/402220d47cb70e594cc53e9ffae6de1729f9b6aaf8de4dce9efaf69c37bb0163))
+
+
+### Bug Fixes
+
+* **registry:** protect withdrawals and define the public archive contract ([#87](https://github.com/brechas-cl/brechas.cl/issues/87)) ([2e7c3a2](https://github.com/brechas-cl/brechas.cl/commit/2e7c3a2e196f782d6fd4493a21417c1257c169a648b53cb9c925ed4a6429f92e))
+
 ## [0.4.1](https://github.com/brechas-cl/brechas.cl/compare/v0.4.0...v0.4.1) (2026-12-27)
 
 
