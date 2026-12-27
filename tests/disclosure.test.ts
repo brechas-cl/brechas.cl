@@ -160,6 +160,49 @@ describe("permanent disclosures across batches", () => {
 });
 
 describe("annual balance", () => {
+	it.each([
+		["2024", "2025-02", "2023"],
+		["2025", "2026-02", "2024"],
+	])(
+		"requires consistent history to publish the %s balance",
+		(period, currentMonth, otherYear) => {
+			const year = currentMonth.slice(0, 4);
+			const month = `${year}-01`;
+			const batch = {
+				...input,
+				currentMonth,
+				events: [event("update", month)],
+				balance: balance(ids, period),
+			};
+			const historyByPeriod = {
+				[period]: "none",
+				[otherYear]: "notices",
+				[year]: "none",
+			} as const;
+			const notices = [{ kind: "update", month }];
+			expect(projectTransparency({ ...batch, historyByPeriod })).toStrictEqual({
+				notices,
+				indicator: { period, total: 5 },
+			});
+			const blockedHistories = [
+				{ ...historyByPeriod, [period]: "balance" },
+				{ ...historyByPeriod, [otherYear]: "balance" },
+				{ ...historyByPeriod, [otherYear]: "unknown" },
+				{ ...historyByPeriod, [otherYear]: "invalid" },
+				{ ...historyByPeriod, [`${otherYear}-01`]: "none" },
+			] as const;
+			for (const blockedHistory of blockedHistories) {
+				expect(
+					projectTransparency({
+						...batch,
+						historyByPeriod:
+							blockedHistory as DisclosureInput["historyByPeriod"],
+					}),
+				).toStrictEqual({ notices, indicator: null });
+			}
+		},
+	);
+
 	it("waits a full month after closing and only returns period and total", () => {
 		const candidate = { ...input, balance: { ...balance(), breakdown: ids } };
 		for (const currentMonth of ["2024-12", "2025-01", "2025-00", "invalid"]) {

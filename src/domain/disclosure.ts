@@ -42,6 +42,8 @@ type Balance = {
 
 type PeriodHistory = "none" | "notices" | "balance" | "unknown";
 
+const yearPattern = /^[1-9]\d{3}$/;
+
 export type DisclosureInput = {
 	currentMonth: string;
 	historyByPeriod: Readonly<Record<string, PeriodHistory>>;
@@ -96,7 +98,16 @@ function allowsDisclosure(
 	)
 		return false;
 	const prior = history[period];
-	return prior === "none" || (mode === "notice" && prior === "notices");
+	if (mode === "notice") return prior === "none" || prior === "notices";
+	return (
+		prior === "none" &&
+		Object.getOwnPropertyNames(history).every((year) => {
+			const status = history[year];
+			return (
+				yearPattern.test(year) && (status === "none" || status === "notices")
+			);
+		})
+	);
 }
 
 function projectBalance(
@@ -107,7 +118,7 @@ function projectBalance(
 	const { period, recordIds } = balance;
 	if (
 		typeof period !== "string" ||
-		!/^[1-9]\d{3}$/.test(period) ||
+		!yearPattern.test(period) ||
 		period >= currentMonth.slice(0, 4) ||
 		currentMonth < `${Number(period) + 1}-02` ||
 		balance.priorBalances !== "none" ||

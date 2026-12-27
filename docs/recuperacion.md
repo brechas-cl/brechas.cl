@@ -9,4 +9,6 @@
 
 Solo `true` reemplaza la publicación confirmada. Cada intento sirve una vez y una preparación posterior lo reemplaza. Una referencia desfasada o datos inconsistentes producen un error. Si falla la comprobación, investiga, reconstruye desde los antecedentes vigentes y vuelve a preparar y comprobar. No vuelvas a servir una copia antigua. Una reserva permite reintentar el mismo ciclo con la misma ficha y dependencias; no autoriza cambiar su contenido.
 
+El historial incluye los ciclos de toda propuesta con estructura válida, incluso si falta una ficha o hay fichas bloqueadas o suprimidas. Al subsanar una ausencia, puedes reintentar los ciclos válidos reservados con idéntico contenido. Una ficha bloqueada no obtiene reserva. Si la comprobación del intento vigente muestra ciclos distintos, también quedan en el historial, sin otorgar reservas. Tras un retiro, descarta todos los ciclos anteriores de la ficha, incluidos los de propuestas rechazadas.
+
 Al perder la memoria se pierde también la protección contra repeticiones. Antes de retomar, detén la publicación y contrasta con la custodia privada la última versión comprobada, los ciclos históricos y los bloqueos pendientes. Una instancia vacía no recupera ese historial. El ensayo no sustituye una referencia persistente bajo custodia independiente.

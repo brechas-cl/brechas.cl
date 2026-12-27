@@ -32,6 +32,16 @@ function candidate(cycle = "first"): Candidate {
 	};
 }
 
+const other = "synthetic-b";
+
+function pair(first = "first", second = "b"): Candidate {
+	const next = candidate(first);
+	const secondIncident = structuredClone(next.registry.incidents[0]);
+	next.registry.incidents.push({ ...secondIncident, id: other });
+	next.cycles = new Map([...next.cycles, [other, second]]);
+	return next;
+}
+
 function proof(attempt: symbol | null, observed: Candidate) {
 	if (!attempt) throw new Error("Expected a valid plan");
 	return {
@@ -125,6 +135,72 @@ test("urgent suppression survives failure and forbids restoring even identical m
 		state.confirm(proof(state.prepare(current, fresh).attempt, fresh)),
 	).toBe(true);
 	expect(state.activeIds()).toEqual([id]);
+});
+
+function deploy(
+	state: ReturnType<typeof createReconciliation>,
+	next: Candidate,
+) {
+	const plan = state.prepare(state.reference(), next);
+	expect(state.confirm(proof(plan.attempt, next))).toBe(true);
+}
+
+test.each(["missing", "blocked", "suppressed", "mismatch", "unverified"])(
+	"a cycle seen during %s cannot restore a withdrawn incident",
+	(reason) => {
+		const state = createReconciliation();
+		deploy(state, pair());
+		const base = state.reference();
+		const old = pair("a2");
+		if (reason === "missing") {
+			expect(state.prepare(base, candidate("a2"))).toMatchObject({
+				missing: [other],
+				attempt: null,
+			});
+		} else if (reason === "blocked") {
+			const incompatible = pair("a2", "first");
+			expect(state.prepare(base, incompatible)).toMatchObject({
+				blocked: [other],
+				attempt: null,
+			});
+		} else if (reason !== "suppressed") {
+			const check = proof(state.prepare(base, pair()).attempt, old);
+			check.routesVerified = reason !== "unverified";
+			expect(state.confirm(check)).toBe(false);
+		}
+		state.suppress(id);
+		if (reason === "suppressed") {
+			expect(state.prepare(state.reference(), old).blocked).toEqual([id]);
+		}
+		const remaining = pair();
+		remaining.registry.incidents.shift();
+		remaining.cycles = new Map([[other, "b"]]);
+		deploy(state, remaining);
+		for (let retry = 0; retry < 2; retry++) {
+			expect(state.prepare(state.reference(), old)).toMatchObject({
+				restored: [id],
+				blocked: [id],
+				attempt: null,
+			});
+		}
+		deploy(state, pair("a3"));
+	},
+);
+
+test("resolving an omission allows only the original renewal content", () => {
+	const state = createReconciliation();
+	deploy(state, pair());
+	const base = state.reference();
+	expect(state.prepare(base, candidate("a2")).missing).toEqual([other]);
+	const altered = pair("a2");
+	altered.registry.incidents[0].facts[0].fact += "!";
+	for (let retry = 0; retry < 2; retry++) {
+		expect(state.prepare(base, altered)).toMatchObject({
+			blocked: [id],
+			attempt: null,
+		});
+	}
+	deploy(state, pair("a2"));
 });
 
 test("only the latest attempt can confirm once, even for an empty registry", () => {

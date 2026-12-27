@@ -119,12 +119,15 @@ export function createReconciliation() {
 			// A failed attempt may retry only the same authorization and content.
 			const known =
 				previous?.cycle === next.cycle ? previous : reserved.get(id);
+			const seen = used.has(next.cycle);
+			used.add(next.cycle);
 			if (
 				suppressed.has(id) ||
-				(used.has(next.cycle) &&
+				(seen &&
 					(known?.cycle !== next.cycle || known.content !== next.content))
 			)
 				blocked.push(id);
+			else if (!seen) reserved.set(id, next);
 		}
 		const diff = {
 			added,
@@ -135,10 +138,7 @@ export function createReconciliation() {
 			withdrawals: [...suppressed],
 		};
 		if (missing.length || blocked.length) return { ...diff, attempt: null };
-		for (const [id, entry] of entries) {
-			used.add(entry.cycle);
-			reserved.set(id, entry);
-		}
+		for (const [id, entry] of entries) reserved.set(id, entry);
 		pending = { attempt: Symbol(), binding };
 		return { ...diff, attempt: pending.attempt };
 	}
@@ -147,14 +147,20 @@ export function createReconciliation() {
 		if (!pending || check.attempt !== pending.attempt) return false;
 		const { binding } = pending;
 		pending = undefined;
-		if (
-			check.artifactVerified !== true ||
-			check.routesVerified !== true ||
-			check.derivativesVerified !== true
-		)
-			return false;
-		const observed = snapshot(check.observed);
-		if (observed.binding !== binding) return false;
+		const verified =
+			check.artifactVerified === true &&
+			check.routesVerified === true &&
+			check.derivativesVerified === true;
+		let observed: ReturnType<typeof snapshot>;
+		try {
+			observed = snapshot(check.observed);
+		} catch (error) {
+			if (!verified) return false;
+			throw error;
+		}
+		// Observing a deployment never grants a retry reservation.
+		for (const entry of observed.entries.values()) used.add(entry.cycle);
+		if (!verified || observed.binding !== binding) return false;
 		confirmed = observed.entries;
 		for (const id of suppressed) withdrawn.add(id);
 		suppressed.clear();
