@@ -1,10 +1,30 @@
 import { spawn } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 
-const root = mkdtempSync(join(tmpdir(), "brechas-browser-ci-"));
+function createTempRoot() {
+	const prefix = "brechas-browser-ci-";
+	const inherited = resolve(tmpdir(), prefix);
+	const unixSocketPathBytes = 107;
+	const mkdtempSuffixBytes = 6;
+	const chromeSocketSuffixBytes = 48;
+	const needsShortPath =
+		process.platform === "linux" &&
+		Buffer.byteLength(inherited) +
+			mkdtempSuffixBytes +
+			chromeSocketSuffixBytes >
+			unixSocketPathBytes;
+	try {
+		return mkdtempSync(needsShortPath ? join("/tmp", prefix) : inherited);
+	} catch {
+		console.error("Could not create the browser checks temporary directory.");
+		process.exit(1);
+	}
+}
+
+const root = createTempRoot();
 const options = {
 	detached: true,
 	env: { ...process.env, TMPDIR: root },
@@ -47,7 +67,14 @@ const timeout = setTimeout(
 );
 process.on("SIGINT", () => finish(130, "Browser checks interrupted."));
 process.on("SIGTERM", () => finish(143, "Browser checks terminated."));
-process.once("exit", () => rmSync(root, { recursive: true, force: true }));
+process.once("exit", () => {
+	try {
+		rmSync(root, { recursive: true, force: true });
+	} catch {
+		console.error("Could not clean up the browser checks temporary directory.");
+		process.exitCode ||= 1;
+	}
+});
 demo.once("error", () => finish(1, "Could not start the demo."));
 demo.once("exit", (code) => finish(code || 1, "Demo stopped unexpectedly."));
 

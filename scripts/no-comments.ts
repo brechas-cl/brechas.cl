@@ -73,11 +73,12 @@ type Span = { start: number; end: number };
 
 function rawHtml(source: string, start: number, name: string, scripts: Span[]) {
 	const context = tree.createElement(
-		name,
+		name === "noscript" ? "div" : name,
 		name === "svg" ? html.NS.SVG : html.NS.HTML,
 		[],
 	);
 	const fragment = parseFragment(context, source, {
+		scriptingEnabled: false,
 		sourceCodeLocationInfo: true,
 	});
 	function inspect(node: DefaultTreeAdapterMap["node"]): number | undefined {

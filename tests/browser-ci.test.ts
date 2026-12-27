@@ -1,14 +1,70 @@
 import { execFile } from "node:child_process";
 import { once } from "node:events";
-import { mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
+import {
+	mkdir,
+	mkdtemp,
+	readFile,
+	rm,
+	stat,
+	symlink,
+	writeFile,
+} from "node:fs/promises";
 import { createServer, type Socket } from "node:net";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { expect, test } from "vitest";
 
 const browserCi = fileURLToPath(
 	new URL("../scripts/browser-ci.ts", import.meta.url),
+);
+
+test.skipIf(process.platform !== "linux").each([false, true])(
+	"uses a private socket-safe temporary directory (long TMPDIR: %s)",
+	async (long) => {
+		const root = await mkdtemp("/tmp/bci-");
+		try {
+			const cwd = long ? join(root, "界".repeat(24)) : root;
+			await mkdir(join(cwd, "scripts"), { recursive: true });
+			await symlink(process.execPath, join(cwd, "pnpm"));
+			await writeFile(
+				join(cwd, "scripts", "demo.ts"),
+				`console.log("Vista previa local con datos ficticios: http://127.0.0.1:1/");
+setTimeout(() => process.exit(1), 12000);`,
+			);
+			await writeFile(
+				join(cwd, "test:visual"),
+				`import { mkdirSync, statSync, writeFileSync } from "node:fs";
+import { createServer } from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+const root = tmpdir();
+const dir = join(root, ".org.chromium.Chromium.XXXXXX");
+const socket = join(dir, "SingletonSocket");
+if (Buffer.byteLength(socket) > 107 || (statSync(root).mode & 0o777) !== 0o700) process.exit(1);
+mkdirSync(dir);
+createServer().listen(socket, function () {
+	writeFileSync("temp-root", root);
+	this.close();
+});`,
+			);
+			const result = await promisify(execFile)(process.execPath, [browserCi], {
+				cwd,
+				env: { ...process.env, PATH: cwd, TMPDIR: cwd },
+				timeout: 8000,
+			}).catch(() => undefined);
+			expect(result?.stdout).toBe(
+				"Demo ready. Running pnpm test:visual.\nBrowser checks passed.\n",
+			);
+			expect(result?.stderr).toBe("");
+			const selected = await readFile(join(cwd, "temp-root"), "utf8");
+			expect(dirname(selected) === (long ? "/tmp" : cwd)).toBe(true);
+			await expect(stat(selected)).rejects.toMatchObject({ code: "ENOENT" });
+		} finally {
+			await rm(root, { recursive: true, force: true });
+		}
+	},
+	10000,
 );
 
 test.skipIf(process.platform === "win32")(

@@ -104,6 +104,20 @@ test("distinguishes classic scripts and SVG markup in raw fragments", () => {
 	}
 });
 
+test("checks raw noscript markup with scripting disabled", () => {
+	const { status, stderr } = run({
+		"html.astro": "<div is:raw><noscript>\n<!-- marker --></noscript></div>",
+		"css.astro":
+			"<div is:raw><noscript><style>\np/**/ { color: red }</style></noscript></div>",
+		"root.astro": "<noscript is:raw>\n<!-- marker --></noscript>",
+	});
+	expect(status).toBe(1);
+	for (const name of ["html", "css", "root"]) {
+		expect(stderr).toContain(`${name}.astro:2: comments are not allowed`);
+	}
+	expect(stderr).not.toContain("marker");
+});
+
 test("counts Unicode line breaks in Astro JavaScript only", () => {
 	const { status, stderr } = run({
 		"front.astro": "---\r\nconst x = 1;\u2028\u2029// marker\n---\n<p />",
@@ -134,6 +148,8 @@ test("accepts literal markers and skips generated files in a Git-free copy", () 
 		"tests/a.test.js": "const glob = `**/*.astro`;",
 		"a.astro": `<p title="<!-- -->">// example</p><script>const s = '/*';</script>`,
 		"raw.astro": `<div is:raw><b title="<!-- -->">&lt;!-- --> {/* text */}</b><textarea><!-- text --></textarea></div>`,
+		"noscript.astro":
+			"<div is:raw><noscript><textarea><!-- text --><style>/**/</style></textarea></noscript></div>",
 		"style.astro": `<style is:raw>p{content:'<!-- --> /**/'}</style>`,
 		"script.astro": `<script is:raw>const s = '<!-- --> //';</script>`,
 		"module.astro": `<div is:raw><script TYPE="MoDuLe">let x=2;1<!--x;</script></div>`,
