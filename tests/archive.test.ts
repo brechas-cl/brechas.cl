@@ -60,8 +60,6 @@ function revision(
 	return id;
 }
 
-// Exercise a standalone Node copy with a synthetic compile-time pin. Only
-// local transport is allowed; production has no runtime override for tests.
 function load(id: string) {
 	const module = new URL("../src/registry/archive.ts", import.meta.url);
 	const source = readFileSync(module, "utf8")

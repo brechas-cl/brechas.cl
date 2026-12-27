@@ -29,7 +29,6 @@ const event = z
 		disputed: z.literal(true).optional(),
 	})
 	.superRefine(({ claims, disputed }, ctx) => {
-		// Only compare claims after the event's field validation has succeeded.
 		if (ctx.issues.length > 0) return;
 
 		const seen = new Set<string>();
@@ -51,7 +50,6 @@ const event = z
 
 			let incompatibleSameSource = false;
 			for (const previous of datedClaims) {
-				// Canonical year, month and day strings overlap only by prefix.
 				if (date.startsWith(previous.date) || previous.date.startsWith(date))
 					continue;
 				if (sourceId === previous.sourceId) incompatibleSameSource = true;
@@ -77,8 +75,4 @@ const event = z
 		}
 	});
 
-/**
- * Documented acts, not announcements of planned acts. An unknown date still
- * requires a source for the act. Editorial publication is derived separately.
- */
 export const timelineSchema = z.array(event).min(1);

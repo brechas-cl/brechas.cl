@@ -13,7 +13,7 @@ const directory = labelOrganizations(organizations).toSorted((a, b) =>
   names.compare(a.name, b.name),
 );
 const description =
-  "Solo incluimos organizaciones vinculadas a incidentes con impacto documentado en personas en Chile, sin importar dónde tengan su sede.";
+  "Organizaciones vinculadas a incidentes con impacto documentado en personas en Chile, sin importar dónde tengan su sede.";
 const coverage =
   "Que una organización no aparezca aquí no significa que no haya tenido incidentes.";
 ---
@@ -44,7 +44,7 @@ const coverage =
       </EditorialList>
     </>
   ) : (
-    <EmptyState title="Aún no hay fichas de organizaciones publicadas.">
+    <EmptyState title="No hay fichas de organizaciones publicadas.">
       <p>{coverage}</p>
     </EmptyState>
   )}

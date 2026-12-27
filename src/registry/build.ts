@@ -3,8 +3,6 @@ import { assessRisk } from "../domain/risk";
 import type { Registry } from "../domain/validation";
 import { verifyIncident } from "../domain/verification";
 
-// Build-only editorial data, never page props. The three collections come
-// from the same registrySchema.parse during Astro's content sync.
 export async function getRegistry(): Promise<Registry> {
 	const [organizations, documents, incidents] = await Promise.all([
 		getCollection("organizations"),

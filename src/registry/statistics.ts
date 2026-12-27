@@ -22,7 +22,6 @@ function distribution(
 	for (const incident of incidents) {
 		const labels = new Set(groups(incident));
 		if (!labels.size) labels.add(undefined);
-		// JSON arrays keep missing labels (null) distinct from any sector text.
 		const key = JSON.stringify([...labels].sort());
 		combinations.set(key, (combinations.get(key) ?? 0) + 1);
 		for (const label of labels) counts.set(label, (counts.get(label) ?? 0) + 1);
@@ -63,7 +62,6 @@ function exactDay(
 			day = date;
 		}
 	}
-	// The public schema already validates calendar dates. ISO days parse as UTC.
 	if (day) return Date.parse(day) / 86_400_000;
 }
 

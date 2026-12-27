@@ -56,8 +56,6 @@ function acquire(cwd: string, cache: URL): Registry {
 	const cached = lstatSync(cache, { throwIfNoEntry: false });
 	if (cached) {
 		if (!cached.isFile() || cached.size > 1024 * 1024) throw new Error();
-		// Git recomputes object IDs in a fresh database, without cached config,
-		// refs, hooks or indexes. The file name alone proves nothing.
 		git(["unpack-objects"], readFileSync(cache));
 	} else {
 		fetchPin(git);

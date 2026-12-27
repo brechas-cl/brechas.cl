@@ -90,7 +90,6 @@ async function connect(endpoint: string) {
 	return { send, evaluate, press, socket };
 }
 
-// Serialized into the isolated test tab. Use Chrome's own CSS color parser.
 function inspectPage() {
 	const canvas = document
 		.createElement("canvas")

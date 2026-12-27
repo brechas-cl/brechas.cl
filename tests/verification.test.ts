@@ -4,7 +4,6 @@ import { registrySchema } from "../src/domain/validation";
 import { verifyIncident } from "../src/domain/verification";
 import { incident, registry, syntheticReview } from "./fixtures/registry";
 
-// Exercise evidence precedence with a current decision on each synthetic case.
 function reviewedFinding(
 	item: typeof incident,
 	decision: "confirmed" | "excluded" = "confirmed",

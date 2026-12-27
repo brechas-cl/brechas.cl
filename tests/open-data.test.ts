@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
 import { SaxesParser } from "saxes";
-import { expect, test } from "vitest";
+import { expect, expectTypeOf, test } from "vitest";
 import { projectPublicRegistry } from "../src/domain/publication";
 import { type Registry, registrySchema } from "../src/domain/validation";
 import { assertPublicOutput } from "../src/registry/output";
@@ -364,9 +364,9 @@ test("downloads, statistics and feeds follow corrections and withdrawal across c
 	build(data, generatedAt);
 	const empty = validate(dist, data);
 	expect(empty.incidents).toEqual([]);
-	expect(empty.read("estadisticas/index.html")).toContain(
-		"Aún no hay fichas publicadas",
-	);
+	const statisticsPage = empty.read("estadisticas/index.html");
+	expect(statisticsPage).toMatch(/>\s*0\s+fichas publicadas\s*<\/strong>/);
+	expect(statisticsPage).not.toMatch(/<table\b|Cuando haya/);
 	expect(existsSync(join(dist, "brechas", item.id))).toBe(false);
 	for (const path of [
 		"rss.xml",
@@ -379,10 +379,16 @@ test("downloads, statistics and feeds follow corrections and withdrawal across c
 	}
 	const recheck = () =>
 		assertPublicOutput(data, dist, { requireOpenData: true, generatedAt });
-	expect(() => {
-		// @ts-expect-error The runtime check must also reject a missing coordinator timestamp.
-		assertPublicOutput(data, dist, { requireOpenData: true });
-	}).toThrow("Unsafe static output");
+	expectTypeOf<{ requireOpenData: true }>().not.toExtend<
+		Parameters<typeof assertPublicOutput>[2]
+	>();
+	expect(() =>
+		Reflect.apply(assertPublicOutput, undefined, [
+			data,
+			dist,
+			{ requireOpenData: true },
+		]),
+	).toThrow("Unsafe static output");
 	for (const path of ["rss.xml", "atom.xml"]) {
 		const file = join(dist, path);
 		const valid = empty.read(path);

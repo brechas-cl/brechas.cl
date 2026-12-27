@@ -47,7 +47,6 @@ function allowed(entry: Entry | undefined, release: Release, revision: string) {
 	return release === "correction" || release === "update";
 }
 
-// The caller supplies the complete current registry. Never retain its contents.
 export function createEditorialVault(
 	retainUntil: number,
 	clock: () => number = Date.now,
@@ -77,7 +76,6 @@ export function createEditorialVault(
 
 	function observeVersions(sources: Registry["sources"]) {
 		let current = true;
-		// Even a rejected snapshot can advance other sources.
 		for (const { id, url, documentVersion } of sources) {
 			const document = documentKey(url);
 			const keys = [`id:${id}`];
@@ -188,7 +186,6 @@ export function createEditorialVault(
 					(decision === "approve_privacy" && role === "privacy") ||
 					(decision === "authorize" && role === "publisher"),
 			);
-			// A superseded cycle can still bring newer source versions.
 			const { at } = inspect(input);
 			const entry = match(target);
 			requireValid(
@@ -222,15 +219,12 @@ export function createEditorialVault(
 					entry.stage !== kind &&
 					(entry.stage !== "preventive_withdrawal" || kind === "withdrawal"),
 			);
-			// A clock fault must never prevent suppression.
 			entry.stage = kind;
 			if (kind !== "review_required") entry.withdrawn = true;
 			try {
 				const observed = clock();
 				if (Number.isSafeInteger(observed)) latest = Math.max(latest, observed);
-			} catch {
-				// Use the last known instant when the clock is unavailable.
-			}
+			} catch {}
 			expire(latest);
 			if (closed) return;
 			record(entry, role, kind, latest);

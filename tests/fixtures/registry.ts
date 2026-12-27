@@ -91,7 +91,6 @@ export const registry = {
 	incidents: [incident],
 };
 
-// Synthetic decisions only. Take the revision before making any changes.
 export function syntheticReview(
 	item: Incident,
 	data: typeof registry,
@@ -116,7 +115,6 @@ export const publicCopy = {
 	recommendedActions: ["Review recent account activity."],
 };
 
-// Only for synthetic test data. Pass parsed material, including public copy.
 export function syntheticAuthorization(item: Incident, data: typeof registry) {
 	const editorialReview = syntheticReview(item, data, "confirmed");
 	const { revision } = editorialReview;

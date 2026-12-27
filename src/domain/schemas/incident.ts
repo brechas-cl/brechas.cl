@@ -17,7 +17,6 @@ const evidence = z.strictObject({
 
 function isOtherTerritory(name: string): boolean {
 	if (/\p{Cc}/u.test(name)) return false;
-	// Fold full-width letters with and without symbols: ⓘ can become an extra i.
 	const nonLabel = /\p{Default_Ignorable_Code_Point}|[^\p{L}\p{N}]/gu;
 	return [name, name.replace(nonLabel, "")].every((variant) => {
 		const label = variant.normalize("NFKD").replace(nonLabel, "");

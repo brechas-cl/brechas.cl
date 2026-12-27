@@ -44,7 +44,6 @@ export type RiskAssessment =
 
 export function assessRisk(factors: RiskFactors): RiskAssessment {
 	const severity = factors.harm?.severity;
-	// Verification considers the whole incident, but harm is scenario-specific.
 	const exposure = classifyExposure(
 		factors.exposure.filter(({ otherScenario }) => !otherScenario),
 	);
@@ -57,7 +56,6 @@ export function assessRisk(factors: RiskFactors): RiskAssessment {
 		return { level: "undetermined", reasons };
 	}
 	const level = matrix[severity][exposure];
-	// Even limited harm with possible or confirmed exposure rates at least medium.
 	if (level === "low" && classifyExposure(factors.exposure) !== "contained") {
 		return { level: "undetermined", reasons: ["scenario_selection"] };
 	}

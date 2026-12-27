@@ -5,13 +5,11 @@ import Link from "../components/ui/Link.astro";
 import PageColumns from "../layouts/PageColumns.astro";
 import PageLayout from "../layouts/PageLayout.astro";
 
-// Sibling documents live on GitHub, not under the public route.
 const docs = "https://github.com/brechas-cl/brechas.cl/blob/main/docs/";
 const content = (await compiledContent()).replaceAll(
   /href="([\w-]+\.md)(?=[#"])/g,
   `href="${docs}$1`,
 );
-// Keep the compiled title and the single GFM table in their editorial positions.
 const parts = content.split(/(?<=<\/h1>)|<\/?table>/);
 if (parts.length !== 4) {
   throw new Error("Expected one methodology heading and one risk matrix.");

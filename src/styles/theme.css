@@ -1,6 +1,5 @@
 @import "./fonts.css";
 
-/* shadcn Rhea b4iTpPxFg, with separate contrast tokens for interactive edges and text. */
 :root {
   color-scheme: light dark;
   --background: light-dark(white, oklch(0.145 0 0));

@@ -12,13 +12,11 @@ function matchesDecoded(value: string, pattern: RegExp): boolean {
 	try {
 		return pattern.test(decodeURIComponent(value));
 	} catch {
-		// Keep ambiguous references, including malformed escapes, distinct.
 		return false;
 	}
 }
 
 function isReadingPosition(fragment: string): boolean {
-	// Split before decoding: escaped separators belong to a name or value.
 	if (/%3d/i.test(fragment)) return false;
 	const fields = fragment.split("&").filter(Boolean);
 	if (fields.length === 1) {
@@ -35,7 +33,6 @@ export function documentKey(citation: string): string | undefined {
 	const url = URL.parse(citation);
 	if (!url) return;
 
-	// Keep the order, repetitions and encoding of resource selectors intact.
 	const query = url.search
 		.slice(1)
 		.split("&")
@@ -45,7 +42,6 @@ export function documentKey(citation: string): string | undefined {
 		)
 		.join("&");
 	url.search = query ? `?${query}` : "";
-	// A text highlight can follow an anchor or an application route.
 	url.hash = url.hash.replace(/:~:text=.*/i, "");
 	const fragment = url.hash.slice(1);
 	if (
@@ -149,7 +145,6 @@ export const registrySchema = z
 						"Missing or incompatible source for this act",
 					);
 				}
-				// A prefix (year or month) never sorts after a day in that period.
 				if (source && date !== "unknown" && date > source.publishedOn) {
 					report(
 						[...path, ...field, "date"],

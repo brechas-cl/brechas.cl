@@ -70,7 +70,6 @@ test("a reauthorized correction removes suppressed copy from the entire warm bui
 	expect(history(html)).toContain("Actualización");
 	expect(history(html)).toContain(originalReason);
 	expect(html).not.toContain('id="actuaciones-oficiales"');
-	// Local search indexes the title and paragraph text directly from these rows.
 	expect(searchRow()).toContain(originalSummary);
 
 	const corrected = authorize({

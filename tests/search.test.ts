@@ -27,8 +27,10 @@ test("an empty registry explains its limits without offering a search", () => {
 	build({ organizations: [], incidents: [], sources: [] });
 	const html = listing(dist);
 	const text = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
-	expect(text).toContain("Aún no hay fichas de incidentes publicadas");
-	expect(text).toContain("no significa que no hayan ocurrido incidentes");
+	expect(text).toContain("No hay fichas de incidentes publicadas.");
+	expect(text).toContain(
+		"La ausencia de fichas no significa que no hayan ocurrido incidentes.",
+	);
 	expect(html).not.toMatch(
 		/type="search"|<select\b|href="\/brechas\/[^"/]+\/"/,
 	);

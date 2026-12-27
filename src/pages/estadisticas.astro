@@ -33,16 +33,11 @@ const title = "Estadísticas del registro";
         {number.format(total)}{" "}
         {total === 1 ? "ficha publicada" : "fichas publicadas"}
       </strong>
-      {total ? (
+      {total > 0 && (
         <p>
           Usamos el año de publicación de la versión vigente. Una ficha puede
           aparecer en varios sectores o categorías, pero solo una vez en cada
           grupo.
-        </p>
-      ) : (
-        <p>
-          Aún no hay fichas publicadas. Cuando haya suficientes, podrás
-          consultar los recuentos y el tiempo hasta la detección.
         </p>
       )}
     </div>

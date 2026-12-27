@@ -100,7 +100,6 @@ export function createReconciliation() {
 		try {
 			observed = snapshot(candidate);
 		} catch {
-			// Malformed input must not override the original rejection.
 			return;
 		}
 		for (const entry of observed.entries.values()) used.add(entry.cycle);
@@ -130,7 +129,6 @@ export function createReconciliation() {
 			)
 				changed.push(id);
 
-			// A failed attempt may retry only the same authorization and content.
 			const known =
 				previous?.cycle === next.cycle ? previous : reserved.get(id);
 			const seen = used.has(next.cycle);
@@ -175,7 +173,6 @@ export function createReconciliation() {
 			if (!verified) return false;
 			throw error;
 		}
-		// Observing a deployment never grants a retry reservation.
 		for (const entry of observed.entries.values()) used.add(entry.cycle);
 		if (!verified || observed.binding !== binding) return false;
 		confirmed = observed.entries;

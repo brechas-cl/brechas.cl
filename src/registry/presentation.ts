@@ -13,12 +13,10 @@ export type OrganizationPresentation = PublicOrganization & {
 	displayName?: string;
 };
 
-// Compare equivalent spellings without rewriting the public label.
 export function labelKey(text: string) {
 	return text.normalize().replace(/\s+/g, " ");
 }
 
-// Label the full public directory before selecting an incident's organizations.
 export function labelOrganizations(
 	organizations: readonly PublicOrganization[],
 ) {
@@ -41,14 +39,12 @@ export function labelOrganizations(
 		return { ...organization, displayName };
 	});
 
-	// A qualified label can itself be another public organization's literal name.
 	const byLabel = Map.groupBy(directory, ({ displayName }) =>
 		labelKey(displayName),
 	);
 	for (const matches of byLabel.values()) {
 		if (matches.length < 2) continue;
 		for (const item of matches) {
-			// Unique slugs distinguish new labels; keep existing labels reserved.
 			do {
 				item.displayName += ` (${item.id})`;
 			} while (byLabel.has(labelKey(item.displayName)));

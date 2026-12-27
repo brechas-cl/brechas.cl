@@ -36,7 +36,7 @@ Contrastes medidos en la [muestra de diseño](../diseno.md) con los colores de [
 | Campo | `--input` sobre `--muted` | 3,50:1 | 4,08:1 |
 | Foco | `--ring` sobre `--muted` | 5,70:1 | 6,79:1 |
 
-Mantén visible el contorno de foco al navegar con teclado. Identifica cada estado con palabras, como «Registro en preparación». En las fichas, distingue la verificación del incidente del riesgo para las personas con texto, íconos y colores diferentes. El rojo de marca no indica un nivel de riesgo.
+Mantén visible el contorno de foco al navegar con teclado. Identifica cada estado con palabras, como «Sin resultados». En las fichas, distingue la verificación del incidente del riesgo para las personas con texto, íconos y colores diferentes. El rojo de marca no indica un nivel de riesgo.
 
 ## Tipografía y composición
 

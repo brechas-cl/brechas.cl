@@ -42,12 +42,12 @@ test("the empty portal offers direct downloads and accurately explains limits an
 	);
 	expect(main).toContain('id="condiciones"');
 	expect(text).toContain("Contrato v1");
-	expect(text).toContain("Aún no hay fichas publicadas");
+	expect(text).toContain("No hay fichas publicadas.");
 	expect(main).not.toMatch(/<time\b/);
 	expect(text).toContain("una fila CSV por ficha");
 	expect(text).toContain("las listas se representan en JSON");
 	expect(text).toContain("Se omiten las cifras menores de 5");
-	expect(text).toContain("solo en la documentación y las pruebas");
+	expect(text).not.toMatch(/ejemplos sintéticos|documentación y las pruebas/);
 	expect(text).toContain(
 		"La licencia MIT del código no se extiende a los textos, los materiales de terceros ni los metadatos.",
 	);
@@ -68,5 +68,5 @@ test("the portal dates the latest authorized edition without publishing incident
 	const html = dataPage(dist);
 	const dates = [...html.matchAll(/<time\b[^>]*datetime="([^"]+)"[^>]*>/g)];
 	expect(dates.map(([, date]) => date)).toEqual(["2026-02-08"]);
-	expect(html).not.toMatch(/demo-|Aún no hay fichas publicadas/);
+	expect(html).not.toMatch(/demo-|No hay fichas publicadas/);
 }, 60_000);

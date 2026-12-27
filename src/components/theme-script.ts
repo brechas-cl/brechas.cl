@@ -1,6 +1,4 @@
-// Static source shared by the layout and the public output check.
 export const themeScript = `
-      // Apply the preference before first paint, even on static pages.
       {
         const key = "brechas:theme";
         const root = document.documentElement;
@@ -22,7 +20,6 @@ export const themeScript = `
           try {
             apply(localStorage.getItem(key));
           } catch {
-            // Storage may be blocked. The current page still supports changes.
           }
         }
         restore();
@@ -60,7 +57,6 @@ export const themeScript = `
                 if (button.value === "system") localStorage.removeItem(key);
                 else localStorage.setItem(key, button.value);
               } catch {
-                // Only persist explicit choices when storage is available.
               }
             });
           }

@@ -1,4 +1,3 @@
-// Only copied into a disposable build, to exercise paths as well as payloads.
 import type { APIRoute } from "astro";
 import { getPublicRegistry } from "../../src/registry/public";
 

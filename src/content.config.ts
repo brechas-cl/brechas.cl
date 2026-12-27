@@ -4,8 +4,6 @@ import { organizationSchema } from "./domain/schemas/organization";
 import { sourceSchema } from "./domain/schemas/source";
 import { loadArchive } from "./registry/archive";
 
-// Validate inside the loaders, before Astro indexes entries by ID. Every
-// collection in this build must use the same complete snapshot.
 let snapshot: ReturnType<typeof loadArchive> | undefined;
 function registry() {
 	snapshot ??= loadArchive(new URL("../", import.meta.url));

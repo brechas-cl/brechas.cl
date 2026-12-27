@@ -17,8 +17,9 @@ test("the static fallback offers safe recovery without revealing an unpublished 
 	expect(main.match(/<h1\b/g)).toHaveLength(1);
 	expect(text).toContain("Página no disponible");
 	expect(text).toMatch(/dirección.*enlace/);
-	expect(text).toContain("Por ahora no recibimos solicitudes de rectificación");
-	expect(text).toContain("cuando se habilite un canal privado");
+	expect(text).toContain("no confirma que haya existido una página");
+	expect(text).toContain("ni que se haya retirado");
+	expect(text).not.toMatch(/canal privado|solicitudes de rectificación/i);
 	const links = [...main.matchAll(/<a\b[^>]*href="([^"]+)"/g)];
 	expect(links.map(([, href]) => href).sort()).toEqual([
 		"/brechas/",

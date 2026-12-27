@@ -27,6 +27,12 @@ function text(html: string) {
 		.trim();
 }
 
+function expectPublicCopy(html: string) {
+	expect(text(html)).not.toMatch(
+		/\ben (?:preparación|desarrollo|construcción)\b|próximamente|cuando se habilite|en esta etapa solo usamos|todavía no está abierto/i,
+	);
+}
+
 test("the shared header links to real destinations and marks the current page or section", () => {
 	const { dist, build } = createAstroSite();
 	build(loadRegistry(demo));
@@ -46,6 +52,7 @@ test("the shared header links to real destinations and marks the current page or
 		"/organizaciones/demo-orbita/",
 	]) {
 		const html = page(dist, path);
+		expectPublicCopy(html);
 		const header = html.match(/<header\b[^>]*>(.*?)<\/header>/s)?.[1] ?? "";
 		expect(html).toMatch(/<link\b[^>]*rel="icon"[^>]*href="\/favicon\.svg"/);
 		const wordmark = /<svg\b(?=[^>]*role="img")[^>]*aria-label="brechas\.cl"/;
@@ -79,7 +86,7 @@ test("the shared header links to real destinations and marks the current page or
 	}
 }, 60_000);
 
-test("the empty homepage explains preparation in Chilean Spanish without search, figures or intake", () => {
+test("the empty homepage offers useful destinations without search, figures or intake", () => {
 	const { dist, build } = createAstroSite();
 	build({ organizations: [], incidents: [], sources: [] });
 	const html = page(dist);
@@ -89,8 +96,8 @@ test("the empty homepage explains preparation in Chilean Spanish without search,
 		/<(form|input|article)\b|Totales del registro público|demo-|mailto:/i,
 	);
 	const main = html.match(/<main\b[^>]*>(.*?)<\/main>/s)?.[1] ?? "";
-	expect(main).toContain("Registro en preparación");
-	expect(text(main)).toContain("código abierto. Aún no hay fichas publicadas");
+	expectPublicCopy(main);
+	expect(main).toContain('href="/proyecto/"');
 	expect(main).toContain('href="/metodologia/"');
 	expect(text(main)).not.toMatch(/\d/);
 }, 60_000);
@@ -108,12 +115,16 @@ test("the project page explains governance without implying that pending decisio
 	expect(content).toContain(
 		"Ningún pago condiciona la inclusión, modificación o retiro de una ficha",
 	);
-	expect(content).toContain("aún requieren validación humana");
 	expect(content).toContain(
-		"limitará de inmediato cualquier exposición personal",
+		"No hay declaraciones publicadas sobre financiamiento ni conflictos de interés",
 	);
-	expect(content).toContain("no está abierto");
-	expect(content).toContain("no envíes antecedentes sensibles");
+	expect(content).toContain(
+		"limita de inmediato cualquier exposición personal",
+	);
+	expect(content).toContain(
+		"No recibimos denuncias ni solicitudes de rectificación.",
+	);
+	expect(content).toContain("No compartas datos personales");
 	expectOnlyThemeScript(html);
 	expect(html).not.toMatch(/<(form|input)\b|mailto:/i);
 	expect(html.match(/<h1\b/g)).toHaveLength(1);
@@ -221,6 +232,7 @@ function expectLocalSearch(html: string) {
 
 function expectIntro(html: string) {
 	expect(html).toContain('lang="es-CL"');
+	expect(text(html)).toContain("Registro público");
 	expect(text(html.match(/<h1\b[^>]*>(.*?)<\/h1>/s)?.[1] ?? "")).toBe(
 		"Brechas de seguridad en Chile",
 	);

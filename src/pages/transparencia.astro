@@ -5,7 +5,7 @@ import PageLayout from "../layouts/PageLayout.astro";
 import { getPublicTransparency } from "../registry/public";
 
 const description =
-  "Cómo revisamos, corregimos y retiramos fichas, y qué podemos informar sobre esos cambios.";
+  "Cómo corregimos y retiramos fichas y qué información publicamos sobre cada cambio.";
 ---
 
 <PageLayout
@@ -21,10 +21,10 @@ const description =
     <section aria-labelledby="reviewAndWithdrawals">
       <h2 id="reviewAndWithdrawals">Revisión, correcciones y retiros</h2>
       <p>
-        Una corrección enmienda un error; una actualización incorpora nuevos
-        antecedentes. Cada versión necesita revisión editorial y de privacidad,
-        además de autorización para publicarse. Si cambian la ficha, una fuente
-        o una organización vinculada, revisamos las fichas afectadas.
+        Corregimos errores y actualizamos las fichas cuando surgen nuevos
+        antecedentes. Si cambia una ficha, una fuente o una organización,
+        revisamos las fichas relacionadas. Cada versión requiere revisión
+        editorial y de privacidad y autorización para publicarse.
       </p>
       <p>
         Un retiro preventivo suspende la difusión mientras revisamos el caso. Si
@@ -47,27 +47,25 @@ const description =
         o el recuento.
       </p>
       <p>
-        Un retiro se aplica al sitio, sus descargas y las demás salidas bajo
-        nuestro control. No borra el historial público de Git ni las copias de
-        terceros. Que algo siga en Git no autoriza volver a difundirlo. Las
-        solicitudes, las notas privadas y los datos personales deben quedar
-        fuera de Git.
+        El retiro abarca el sitio, las descargas y los demás canales que
+        controlamos. No borra el historial público de Git ni las copias de
+        terceros. Que algo siga en Git no autoriza volver a difundirlo.
       </p>
       <p>
-        La primera versión del historial solo admite un registro vacío. El{" "}
+        El{" "}
         <Link href="https://github.com/brechas-cl/registro">
           repositorio del registro
         </Link>{" "}
-        es solo de consulta.
+        es solo de consulta. Las solicitudes, las notas privadas y los datos
+        personales deben quedar fuera de Git.
       </p>
     </section>
 
     <section aria-labelledby="requestStatus">
       <h2 id="requestStatus">Rectificaciones</h2>
       <p>
-        Aún no recibimos solicitudes de rectificación ni denuncias. El canal
-        privado no está habilitado. Puedes consultar cómo se revisarán las
-        solicitudes en la <Link href="/proyecto/">página del proyecto</Link>.
+        Consulta los criterios de{" "}
+        <Link href="/proyecto/">aclaración y rectificación del proyecto</Link>.
       </p>
     </section>
   </div>

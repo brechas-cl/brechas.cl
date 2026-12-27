@@ -176,7 +176,6 @@ function project(probe?: "editorial" | "public") {
 	} else if (probe === "editorial") {
 		cpSync("tests/fixtures/probe.ts", join(root, "src/pages/probe.txt.ts"));
 	} else {
-		// A production build must ignore even broken fixtures.
 		mkdirSync(join(root, "tests/fixtures"), { recursive: true });
 		writeFileSync(
 			join(root, "tests/fixtures/registry.ts"),
@@ -187,7 +186,6 @@ function project(probe?: "editorial" | "public") {
 	return root;
 }
 
-// Keep testing the collection loader independently of the production command.
 function build(input: string, probe?: "editorial") {
 	const root = project(probe);
 	writeFileSync(join(root, "src/content/registry.json"), input);
@@ -584,7 +582,6 @@ test("public paths and files include only eligible material and disappear on wit
 		conflict,
 	];
 	const root = project("public");
-	// Ordinary category labels remain on the site even after the last withdrawal.
 	writeFileSync(
 		join(root, "src/pages/categories.astro"),
 		"<p>Impacto en <strong>Chile</strong></p><p>Sector: <span>Salud</span></p>",

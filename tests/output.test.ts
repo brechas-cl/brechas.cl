@@ -162,8 +162,6 @@ test("fails closed on missing, empty or linked output without reporting unsafe p
 	);
 });
 
-// The three incidents share their copy, organization and citations. Only the
-// first is published; the second has changed since the synthetic decisions.
 const data = registrySchema.parse({
 	...registry,
 	incidents: ["published-case", "outdated-case", "excluded-case"].map((id) => ({

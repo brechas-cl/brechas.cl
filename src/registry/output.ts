@@ -18,11 +18,9 @@ import {
 
 const internalField =
 	/\b(?:editorialReview|privacyReview|publicationDecision|publicCopy|documentVersion|reviewedOn|factsChecked|publicSourcesChecked|combinationRisk|authorizedBy|authorizedOn|withdrawnBy|withdrawnOn|otherScenario|unresolvedConflict|riskExplanation)\b/;
-// Common words only indicate an editorial field as object keys.
 const internalKey =
 	/[{,]\s*["']?(?:reviewer|decision|revision|rationale|evidence|harm)["']?\s*:/;
 
-// Compare identifying strings and free text, not dates, counts or enum values.
 const fields = new Set([
 	"id",
 	"name",
@@ -52,7 +50,6 @@ const categories = new Map<string, string>(
 	Object.entries(categoryLabels).map(([key, label]) => [label, key]),
 );
 
-// Only the fixed label paired with its category key is interface text.
 function maskCategory(text: string, marker: string) {
 	const key = categories.get(marker);
 	if (!key) return text;
@@ -69,14 +66,12 @@ function markers(snapshot: unknown) {
 	const values = new Set<string>();
 	function visit(value: unknown, key: string) {
 		if (typeof value === "string" && fields.has(key)) {
-			// An isolated category label does not identify an organization.
 			if ((key === "country" || key === "sector") && simple.test(value)) return;
 			values.add(value);
 		} else if (Array.isArray(value)) {
 			for (const item of value) visit(item, key);
 		} else if (value && typeof value === "object") {
 			for (const [field, item] of Object.entries(value)) {
-				// A territory neither identifies nor authorizes an organization.
 				if (key === "scope" && field === "name") continue;
 				visit(item, field);
 			}
@@ -106,7 +101,6 @@ type PortalContext =
 	| "datos"
 	| "estadisticas";
 
-// Consume each fixed link once. Preserve other attributes, text and scripts.
 function portalContexts(
 	html: string,
 	page: PortalContext,
@@ -203,8 +197,6 @@ function portalContexts(
 	);
 }
 
-// Ignore only the interface's own attributes and printed fragment examples.
-// Keep altered scripts, links, metadata and independent ID attributes on the same tag.
 function idContexts(
 	html: string,
 	publicCategories: ReadonlySet<string>,
@@ -226,12 +218,10 @@ function idContexts(
 					"<button",
 				);
 			if (/^<code>#\//i.test(tag)) return "";
-			// A closing tag is not a path. Preserve the visible text boundary.
 			if (tag.startsWith("</")) return "</>";
 			return tag.replace(
 				/\s([\w-]+)=(["'])([a-z0-9]+)\2/gi,
 				(attribute, name, _, value) => {
-					// Drawing dimensions are not registry IDs. Keep href, data and text.
 					if (
 						/^\d+$/.test(value) &&
 						/^(?:(?:svg|img|pattern|rect):(?:width|height)|pattern:[xy]|circle:(?:cx|cy|r)|rect:r?[xy]|line:[xy][12]|(?:svg|path):stroke-width)$/.test(
@@ -265,9 +255,7 @@ function idContexts(
 }
 
 function contains(text: string, marker: string, incidentId: boolean) {
-	// Avoid matching ordinary counts and words like 'request' in code and prose.
 	if (simple.test(marker)) {
-		// An incident can also be a final path segment, index key or TSV cell.
 		if (
 			incidentId &&
 			(routePath(marker).test(text) ||
@@ -290,7 +278,6 @@ function contains(text: string, marker: string, incidentId: boolean) {
 	return text.includes(marker);
 }
 
-// Check rendered copy, metadata and JSON string values, not keys or JS identifiers.
 function mentionsName(text: string, name: string) {
 	const word = new RegExp(
 		`(?<![\\p{L}\\p{N}_])${name}(?![\\p{L}\\p{N}_])`,
@@ -329,7 +316,6 @@ function mentionsName(text: string, name: string) {
 	return false;
 }
 
-// Serialized JSON can also be embedded in HTML and scripts.
 function serialized(value: string) {
 	return JSON.stringify(value).slice(1, -1);
 }
@@ -349,7 +335,6 @@ function omittedMarkers(registry: Registry, projected: PublicRegistry) {
 		omitted.set(serialized(value), new Set());
 	}
 
-	// Only a complete public value of the same kind can explain a prefix.
 	function allowComplete(marker: string, values: string[]) {
 		const matches = omitted.get(marker);
 		if (!matches) return;
@@ -358,7 +343,6 @@ function omittedMarkers(registry: Registry, projected: PublicRegistry) {
 			matches.add(value);
 			const escaped = value.replaceAll("&", "&amp;");
 			matches.add(escaped);
-			// Astro leaves apostrophes literal in double-quoted attributes.
 			const attribute = escaped.replaceAll('"', "&quot;");
 			matches.add(attribute);
 			matches.add(
@@ -398,8 +382,6 @@ type OutputOptions =
 function inspect(registry: Registry, dist: string, options: OutputOptions) {
 	const { requireOpenData } = options;
 	const projected = projectPublicRegistry(registry);
-	// Recompute every byte from the same authorized snapshot read before Astro
-	// started. Schema keys, enum values and XML syntax are not registry IDs.
 	const expected = new Map<string, string>();
 	const dataRoot = join(dist, "data");
 	const downloads = new Set<string>();
@@ -413,7 +395,6 @@ function inspect(registry: Registry, dist: string, options: OutputOptions) {
 		))
 			expected.set(join(dist, file), body);
 	}
-	// A public ID in one collection never authorizes a route in the other.
 	function omittedIds(collection: "incidents" | "organizations") {
 		const ids = new Set(registry[collection].map(({ id }) => id));
 		for (const { id } of projected[collection]) ids.delete(id);
@@ -435,7 +416,6 @@ function inspect(registry: Registry, dist: string, options: OutputOptions) {
 			relative: new RegExp(`\\shref=(["'])${path}/${id}/\\1`),
 		})),
 	);
-	// Only a complete external citation in JSON or an Astro attribute explains a matching path.
 	const citations = new Set<string>();
 	for (const { url } of projected.sources) {
 		if (new URL(url).origin === "https://brechas.cl") continue;
@@ -478,7 +458,6 @@ function inspect(registry: Registry, dist: string, options: OutputOptions) {
 		if (internalField.test(text) || internalKey.test(text)) {
 			throw new Error("Unsafe static output");
 		}
-		// Only the exact public pair explains both a label and a matching omitted ID.
 		if (pageDirectory && publicLabels.size) {
 			text = text.replace(
 				/<data value="([a-z_]+(?::[a-z_]+)?)"(?: data-astro-cid-[\w]+)?>([^<]+)<\/data>/g,
@@ -501,7 +480,6 @@ function inspect(registry: Registry, dist: string, options: OutputOptions) {
 			if (!text.includes(marker)) continue;
 			const isId = collections.some(([, ids]) => ids.has(marker));
 			if (context === "directory" && isId && marker === text) continue;
-			// Keep JSON strings valid while masking complete occurrences for this marker.
 			let candidate = maskCategory(isId ? links : text, marker);
 			for (const complete of overlaps)
 				candidate = candidate.replaceAll(complete, "\uFFFC");
@@ -537,7 +515,6 @@ function inspect(registry: Registry, dist: string, options: OutputOptions) {
 				files++;
 				continue;
 			}
-			// Reserve only the fallback filename; inspect its contents below.
 			if (file.name === "404.html") {
 				if (directory !== dist || !file.isFile())
 					throw new Error("Unsafe static output");
@@ -557,8 +534,6 @@ function inspect(registry: Registry, dist: string, options: OutputOptions) {
 			}
 			if (file.isDirectory()) scan(path);
 			else if (file.isFile()) {
-				// Compressed bytes can resemble routes or TSV cells. Only accept
-				// exact copies of the font files from the locked dependency.
 				if (file.name.endsWith(".woff2")) {
 					const match =
 						/^(dm-sans-(?:latin|latin-ext|extra)-wght-normal)\.[\w-]+\.woff2$/.exec(
@@ -595,7 +570,6 @@ function inspect(registry: Registry, dist: string, options: OutputOptions) {
 					}
 				}
 				check(text, pageDirectory, context);
-				// Astro's define:vars escapes '<' in inline JSON.
 				const decoded = text
 					.replace(/\\u003[cC]/g, "<")
 					.replaceAll("&quot;", '"')
@@ -620,7 +594,6 @@ export function assertPublicOutput(
 	try {
 		inspect(registry, dist, options);
 	} catch {
-		// File system errors can contain a rejected path.
 		throw new Error("Unsafe static output");
 	}
 }

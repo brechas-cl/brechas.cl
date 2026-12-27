@@ -1,6 +1,8 @@
 # Diseño de brechas.cl
 
-El **Registro público de brechas de seguridad en Chile** prioriza la consulta. Con fichas públicas, la portada muestra el buscador local, los totales del registro y las tres publicaciones más recientes. Las filas se apilan en pantallas angostas. Sin fichas, la portada explica el estado del proyecto y ofrece los enlaces al proyecto y la metodología.
+El **Registro público de brechas de seguridad en Chile** prioriza la consulta. Con fichas públicas, la portada muestra el buscador local, los totales del registro y las tres publicaciones más recientes. Las filas se apilan en pantallas angostas. Sin fichas, la portada ofrece enlaces al proyecto y la metodología.
+
+En los estados vacíos indica qué información falta y qué puede consultar la persona. Evita anuncios de desarrollo y promesas de disponibilidad. Explica en Proyecto los límites de los canales de contacto.
 
 La interfaz adapta el [preset Rhea de shadcn `b4iTpPxFg`](https://ui.shadcn.com/init?template=astro&preset=b4iTpPxFg) a componentes nativos de Astro. Usa neutros, acciones rojas, radio base de 0,45 rem e íconos de Lucide en SVG. Se conserva DM Sans. Los estilos y los controles HTML funcionan sin una biblioteca de componentes en el navegador.
 

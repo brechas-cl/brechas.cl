@@ -4,8 +4,6 @@ const serialize = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
 export const digest = (bytes: string | Uint8Array) =>
 	createHash("sha256").update(bytes).digest("hex");
 
-// The first permanence contract deliberately accepts only the initial state.
-// A nonempty public archive needs a new contract and a separate human decision.
 export function registryFiles() {
 	const snapshot = {
 		version: 1,

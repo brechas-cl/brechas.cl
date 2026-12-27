@@ -74,15 +74,17 @@ test("the static transparency portal explains the empty history without reportin
 	expectOnlyThemeScript(html);
 
 	expect(text).toContain("No hay constancias públicas");
-	expect(text).toContain("No hay un balance autorizado para publicar");
-	expect(text).toContain("no equivale a cero cambios");
+	expect(text).toContain(
+		"Sin un balance público no se puede determinar cuántas fichas cambiaron",
+	);
 	expect(main).not.toMatch(/<time\b|<form\b|mailto:/i);
 
 	expect(text).toContain("revisión editorial y de privacidad");
 	expect(text).toContain("retiro preventivo");
 	expect(text).toContain("historial público de Git ni las copias de terceros");
 	expect(text).toContain("deben quedar fuera de Git");
-	expect(text).toContain("Aún no recibimos solicitudes de rectificación");
+	expect(text).toContain("aclaración y rectificación del proyecto");
+	expect(text).not.toMatch(/canal privado|no recibimos|registro vacío/i);
 	const links = [...main.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>/g)].map(
 		([, href]) => href,
 	);

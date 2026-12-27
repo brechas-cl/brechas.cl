@@ -96,8 +96,6 @@ function evaluateEvidence(
 		const original = evidence.find(
 			({ sourceId }) => sources.get(sourceId)?.kind === "original",
 		);
-		// Population and period are unknown. Flag a possible conflict for review;
-		// never use a count as evidence of either fact.
 		const conflictingCount =
 			fact === "impact_in_chile" &&
 			incident.figures.some(

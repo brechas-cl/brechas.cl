@@ -35,7 +35,7 @@ test("an empty registry publishes only the directory and explains the limits of 
 	expect(readdirSync(join(dist, "organizaciones"))).toEqual(["index.html"]);
 	const { html, text } = page(dist, "organizaciones");
 	expect(html).toMatch(/<h1\b[^>]*>\s*Organizaciones\s*<\/h1>/);
-	expect(text).toContain("Aún no hay fichas de organizaciones publicadas");
+	expect(text).toContain("No hay fichas de organizaciones publicadas.");
 	expect(text).toContain("no significa que no haya tenido incidentes");
 	expect(html).not.toMatch(/href="\/organizaciones\/[^"/]+\/"|demo-|<form\b/);
 }, 60_000);
@@ -43,7 +43,6 @@ test("an empty registry publishes only the directory and explains the limits of 
 test("the directory links each published organization once in Chilean name order, including foreign entities", () => {
 	const { dist, build } = createAstroSite();
 	const fixtures = loadRegistry(demo);
-	// Ñ follows N, but this organization's ID sorts after all the demo IDs.
 	const data = registrySchema.parse({
 		organizations: [
 			...fixtures.organizations,
@@ -296,7 +295,6 @@ test("each organization has a unique history by publication date, with the risk 
 		/Verificado Riesgo indeterminado .*Verificado Riesgo bajo/,
 	);
 
-	// A new version of the shared report invalidates both education cases.
 	const report = data.sources.find(({ id }) => id === "demo-informe");
 	assert(report);
 	report.documentVersion++;

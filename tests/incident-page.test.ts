@@ -386,7 +386,6 @@ test("only current public incidents have static detail pages, even after a cache
 			`<meta name="description" content="${item.summary}"`,
 		);
 
-		// Both cite the report, but only the account breach involves Órbita and the article.
 		const organizations = html.match(
 			/Organizaciones vinculadas([\s\S]*?)<\/ul>/,
 		);

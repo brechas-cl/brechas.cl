@@ -34,16 +34,14 @@ const contract =
     <span class="badge">Contrato v1</span>
     {latestVersionDate ? (
       <span>
-        Fecha de la versión más reciente de las fichas:{" "}
+        Publicación más reciente:{" "}
         <time datetime={latestVersionDate}>
           {formatDate(latestVersionDate)}
         </time>
         .
       </span>
     ) : (
-      <span>
-        Aún no hay fichas publicadas ni fecha de versión de una ficha.
-      </span>
+      <span>No hay fichas publicadas.</span>
     )}
   </p>
 
@@ -55,7 +53,6 @@ const contract =
           {files.map(({ name, label }) => (
             <li>
               <Link href={`/data/v1/${name}`} download>
-                {/* Inline Lucide Download to avoid an incident-shaped class name. */}
                 <svg
                   width="18"
                   height="18"
@@ -94,7 +91,6 @@ const contract =
           es la de publicación de su versión vigente, no la fecha del incidente.
         </p>
         <p>
-          Los ejemplos sintéticos están solo en la documentación y las pruebas.
           Consulta la{" "}
           <Link href={contract}>documentación del contrato de datos</Link> y la{" "}
           <Link href="/metodologia/">metodología editorial</Link>.

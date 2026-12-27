@@ -1,7 +1,6 @@
 import { verifyIncident } from "../domain/verification.ts";
 import { loadArchive } from "./archive.ts";
 
-// Read-only: report the same material version used by the static build.
 const registry = loadArchive(new URL("../../", import.meta.url));
 for (const [index, incident] of registry.incidents.entries()) {
 	const { review, status } = verifyIncident(incident, registry);

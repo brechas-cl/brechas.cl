@@ -4,6 +4,8 @@ Lee la [carta fundacional](docs/fundamentos.md) y el [código de conducta](CODE_
 
 Crea una rama desde `main`. Usa español de Chile en contenido público e inglés en código, commits y títulos de pull requests (PR). Ejecuta `pnpm format`, `pnpm check`, `pnpm test:coverage` y `pnpm build`. Describe el motivo, las pruebas y el impacto en privacidad y accesibilidad en tu PR.
 
+Mantén el código, las pruebas y la configuración sin comentarios. Usa nombres descriptivos y documenta las decisiones en las guías del proyecto o en un ADR.
+
 Usa únicamente ejemplos sintéticos. GitHub es público, incluso en el historial de cambios. No incluyas reportes privados ni muestras reales. Consulta [Seguridad](SECURITY.md).
 
 ## Reglas editoriales

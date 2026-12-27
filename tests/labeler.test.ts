@@ -11,7 +11,6 @@ const run = {
 	head_sha: head.sha,
 };
 
-// Run the inline script as actions/github-script does, with only synthetic API data.
 function script(job: string) {
 	const jobs = workflow.split("\njobs:")[1];
 	const block = jobs.split(`\n  ${job}:`)[1].split(/\n {2}\S/)[0];

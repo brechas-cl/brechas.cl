@@ -5,8 +5,6 @@ import { registrySchema } from "../domain/validation.ts";
 
 class RegistrySyntaxError extends Error {}
 
-// JSON.parse enforces strict syntax but can overwrite keys and round numbers.
-// Check the original tokens before trusting the parsed data.
 function checkRegistryTokens(text: string) {
 	const objects: Set<string>[] = [];
 	visit(text, {
@@ -26,7 +24,6 @@ function checkRegistryTokens(text: string) {
 			objects.pop();
 		},
 		onLiteralValue(value, offset, length, line, column) {
-			// Leave ordinary fractions to the schema for a more useful field path.
 			if (
 				Number.isSafeInteger(value) &&
 				/[.eE]/.test(text.slice(offset, offset + length))
@@ -41,7 +38,6 @@ function checkRegistryTokens(text: string) {
 
 function parseRegistry(file: URL) {
 	try {
-		// Keep a leading BOM in the text so strict JSON parsing rejects it.
 		const decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
 		const text = decoder.decode(readFileSync(file));
 		const input: unknown = JSON.parse(text);
@@ -49,8 +45,6 @@ function parseRegistry(file: URL) {
 		return registrySchema.parse(input);
 	} catch (error) {
 		if (error instanceof RegistrySyntaxError) throw error;
-		// Parser messages and unknown keys can quote the input. Only the strict
-		// schema's field names and array indices are safe to report.
 		if (error instanceof z.ZodError) {
 			const paths = error.issues.map(({ path }) =>
 				path.reduce<string>(
@@ -67,8 +61,6 @@ function parseRegistry(file: URL) {
 	}
 }
 
-// Astro treats this prefix as an asset import, even for plain text. Inspect
-// only parsed data so the path cannot contain keys from an unknown object.
 function rejectAssetImports(value: unknown, path: string): void {
 	if (typeof value === "string" && value.startsWith("__ASTRO_IMAGE_")) {
 		throw new Error(`Reserved asset prefix at ${path}`);

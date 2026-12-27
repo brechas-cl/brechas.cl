@@ -1,4 +1,3 @@
-/* Match @fontsource-variable/dm-sans/wght.css, but never swap after first paint. */
 @font-face {
   font-family: "DM Sans Variable";
   font-display: optional;

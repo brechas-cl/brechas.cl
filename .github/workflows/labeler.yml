@@ -12,7 +12,6 @@ on:
 permissions: {}
 
 jobs:
-  # Provision custom labels from main so PRs never need issues: write.
   setup-labels:
     if: github.event_name == 'push'
     permissions:
@@ -20,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3
         with:
           script: |
             const labels = [
@@ -43,7 +42,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3
         with:
           script: |
             const issue = context.payload.issue;
@@ -73,15 +72,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      # Keep rules in the default-branch workflow. Never check out a PR or download artifacts.
-      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3
         with:
           script: |
             const run = context.payload.workflow_run;
             const source = run.head_repository;
             if (!source?.id || !source.owner?.login || !run.head_branch || !run.head_sha) return;
 
-            // Fork runs can lack PR links. Never guess between PRs with different bases.
             const links = run.pull_requests ?? [];
             const matchesHead = head => head?.repo?.id === source.id &&
               head.ref === run.head_branch && head.sha === run.head_sha;
@@ -97,7 +94,6 @@ jobs:
             if (matches.length !== 1 || matches[0].base.ref !== 'main') return;
             const { number } = matches[0];
 
-            // Request paths only: the REST listFiles response also includes patches.
             const paths = [];
             let cursor = null;
             do {
@@ -141,7 +137,6 @@ jobs:
             }
             if (!labels.size) return;
 
-            // Recheck after pagination. Add, never replace, even if a maintainer just labeled the PR.
             const { data: pr } = await github.rest.pulls.get({ ...context.repo, pull_number: number });
             if (!matchesRun(pr) || pr.base.ref !== 'main') return;
             for (const label of pr.labels ?? []) labels.delete(label.name);

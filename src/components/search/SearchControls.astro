@@ -88,7 +88,6 @@ const sortedCategories = [...categories].sort((a, b) =>
     const count = document.getElementById("count")!;
     const empty = document.getElementById("no-matches")!;
 
-    // Index only the title, organization names and summary, not the metadata.
     const risks = new Map<string, string>();
     const entries = Array.from(
       results.querySelectorAll<HTMLLIElement>("li[data-sectors]"),
@@ -129,7 +128,6 @@ const sortedCategories = [...categories].sort((a, b) =>
       empty.hidden = total !== 0;
       count.textContent = resultCount(total);
 
-      // Older native selects cannot wrap long values at large text sizes.
       if (!CSS.supports("appearance", "base-select")) {
         selection.textContent = selects
           .filter((select) => select.value)

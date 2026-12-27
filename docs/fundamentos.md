@@ -2,7 +2,7 @@
 
 **Registro público de brechas de seguridad en Chile**
 
-Somos una iniciativa ciudadana independiente. El registro será gratuito y podrá consultarse sin cuenta. Cubriremos incidentes con impacto documentado en personas en Chile, incluso si la organización tiene su sede en otro país. La cobertura dependerá de la evidencia disponible.
+Somos una iniciativa ciudadana independiente. Puedes consultar el registro gratis y sin crear una cuenta. Documentamos incidentes que afectan a personas en Chile, incluso si la organización tiene su sede en otro país. La cobertura depende de la evidencia disponible.
 
 ## Visión
 
@@ -35,4 +35,4 @@ Documentar, verificar y divulgar brechas de seguridad que comprometan datos pers
 
 Quien mantiene el software verifica las pruebas y la seguridad. El equipo editorial responde por las fuentes y las rectificaciones. Quien se encarga de privacidad evalúa cada nuevo tratamiento y puede detener una publicación que exponga a alguien.
 
-Antes de publicar casos se habilitará un canal privado para personas y organizaciones. Al recibir una solicitud, el equipo revisará la evidencia, limitará de inmediato cualquier exposición personal y dejará constancia pública del cambio sin conservar el dato sensible en el historial de correcciones.
+Para publicar casos exigimos un canal privado de rectificación para personas y organizaciones. Ante una solicitud, el equipo revisa la evidencia, limita de inmediato cualquier exposición personal y deja constancia pública del cambio sin conservar el dato sensible en el historial de correcciones.

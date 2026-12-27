@@ -5,7 +5,6 @@ export function getStaticPaths() {
   return import.meta.env.DEV ? [{ params: { preview: "diseno" } }] : [];
 }
 
-// An empty route alone would still emit styles for statically imported components.
 const Preview = import.meta.env.DEV
   ? (await import("../../components/dev/DesignPreview.astro")).default
   : null;

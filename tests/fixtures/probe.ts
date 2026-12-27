@@ -1,4 +1,3 @@
-// Only copied into a disposable build. Never render the editorial data.
 import { getEvaluatedRegistry } from "../../src/registry/build";
 
 export async function GET() {

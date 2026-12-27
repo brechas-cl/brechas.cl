@@ -61,7 +61,6 @@ function authorizedCopy(incident: Incident, registry: Registry) {
 	)
 		return;
 
-	// ISO calendar dates, not deployment timestamps or scheduled releases.
 	const citations = citedSourceIds(incident);
 	if (
 		registry.sources.some(
@@ -109,7 +108,6 @@ function byId(a: { id: string }, b: { id: string }) {
 	return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
 }
 
-// Build only. Use the complete snapshot validated by the registry loader.
 export function projectPublicRegistry(registry: Registry): PublicRegistry {
 	const originals = new Set(
 		registry.sources

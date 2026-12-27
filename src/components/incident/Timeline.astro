@@ -36,7 +36,6 @@ const responses = incident.responses.map((response) => ({
   date: response.date,
 }));
 
-// The last known date is the intersection if all other known dates prefix it.
 const entries = incident.timeline.map(({ kind, claims, disputed }) => {
   const knownDates = claims
     .map((claim) => claim.date)

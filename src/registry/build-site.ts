@@ -12,12 +12,9 @@ function build() {
 	try {
 		registry = loadArchive(root);
 	} catch (error) {
-		// Only the loader reports sanitized schema paths and syntax locations.
 		return error instanceof Error ? error.message : "Invalid registry";
 	}
 
-	// Astro logs generated paths and can quote input in diagnostics. Do not
-	// forward either stream, even on successful builds, before checking dist.
 	const generatedAt = generationTime();
 	const result = spawnSync(
 		process.execPath,

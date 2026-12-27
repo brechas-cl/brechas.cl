@@ -10,7 +10,6 @@ const signatureParameter =
 
 function hasAccessParameter(fields: string): boolean {
 	const params = new URLSearchParams(fields.replaceAll(";", "&"));
-	// URLSearchParams decodes percent escapes in names, including separators.
 	for (const key of params.keys()) {
 		const name = key.replace(/[-_]/g, "");
 		if (
@@ -33,8 +32,6 @@ export const sourceSchema = z.strictObject({
 		.refine((value) => {
 			const url = URL.parse(value);
 			if (!url || url.username || url.password) return false;
-			// A browser resolves /../ before exposing pathname, but the original
-			// citation may still contain a session parameter in a removed segment.
 			const [rawPath] = value.split(/[?#]/, 1);
 			return (
 				!hasAccessParameter(rawPath.replace(/[\t\n\r]/g, "")) &&

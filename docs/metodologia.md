@@ -43,7 +43,7 @@ Si ninguna condición tiene sustento, la exposición se desconoce. Si las fuente
 
 ### 3. Decisión editorial
 
-Si hay varios escenarios, un editor evalúa cada uno por separado y registra el que da el nivel más alto sustentado. No combinamos la gravedad para un grupo con la exposición de otro. En `dataCategories` registramos solo las categorías del escenario elegido. Si solo conocemos las de otro grupo, dejamos la lista vacía y el riesgo indeterminado. También lo dejamos indeterminado si una duda pendiente puede cambiar el nivel y no podemos resolverla. Reevaluamos cuando cambian los antecedentes.
+Si hay varios escenarios, un editor evalúa cada uno por separado y registra el que da el nivel más alto sustentado. No combinamos la gravedad para un grupo con la exposición de otro. Indicamos solo las categorías de datos del escenario elegido. Si solo conocemos las de otro grupo, dejamos la lista vacía y el riesgo indeterminado. También lo dejamos indeterminado si una duda pendiente puede cambiar el nivel y no podemos resolverla. Reevaluamos cuando cambian los antecedentes.
 
 Conservamos también la evidencia de exposición de otros escenarios del incidente. El editor indica a qué escenario corresponde cada observación y explica a qué grupo o datos se refiere, sin identificar a las personas. Si la exposición está confirmada, cuenta al contrastar una negación de la brecha. No la usamos para calcular el nivel del escenario elegido.
 
@@ -129,4 +129,4 @@ Antes de publicar, un editor debe revisar las fuentes, la evaluación de riesgo 
 
 El riesgo indeterminado no impide por sí solo publicar la ficha. En ese caso, explicamos los motivos de la incertidumbre.
 
-En esta etapa solo usamos casos sintéticos en las pruebas. Siguen vigentes los requisitos previos a la primera publicación de la [hoja de ruta](roadmap.md) y la [carta fundacional](fundamentos.md).
+La [carta fundacional](fundamentos.md) define las responsabilidades del equipo. La [hoja de ruta](roadmap.md) detalla los requisitos legales y de privacidad para publicar casos.

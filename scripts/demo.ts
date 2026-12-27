@@ -29,10 +29,8 @@ cpSync(
 	join(root, "src/content/registry.json"),
 );
 
-// Serve the static output only. The development server could expose source files.
 process.chdir(root);
 process.env.ASTRO_TELEMETRY_DISABLED = "1";
-// Run the production registry and output checks before opening a port.
 const build = spawnSync(process.execPath, ["src/registry/build-site.ts"], {
 	stdio: "inherit",
 });

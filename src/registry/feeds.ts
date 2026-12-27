@@ -11,7 +11,6 @@ const changeLabels = {
 	update: "Actualización",
 } as const;
 
-// XML 1.0 Char production, including valid supplementary code points.
 const invalidXmlChar =
 	/[^\t\n\r\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu;
 
@@ -37,7 +36,6 @@ function latestChangeKinds(changes: PublicIncident["changes"]) {
 		}
 		kinds.add(kind);
 	}
-	// Dates have day precision: two kinds on one day have no implied order.
 	return (["correction", "update"] as const).filter((kind) => kinds.has(kind));
 }
 
@@ -46,7 +44,6 @@ export function generationTime() {
 }
 
 export function channelFiles(registry: PublicRegistry) {
-	// Development requests run without the static build coordinator.
 	return feedFiles(
 		registry,
 		process.env.BRECHAS_FEED_GENERATED_AT ?? generationTime(),

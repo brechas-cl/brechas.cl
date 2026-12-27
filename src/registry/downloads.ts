@@ -92,7 +92,6 @@ function csv(incidents: z.infer<typeof incident>[]) {
 		columns
 			.map((key) => {
 				const value = item[key];
-				// Validated scalars start with a letter or digit; lists start with '['.
 				return typeof value === "string"
 					? value
 					: `"${JSON.stringify(value).replaceAll('"', '""')}"`;

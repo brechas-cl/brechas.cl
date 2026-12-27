@@ -1,4 +1,3 @@
-// Disposable endpoint for inspecting the entire public representation.
 import {
 	getPublicRegistry,
 	type PublicRegistry,
