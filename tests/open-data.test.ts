@@ -14,7 +14,7 @@ import { expect, test } from "vitest";
 import { projectPublicRegistry } from "../src/domain/publication";
 import { type Registry, registrySchema } from "../src/domain/validation";
 import { assertPublicOutput } from "../src/registry/output";
-import { correction, original } from "./fixtures/feeds";
+import { correction, original, update } from "./fixtures/feeds";
 import {
 	incident,
 	publicCopy,
@@ -85,9 +85,10 @@ test.each([
 				},
 			});
 		}
-		build(data);
+		const generatedAt = "2026-02-01T12:30:10Z";
+		build(data, generatedAt);
 		const recheck = () =>
-			assertPublicOutput(data, dist, { requireOpenData: true });
+			assertPublicOutput(data, dist, { requireOpenData: true, generatedAt });
 		const page = join(dist, count ? "estadisticas" : "datos", "index.html");
 		const html = readFileSync(page, "utf8");
 		if (count) {
@@ -177,6 +178,54 @@ function validate(dist: string, data: Registry) {
 	return { read, incidents, rows };
 }
 
+test("cached channels advance when the newest and then the last incident are withdrawn", () => {
+	const { build, dist } = createAstroSite();
+	const data = registrySchema.parse({
+		...registry,
+		incidents: [original, update],
+	});
+	const authorized = data.incidents.map((item) =>
+		syntheticAuthorization(item, data),
+	);
+	data.incidents = [...authorized];
+	function publish(time: string) {
+		const generatedAt = `2026-02-01T${time}Z`;
+		build(data, generatedAt);
+		const rss = readFileSync(join(dist, "rss.xml"), "utf8");
+		const atom = readFileSync(join(dist, "atom.xml"), "utf8");
+		expect(rss).toContain(
+			`<lastBuildDate>Sun, 01 Feb 2026 ${time} GMT</lastBuildDate>`,
+		);
+		expect(atom.split("<entry>")[0]).toContain(
+			`<updated>${generatedAt}</updated>`,
+		);
+		return [
+			rss.match(/<item>.*?<\/item>/gs) ?? [],
+			atom.match(/<entry>.*?<\/entry>/gs) ?? [],
+		];
+	}
+	const [items, entries] = publish("12:30:10");
+	expect(items).toHaveLength(2);
+	expect(entries).toHaveLength(2);
+	expect(items[1]).toContain(
+		"<pubDate>Thu, 22 Jan 2026 00:00:00 GMT</pubDate>",
+	);
+	expect(entries[1]).toContain("<updated>2026-01-22T00:00:00Z</updated>");
+	for (const [index, item] of authorized.reverse().entries()) {
+		data.incidents[1 - index].publicationDecision = {
+			decision: "withdrawn",
+			revision: item.publicationDecision.revision,
+			withdrawnBy: item.publicationDecision.authorizedBy,
+			withdrawnOn: "2026-01-25",
+			rationale: item.publicationDecision.rationale,
+		};
+		expect(publish(index ? "12:30:12" : "12:30:11")).toEqual([
+			items.slice(index + 1),
+			entries.slice(index + 1),
+		]);
+	}
+}, 90_000);
+
 test("downloads, statistics and feeds follow corrections and withdrawal across cached builds", () => {
 	const { build, dist } = createAstroSite();
 	function publish(item: typeof original | typeof correction, value: number) {
@@ -214,7 +263,8 @@ test("downloads, statistics and feeds follow corrections and withdrawal across c
 		withdrawnOn: "2026-01-25",
 		rationale: decision.rationale,
 	};
-	build(data);
+	const generatedAt = "2026-02-01T12:30:12Z";
+	build(data, generatedAt);
 	const empty = validate(dist, data);
 	expect(empty.incidents).toEqual([]);
 	expect(empty.read("estadisticas/index.html")).toContain(
@@ -231,7 +281,18 @@ test("downloads, statistics and feeds follow corrections and withdrawal across c
 		expect(empty.read(path)).not.toContain("ficticio");
 	}
 	const recheck = () =>
+		assertPublicOutput(data, dist, { requireOpenData: true, generatedAt });
+	expect(() => {
+		// @ts-expect-error The runtime check must also reject a missing coordinator timestamp.
 		assertPublicOutput(data, dist, { requireOpenData: true });
+	}).toThrow("Unsafe static output");
+	for (const path of ["rss.xml", "atom.xml"]) {
+		const file = join(dist, path);
+		const valid = empty.read(path);
+		writeFileSync(file, valid.replace("12:30:12", "12:30:11"));
+		expect(recheck).toThrow("Unsafe static output");
+		writeFileSync(file, valid);
+	}
 	for (const path of [
 		"rss.xml",
 		"atom.xml",

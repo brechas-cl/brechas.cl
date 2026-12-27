@@ -1,10 +1,10 @@
 import type { APIContext } from "astro";
-import { expect, test, vi } from "vitest";
+import { expect, onTestFinished, test, vi } from "vitest";
 import { projectPublicRegistry } from "../src/domain/publication.ts";
 import type { Incident } from "../src/domain/schemas/incident.ts";
 import { GET as atom } from "../src/pages/atom.xml.ts";
 import { GET as rss } from "../src/pages/rss.xml.ts";
-import { feedFiles } from "../src/registry/feeds.ts";
+import { feedFiles as serialize } from "../src/registry/feeds.ts";
 import { getPublicRegistry } from "../src/registry/public.ts";
 import {
 	correction,
@@ -28,18 +28,24 @@ function url({ id }: Incident) {
 	return `https://brechas.cl/brechas/${id}/`;
 }
 
-test("returns only RSS and Atom, with valid empty feed envelopes and stable metadata", () => {
+const generatedAt = "2026-01-26T12:34:56Z";
+function feedFiles(snapshot: ReturnType<typeof project>) {
+	return serialize(snapshot, generatedAt);
+}
+
+test("dates both empty channels at generation time", () => {
 	const files = feedFiles(project());
 	expect(Object.keys(files).sort()).toEqual(["atom.xml", "rss.xml"]);
 	expect(files["rss.xml"]).toContain('<rss version="2.0"');
 	expect(files["rss.xml"]).toContain("<channel>");
-	expect(files["rss.xml"]).not.toMatch(/<(?:item|lastBuildDate)>/);
+	expect(files["rss.xml"]).not.toContain("<item>");
+	expect(files["rss.xml"]).toContain(
+		"<lastBuildDate>Mon, 26 Jan 2026 12:34:56 GMT</lastBuildDate>",
+	);
 	expect(files["atom.xml"]).toContain(
 		'<feed xmlns="http://www.w3.org/2005/Atom"',
 	);
-	expect(files["atom.xml"]).toContain(
-		"<updated>1970-01-01T00:00:00Z</updated>",
-	);
+	expect(files["atom.xml"]).toContain(`<updated>${generatedAt}</updated>`);
 	expect(files["atom.xml"]).not.toContain("<entry>");
 });
 
@@ -84,7 +90,7 @@ test("sorts by version date then ID, emits one entry per incident, and does not 
 		),
 	).toEqual(["https://brechas.cl/atom.xml", ...order]);
 	expect(expected["rss.xml"]).toContain(
-		"<lastBuildDate>Sat, 24 Jan 2026 00:00:00 GMT</lastBuildDate>",
+		"<pubDate>Sat, 24 Jan 2026 00:00:00 GMT</pubDate>",
 	);
 	expect(expected["atom.xml"]).toContain(
 		"<updated>2026-01-24T00:00:00Z</updated>",
@@ -144,6 +150,10 @@ test.each([
 ] as const)(
 	"serves exactly the %s serializer bytes",
 	async (file, handler, type) => {
+		vi.stubEnv("BRECHAS_FEED_GENERATED_AT", generatedAt);
+		onTestFinished(() => {
+			vi.unstubAllEnvs();
+		});
 		const snapshot = project(correction, update);
 		vi.mocked(getPublicRegistry).mockResolvedValueOnce(snapshot);
 		const response = await handler({} as APIContext);

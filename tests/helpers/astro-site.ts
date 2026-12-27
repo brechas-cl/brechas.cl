@@ -12,15 +12,26 @@ export function createAstroSite() {
 	onTestFinished(() => rmSync(root, { recursive: true, force: true }));
 	prepareIsolatedSite(root);
 
-	function build(registry: Registry) {
+	function build(registry: Registry, generatedAt?: string) {
 		writeFileSync(
 			join(root, "src/content/registry.json"),
 			JSON.stringify(registry),
 		);
-		const result = spawnSync(process.execPath, ["src/registry/build-site.ts"], {
-			cwd: root,
-			stdio: "ignore",
-		});
+		// Freeze only the coordinator clock; Astro must receive the truncated instant.
+		const args = generatedAt
+			? [
+					"--import",
+					`data:text/javascript,Date.now=()=>${Date.parse(generatedAt) + 987}`,
+				]
+			: [];
+		const result = spawnSync(
+			process.execPath,
+			[...args, "src/registry/build-site.ts"],
+			{
+				cwd: root,
+				stdio: "ignore",
+			},
+		);
 		expect(result.status).toBe(0);
 	}
 

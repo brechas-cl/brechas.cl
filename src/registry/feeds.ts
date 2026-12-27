@@ -41,7 +41,28 @@ function latestChangeKinds(changes: PublicIncident["changes"]) {
 	return (["correction", "update"] as const).filter((kind) => kinds.has(kind));
 }
 
-export function feedFiles(registry: PublicRegistry): Record<string, string> {
+export function generationTime() {
+	return new Date(Date.now()).toISOString().replace(/\.\d{3}Z$/, "Z");
+}
+
+export function channelFiles(registry: PublicRegistry) {
+	// Development requests run without the static build coordinator.
+	return feedFiles(
+		registry,
+		process.env.BRECHAS_FEED_GENERATED_AT ?? generationTime(),
+	);
+}
+
+export function feedFiles(
+	registry: PublicRegistry,
+	generatedAt: string,
+): Record<string, string> {
+	const generated = new Date(generatedAt);
+	if (
+		generatedAt.length !== 20 ||
+		generated.toISOString().replace(".000Z", "Z") !== generatedAt
+	)
+		throw new Error("Invalid feed generation time");
 	const entries = registry.incidents
 		.map(({ id, title, publishedOn, changes }) => ({
 			id,
@@ -65,7 +86,6 @@ export function feedFiles(registry: PublicRegistry): Record<string, string> {
 				kinds,
 			};
 		});
-	const latest = entries[0];
 	return {
 		"rss.xml": [
 			declaration,
@@ -76,7 +96,7 @@ export function feedFiles(registry: PublicRegistry): Record<string, string> {
 			`    <description>${description}</description>`,
 			"    <language>es-CL</language>",
 			`    <atom:link rel="self" type="application/rss+xml" href="${home}/rss.xml"/>`,
-			...(latest ? [`    <lastBuildDate>${latest.utc}</lastBuildDate>`] : []),
+			`    <lastBuildDate>${generated.toUTCString()}</lastBuildDate>`,
 			...entries.flatMap(({ title, url, utc, kinds }) => [
 				"    <item>",
 				`      <title>${title}</title>`,
@@ -97,7 +117,7 @@ export function feedFiles(registry: PublicRegistry): Record<string, string> {
 			`  <id>${home}/atom.xml</id>`,
 			`  <link rel="self" type="application/atom+xml" href="${home}/atom.xml"/>`,
 			`  <link rel="alternate" href="${listing}"/>`,
-			`  <updated>${latest?.dateTime ?? "1970-01-01T00:00:00Z"}</updated>`,
+			`  <updated>${generatedAt}</updated>`,
 			`  <author><name>${title}</name></author>`,
 			...entries.flatMap(({ title, url, dateTime, kinds }) => [
 				"  <entry>",

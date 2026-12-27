@@ -361,7 +361,11 @@ function omittedMarkers(registry: Registry, projected: PublicRegistry) {
 	return omitted;
 }
 
-function inspect(registry: Registry, dist: string, requireOpenData: boolean) {
+type OutputOptions =
+	{ requireOpenData?: false } | { requireOpenData: true; generatedAt: string };
+
+function inspect(registry: Registry, dist: string, options: OutputOptions) {
+	const { requireOpenData } = options;
 	const projected = projectPublicRegistry(registry);
 	// Recompute every byte from the same authorized snapshot read before Astro
 	// started. Schema keys, enum values and XML syntax are not registry IDs.
@@ -373,7 +377,9 @@ function inspect(registry: Registry, dist: string, requireOpenData: boolean) {
 			expected.set(join(dataRoot, "v1", file), body);
 			downloads.add(`/data/v1/${file}`);
 		}
-		for (const [file, body] of Object.entries(feedFiles(projected)))
+		for (const [file, body] of Object.entries(
+			feedFiles(projected, options.generatedAt),
+		))
 			expected.set(join(dist, file), body);
 	}
 	// A public ID in one collection never authorizes a route in the other.
@@ -563,10 +569,10 @@ function inspect(registry: Registry, dist: string, requireOpenData: boolean) {
 export function assertPublicOutput(
 	registry: Registry,
 	dist: string,
-	{ requireOpenData = false } = {},
+	options: OutputOptions = {},
 ) {
 	try {
-		inspect(registry, dist, requireOpenData);
+		inspect(registry, dist, options);
 	} catch {
 		// File system errors can contain a rejected path.
 		throw new Error("Unsafe static output");
