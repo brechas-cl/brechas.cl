@@ -48,8 +48,37 @@ test("rejects comments in source and configuration without printing content", ()
 	expect(stderr).not.toContain("unable to check");
 });
 
+test("rejects legacy HTML line comments in CommonJS", () => {
+	const { status, stderr } = run({
+		"open.cjs": "<!-- marker",
+		"inline.cjs": "const x = 1;<!-- marker",
+		"close.cjs": "--> marker",
+		"indented.cjs": "const x = 1;\u2028 \t--> marker",
+	});
+	expect(status).toBe(1);
+	expect(stderr).toContain("open.cjs:1: comments are not allowed");
+	expect(stderr).toContain("inline.cjs:1: comments are not allowed");
+	expect(stderr).toContain("close.cjs:1: comments are not allowed");
+	expect(stderr).toContain("indented.cjs:2: comments are not allowed");
+	expect(stderr).not.toContain("marker");
+});
+
+test("counts JavaScript line terminators, treating CRLF as one", () => {
+	const { status, stderr } = run({
+		"line.js": "const x = 1;\u2028// marker",
+		"block.mjs": "const x = 1;\r\n\n\r\u2029/* marker */",
+	});
+	expect(status).toBe(1);
+	expect(stderr).toContain("line.js:2: comments are not allowed");
+	expect(stderr).toContain("block.mjs:5: comments are not allowed");
+});
+
 test("accepts literal markers and skips generated files in a Git-free copy", () => {
 	const { status, stderr } = run({
+		"literal.cjs": "const s = '<!-- -->'; const t = `<!--\n -->`;",
+		"pattern.cjs": "const pattern = /<!--|-->/;",
+		"comparison.cjs": "let x = 2; x-->0; x --> 0;",
+		"module.mjs": "let x = 2; 1<!--x;",
 		"src/a.ts": `const pattern = /[/*]/; const url = 'https://example.invalid';`,
 		"tests/a.test.js": "const glob = `**/*.astro`;",
 		"a.astro": `<p title="<!-- -->">// example</p><script>const s = '/*';</script>`,

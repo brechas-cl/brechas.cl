@@ -6,15 +6,27 @@ import { visit as visitJson } from "jsonc-parser";
 import ts from "typescript";
 import { Parser } from "yaml";
 
+const scriptBreak = /\r\n?|[\n\u2028\u2029]/;
+
 function script(source: string, path: string) {
 	const file = ts.createSourceFile(path, source, ts.ScriptTarget.Latest);
+	const commonJs = path.endsWith(".cjs");
 	function inspect(node: ts.Node): number | undefined {
 		if (node.kind <= ts.SyntaxKind.LastToken) {
 			if (ts.isJsxText(node)) return;
-			return (
+			const comment =
 				ts.getTrailingCommentRanges(source, node.pos)?.[0]?.pos ??
-				ts.getLeadingCommentRanges(source, node.pos)?.[0]?.pos
-			);
+				ts.getLeadingCommentRanges(source, node.pos)?.[0]?.pos;
+			if (comment !== undefined || !commonJs) return comment;
+			const start = node.getStart(file);
+			if (source.startsWith("<!--", start)) return start;
+			if (
+				source.startsWith("-->", start) &&
+				(node.pos === 0 || scriptBreak.test(source.slice(node.pos, start)))
+			) {
+				return start;
+			}
+			return;
 		}
 		for (const child of node.getChildren(file)) {
 			const offset = inspect(child);
@@ -108,7 +120,8 @@ function* violations(directory: string): Generator<string> {
 			const source = readFileSync(path, "utf8");
 			const offset = check(source, path);
 			if (offset !== undefined) {
-				const line = source.slice(0, offset).split(/\r\n?|\n/).length;
+				const breaks = check === script ? scriptBreak : /\r\n?|\n/;
+				const line = source.slice(0, offset).split(breaks).length;
 				yield `${path}:${line}: comments are not allowed`;
 			}
 		} catch {
