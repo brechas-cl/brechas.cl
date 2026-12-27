@@ -12,6 +12,7 @@ import {
 	syntheticAuthorization,
 } from "./fixtures/registry";
 import { createAstroSite } from "./helpers/astro-site";
+import { expectOnlyThemeScript } from "./helpers/theme";
 
 const demo = new URL("./fixtures/demo.json", import.meta.url);
 
@@ -64,18 +65,20 @@ test("the shared header links to real destinations and marks the current page or
 	}
 }, 60_000);
 
-test("the empty homepage explains preparation in Chilean Spanish without scripts, figures or intake", () => {
+test("the empty homepage explains preparation in Chilean Spanish without search, figures or intake", () => {
 	const { dist, build } = createAstroSite();
 	build({ organizations: [], incidents: [], sources: [] });
 	const html = page(dist);
-	expectCharter(html);
-	expect(html).not.toMatch(/<(script|form|input|article)\b|demo-|mailto:/i);
+	expectIntro(html);
+	expectOnlyThemeScript(html);
+	expect(html).not.toMatch(
+		/<(form|input|article)\b|Totales del registro público|demo-|mailto:/i,
+	);
 	const main = html.match(/<main\b[^>]*>(.*?)<\/main>/s)?.[1] ?? "";
-	const intro = main.split('id="proyecto"')[0];
-	expect(intro).toContain("Registro en preparación");
-	expect(text(intro)).toContain("código abierto. Aún no hay fichas publicadas");
-	expect(intro).toContain('href="/metodologia/"');
-	expect(text(intro)).not.toMatch(/\d/);
+	expect(main).toContain("Registro en preparación");
+	expect(text(main)).toContain("código abierto. Aún no hay fichas publicadas");
+	expect(main).toContain('href="/metodologia/"');
+	expect(text(main)).not.toMatch(/\d/);
 }, 60_000);
 
 test("the project page explains governance without implying that pending decisions are settled", () => {
@@ -97,8 +100,13 @@ test("the project page explains governance without implying that pending decisio
 	);
 	expect(content).toContain("no está abierto");
 	expect(content).toContain("no envíes antecedentes sensibles");
-	expect(html).not.toMatch(/<(script|form|input)\b|mailto:/i);
+	expectOnlyThemeScript(html);
+	expect(html).not.toMatch(/<(form|input)\b|mailto:/i);
 	expect(html.match(/<h1\b/g)).toHaveLength(1);
+	for (const heading of ["Misión", "Visión"]) {
+		const paragraph = charter.split(`## ${heading}\n\n`)[1].split("\n\n")[0];
+		expect(content).toContain(`${heading} ${paragraph}`);
+	}
 	const values = [...charter.matchAll(/^- \*\*(.+?\.)\*\* (.+)$/gm)];
 	expect(values.length).toBeGreaterThan(0);
 	for (const [, name, description] of values) {
@@ -110,8 +118,15 @@ test("the homepage offers local search and links the three latest public inciden
 	const { dist, build } = createAstroSite();
 	build(loadRegistry(demo));
 	const html = page(dist);
-	expectCharter(html);
+	expectIntro(html);
 	expectLocalSearch(html);
+	expect(
+		text(
+			html.match(
+				/<ul\b[^>]*aria-label="Totales del registro público".*?<\/ul>/s,
+			)?.[0] ?? "",
+		),
+	).toBe("5 Fichas 4 Organizaciones 6 Fuentes");
 	const cards = [...html.matchAll(/<article\b[^>]*>(.*?)<\/article>/gs)].map(
 		([, card]) => card,
 	);
@@ -126,6 +141,9 @@ test("the homepage offers local search and links the three latest public inciden
 		expect.stringContaining("Tómbola Ficticia"),
 	]);
 	expect(cards[0]).not.toMatch(/Red Ficticia|Tómbola Ficticia/);
+	for (const card of cards) {
+		expect(text(card)).toMatch(/Verificado Riesgo /);
+	}
 	expect(cards.map(text)).toEqual([
 		expect.stringContaining("Ficha publicada el 10 de febrero de 2026"),
 		expect.stringContaining("Ficha publicada el 8 de febrero de 2026"),
@@ -187,18 +205,10 @@ function expectLocalSearch(html: string) {
 	expect(html.split("<main")[1]).toContain('href="/brechas/"');
 }
 
-function expectCharter(html: string) {
+function expectIntro(html: string) {
 	expect(html).toContain('lang="es-CL"');
-	expect(html).toMatch(/<img\b[^>]*src="\/huella-digital\.svg"[^>]*alt=""/);
 	expect(text(html.match(/<h1\b[^>]*>(.*?)<\/h1>/s)?.[1] ?? "")).toBe(
-		"Registro público de brechas de seguridad en Chile",
+		"Brechas de seguridad en Chile",
 	);
-	const parts = html.split('id="proyecto"');
-	expect(parts).toHaveLength(2);
-	const project = parts[1];
-	expect(project).toContain('href="/proyecto/"');
-	for (const heading of ["Misión", "Visión"]) {
-		const paragraph = charter.split(`## ${heading}\n\n`)[1].split("\n\n")[0];
-		expect(text(project)).toContain(`${heading} ${paragraph}`);
-	}
+	expect(html.split("<footer")[1]).toContain('href="/proyecto/"');
 }

@@ -1,4 +1,4 @@
-<ul role="list">
+<ul role="list" class="panel">
   <slot />
 </ul>
 
@@ -7,11 +7,13 @@
     margin: 0;
     padding: 0;
     list-style: none;
-    border-block-start: 1px solid;
   }
 
   ul > :global(li) {
-    padding-block: var(--space-5);
-    border-block-end: 1px solid var(--border);
+    padding: var(--space-4);
+  }
+
+  ul > :global(li:not([hidden]) ~ li) {
+    border-block-start: 1px solid var(--border);
   }
 </style>

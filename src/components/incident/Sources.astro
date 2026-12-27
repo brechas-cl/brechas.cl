@@ -1,5 +1,7 @@
 ---
+import BookOpen from "@lucide/astro/icons/book-open";
 import type { PublicSource } from "../../registry/public";
+import Disclosure from "../ui/Disclosure.astro";
 import SourceCitation from "../ui/SourceCitation.astro";
 
 interface Props {
@@ -9,8 +11,8 @@ interface Props {
 const { sources } = Astro.props;
 ---
 
-<section>
-  <h2>Fuentes públicas</h2>
+<Disclosure title="Fuentes públicas">
+  <BookOpen slot="icon" size={18} aria-hidden="true" />
   <ol>
     {sources.map(({ id, kind, title, publisher, publishedOn, url }) => (
       <li id={`fuente-${id}`} tabindex="-1">
@@ -24,14 +26,9 @@ const { sources } = Astro.props;
       </li>
     ))}
   </ol>
-</section>
+</Disclosure>
 
 <style>
-  section {
-    border-block-start: 1px solid;
-    padding-block-start: var(--space-5);
-  }
-
   ol {
     margin: 0;
     padding-inline-start: var(--space-5);
@@ -47,7 +44,8 @@ const { sources } = Astro.props;
   }
 
   li:target {
-    background: var(--muted);
+    background: var(--alert-soft);
+    border-radius: var(--radius);
   }
 
   p {

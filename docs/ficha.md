@@ -4,6 +4,8 @@ Astro genera `/brechas/{id}/` por cada incidente que entrega `getPublicRegistry(
 
 ## Cómo leerla
 
+Al inicio puedes ver el resumen, las dudas pendientes, las recomendaciones y los antecedentes sobre el alcance. Despliega las secciones siguientes para consultar el fundamento del riesgo, la cronología, las actuaciones, el historial o las fuentes. Estos controles funcionan también sin JavaScript.
+
 - La fecha del encabezado corresponde a la publicación de esa versión de la ficha. Cada fuente lleva su propia fecha.
 - Los enlaces numerados junto a los hechos, las categorías de datos y las cifras llevan a las fuentes originales que respaldan cada afirmación. Una solicitud de antecedentes solo acredita que se pidió información.
 - Cada cifra conserva su unidad, territorio y precisión. Las cifras pueden superponerse. La falta de cifras no equivale a cero personas afectadas.

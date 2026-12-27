@@ -171,7 +171,7 @@ test("separate results distinguish public namesakes and show only the linked org
 	}
 }, 60_000);
 
-test.each(["sector", "0", "2", "contact", "search", "high", "hint"])(
+test.each(["sector", "0", "2", "4", "contact", "search", "high", "hint"])(
 	"a withdrawn ID can coincide with interface markup or a printed fragment but not a real link (case %#)",
 	(id) => {
 		const { dist, build } = createAstroSite();

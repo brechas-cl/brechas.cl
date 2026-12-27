@@ -1,10 +1,13 @@
 ---
+import Search from "@lucide/astro/icons/search";
+import Lock from "@lucide/astro/icons/lock-keyhole";
 import SearchPlaceholder from "./search/SearchPlaceholder.astro";
 import Button from "./ui/Button.astro";
 import SearchField from "./ui/SearchField.astro";
 ---
 
 <form
+  class="panel"
   hidden
   id="home-search"
   role="search"
@@ -16,15 +19,19 @@ import SearchField from "./ui/SearchField.astro";
     <SearchField
       id="query"
       label="Organización o incidente"
+      placeholder="Nombre o término"
       spellcheck="false"
       autocorrect="off"
       aria-describedby="privacy"
     />
-    <Button type="submit">Buscar</Button>
+    <Button type="submit">
+      <Search aria-hidden="true" size={16} />
+      Buscar
+    </Button>
   </div>
   <p id="privacy">
-    La búsqueda se hace en tu navegador y puede quedar en el historial. No
-    ingreses datos personales.
+    <Lock aria-hidden="true" size={14} />
+    Búsqueda local. Puede quedar en tu historial. No ingreses datos personales.
   </p>
 </form>
 
@@ -47,6 +54,8 @@ import SearchField from "./ui/SearchField.astro";
 <style>
   form {
     container-type: inline-size;
+    padding: var(--space-4);
+    background: var(--muted);
   }
 
   form[inert] {
@@ -66,8 +75,15 @@ import SearchField from "./ui/SearchField.astro";
   }
 
   p {
+    display: flex;
+    gap: var(--space-2);
+    max-inline-size: none;
     margin-block-start: var(--space-2);
     color: var(--muted-foreground);
-    font-size: var(--text-small);
+    font-size: var(--text-label);
+  }
+
+  p :global(svg) {
+    margin-block-start: 0.2em;
   }
 </style>

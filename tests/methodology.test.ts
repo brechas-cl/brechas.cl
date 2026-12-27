@@ -4,6 +4,7 @@ import methodology from "../docs/metodologia.md?raw";
 import registryGuide from "../docs/registro.md?raw";
 import { assessRisk } from "../src/domain/risk";
 import Methodology from "../src/pages/metodologia.astro";
+import { expectOnlyThemeScript } from "./helpers/theme";
 
 const container = await AstroContainer.create();
 const html = await container.renderToString(Methodology, {
@@ -43,7 +44,7 @@ test("the public methodology shows the editorial version in Chilean Spanish", ()
 	expect(html.match(/<h1\b/g)).toHaveLength(1);
 	expect(html.match(/<h1\b[^>]*>(.*?)<\/h1>/s)?.[1]).toContain(title);
 	expect(html).toContain('lang="es-CL"');
-	expect(html).not.toMatch(/<script\b/i);
+	expectOnlyThemeScript(html);
 });
 
 test("the synthetic account example leaves risk undetermined without exposure evidence", () => {

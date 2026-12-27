@@ -1,5 +1,9 @@
 ---
 import type { Verification } from "../../domain/verification";
+import BadgeCheck from "@lucide/astro/icons/badge-check";
+import Ban from "@lucide/astro/icons/ban";
+import CircleDashed from "@lucide/astro/icons/circle-dashed";
+import Clock from "@lucide/astro/icons/clock";
 
 interface Props {
   status: Verification["status"];
@@ -12,17 +16,27 @@ const labels = {
   unverified: "Sin verificar",
   verified: "Verificado",
 } satisfies Record<Props["status"], string>;
+const Icon = {
+  excluded: Ban,
+  in_review: Clock,
+  unverified: CircleDashed,
+  verified: BadgeCheck,
+}[status];
 ---
 
-<span>{labels[status]}</span>
+<span class="badge" data-verification={status}>
+  <Icon size={15} aria-hidden="true" />
+  {labels[status]}
+</span>
 
 <style>
   span {
-    display: inline-block;
-    font: bold var(--text-label) / 1.4 var(--font-label);
-    padding: var(--space-1) var(--space-2);
-    border-radius: var(--radius-small);
-    background: var(--muted);
-    color: var(--foreground);
+    color: var(--muted-foreground);
+  }
+  [data-verification="verified"] {
+    color: var(--verified);
+  }
+  [data-verification="in_review"] {
+    color: var(--in-review);
   }
 </style>

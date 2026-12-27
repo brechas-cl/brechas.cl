@@ -23,19 +23,20 @@ La [huella fragmentada](../../public/huella-digital.svg) ilustra la pérdida de 
 
 ## Color y contraste
 
-La última columna indica el contraste sobre marfil. Para WCAG 2.2 AA, el texto normal requiere 4,5:1 y el texto grande, 3:1 (desde 24 px o 18,67 px en negrita).
+El sitio alterna entre fondo blanco y fondo oscuro. El símbolo conserva el rojo de la marca y las letras cambian entre tinta y marfil. Para WCAG 2.2 AA, el texto normal requiere 4,5:1 y el texto grande, 3:1 (desde 24 px o 18,67 px en negrita). Los límites necesarios de controles y el foco requieren al menos 3:1 sobre las superficies contiguas.
 
-| Color | Valor | Variable en [theme.css](../../src/styles/theme.css) | Uso | Contraste |
-| --- | --- | --- | --- | ---: |
-| Marfil | `#FBFAF7` | `--background` | Fondo del sitio | — |
-| Negro tinta | `#191919` | `--foreground` | Títulos, navegación y fondo de la acción principal | 16,84:1 |
-| Gris grafito | `#494948` | `--muted-foreground` | Bajadas y descripciones | 8,64:1 |
-| Rojo alerta | `#ED3929` | `--alert` | Símbolo, ilustración, íconos y texto grande | 3,86:1 |
-| Rojo profundo | `#BC271B` | `--accent` | Interacción y foco | 5,84:1 |
-| Rojo suave | `#FCE1DA` | `--alert-soft` | Halo decorativo de la etiqueta de estado | — |
-| Gris línea | `#DAD9D4` | `--border` | Separadores decorativos | 1,35:1 |
+Contrastes medidos en la [muestra de diseño](../diseno.md) con los colores de [theme.css](../../src/styles/theme.css):
 
-En la acción principal, usa texto blanco sobre tinta o rojo profundo. Mantén visible el contorno de foco al navegar con teclado. Identifica cada estado con palabras, como «Registro en preparación». En las fichas, distingue la verificación del incidente del riesgo para las personas y expresa ambos con texto. El rojo de marca no indica un nivel de riesgo.
+| Elemento | Colores | Claro | Oscuro |
+| --- | --- | ---: | ---: |
+| Texto | `--foreground` sobre `--background` | 19,80:1 | 18,97:1 |
+| Descripciones | `--muted-foreground` sobre `--muted` | 6,48:1 | 8,01:1 |
+| Acción principal | `--primary-foreground` sobre `--primary` | 5,87:1 | 7,64:1 |
+| Enlace destacado | `--link` sobre `--card` | 7,09:1 | 8,86:1 |
+| Campo | `--input` sobre `--muted` | 3,50:1 | 4,08:1 |
+| Foco | `--ring` sobre `--muted` | 5,70:1 | 6,79:1 |
+
+Mantén visible el contorno de foco al navegar con teclado. Identifica cada estado con palabras, como «Registro en preparación». En las fichas, distingue la verificación del incidente del riesgo para las personas con texto, íconos y colores diferentes. El rojo de marca no indica un nivel de riesgo.
 
 ## Tipografía y composición
 
@@ -43,15 +44,16 @@ Usa **DM Sans Variable** con `system-ui, sans-serif` como alternativa. Los tama�
 
 | Elemento | Tamaño | Peso |
 | --- | ---: | ---: |
-| Titular principal | 30–72 px | 700 |
-| Título de sección | 26–32 px | 700 |
-| Subtítulo | 20 px | 700 |
-| Introducción | 18–20 px | 400 |
-| Cuerpo | 17–18 px | 400 |
-| Navegación y acciones | 14–16 px | 620 |
-| Estado, con la fuente monoespaciada del sistema | 13 px | 600 |
+| Titular principal | 30–36 px | 700 |
+| Título de sección | 20–24 px | 700 |
+| Subtítulo | 16–17 px | 700 |
+| Introducción y cuerpo | 16 px | 400 |
+| Texto secundario | 14 px | 400 |
+| Navegación y acciones | 13–14 px | 600–620 |
+| Estado y nivel de riesgo | 13 px | 650 |
+| Rótulo de portada, con la fuente monoespaciada del sistema | 13 px | 600 |
 
-Alinea el texto a la izquierda y deja un interlineado de 1,55 en los párrafos. Separa las secciones con espacio y líneas finas. Usa íconos de trazo redondeado junto a títulos visibles. En pantallas pequeñas, coloca la introducción y sus enlaces antes de la ilustración y organiza el contenido en una columna.
+Alinea el texto a la izquierda y deja un interlineado de 1,5 en los párrafos. Separa las secciones con espacio y líneas finas. Usa [íconos de Lucide](../../public/lucide-LICENSE.txt) junto a títulos visibles. En pantallas pequeñas, organiza el contenido en una columna y conserva los rótulos necesarios para entender cada fila.
 
 ## Integración y mantenimiento
 

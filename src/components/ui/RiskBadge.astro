@@ -1,5 +1,10 @@
 ---
 import type { RiskAssessment } from "../../domain/risk";
+import CircleHelp from "@lucide/astro/icons/circle-question-mark";
+import OctagonAlert from "@lucide/astro/icons/octagon-exclamation-point";
+import Shield from "@lucide/astro/icons/shield";
+import ShieldAlert from "@lucide/astro/icons/shield-exclamation-point";
+import TriangleAlert from "@lucide/astro/icons/triangle-exclamation-point";
 
 interface Props {
   level: RiskAssessment["level"];
@@ -13,20 +18,21 @@ const labels = {
   critical: "crítico",
   undetermined: "indeterminado",
 } satisfies Record<Props["level"], string>;
+const Icon = {
+  low: Shield,
+  medium: ShieldAlert,
+  high: TriangleAlert,
+  critical: OctagonAlert,
+  undetermined: CircleHelp,
+}[level];
 ---
 
-<span data-risk={level}>Riesgo {labels[level]}</span>
+<span class="badge" data-risk={level}>
+  <Icon size={15} aria-hidden="true" />
+  Riesgo {labels[level]}
+</span>
 
 <style>
-  span {
-    display: inline-block;
-    border-inline-start: var(--space-1) solid;
-    padding-inline-start: var(--space-2);
-    font-size: var(--text-small);
-    line-height: 1.4;
-    font-weight: 700;
-  }
-
   [data-risk="low"] {
     color: var(--risk-low);
   }
@@ -45,6 +51,6 @@ const labels = {
 
   [data-risk="undetermined"] {
     color: var(--risk-undetermined);
-    border-inline-start-style: dashed;
+    border-style: dashed;
   }
 </style>

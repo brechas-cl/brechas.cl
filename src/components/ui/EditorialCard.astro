@@ -31,11 +31,16 @@ const { title, href, heading: Heading = "h3" } = Astro.props;
   .meta {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-3);
+    gap: var(--space-2);
     align-items: center;
     align-content: start;
     color: var(--muted-foreground);
     font-size: var(--text-small);
+  }
+
+  article :global(:is(h2, h3, h4)) {
+    font-size: var(--text-title);
+    margin-block-end: var(--space-2);
   }
 
   @media (min-width: 44rem) {

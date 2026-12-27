@@ -17,6 +17,8 @@ Iniciativa independiente, gratuita y de código abierto. Estamos preparando el r
 
 Desde la portada puedes consultar la metodología, conocer el proyecto y recorrer los listados de brechas y organizaciones, incluso sin JavaScript. Cuando haya fichas públicas, verás las tres más recientes según su fecha de publicación, no la fecha del incidente.
 
+El sitio sigue el tema de tu dispositivo. Si eliges claro u oscuro en la cabecera, se guarda solo esa preferencia en el almacenamiento local del navegador. Al volver al modo del sistema se borra. No se envía al servidor. Sin JavaScript se respeta el tema del dispositivo.
+
 Las [fichas](docs/ficha.md) distinguen los hechos documentados, las respuestas de cada organización, las actuaciones oficiales y los cambios editoriales. En `/proyecto/` puedes consultar la [carta fundacional](docs/fundamentos.md), las responsabilidades del equipo y cómo se tramitarán las rectificaciones.
 
 Con fichas disponibles y JavaScript activo, puedes buscar una organización o un incidente. La [búsqueda](docs/busqueda.md) se realiza en tu navegador. Al pasar de la portada al listado, la consulta viaja después de `#` en la dirección. El servidor recibe la solicitud del listado sin ese texto. El sitio no registra ni guarda la consulta, pero puede quedar en el historial del navegador, los marcadores o un enlace compartido. No ingreses datos personales.
@@ -65,3 +67,5 @@ Consulta la [decisión de arquitectura](docs/architecture/decisions/0001-static.
 Proyecto chileno independiente inspirado en [brechas.es](https://github.com/midudev/brechas.es), de Miguel Ángel Durán (midudev). Código bajo [licencia MIT](LICENSE).
 
 El sitio sirve localmente [DM Sans](https://github.com/googlefonts/dm-fonts), de The DM Sans Project Authors, bajo la [SIL Open Font License 1.1](public/dm-sans-OFL.txt).
+
+Los íconos de [Lucide](https://lucide.dev/) se integran como SVG estáticos con sus [licencias ISC y MIT](public/lucide-LICENSE.txt).

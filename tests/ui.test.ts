@@ -26,12 +26,28 @@ test("a layout without destinations does not show empty navigation", async () =>
 	expect(page).toContain('name="referrer" content="no-referrer"');
 });
 
+test("the theme disclosure starts hidden and names each choice in text", () => {
+	const switcher =
+		html.match(
+			/<details\b[^>]*\bid="theme-switcher"[^>]*>.*?<\/details>/s,
+		)?.[0] ?? "";
+	expect(switcher).toMatch(/^<details\b[^>]*\shidden\b/);
+	expect(switcher).toMatch(/<summary\b[^>]*aria-label="Cambiar tema"/);
+	expect(switcher).toContain('role="group"');
+	expect(switcher).toContain('aria-labelledby="theme-label"');
+	expect(switcher).toMatch(/id="theme-label"[^>]*>Tema<\/span>/);
+	const buttons = switcher.match(/<button\b[^>]*>.*?<\/button>/gs) ?? [];
+	expect(
+		buttons.map((button) => button.replace(/<[^>]*>/g, "").trim()),
+	).toEqual(["Claro", "Oscuro", "Sistema"]);
+	for (const button of buttons) expect(button).toContain('type="button"');
+});
+
 test("controls have visible labels, with no search parameters or default submission", async () => {
 	const form = html.match(/<form\b[\s\S]*?<\/form>/)?.[0] ?? "";
-	const firstSubmit =
-		form.match(/<(?:button|input)\b[^>]*\stype="submit"[^>]*>/)?.[0] ?? "";
-	expect(firstSubmit).toMatch(/\sdisabled\b/);
-	expect(firstSubmit).toMatch(/\shidden\b/);
+	const submits = form.match(/<(?:button|input)\b[^>]*\stype="submit"[^>]*>/g);
+	expect(submits).toHaveLength(1);
+	expect(submits?.[0]).toMatch(/\sdisabled\b/);
 	const controls = [...html.matchAll(/<(?:input|select)\b([^>]+)>/g)];
 	expect(controls).toHaveLength(3);
 	for (const [, attributes] of controls) {

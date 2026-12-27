@@ -18,7 +18,9 @@ El comando compila el sitio en una carpeta temporal con su propio registro, cach
 
 ## Qué comprobar en el sitio
 
-La proyección pública contiene **5 brechas, 4 organizaciones y 6 fuentes**. Este es el orden esperado por fecha de publicación editorial en la portada y en `/brechas`. Para cada ficha, agrega el identificador a `/brechas/`, por ejemplo, `/brechas/demo-acceso`.
+La proyección pública contiene **5 brechas, 4 organizaciones y 6 fuentes**. En la portada deben verse los tres totales y las tres fichas más recientes. En `/brechas/` deben aparecer las cinco en este orden, según su fecha de publicación editorial. Para cada ficha, agrega el identificador a `/brechas/`, por ejemplo, `/brechas/demo-acceso/`.
+
+Cambia de tema en la cabecera y abre una ficha. Comprueba que se mantenga tu elección, que puedas distinguir la verificación del riesgo y que los enlaces a fuentes abran el detalle correspondiente. Sin JavaScript, el sitio sigue el tema del sistema y puedes desplegar los antecedentes con el teclado.
 
 | Fecha | Identificador | Riesgo | Qué revisar |
 | --- | --- | --- | --- |

@@ -1,6 +1,8 @@
 ---
+import Landmark from "@lucide/astro/icons/landmark";
 import { proceedingLabels } from "../../registry/presentation";
 import type { PublicIncident, PublicSource } from "../../registry/public";
+import Disclosure from "../ui/Disclosure.astro";
 import SourceLinks from "./SourceLinks.astro";
 import TimelineDate from "./TimelineDate.astro";
 
@@ -13,9 +15,9 @@ const { proceedings, sources } = Astro.props;
 ---
 
 {proceedings.length > 0 && (
-  <section aria-labelledby="actuaciones-oficiales">
-    <h2 id="actuaciones-oficiales">Actuaciones oficiales</h2>
-    <p>
+  <Disclosure title="Actuaciones oficiales">
+    <Landmark slot="icon" size={18} aria-hidden="true" />
+    <p id="actuaciones-oficiales">
       El estado de estas actuaciones es distinto de la verificación de la brecha
       y de la evaluación de riesgo para las personas.
     </p>
@@ -67,14 +69,13 @@ const { proceedings, sources } = Astro.props;
         );
       })}
     </ol>
-  </section>
+  </Disclosure>
 )}
 
 <style>
-  section {
-    border-block-start: 1px solid var(--border);
-    padding-block: var(--space-5);
-    overflow-wrap: anywhere;
+  #actuaciones-oficiales {
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
   }
 
   ol {
@@ -90,7 +91,7 @@ const { proceedings, sources } = Astro.props;
   }
 
   li:target {
-    background: var(--muted);
+    background: var(--alert-soft);
   }
 
   dl {

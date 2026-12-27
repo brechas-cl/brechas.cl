@@ -1,9 +1,11 @@
 ---
+import CalendarDays from "@lucide/astro/icons/calendar-days";
 import {
   type OrganizationPresentation,
   responseLabels,
 } from "../../registry/presentation";
 import type { PublicIncident, PublicSource } from "../../registry/public";
+import Disclosure from "../ui/Disclosure.astro";
 import SourceLinks from "./SourceLinks.astro";
 import TimelineDate from "./TimelineDate.astro";
 
@@ -70,9 +72,9 @@ const groups = [
 ---
 
 {(entries.length > 0 || responses.length > 0) && (
-  <section aria-labelledby="cronologia">
-    <h2 id="cronologia">Cronología</h2>
-    <p>
+  <Disclosure title="Cronología">
+    <CalendarDays slot="icon" size={18} aria-hidden="true" />
+    <p id="cronologia">
       El orden de la lista no indica qué ocurrió primero en un mismo día o
       cuando las fechas se superponen o son aproximadas. La falta de un
       comunicado público no significa que la organización no haya actuado.
@@ -121,16 +123,11 @@ const groups = [
       <strong>Publicación de esta versión de la ficha</strong>
       <TimelineDate date={incident.publishedOn} />
     </div>
-  </section>
+  </Disclosure>
 )}
 
 <style>
-  section {
-    border-block-start: 1px solid;
-    padding-block: var(--space-5);
-    overflow-wrap: anywhere;
-  }
-  section > p,
+  #cronologia,
   .publication,
   .organization {
     color: var(--muted-foreground);

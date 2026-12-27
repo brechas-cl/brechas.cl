@@ -1,0 +1,132 @@
+---
+import Check from "@lucide/astro/icons/check";
+import Monitor from "@lucide/astro/icons/monitor";
+import Moon from "@lucide/astro/icons/moon";
+import Sun from "@lucide/astro/icons/sun";
+
+const options = [
+  { value: "light", label: "Claro", Icon: Sun },
+  { value: "dark", label: "Oscuro", Icon: Moon },
+  { value: "system", label: "Sistema", Icon: Monitor },
+];
+---
+
+<details id="theme-switcher" hidden>
+  <summary aria-label="Cambiar tema" title="Cambiar tema">
+    <Sun class="sun" size={18} aria-hidden="true" />
+    <Moon class="moon" size={18} aria-hidden="true" />
+  </summary>
+  <div role="group" aria-labelledby="theme-label">
+    <span id="theme-label">Tema</span>
+    {options.map(({ value, label, Icon }) => (
+      <button type="button" {value}>
+        <Icon size={16} aria-hidden="true" />
+        {label}
+        <Check class="check" size={16} aria-hidden="true" />
+      </button>
+    ))}
+  </div>
+</details>
+
+<style>
+  details {
+    position: relative;
+  }
+
+  summary,
+  button {
+    display: flex;
+    align-items: center;
+    border-radius: var(--radius-small);
+    cursor: pointer;
+  }
+
+  summary {
+    justify-content: center;
+    inline-size: var(--control-height);
+    block-size: var(--control-height);
+    list-style: none;
+    border-radius: var(--radius);
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  :global(:root[data-theme="light"]) summary :global(.moon),
+  :global(:root[data-theme="dark"]) summary :global(.sun) {
+    display: none;
+  }
+
+  @media (prefers-color-scheme: light) {
+    :global(:root:not([data-theme])) summary :global(.moon) {
+      display: none;
+    }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme])) summary :global(.sun) {
+      display: none;
+    }
+  }
+
+  details[open] summary,
+  summary:hover,
+  button:hover,
+  button:focus-visible {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+
+  div {
+    position: absolute;
+    z-index: 2;
+    inset-block-start: calc(100% + var(--space-1));
+    inset-inline-end: 0;
+    inline-size: min(9.5rem, 90vw);
+    padding: var(--space-1);
+    background: var(--popover);
+    color: var(--popover-foreground);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 4px 14px rgb(0 0 0 / 12%);
+  }
+
+  span {
+    display: block;
+    padding: var(--space-1) var(--space-2);
+    color: var(--muted-foreground);
+    font-size: var(--text-label);
+    font-weight: 550;
+  }
+
+  button {
+    inline-size: 100%;
+    min-block-size: 2rem;
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-2);
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: 500 var(--text-action) / var(--leading) var(--font-body);
+  }
+
+  @media (pointer: coarse) {
+    button {
+      min-block-size: var(--control-height);
+    }
+  }
+
+  button:focus-visible {
+    outline-offset: -2px;
+  }
+
+  button :global(.check) {
+    margin-inline-start: auto;
+    visibility: hidden;
+  }
+
+  button[aria-pressed="true"] :global(.check) {
+    visibility: visible;
+  }
+</style>

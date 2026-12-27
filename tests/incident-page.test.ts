@@ -22,6 +22,7 @@ import {
 	syntheticAuthorization,
 } from "./fixtures/registry";
 import { createAstroSite } from "./helpers/astro-site";
+import { expectOnlyThemeScript } from "./helpers/theme";
 
 const demo = new URL("./fixtures/demo.json", import.meta.url);
 const container = await AstroContainer.create();
@@ -39,7 +40,15 @@ async function render(slug: string) {
 test("the published version identifies all linked organizations and distinguishes uncertainty and advice", async () => {
 	const { html, text } = await render("demo-acceso");
 	expect(html).toContain('lang="es-CL"');
-	expect(html).not.toMatch(/<(script|form)\b/i);
+	expectOnlyThemeScript(html);
+	expect(html).not.toMatch(/<form\b/i);
+	const overview = text.split("Evaluación editorial del riesgo")[0];
+	expect(overview).toMatch(
+		/Resumen .*Qué sigue sin aclararse .*Qué puedes hacer/,
+	);
+	expect(html.split("<main")[1].split("<details")[0]).toContain(
+		"Qué puedes hacer",
+	);
 	expect(html).toMatch(
 		/<h1\b[^>]*>\s*Caso ficticio: acceso a cuentas de Núbula en Órbita\s*<\/h1>/,
 	);
@@ -270,7 +279,14 @@ test("each risk axis cites only originals supporting its rating in the assessed 
 
 test("the editorial risk explains the possible harm and exposure separately from verification", async () => {
 	const { html, text } = await render("demo-acceso");
-	expect(text).toContain("Evaluación editorial Riesgo alto");
+	const header = html.match(
+		/<article\b[^>]*>\s*<header\b[^>]*>([\s\S]*?)<\/header>/,
+	)?.[1];
+	expect(header).toMatch(/Verificado[\s\S]*Riesgo alto/);
+	expect(text.match(/Riesgo alto/g)).toHaveLength(1);
+	expect(text).toContain(
+		"Evaluación editorial del riesgo Se confirmó el acceso de terceros.",
+	);
 	expect(text).toContain("Gravedad del daño previsible Considerable");
 	expect(text).toContain("Exposición Confirmada");
 	expect(text).toContain(

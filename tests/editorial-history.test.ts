@@ -38,9 +38,13 @@ test("a reauthorized correction removes suppressed copy from the entire warm bui
 			.match(/<li\b[^>]*data-sectors=[^>]*>[\s\S]*?<\/li>/g)
 			?.find((row) => row.includes(`href="/brechas/${incident.id}/"`));
 	const history = (html: string) =>
-		html.match(
-			/<section\b[^>]*aria-labelledby="historial-editorial"[^>]*>[\s\S]*?<\/section>/,
-		)?.[0] ?? "";
+		html
+			.match(/<details\b[^>]*>[\s\S]*?<\/details>/g)
+			?.find(
+				(panel) =>
+					panel.includes('id="historial-editorial"') &&
+					panel.includes("Historial editorial"),
+			) ?? "";
 	const lead = (html: string) =>
 		html.match(/<p class="lead"[^>]*>([^<]*)<\/p>/)?.[1]?.trim();
 

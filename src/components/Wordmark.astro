@@ -17,9 +17,11 @@ const { compact = false } = Astro.props;
     block-size: auto;
   }
 
-  @media (width > 62rem) {
-    .wordmark:not(.compact) {
-      inline-size: 12.5rem;
-    }
+  .wordmark :global(g) {
+    fill: light-dark(#191919, #fbfaf7);
+  }
+
+  .wordmark:not(.compact) {
+    margin-inline-end: clamp(0rem, 3vw - 1.5rem, 1.5rem);
   }
 </style>

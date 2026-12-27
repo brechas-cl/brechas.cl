@@ -11,25 +11,25 @@ body {
   background: var(--background);
   color: var(--foreground);
   font: var(--text-body) / var(--leading) var(--font-body);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
   overflow-wrap: anywhere;
 }
 
 :where(h1, h2, h3, h4) {
   margin: 0 0 var(--space-3);
   font: bold var(--text-title) / var(--leading-tight) var(--font-heading);
-  letter-spacing: -0.04em;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 
 :where(h1) {
   font-size: var(--text-display);
-  letter-spacing: -0.055em;
+  letter-spacing: -0.04em;
 }
 
 :where(h2) {
   font-size: var(--text-section);
-  letter-spacing: -0.05em;
+  letter-spacing: -0.03em;
 }
 
 :where(p) {
@@ -43,13 +43,13 @@ body {
 }
 
 :where(a) {
-  color: var(--primary);
+  color: var(--foreground);
   text-decoration-thickness: 0.08em;
   text-underline-offset: 0.2em;
 }
 
 :where(a:hover) {
-  color: var(--primary-hover);
+  color: var(--link);
   text-decoration-thickness: 0.15em;
 }
 
@@ -88,12 +88,17 @@ body {
 }
 
 .action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
   min-block-size: var(--control-height);
-  padding: var(--space-2) var(--space-5);
-  border: 1px solid var(--primary);
-  border-radius: 3rem;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid light-dark(transparent, #fb7878);
+  border-radius: var(--radius);
   color: var(--primary-foreground);
   background: var(--primary);
+  box-shadow: var(--shadow);
   font: 620 var(--text-action) / var(--leading) var(--font-body);
   letter-spacing: inherit;
   text-decoration: none;
@@ -101,8 +106,42 @@ body {
   overflow-wrap: anywhere;
 }
 
-.action:not(:disabled):hover {
+.action:where(:not(:disabled):hover) {
   color: var(--primary-foreground);
   background: var(--primary-hover);
-  border-color: var(--primary-hover);
+}
+
+.panel {
+  background: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow);
+}
+
+.sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+svg.lucide {
+  flex-shrink: 0;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.1875rem 0.5rem;
+  font-size: var(--text-label);
+  line-height: 1.35;
+  font-weight: 650;
+  letter-spacing: 0;
+  border-radius: var(--radius-small);
+  border: 1px solid color-mix(in srgb, currentColor 27%, transparent);
+  background: color-mix(in srgb, currentColor 9%, var(--card));
 }

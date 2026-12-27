@@ -1,7 +1,8 @@
 ---
+import Shield from "@lucide/astro/icons/shield";
 import type { PublicRisk, PublicSource } from "../../registry/public";
+import Disclosure from "../ui/Disclosure.astro";
 import Link from "../ui/Link.astro";
-import RiskBadge from "../ui/RiskBadge.astro";
 import SourceLinks from "./SourceLinks.astro";
 
 interface Props {
@@ -31,9 +32,8 @@ const missing = {
 };
 ---
 
-<section>
-  <h2>Evaluación editorial</h2>
-  <RiskBadge level={risk.level} />
+<Disclosure title="Evaluación editorial del riesgo">
+  <Shield slot="icon" size={18} aria-hidden="true" />
   {risk.level === "undetermined" ? (
     <>
       <p>
@@ -71,13 +71,9 @@ const missing = {
     cuántas personas se vieron afectadas ni atribuye responsabilidades.
   </p>
   <Link href="/metodologia/">Cómo evaluamos el riesgo</Link>
-</section>
+</Disclosure>
 
 <style>
-  p {
-    margin-block-start: var(--space-3);
-  }
-
   ul {
     padding-inline-start: var(--space-5);
   }
@@ -106,6 +102,7 @@ const missing = {
   }
 
   .note {
+    margin-block-start: var(--space-3);
     font-size: var(--text-small);
     color: var(--muted-foreground);
     margin-block-end: var(--space-2);

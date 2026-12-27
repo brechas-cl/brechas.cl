@@ -24,8 +24,13 @@ const {
 
 <style>
   button[data-variant="secondary"] {
-    color: var(--primary);
+    color: var(--secondary-foreground);
     background: var(--surface);
+    border-color: var(--input);
+  }
+
+  button[data-variant="secondary"]:hover {
+    background: var(--secondary);
   }
 
   button:disabled {

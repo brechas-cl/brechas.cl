@@ -1,0 +1,66 @@
+---
+import ChevronDown from "@lucide/astro/icons/chevron-down";
+
+interface Props {
+  title: string;
+  open?: boolean;
+}
+
+const { title, open } = Astro.props;
+---
+
+<details class="panel" {open}>
+  <summary>
+    <h2>
+      <slot name="icon" />
+      {title}
+      <ChevronDown size={18} aria-hidden="true" />
+    </h2>
+  </summary>
+  <div>
+    <slot />
+  </div>
+</details>
+
+<style>
+  summary {
+    list-style: none;
+    cursor: pointer;
+    border-radius: inherit;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary:hover {
+    background: var(--accent);
+  }
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    padding: var(--space-4);
+    font-size: var(--text-body);
+    letter-spacing: -0.01em;
+  }
+
+  h2 :global(svg) {
+    color: var(--muted-foreground);
+  }
+
+  h2 :global(svg:last-child) {
+    margin-inline-start: auto;
+  }
+
+  details[open] h2 :global(svg:last-child) {
+    transform: rotate(180deg);
+  }
+
+  div {
+    padding: var(--space-4);
+    border-block-start: 1px solid var(--border);
+  }
+</style>

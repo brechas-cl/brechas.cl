@@ -6,7 +6,7 @@ interface Props {
 const { title } = Astro.props;
 ---
 
-<div>
+<div class="panel">
   <p>
     <strong>{title}</strong>
   </p>
@@ -16,7 +16,8 @@ const { title } = Astro.props;
 <style>
   div {
     background: var(--muted);
-    border-inline-start: var(--space-1) solid var(--primary);
+    border-style: dashed;
+    border-color: var(--input);
     padding: var(--space-5);
   }
 

@@ -1,10 +1,16 @@
 ---
+import Building from "@lucide/astro/icons/building";
+import ChevronRight from "@lucide/astro/icons/chevron-right";
+import CircleHelp from "@lucide/astro/icons/circle-question-mark";
+import FileText from "@lucide/astro/icons/file-text";
+import ListChecks from "@lucide/astro/icons/list-checks";
 import EditorialHistory from "../../components/incident/EditorialHistory.astro";
 import Evidence from "../../components/incident/Evidence.astro";
 import OfficialProceedings from "../../components/incident/OfficialProceedings.astro";
 import RiskAssessment from "../../components/incident/RiskAssessment.astro";
 import Sources from "../../components/incident/Sources.astro";
 import Timeline from "../../components/incident/Timeline.astro";
+import RiskBadge from "../../components/ui/RiskBadge.astro";
 import VerificationStatus from "../../components/ui/VerificationStatus.astro";
 import SiteLayout from "../../layouts/SiteLayout.astro";
 import {
@@ -46,10 +52,11 @@ const { incident, organizations, sources } = Astro.props;
   <article>
     <header>
       <div class="dateline">
-        <div class="status">
-          <span class="kicker">Incidente</span>
-          <VerificationStatus status={incident.verification} />
-        </div>
+        <nav aria-label="Ruta de navegación">
+          <a href="/brechas/">Brechas</a>
+          <ChevronRight size={16} aria-hidden="true" />
+          <span aria-current="page">Ficha</span>
+        </nav>
         <span>
           Ficha publicada el{" "}
           <time datetime={incident.publishedOn}>
@@ -59,9 +66,15 @@ const { incident, organizations, sources } = Astro.props;
         </span>
       </div>
       <h1>{incident.title}</h1>
-      <p class="lead">{incident.summary}</p>
+      <div class="status">
+        <VerificationStatus status={incident.verification} />
+        <RiskBadge level={incident.risk.level} />
+      </div>
       <div class="organizations">
-        <strong>Organizaciones vinculadas</strong>
+        <strong>
+          <Building size={16} aria-hidden="true" />
+          Organizaciones vinculadas
+        </strong>
         <ul role="list">
           {organizations.map((organization) => (
             <li>
@@ -74,9 +87,28 @@ const { incident, organizations, sources } = Astro.props;
       </div>
     </header>
     <div class="columns">
-      <div>
-        <section>
-          <h2>Qué puedes hacer</h2>
+      <div class="stack">
+        <section class="panel">
+          <h2>
+            <FileText size={18} aria-hidden="true" />
+            Resumen
+          </h2>
+          <p class="lead">{incident.summary}</p>
+          {incident.uncertainty && (
+            <>
+              <h2>
+                <CircleHelp size={18} aria-hidden="true" />
+                Qué sigue sin aclararse
+              </h2>
+              <p>{incident.uncertainty}</p>
+            </>
+          )}
+        </section>
+        <section class="panel advice">
+          <h2>
+            <ListChecks size={18} aria-hidden="true" />
+            Qué puedes hacer
+          </h2>
           <ol>
             {incident.recommendedActions.map((action) => (
               <li>{action}</li>
@@ -89,18 +121,12 @@ const { incident, organizations, sources } = Astro.props;
             iniciar sesión.
           </p>
         </section>
-        <RiskAssessment risk={incident.risk} {sources} />
       </div>
-      <div>
+      <div class="stack">
         <Evidence {incident} {sources} />
-        {incident.uncertainty && (
-          <section>
-            <h2>Qué sigue sin aclararse</h2>
-            <p>{incident.uncertainty}</p>
-          </section>
-        )}
       </div>
     </div>
+    <RiskAssessment risk={incident.risk} {sources} />
     <Timeline {incident} {organizations} {sources} />
     <OfficialProceedings proceedings={incident.proceedings} {sources} />
     <EditorialHistory changes={incident.changes} />
@@ -109,14 +135,25 @@ const { incident, organizations, sources } = Astro.props;
 </SiteLayout>
 
 <style>
+  article,
+  .columns,
+  .stack {
+    display: grid;
+    align-content: start;
+    gap: var(--space-3);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  nav,
+  .organizations strong,
   .dateline,
   .status,
   .organizations,
   ul {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-1) var(--space-4);
+    align-items: center;
+    gap: var(--space-2);
     color: var(--muted-foreground);
     font-size: var(--text-small);
   }
@@ -126,12 +163,12 @@ const { incident, organizations, sources } = Astro.props;
     margin-block-end: var(--space-4);
   }
 
-  .status {
-    gap: var(--space-2);
+  .organizations {
+    margin-block: var(--space-3) var(--space-1);
   }
 
   h1 {
-    max-inline-size: 32ch;
+    max-inline-size: 46ch;
   }
 
   ul {
@@ -139,20 +176,41 @@ const { incident, organizations, sources } = Astro.props;
     padding: 0;
     margin: 0;
     color: var(--foreground);
+    column-gap: var(--space-4);
   }
 
-  .columns {
-    display: grid;
-    gap: var(--space-5);
-    margin-block: var(--space-5);
-    padding-block-start: var(--space-5);
-    border-block-start: 2px solid;
+  .columns :global(.panel) {
+    padding: var(--space-4);
   }
 
-  .columns > div > :global(section + section) {
-    margin-block-start: var(--space-5);
-    padding-block-start: var(--space-5);
+  .columns :global(h2) {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-title);
+    letter-spacing: -0.015em;
+    margin-block-end: var(--space-2);
+  }
+
+  .columns :global(h2 svg) {
+    color: var(--muted-foreground);
+  }
+
+  .lead {
+    color: inherit;
+  }
+
+  .lead + h2 {
+    padding-block-start: var(--space-3);
     border-block-start: 1px solid var(--border);
+  }
+
+  .advice p {
+    padding: var(--space-3);
+    background: var(--muted);
+    border-radius: var(--radius);
+    font-size: var(--text-small);
+    color: var(--muted-foreground);
   }
 
   ol {
@@ -162,24 +220,19 @@ const { incident, organizations, sources } = Astro.props;
 
   ol li {
     padding-inline-start: var(--space-2);
-    margin-block-start: var(--space-3);
+    margin-block-start: var(--space-2);
   }
 
   ol li::marker {
-    color: var(--accent);
+    color: var(--link);
     font-family: var(--font-label);
     font-weight: bold;
   }
 
   @media (min-width: 54rem) {
     .columns {
-      grid-template-columns: 1fr 1fr;
-      gap: var(--space-6);
-    }
-
-    .columns > div + div {
-      border-inline-start: 1px solid var(--border);
-      padding-inline-start: var(--space-6);
+      grid-template-columns: 1.15fr 1fr;
+      gap: var(--space-4);
     }
   }
 </style>

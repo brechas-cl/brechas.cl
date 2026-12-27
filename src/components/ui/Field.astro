@@ -33,6 +33,17 @@ const { label, id } = Astro.props;
     border-radius: var(--radius);
     color: var(--foreground);
     font: inherit;
+    line-height: 1.35;
+    box-shadow: var(--shadow);
+  }
+
+  div > :global(input::placeholder) {
+    opacity: 1;
+    color: var(--muted-foreground);
+  }
+
+  div > :global(:is(input, select, textarea):hover) {
+    border-color: var(--foreground);
   }
 
   div > :global(select) {

@@ -1,4 +1,6 @@
 ---
+import Chart from "@lucide/astro/icons/chart-column";
+import ClipboardCheck from "@lucide/astro/icons/clipboard-check";
 import { categoryLabels } from "../../registry/presentation";
 import type { PublicIncident, PublicSource } from "../../registry/public";
 import EvidenceRow from "./EvidenceRow.astro";
@@ -26,8 +28,11 @@ const scopeLabels = {
 const number = new Intl.NumberFormat("es-CL");
 ---
 
-<section>
-  <h2>Qué se verificó</h2>
+<section class="panel">
+  <h2>
+    <ClipboardCheck size={18} aria-hidden="true" />
+    Qué se verificó
+  </h2>
   <ul role="list">
     {Array.from(facts, ([fact, evidence]) => (
       <EvidenceRow {sources} {evidence}>
@@ -54,8 +59,11 @@ const number = new Intl.NumberFormat("es-CL");
     </>
   )}
 </section>
-<section>
-  <h2>Cifras por territorio</h2>
+<section class="panel">
+  <h2>
+    <Chart size={18} aria-hidden="true" />
+    Cifras por territorio
+  </h2>
   {incident.figures.length === 0 ? (
     <p>No hay cifras disponibles de personas ni de registros afectados.</p>
   ) : (
@@ -70,7 +78,7 @@ const number = new Intl.NumberFormat("es-CL");
                 <strong>
                   {number.format(value)} {value === 1 ? label : `${label}s`}
                 </strong>
-                <div>
+                <div class="scope">
                   {scope.kind === "other"
                     ? scope.name
                     : scopeLabels[scope.kind]}{" "}
@@ -94,7 +102,10 @@ const number = new Intl.NumberFormat("es-CL");
 
 <style>
   h3 {
-    margin-block-start: var(--space-4);
+    border-block-start: 1px solid var(--border);
+    padding-block-start: var(--space-3);
+    margin-block: var(--space-2) var(--space-1);
+    font-size: var(--text-body);
   }
 
   ul {
@@ -104,12 +115,17 @@ const number = new Intl.NumberFormat("es-CL");
   }
 
   strong {
-    font-size: var(--text-lead);
+    font-size: var(--text-section);
+    line-height: var(--leading-tight);
     font-variant-numeric: tabular-nums;
   }
 
   p {
     margin-block-start: var(--space-2);
+  }
+
+  .scope,
+  p {
     color: var(--muted-foreground);
     font-size: var(--text-small);
   }

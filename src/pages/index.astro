@@ -1,17 +1,46 @@
 ---
+import ArrowRight from "@lucide/astro/icons/arrow-right";
+import Building from "@lucide/astro/icons/building";
+import ChevronRight from "@lucide/astro/icons/chevron-right";
+import Files from "@lucide/astro/icons/files";
+import Library from "@lucide/astro/icons/library";
 import HomeSearch from "../components/HomeSearch.astro";
-import IncidentSummary from "../components/IncidentSummary.astro";
-import EditorialList from "../components/ui/EditorialList.astro";
 import Link from "../components/ui/Link.astro";
+import RiskBadge from "../components/ui/RiskBadge.astro";
+import VerificationStatus from "../components/ui/VerificationStatus.astro";
 import SiteLayout from "../layouts/SiteLayout.astro";
-import { labelOrganizations } from "../registry/presentation";
+import { formatDate, labelOrganizations } from "../registry/presentation";
 import { getPublicRegistry } from "../registry/public";
 
-const { incidents, organizations } = await getPublicRegistry();
+const { incidents, organizations, sources } = await getPublicRegistry();
 const directory = labelOrganizations(organizations);
-const recent = incidents.slice(0, 3);
-const headline = "Registro público de brechas de seguridad";
-const title = `${headline} en Chile`;
+const list = new Intl.ListFormat("es-CL");
+const recent = incidents.slice(0, 3).map((incident) => ({
+  ...incident,
+  names: list.format(
+    directory
+      .filter(({ id }) => incident.organizationIds.includes(id))
+      .map(({ displayName }) => displayName),
+  ),
+}));
+const totals = [
+  {
+    Icon: Files,
+    count: incidents.length,
+    label: incidents.length === 1 ? "Ficha" : "Fichas",
+  },
+  {
+    Icon: Building,
+    count: organizations.length,
+    label: organizations.length === 1 ? "Organización" : "Organizaciones",
+  },
+  {
+    Icon: Library,
+    count: sources.length,
+    label: sources.length === 1 ? "Fuente" : "Fuentes",
+  },
+];
+const title = "Registro público de brechas de seguridad en Chile";
 const repo = "https://github.com/brechas-cl/brechas.cl";
 ---
 
@@ -24,220 +53,234 @@ const repo = "https://github.com/brechas-cl/brechas.cl";
   <div class="intro">
     <div>
       <p class="kicker">
-        {recent.length ? "Datos personales" : "Registro en preparación"}
+        {recent.length ? "Registro público" : "Registro en preparación"}
       </p>
-      <h1>
-        {headline} <span>en Chile</span>
-      </h1>
+      <h1>Brechas de seguridad en Chile</h1>
       <p class="lead">
-        Somos una iniciativa ciudadana independiente, gratuita y de código
-        abierto.
-        {!recent.length &&
-          " Aún no hay fichas publicadas ni recibimos denuncias."}
+        {recent.length
+          ? "Revisa qué pasó, qué datos podrían estar en riesgo y cómo protegerte."
+          : "Somos una iniciativa independiente, gratuita y de código abierto. Aún no hay fichas publicadas ni recibimos denuncias."}
       </p>
-      {recent.length ? (
-        <HomeSearch />
-      ) : (
-        <div class="actions">
-          <a class="action" href="#proyecto">
-            Conoce el proyecto
-            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-              <path d="M12 4v16m-7-7 7 7 7-7" />
-            </svg>
-          </a>
-          <Link href="/metodologia/" variant="forward">
-            Cómo evaluamos cada caso
-          </Link>
-        </div>
-      )}
     </div>
-    <img src="/huella-digital.svg" alt="" width="540" height="500" />
-  </div>
-
-  {recent.length > 0 && (
-    <section aria-labelledby="recent-title">
-      <div class="recent-heading">
-        <h2 id="recent-title">Últimas fichas publicadas</h2>
-        <Link href="/brechas/" variant="forward">
-          Ver todas las brechas
-        </Link>
-      </div>
-      <EditorialList>
-        {recent.map((incident) => (
+    {recent.length > 0 && (
+      <ul class="panel" role="list" aria-label="Totales del registro público">
+        {totals.map(({ Icon, count, label }) => (
           <li>
-            <IncidentSummary
-              {incident}
-              organizations={directory.filter(({ id }) =>
-                incident.organizationIds.includes(id),
-              )}
-            />
+            <Icon size={17} aria-hidden="true" />
+            {count.toLocaleString("es-CL")} <span>{label}</span>
           </li>
         ))}
-      </EditorialList>
-    </section>
-  )}
+      </ul>
+    )}
+  </div>
 
-  <section id="proyecto" tabindex="-1" aria-label="El proyecto">
-    <div class="purpose">
-      <section>
-        <h2>
-          <svg viewBox="0 0 32 32" aria-hidden="true">
-            <path d="M19 3.3A13 13 0 1 0 28.7 13M18 9.3A7 7 0 1 0 22.7 14M16 16l7-7V5l4-4v4h4l-4 4h-4" />
-          </svg>
-          Misión
-        </h2>
-        <p>
-          Documentar, verificar y divulgar brechas de seguridad que comprometan
-          datos personales en Chile, mediante información pública, accesible y
-          sustentada en evidencia.
-        </p>
+  {recent.length ? (
+    <>
+      <HomeSearch />
+      <section aria-labelledby="recent-title">
+        <div class="recent-heading">
+          <h2 id="recent-title">Últimas fichas publicadas</h2>
+          <a href="/brechas/">
+            Ver todas las brechas <ArrowRight size={16} aria-hidden="true" />
+          </a>
+        </div>
+        <div class="panel rows">
+          <div class="columns" aria-hidden="true">
+            <span>Brecha y organización</span>
+            <span>Publicación</span>
+            <span>Verificación</span>
+            <span>Riesgo para las personas</span>
+          </div>
+          {recent.map((item) => (
+            <article>
+              <div class="case">
+                <h3>
+                  <a href={`/brechas/${item.id}/`}>{item.title}</a>
+                </h3>
+                {item.names}
+              </div>
+              <time datetime={item.publishedOn}>
+                <span>Ficha publicada el </span>
+                {formatDate(item.publishedOn)}
+              </time>
+              <VerificationStatus status={item.verification} />
+              <RiskBadge level={item.risk.level} />
+              <ChevronRight size={17} aria-hidden="true" />
+            </article>
+          ))}
+        </div>
       </section>
-      <section>
-        <h2>
-          <svg viewBox="0 0 32 32" aria-hidden="true">
-            <path d="M1 16Q7 5 16 5t15 11Q25 27 16 27T1 16Z" />
-            <circle cx="16" cy="16" r="5" />
-          </svg>
-          Visión
-        </h2>
-        <p>
-          Contribuir a un Chile donde las personas puedan conocer cómo se
-          protege su información personal y las organizaciones rindan cuentas
-          sobre su gestión y seguridad.
-        </p>
-      </section>
+    </>
+  ) : (
+    <div class="actions">
+      <a class="action" href="/proyecto/">
+        Conoce el proyecto <ArrowRight size={16} aria-hidden="true" />
+      </a>
+      <Link href="/metodologia/">Cómo evaluamos cada caso</Link>
     </div>
-    <Link href="/proyecto/" variant="forward">
-      Conoce nuestros valores y responsabilidades
-    </Link>
-  </section>
+  )}
+  <a slot="footer" href="/proyecto/">
+    Sobre el proyecto
+  </a>
   <a slot="footer" href={repo + "/blob/main/docs/fundamentos.md"}>
     Carta fundacional
   </a>
   <a slot="footer" href={repo}>
     Código en GitHub
   </a>
-  <a slot="footer" href="#inicio">
-    Volver arriba ↑
-  </a>
 </SiteLayout>
+
 <style>
   .intro,
-  .purpose {
-    display: grid;
-    gap: var(--space-6);
-  }
-
-  .intro {
-    align-items: center;
-  }
-
-  .intro > div,
-  #proyecto {
-    container-type: inline-size;
-  }
-
-  .intro img {
-    inline-size: min(100%, 24rem);
-    block-size: auto;
-    margin-inline: auto;
-  }
-
-  h1 {
-    font-size: clamp(1.875rem, 10.4cqi, 4.5rem);
-    line-height: 1.04;
-    letter-spacing: -0.065em;
-    margin-block: var(--space-5);
-    text-wrap: wrap;
-  }
-
-  h1 span {
-    display: block;
-    color: var(--alert);
-  }
-
-  .lead {
-    max-inline-size: 27em;
-    margin-block-end: var(--space-6);
-  }
-
+  .recent-heading,
   .actions,
-  .action,
-  #proyecto h2 {
-    display: flex;
-    align-items: center;
-    gap: var(--space-4);
-  }
-
-  .actions {
-    flex-wrap: wrap;
-    column-gap: var(--space-6);
-    font-size: var(--text-action);
-    font-weight: 620;
-  }
-
-  svg {
-    flex-shrink: 0;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-
-  h2 svg {
-    color: var(--alert);
-    inline-size: 2.25rem;
-    block-size: 2.25rem;
-  }
-
-  .recent-heading {
+  article {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-2) var(--gutter);
-    margin-block: var(--space-section) var(--space-3);
+    gap: var(--space-4);
   }
 
-  .recent-heading h2 {
+  .intro {
+    margin-block-end: var(--space-5);
+  }
+  h1,
+  .kicker {
+    margin-block-end: var(--space-2);
+  }
+  h2,
+  h3 {
     margin: 0;
   }
 
-  .purpose {
-    margin-block: var(--space-section);
-    padding-block: var(--space-section);
-    border-block: 1px solid var(--border);
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: var(--space-3) 0;
+    list-style: none;
   }
 
-  .purpose p {
+  li {
+    padding-inline: clamp(var(--space-2), 1.5vw, var(--space-5));
+    flex-wrap: wrap;
+  }
+
+  li + li {
+    border-inline-start: 1px solid var(--border);
+  }
+  li span {
+    flex-basis: 100%;
+  }
+  li span,
+  .columns {
+    color: var(--muted-foreground);
+    font-size: var(--text-label);
+    font-weight: 550;
+  }
+  li,
+  .recent-heading a {
+    display: flex;
+    align-items: center;
+    column-gap: var(--space-2);
+    margin: 0;
+    font-size: var(--text-section);
+    font-weight: 700;
+  }
+  li :global(svg) {
     color: var(--muted-foreground);
   }
-
-  @media (width > 49rem) {
-    .intro {
-      grid-template-columns: 56% 44%;
-      gap: 0;
-    }
-
-    .intro img {
+  .actions {
+    justify-content: start;
+    font-size: var(--text-small);
+  }
+  .recent-heading {
+    margin-block: var(--space-5) var(--space-3);
+    gap: var(--space-1);
+  }
+  .recent-heading a {
+    color: var(--link);
+    font-size: var(--text-small);
+    min-block-size: var(--control-height);
+    text-decoration: none;
+  }
+  .recent-heading a:hover,
+  article:hover a {
+    text-decoration: underline;
+  }
+  .columns,
+  article > :global(svg) {
+    display: none;
+  }
+  article {
+    position: relative;
+    justify-content: start;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    font-size: var(--text-small);
+    color: var(--muted-foreground);
+  }
+  article:last-child {
+    border-end-start-radius: inherit;
+    border-end-end-radius: inherit;
+  }
+  article + article {
+    border-block-start: 1px solid var(--border);
+  }
+  article:hover {
+    background: var(--accent);
+  }
+  article a {
+    text-decoration: none;
+  }
+  article a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .case,
+  time {
+    flex-basis: 100%;
+  }
+  h3 {
+    font-size: var(--text-body);
+    margin-block-end: var(--space-1);
+  }
+  @media (max-width: 30rem) {
+    ul {
+      display: grid;
+      grid-template-columns: 1fr 1.65fr 1fr;
       inline-size: 100%;
     }
+    li {
+      padding-inline: var(--space-1);
+      justify-content: center;
+      text-align: center;
+    }
   }
-
-  @container (width >= 44rem) {
-    .purpose {
-      grid-template-columns: 1fr 1fr;
-      gap: 0;
+  @media (min-width: 62rem) {
+    .columns,
+    article {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 11rem 8rem 11.5rem 1.125rem;
+      gap: var(--space-3);
+      justify-items: start;
+      padding-inline: var(--space-5);
     }
-
-    .purpose section:first-child {
-      padding-inline-end: var(--space-section);
+    .columns {
+      background: var(--muted);
+      border-start-start-radius: inherit;
+      border-start-end-radius: inherit;
+      padding-block: var(--space-3);
+      border-block-end: 1px solid var(--border);
     }
-
-    .purpose section + section {
-      border-inline-start: 1px solid var(--border);
-      padding-inline-start: var(--space-section);
+    article > :global(svg) {
+      display: block;
+    }
+    time span {
+      position: absolute;
+      clip-path: inset(50%);
     }
   }
 </style>

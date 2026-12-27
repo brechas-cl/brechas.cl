@@ -623,11 +623,17 @@ test("only accepts unmodified local fonts, even for a registry without omitted m
 
 test("SVG geometry can coincide with an omitted ID but SVG links and data cannot", () => {
 	const dist = output();
-	add(dist, "drawing.svg", '<svg><circle r="791"/></svg>');
+	add(
+		dist,
+		"drawing.svg",
+		'<svg stroke-width="791"><circle r="791"/><rect width="791" x="791" ry="791"/><line x1="791" y2="791"/></svg>',
+	);
 	assertPublicOutput(simpleIds, dist);
 	for (const tag of [
 		'<a href="/brechas/791/"/>',
 		'<circle r="791" data-id="791"/>',
+		'<rect rx="791" data-id="791"/>',
+		'<line x1="791" href="/brechas/791/"/>',
 		"<text>791</text>",
 	]) {
 		add(dist, "drawing.svg", `<svg>${tag}</svg>`);

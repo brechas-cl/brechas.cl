@@ -26,6 +26,7 @@ export function prepareIsolatedSite(root: string) {
 		"astro",
 		"jsonc-parser",
 		"@fontsource-variable/dm-sans",
+		"@lucide/astro",
 	]) {
 		const target = join(root, "node_modules", name);
 		mkdirSync(dirname(target), { recursive: true });

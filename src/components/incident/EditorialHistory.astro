@@ -1,6 +1,8 @@
 ---
+import History from "@lucide/astro/icons/file-text";
 import { formatDate } from "../../registry/presentation";
 import type { PublicIncident } from "../../registry/public";
+import Disclosure from "../ui/Disclosure.astro";
 
 interface Props {
   changes: PublicIncident["changes"];
@@ -11,9 +13,9 @@ const entries = [...changes].sort((a, b) => b.date.localeCompare(a.date));
 ---
 
 {entries.length > 0 && (
-  <section aria-labelledby="historial-editorial">
-    <h2 id="historial-editorial">Historial editorial</h2>
-    <p>
+  <Disclosure title="Historial editorial">
+    <History slot="icon" size={18} aria-hidden="true" />
+    <p id="historial-editorial">
       Las correcciones rectifican información publicada. Las actualizaciones
       incorporan nuevos antecedentes.
     </p>
@@ -31,16 +33,10 @@ const entries = [...changes].sort((a, b) => b.date.localeCompare(a.date));
         </li>
       ))}
     </ol>
-  </section>
+  </Disclosure>
 )}
 
 <style>
-  section {
-    border-block-start: 1px solid var(--border);
-    padding-block: var(--space-5);
-    overflow-wrap: anywhere;
-  }
-
   ol {
     margin: 0;
     padding: 0;
@@ -53,6 +49,7 @@ const entries = [...changes].sort((a, b) => b.date.localeCompare(a.date));
     margin-block-start: var(--space-3);
   }
 
+  #historial-editorial,
   time {
     color: var(--muted-foreground);
     font-size: var(--text-small);

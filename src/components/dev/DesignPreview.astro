@@ -1,5 +1,9 @@
 ---
+import Info from "@lucide/astro/icons/info";
+import RotateCcw from "@lucide/astro/icons/rotate-ccw";
+import SiteLayout from "../../layouts/SiteLayout.astro";
 import Button from "../ui/Button.astro";
+import Disclosure from "../ui/Disclosure.astro";
 import EditorialCard from "../ui/EditorialCard.astro";
 import EditorialList from "../ui/EditorialList.astro";
 import EditorialTable from "../ui/EditorialTable.astro";
@@ -10,12 +14,28 @@ import RiskBadge from "../ui/RiskBadge.astro";
 import SearchField from "../ui/SearchField.astro";
 import SourceCitation from "../ui/SourceCitation.astro";
 import VerificationStatus from "../ui/VerificationStatus.astro";
-import SiteLayout from "../../layouts/SiteLayout.astro";
 
 const links = [
   { href: "/dev/diseno/", label: "Muestra" },
-  { href: "#fichas", label: "Fichas" },
+  { href: "#controles", label: "Controles" },
   { href: "#estados", label: "Estados" },
+  { href: "#paleta", label: "Paleta" },
+  { href: "#fichas", label: "Fichas" },
+];
+
+const swatches = [
+  { label: "Fondo", token: "--background" },
+  { label: "Texto", token: "--foreground" },
+  { label: "Panel", token: "--card" },
+  { label: "Atenuado", token: "--muted" },
+  { label: "Principal", token: "--primary" },
+  { label: "Secundario", token: "--secondary" },
+  { label: "Acento", token: "--accent" },
+  { label: "Peligro", token: "--destructive" },
+  { label: "Borde", token: "--border" },
+  { label: "Campo", token: "--input" },
+  { label: "Foco", token: "--ring" },
+  { label: "Enlace", token: "--link" },
 ];
 ---
 
@@ -25,186 +45,337 @@ const links = [
   links={links}
   active="/dev/diseno/"
 >
-  <p class="kicker">Solo para desarrollo</p>
-  <h1>Muestra de diseño</h1>
-  <p class="lead">
-    Los ejemplos son ficticios. No corresponden a casos ni a fuentes reales.
-  </p>
-  <section>
-    <h2>Búsqueda y filtros</h2>
-    <p id="instructions">
-      Prueba los controles y luego límpialos. La muestra no envía datos ni
-      filtra las fichas.
+  <div class="intro">
+    <p class="kicker">Solo para desarrollo</p>
+    <h1>Muestra de diseño</h1>
+    <p class="lead">
+      Explora los componentes de brechas.cl. Los ejemplos son ficticios: no
+      corresponden a casos ni a fuentes reales.
     </p>
-    <form id="filters" aria-label="Controles de muestra">
-      <!-- Prevent implicit submission via Enter. -->
-      <button type="submit" hidden disabled>
-        Buscar
-      </button>
-      <SearchField
-        id="query"
-        label="Buscar por organización"
-        aria-describedby="instructions"
-      />
-      <FilterSelect id="sector" label="Sector">
-        <option value="">Todos</option>
-        <option>Educación</option>
-        <option>Salud</option>
-      </FilterSelect>
-      <FilterSelect id="risk" label="Riesgo para las personas">
-        <option value="">Todos</option>
-        <option>Bajo</option>
-        <option>Medio</option>
-        <option>Alto</option>
-        <option>Crítico</option>
-        <option>Indeterminado</option>
-      </FilterSelect>
-      <Button type="reset">Limpiar filtros</Button>
-    </form>
-  </section>
-  <section id="fichas">
-    <h2>Fichas de ejemplo</h2>
-    <EditorialList>
-      <li>
-        <EditorialCard title="Ejemplo A · Alcance desconocido">
-          <p>
-            En este escenario se conoce la brecha, pero faltan antecedentes
-            sobre los datos expuestos. Se desconoce cuántas personas se vieron
-            afectadas en Chile.
+  </div>
+
+  <div class="gallery">
+    <div class="gallery-row">
+      <section
+        class="panel sample"
+        id="controles"
+        aria-labelledby="controls-title"
+      >
+        <div class="sample-heading">
+          <h2 id="controls-title">Búsqueda y filtros</h2>
+          <p id="instructions">
+            Prueba los controles y luego límpialos. La muestra no envía datos ni
+            filtra las fichas.
           </p>
-          <SourceCitation
-            title="Nota del ejercicio A"
-            publisher="Equipo de ejemplo"
-            kind="original"
-            publishedOn="2000-01-01"
-            url="#nota"
-          />
-          <Fragment slot="meta">
-            <RiskBadge level="undetermined" />
+        </div>
+        <form id="filters" aria-label="Controles de muestra">
+          <div class="query">
+            <SearchField
+              id="query"
+              label="Buscar por organización"
+              aria-describedby="instructions"
+            />
+          </div>
+          <FilterSelect id="sector" label="Sector">
+            <option value="">Todos</option>
+            <option>Educación</option>
+            <option>Salud</option>
+          </FilterSelect>
+          <FilterSelect id="risk" label="Riesgo para las personas">
+            <option value="">Todos</option>
+            <option>Bajo</option>
+            <option>Medio</option>
+            <option>Alto</option>
+            <option>Crítico</option>
+            <option>Indeterminado</option>
+          </FilterSelect>
+          <div class="actions">
+            <Button variant="primary" type="reset">
+              <RotateCcw size={16} aria-hidden="true" />
+              Limpiar filtros
+            </Button>
+            <Button type="submit" disabled>
+              Buscar
+            </Button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel sample" aria-labelledby="empty-title">
+        <div class="sample-heading">
+          <h2 id="empty-title">Búsqueda sin resultados</h2>
+        </div>
+        <EmptyState title="No hay coincidencias con estos filtros">
+          <p>Prueba con otro nombre o quita algún filtro.</p>
+          <Button variant="secondary" type="reset" form="filters">
+            Quitar filtros
+          </Button>
+        </EmptyState>
+      </section>
+    </div>
+
+    <div class="gallery-row">
+      <section class="panel sample" id="estados" aria-labelledby="states-title">
+        <div class="sample-heading">
+          <h2 id="states-title">Estados editoriales</h2>
+        </div>
+        <EditorialTable caption="Riesgo para las personas">
+          <thead>
+            <tr>
+              <th scope="col">Evaluación</th>
+              <th scope="col">Ejemplo de fundamento</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">
+                <RiskBadge level="low" />
+              </th>
+              <td>Daño limitado y exposición contenida.</td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <RiskBadge level="medium" />
+              </th>
+              <td>Daño considerable y exposición posible.</td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <RiskBadge level="high" />
+              </th>
+              <td>Daño grave y exposición posible.</td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <RiskBadge level="critical" />
+              </th>
+              <td>Daño grave y exposición confirmada.</td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <RiskBadge level="undetermined" />
+              </th>
+              <td>
+                Faltan antecedentes para evaluar la exposición. Queda fuera de
+                la escala.
+              </td>
+            </tr>
+          </tbody>
+        </EditorialTable>
+        <div class="verification">
+          <h3>Verificación del caso</h3>
+          <div class="statuses">
             <VerificationStatus status="verified" />
-          </Fragment>
-        </EditorialCard>
-      </li>
-      <li>
-        <EditorialCard
-          title="Ejemplo B · Versiones contradictorias"
-          href="#nota-b"
-        >
-          <p>
-            Hay antecedentes contradictorios sobre el impacto en Chile. La
-            evaluación de riesgo y la verificación del caso responden a
-            preguntas distintas.
-          </p>
-          <Fragment slot="meta">
-            <RiskBadge level="undetermined" />
             <VerificationStatus status="in_review" />
-          </Fragment>
-        </EditorialCard>
-      </li>
-    </EditorialList>
-    <div class="notes">
-      <p id="nota">
-        <strong>Nota del ejercicio A.</strong> La falta de una cifra no equivale
-        a cero.
-      </p>
-      <p id="nota-b">
-        <strong>Nota del ejercicio B.</strong> Las versiones difieren sobre a
-        quiénes afectó la brecha. Tampoco se conoce la vía de exposición.
-      </p>
+            <VerificationStatus status="unverified" />
+            <VerificationStatus status="excluded" />
+          </div>
+        </div>
+      </section>
+
+      <div class="gallery-stack">
+        <section
+          class="panel sample"
+          id="paleta"
+          aria-labelledby="palette-title"
+        >
+          <div class="sample-heading">
+            <h2 id="palette-title">Paleta del tema</h2>
+            <p>
+              Compara estos colores al cambiar entre el tema claro y el oscuro.
+            </p>
+          </div>
+          <ul class="swatches" role="list">
+            {swatches.map(({ label, token }) => (
+              <li>
+                <span
+                  class="swatch"
+                  style={`--swatch: var(${token})`}
+                  aria-hidden="true"
+                />
+                <strong>{label}</strong>
+                <code>{token}</code>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <Disclosure title="Cómo revisar la muestra">
+          <Info slot="icon" size={18} aria-hidden="true" />
+          <p>
+            Recorre los controles con Tab. Abre o cierra este bloque con Enter o
+            Espacio y comprueba el foco y los estados de los botones en ambos
+            temas.
+          </p>
+        </Disclosure>
+      </div>
     </div>
-  </section>
-  <section id="estados">
-    <h2>Estados editoriales</h2>
-    <EditorialTable caption="Riesgo para las personas">
-      <thead>
-        <tr>
-          <th scope="col">Evaluación</th>
-          <th scope="col">Ejemplo de fundamento</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <th scope="row">
-            <RiskBadge level="low" />
-          </th>
-          <td>Daño limitado y exposición contenida.</td>
-        </tr>
-        <tr>
-          <th scope="row">
-            <RiskBadge level="medium" />
-          </th>
-          <td>Daño considerable y exposición posible.</td>
-        </tr>
-        <tr>
-          <th scope="row">
-            <RiskBadge level="high" />
-          </th>
-          <td>Daño grave y exposición posible.</td>
-        </tr>
-        <tr>
-          <th scope="row">
-            <RiskBadge level="critical" />
-          </th>
-          <td>Daño grave y exposición confirmada.</td>
-        </tr>
-        <tr>
-          <th scope="row">
-            <RiskBadge level="undetermined" />
-          </th>
-          <td>
-            Faltan antecedentes para evaluar la exposición. Queda fuera de la
-            escala.
-          </td>
-        </tr>
-      </tbody>
-    </EditorialTable>
-    <h3>Verificación del caso</h3>
-    <div class="statuses">
-      <VerificationStatus status="verified" />
-      <VerificationStatus status="in_review" />
-      <VerificationStatus status="unverified" />
-      <VerificationStatus status="excluded" />
-    </div>
-  </section>
-  <section>
-    <h2>Búsqueda sin resultados</h2>
-    <EmptyState title="No hay coincidencias con estos filtros">
-      <p>Prueba con otro nombre o quita algún filtro.</p>
-      <Button variant="secondary" type="reset" form="filters">
-        Quitar filtros
-      </Button>
-    </EmptyState>
-  </section>
+
+    <section class="panel sample" id="fichas" aria-labelledby="cards-title">
+      <div class="sample-heading">
+        <h2 id="cards-title">Fichas de ejemplo</h2>
+      </div>
+      <EditorialList>
+        <li>
+          <EditorialCard title="Ejemplo A · Alcance desconocido">
+            <p>
+              En este escenario se conoce la brecha, pero faltan antecedentes
+              sobre los datos expuestos. Se desconoce cuántas personas se vieron
+              afectadas en Chile.
+            </p>
+            <SourceCitation
+              title="Nota del ejercicio A"
+              publisher="Equipo de ejemplo"
+              kind="original"
+              publishedOn="2000-01-01"
+              url="#nota"
+            />
+            <Fragment slot="meta">
+              <RiskBadge level="undetermined" />
+              <VerificationStatus status="verified" />
+            </Fragment>
+          </EditorialCard>
+        </li>
+        <li>
+          <EditorialCard
+            title="Ejemplo B · Versiones contradictorias"
+            href="#nota-b"
+          >
+            <p>
+              Hay antecedentes contradictorios sobre el impacto en Chile. La
+              evaluación de riesgo y la verificación del caso responden a
+              preguntas distintas.
+            </p>
+            <Fragment slot="meta">
+              <RiskBadge level="undetermined" />
+              <VerificationStatus status="in_review" />
+            </Fragment>
+          </EditorialCard>
+        </li>
+      </EditorialList>
+      <div class="notes">
+        <p id="nota">
+          <strong>Nota del ejercicio A.</strong> La falta de una cifra no
+          equivale a cero.
+        </p>
+        <p id="nota-b">
+          <strong>Nota del ejercicio B.</strong> Las versiones difieren sobre a
+          quiénes afectó la brecha. Tampoco se conoce la vía de exposición.
+        </p>
+      </div>
+    </section>
+  </div>
   <Link slot="footer" href="#contenido" variant="forward">
     Volver al inicio
   </Link>
 </SiteLayout>
 
 <style>
-  section {
-    margin-block-start: var(--space-7);
+  .intro {
+    margin-block-end: var(--space-5);
+  }
+
+  .intro :is(.kicker, h1) {
+    margin-block-end: var(--space-2);
+  }
+
+  .gallery,
+  .gallery-row,
+  .gallery-stack {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  .gallery-stack {
+    align-content: start;
+  }
+
+  .sample {
+    padding: clamp(var(--space-3), 2vw, var(--space-5));
+  }
+
+  .sample-heading {
+    margin-block-end: var(--space-4);
+  }
+
+  .sample-heading h2,
+  .verification h3 {
+    margin-block-end: var(--space-2);
+  }
+
+  .sample-heading p,
+  .notes {
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
   }
 
   form {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14em), 1fr));
-    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: var(--space-3);
     align-items: end;
   }
 
-  .notes,
-  h3 {
-    margin-block-start: var(--space-5);
+  .query,
+  .actions {
+    grid-column: 1 / -1;
   }
 
+  .verification,
   .notes {
-    font-size: var(--text-small);
-    color: var(--muted-foreground);
+    margin-block-start: var(--space-4);
   }
 
+  .notes p {
+    margin-block-end: var(--space-2);
+  }
+
+  .notes p:last-child {
+    margin-block-end: 0;
+  }
+
+  .actions,
   .statuses {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
+  }
+
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+    gap: var(--space-3) var(--space-2);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .swatch {
+    display: block;
+    block-size: var(--space-6);
+    margin-block-end: var(--space-1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--swatch);
+  }
+
+  .swatches strong,
+  .swatches code {
+    display: block;
+  }
+
+  .swatches strong {
+    font-size: var(--text-small);
+  }
+
+  .swatches code {
+    color: var(--muted-foreground);
+    font: var(--text-label) / var(--leading) var(--font-label);
+  }
+
+  @media (min-width: 52rem) {
+    .gallery-row {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    }
   }
 </style>

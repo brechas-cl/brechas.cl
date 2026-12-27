@@ -12,6 +12,7 @@ import {
 	syntheticAuthorization,
 } from "./fixtures/registry";
 import { createAstroSite } from "./helpers/astro-site";
+import { expectOnlyThemeScript } from "./helpers/theme";
 
 const demo = new URL("./fixtures/demo.json", import.meta.url);
 
@@ -277,8 +278,9 @@ test("each organization has a unique history by publication date, with the risk 
 			ids.map((id) => `href="/brechas/${id}/"`),
 		);
 		expect(text).toContain("no implica responsabilidad");
+		expectOnlyThemeScript(html);
 		expect(html).not.toMatch(
-			/<(script|form)\b|demo-pendiente|Red Ficticia Pendiente|demo-interno|editorialReview|privacyReview|publicationDecision|documentVersion|rationale|revision|[a-f0-9]{64}/,
+			/<form\b|demo-pendiente|Red Ficticia Pendiente|demo-interno|editorialReview|privacyReview|publicationDecision|documentVersion|rationale|revision|[a-f0-9]{64}/,
 		);
 	}
 	const orbit = page(dist, "organizaciones/demo-orbita");

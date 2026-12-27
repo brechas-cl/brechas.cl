@@ -107,7 +107,7 @@ function idContexts(
 					// Drawing dimensions are not registry IDs. Keep href, data and text.
 					if (
 						/^\d+$/.test(value) &&
-						/^(?:(?:svg|img|pattern):(?:width|height)|pattern:[xy]|circle:(?:cx|cy|r)|path:stroke-width)$/.test(
+						/^(?:(?:svg|img|pattern|rect):(?:width|height)|pattern:[xy]|circle:(?:cx|cy|r)|rect:r?[xy]|line:[xy][12]|(?:svg|path):stroke-width)$/.test(
 							`${element}:${name}`,
 						)
 					)
