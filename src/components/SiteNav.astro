@@ -53,7 +53,8 @@ function current(href: string) {
 
   @media (max-width: 30rem) {
     nav {
-      justify-content: space-between;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
     a {
       padding-inline: var(--space-1);
@@ -61,9 +62,8 @@ function current(href: string) {
     }
   }
 
-  @media (max-width: 22rem) {
+  @media (max-width: 24rem) {
     nav {
-      display: grid;
       grid-template-columns: 1fr 1fr;
     }
   }

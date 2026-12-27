@@ -46,6 +46,10 @@ interface Props {
 }
 
 const { incident, organizations, sources } = Astro.props;
+const changes = incident.changes.toSorted((a, b) =>
+  b.date.localeCompare(a.date),
+);
+const latest = changes.filter(({ date }) => date === changes[0].date);
 ---
 
 <PageLayout as="article" title={incident.title} description={incident.summary}>
@@ -85,6 +89,29 @@ const { incident, organizations, sources } = Astro.props;
     </div>
   </Fragment>
   <div class="stack">
+    {latest.length > 0 && (
+      <section class="editorialNote">
+        <h2>
+          {latest.length === 1
+            ? "Último cambio editorial"
+            : "Últimos cambios editoriales"}
+          {" · "}
+          <time datetime={latest[0].date}>{formatDate(latest[0].date)}</time>
+        </h2>
+        {latest.map(({ kind, scope }) => (
+          <p>
+            <strong>
+              {kind === "correction" ? "Corrección" : "Actualización"}:
+            </strong>{" "}
+            {scope}
+          </p>
+        ))}
+        <div class="editorialLinks">
+          <a href="#historial-editorial">Ver historial editorial</a>
+          <a href="/transparencia/">Transparencia editorial</a>
+        </div>
+      </section>
+    )}
     <div class="columns">
       <div class="stack">
         <section class="panel">
@@ -128,7 +155,7 @@ const { incident, organizations, sources } = Astro.props;
     <RiskAssessment risk={incident.risk} {sources} />
     <Timeline {incident} {organizations} {sources} />
     <OfficialProceedings proceedings={incident.proceedings} {sources} />
-    <EditorialHistory changes={incident.changes} />
+    <EditorialHistory {changes} />
     <Sources {sources} />
   </div>
 </PageLayout>
@@ -158,6 +185,26 @@ const { incident, organizations, sources } = Astro.props;
 
   .dateline {
     justify-content: space-between;
+  }
+
+  .editorialNote {
+    background: var(--muted);
+    border-inline-start: 3px solid var(--link);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius);
+  }
+
+  .editorialNote h2,
+  .editorialNote p {
+    font-size: var(--text-body);
+    margin: 0 0 var(--space-2);
+  }
+
+  .editorialLinks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    font-size: var(--text-small);
   }
 
   ul {

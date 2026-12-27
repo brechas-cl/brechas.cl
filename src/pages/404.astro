@@ -1,0 +1,35 @@
+---
+import PageLayout from "../layouts/PageLayout.astro";
+
+const description = "No encontramos la página que buscas.";
+---
+
+<PageLayout
+  title="Página no disponible"
+  {description}
+  kicker="Error 404"
+  lead={description}
+>
+  <div class="prose">
+    <p>
+      Puede que la dirección esté mal escrita, que el enlace no esté al día o
+      que la página no esté disponible. Este mensaje no indica si antes hubo
+      contenido en esa dirección.
+    </p>
+    <ul>
+      <li>
+        <a href="/brechas/">Ir al listado de brechas</a>
+      </li>
+      <li>
+        <a href="/transparencia/">Consultar la transparencia editorial</a>
+      </li>
+    </ul>
+
+    <h2>Solicitudes de rectificación</h2>
+    <p>
+      Por ahora no recibimos solicitudes de rectificación. Podrás solicitar una
+      rectificación cuando se habilite un canal privado. Mientras tanto, no
+      compartas antecedentes sensibles por medios públicos.
+    </p>
+  </div>
+</PageLayout>

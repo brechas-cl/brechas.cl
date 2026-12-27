@@ -79,6 +79,24 @@ test("the published version identifies all linked organizations and distinguishe
 	);
 });
 
+test("the latest public change links to its full editorial history before the summary", async () => {
+	const { html } = await render("demo-acceso");
+	const intro = html.split("<article")[1].split("Resumen")[0];
+	expect(intro).toContain("Último cambio editorial");
+	expect(intro.split("Último cambio editorial")[1]).toMatch(
+		/datetime="2026-02-10"[^>]*>\s*10 de febrero de 2026[\s\S]*Actualización[\s\S]*Agregamos su aclaración a la cronología\./,
+	);
+	expect(intro).not.toMatch(/Corregimos la unidad|Núbula precisó/);
+	expect(intro).toContain('href="/transparencia/"');
+	const target = intro.match(/href="#([^"]+)"[^>]*>\s*Ver historial editorial/);
+	assert(target);
+	const history = html
+		.match(/<details\b[^>]*>[\s\S]*?<\/details>/g)
+		?.find((section) => section.includes("Historial editorial"));
+	expect(history).toContain(`id="${target[1]}"`);
+	expect(history).toMatch(/Núbula precisó[\s\S]*Corregimos la unidad/);
+});
+
 test("the inspector accepts a quoted public page title but rejects its omitted prefix on its own", async () => {
 	const prefix = "Informe sintético";
 	const current = {
@@ -351,6 +369,13 @@ test("only current public incidents have static detail pages, even after a cache
 		expect(html).not.toMatch(
 			/demo-pendiente|demo-interno|editorialReview|privacyReview|publicationDecision|documentVersion|rationale|revision|[a-f0-9]{64}/,
 		);
+		if (slug === "demo-acceso") {
+			expect(html).toContain("Último cambio editorial");
+		} else {
+			expect(html).not.toMatch(
+				/Último cambio editorial|Historial editorial|historial-editorial|sin cambios|no hay cambios/i,
+			);
+		}
 		if (slug !== "demo-acceso" && slug !== "demo-permisos") continue;
 		const item = data.incidents.find(({ id }) => id === slug);
 		assert(item?.publicCopy);

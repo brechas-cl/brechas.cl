@@ -36,6 +36,7 @@ test("the shared header links to real destinations and marks the current page or
 		"/organizaciones/",
 		"/datos/",
 		"/metodologia/",
+		"/transparencia/",
 		"/proyecto/",
 	];
 	for (const path of [

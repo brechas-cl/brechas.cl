@@ -1,0 +1,55 @@
+---
+import type { PublicTransparency } from "../domain/disclosure";
+
+type Props = PublicTransparency;
+const { notices, indicator } = Astro.props;
+const labels = {
+  publication: "Publicación",
+  correction: "Corrección",
+  update: "Actualización",
+  withdrawal: "Retiro definitivo",
+  republication: "Republicación",
+};
+const formatter = new Intl.DateTimeFormat("es-CL", {
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+---
+
+<section class="panel statusPanel" aria-labelledby="publicHistory">
+  <h2 id="publicHistory">Historial público</h2>
+  {notices.length ? (
+    <ul>
+      {notices
+        .toSorted((a, b) => b.month.localeCompare(a.month))
+        .map(({ kind, month }) => (
+          <li>
+            {labels[kind]} ·{" "}
+            <time datetime={month}>
+              {formatter.format(new Date(`${month}-01`))}
+            </time>
+          </li>
+        ))}
+    </ul>
+  ) : (
+    <p>No hay constancias públicas de cambios individuales.</p>
+  )}
+  {indicator ? (
+    <p>
+      Balance de {indicator.period}: {indicator.total} fichas con cambios
+      editoriales.
+    </p>
+  ) : (
+    <p>
+      No hay un balance autorizado para publicar. La falta de un balance no
+      equivale a cero cambios.
+    </p>
+  )}
+</section>
+
+<style>
+  .statusPanel {
+    padding: var(--space-4);
+  }
+</style>

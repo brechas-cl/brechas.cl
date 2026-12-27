@@ -25,6 +25,8 @@ Con fichas disponibles y JavaScript activo, puedes buscar una organización o un
 
 En `/datos/` puedes descargar [metadatos en JSON y CSV](docs/contrato-datos.md), consultar las [estadísticas del registro](docs/estadisticas.md) y suscribirte por [RSS o Atom](docs/suscripciones.md). Las descargas se regeneran con las fichas autorizadas. Consulta la [política de datos abiertos](docs/datos-abiertos.md) antes de reutilizarlas.
 
+En `/transparencia/` puedes consultar la [política de cambios y retiros](docs/transparencia.md) y el estado del historial. El [registro público](https://github.com/brechas-cl/registro) está separado del software. Su primer contrato admite solo un registro vacío. La ausencia de una ficha no confirma un retiro.
+
 ## Visión
 
 Contribuir a un Chile donde las personas puedan conocer cómo se protege su información personal y las organizaciones rindan cuentas sobre su gestión y seguridad.

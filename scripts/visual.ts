@@ -197,6 +197,8 @@ async function run({
 		"/proyecto/",
 		"/datos/",
 		"/estadisticas/",
+		"/transparencia/",
+		"/404.html",
 	];
 	for (const path of routes) {
 		const page = await fetch(new URL(path, base), {

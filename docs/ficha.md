@@ -17,7 +17,9 @@ La cronología muestra solo actos documentados. Cada fecha lleva su referencia. 
 
 En las respuestas, identifica a la organización y distingue lo que anunció, lo que ejecutó y los resultados acreditados. Las actuaciones oficiales llevan su propio estado y respaldo. Desde un recurso puedes volver a la resolución impugnada en la misma ficha.
 
-El historial editorial muestra primero los cambios más recientes. Cada entrada explica el motivo y el alcance de una corrección o actualización. Si faltan antecedentes, la ficha omite la sección correspondiente.
+Antes del resumen se destaca la fecha, el tipo y el alcance del último cambio editorial incluido en la versión pública vigente. Si varios cambios comparten la fecha más reciente, se muestran juntos. Una corrección enmienda un error y una actualización incorpora nuevos antecedentes. Estas fechas corresponden a la edición de la ficha, no a los hechos.
+
+Desde el destacado puedes abrir el historial editorial para consultar los motivos, del cambio más reciente al más antiguo, o visitar `/transparencia/` para conocer la [política editorial](transparencia.md). Si la versión pública no incluye cambios, se omiten el destacado y el historial.
 
 ## Revisión local
 

@@ -29,6 +29,8 @@ test.each([
 		ids: [
 			"datos",
 			"estadisticas",
+			"transparencia",
+			"registro",
 			"data",
 			"v1",
 			"contrato-datos",
@@ -100,6 +102,9 @@ test.each([
 			: [
 					'<a href="/brechas/datos/">Ficha</a>',
 					'<a href="/otro/estadisticas/">Otra</a>',
+					'<a href="/brechas/transparencia/">Ficha</a>',
+					'<meta content="/transparencia/">',
+					'<a href="https://github.com/brechas-cl/registro">Otro</a>',
 					'<a href="/data/v1/extra.json" download>Otra</a>',
 					'<a href="https://github.com/brechas-cl/brechas.cl/blob/main/docs/contrato-datos.md?extra">Otra</a>',
 					'<meta content="/datos/">',

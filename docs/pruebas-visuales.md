@@ -10,7 +10,7 @@ Usa solo la demo de confianza, con los datos de `tests/fixtures/demo.json`. La d
 
 ## Qué se comprueba
 
-La prueba recorre la portada, los dos listados, una ficha, un perfil con nombre largo, la metodología, el proyecto, `/datos/` y `/estadisticas/`. Se esperan 54 resultados.
+La prueba recorre la portada, los dos listados, una ficha, un perfil con nombre largo, la metodología, el proyecto, `/datos/`, `/estadisticas/`, `/transparencia/` y `/404.html`. Se esperan 66 resultados.
 
 En cada página se simulan los temas claro y oscuro del sistema, con anchos de 320, 768 y 1280 píxeles CSS, altura de 800, escala 1 y movimiento reducido. La prueba falla si detecta alguno de estos problemas:
 

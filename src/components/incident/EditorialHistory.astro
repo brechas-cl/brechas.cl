@@ -9,18 +9,18 @@ interface Props {
 }
 
 const { changes } = Astro.props;
-const entries = [...changes].sort((a, b) => b.date.localeCompare(a.date));
 ---
 
-{entries.length > 0 && (
+{changes.length > 0 && (
   <Disclosure title="Historial editorial">
     <History slot="icon" size={18} aria-hidden="true" />
-    <p id="historial-editorial">
-      Las correcciones rectifican información publicada. Las actualizaciones
-      incorporan nuevos antecedentes.
+    <p id="historial-editorial" tabindex="-1">
+      Las fechas indican cuándo editamos la ficha. Para conocer las fechas de
+      los hechos, revisa la cronología. Una corrección enmienda un error y una
+      actualización incorpora nuevos antecedentes.
     </p>
     <ol role="list">
-      {entries.map(({ date, kind, reason, scope }) => (
+      {changes.map(({ date, kind, reason, scope }) => (
         <li>
           <h3>{kind === "correction" ? "Corrección" : "Actualización"}</h3>
           <time datetime={date}>{formatDate(date)}</time>

@@ -20,6 +20,7 @@ const {
     { href: "/organizaciones/", label: "Organizaciones" },
     { href: "/datos/", label: "Datos" },
     { href: "/metodologia/", label: "Metodología" },
+    { href: "/transparencia/", label: "Transparencia" },
     { href: "/proyecto/", label: "Proyecto" },
   ],
   active = Astro.url.pathname.replace(/\/?$/, "/"),
@@ -169,7 +170,7 @@ const {
     min-block-size: var(--control-height);
   }
 
-  @media (max-width: 54rem) {
+  @media (max-width: 64rem) {
     .bar {
       gap: var(--space-1) var(--space-2);
       padding-block: var(--space-2);

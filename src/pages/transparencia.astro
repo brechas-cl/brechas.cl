@@ -1,0 +1,74 @@
+---
+import PublicHistory from "../components/PublicHistory.astro";
+import Link from "../components/ui/Link.astro";
+import PageLayout from "../layouts/PageLayout.astro";
+import { getPublicTransparency } from "../registry/public";
+
+const description =
+  "Cómo revisamos, corregimos y retiramos fichas, y qué podemos informar sobre esos cambios.";
+---
+
+<PageLayout
+  as="article"
+  title="Transparencia editorial"
+  {description}
+  kicker="Registro público"
+  lead={description}
+>
+  <div class="sectionStack">
+    <PublicHistory {...getPublicTransparency()} />
+
+    <section aria-labelledby="reviewAndWithdrawals">
+      <h2 id="reviewAndWithdrawals">Revisión, correcciones y retiros</h2>
+      <p>
+        Una corrección enmienda un error; una actualización incorpora nuevos
+        antecedentes. Cada versión necesita revisión editorial y de privacidad,
+        además de autorización para publicarse. Si cambian la ficha, una fuente
+        o una organización vinculada, revisamos las fichas afectadas.
+      </p>
+      <p>
+        Un retiro preventivo suspende la difusión mientras revisamos el caso. Si
+        hay información que expone a una persona, retiramos la ficha de
+        inmediato. Un retiro definitivo pone fin a su difusión tras la revisión.
+        Volver a publicar exige las mismas revisiones y una nueva autorización.
+      </p>
+      <p>
+        Conoce la <Link href="/metodologia/">metodología editorial</Link>.
+      </p>
+    </section>
+
+    <section aria-labelledby="publicationLimits">
+      <h2 id="publicationLimits">Qué se publica y qué queda fuera</h2>
+      <p>
+        El sitio muestra solo fichas autorizadas. Esa autorización no incluye
+        los antecedentes internos. Informar un cambio individual o publicar un
+        recuento requiere autorización específica. Si al cruzar información se
+        puede identificar a alguien o deducir qué se retiró, omitimos el detalle
+        o el recuento.
+      </p>
+      <p>
+        Un retiro se aplica al sitio, sus descargas y las demás salidas bajo
+        nuestro control. No borra el historial público de Git ni las copias de
+        terceros. Que algo siga en Git no autoriza volver a difundirlo. Las
+        solicitudes, las notas privadas y los datos personales deben quedar
+        fuera de Git.
+      </p>
+      <p>
+        La primera versión del historial solo admite un registro vacío. El{" "}
+        <Link href="https://github.com/brechas-cl/registro">
+          repositorio del registro
+        </Link>{" "}
+        es solo de consulta.
+      </p>
+    </section>
+
+    <section aria-labelledby="requestStatus">
+      <h2 id="requestStatus">Rectificaciones</h2>
+      <p>
+        Aún no recibimos solicitudes de rectificación ni denuncias. El canal
+        privado no está habilitado. Puedes consultar cómo se revisarán las
+        solicitudes en la <Link href="/proyecto/">página del proyecto</Link>.
+      </p>
+    </section>
+  </div>
+</PageLayout>

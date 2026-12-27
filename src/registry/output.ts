@@ -100,6 +100,8 @@ type PortalContext =
 	| "brechas"
 	| "organizaciones"
 	| "home"
+	| "transparencia"
+	| "missing"
 	| "metodologia"
 	| "datos"
 	| "estadisticas";
@@ -117,6 +119,8 @@ function portalContexts(
 				? "location"
 				: undefined;
 	let navigation = true;
+	let transparencyNav = true;
+	let policyLink = page === "brechas" || page === "missing";
 	let detail = page === "brechas" || page === "organizaciones";
 	let badge = page === "datos";
 	const alternates = new Set([
@@ -127,6 +131,8 @@ function portalContexts(
 	if (page === "home") {
 		references.add(repository);
 		references.add(`${docs}fundamentos.md`);
+	} else if (page === "transparencia") {
+		references.add("https://github.com/brechas-cl/registro");
 	} else if (page === "metodologia") {
 		references.add(`${docs}fundamentos.md`);
 		references.add(`${docs}roadmap.md`);
@@ -144,6 +150,23 @@ function portalContexts(
 	return html.replace(
 		/<script\b[^>]*>.*?<\/script>|(<span class="badge" data-astro-cid-\w+>Contrato v1<\/span>)|(<a href="\/datos\/"(?: aria-current="(location|page)")? data-astro-cid-\w+>Datos<\/a>)|<a href="\/(brechas|organizaciones)\/" aria-current="location" data-astro-cid-\w+>(Brechas|Organizaciones)<\/a>|<[a-z][^>]*>/gis,
 		(tag, version, nav, active, section, label) => {
+			if (
+				transparencyNav &&
+				/^<a href="\/transparencia\/"( aria-current="page")? data-astro-cid-\w+>$/.test(
+					tag,
+				) &&
+				tag.includes("aria-current") === (page === "transparencia")
+			) {
+				transparencyNav = false;
+				return tag.replace("/transparencia/", "");
+			}
+			if (
+				policyLink &&
+				/^<a href="\/transparencia\/"( data-astro-cid-\w+)?>$/.test(tag)
+			) {
+				policyLink = false;
+				return tag.replace("/transparencia/", "");
+			}
 			if (detail && section === page && label.toLowerCase() === page) {
 				detail = false;
 				return tag.replace('"location"', '""');
@@ -161,7 +184,8 @@ function portalContexts(
 				const anchor = /^<a href="([^"]+)"( data-astro-cid-\w+)?>$/.exec(tag);
 				if (
 					anchor &&
-					Boolean(anchor[2]) === (page === "home") &&
+					Boolean(anchor[2]) ===
+						(page === "home" || page === "transparencia") &&
 					references.delete(anchor[1])
 				)
 					return tag.replace(anchor[1], "");
@@ -524,7 +548,7 @@ function inspect(registry: Registry, dist: string, options: OutputOptions) {
 					requireOpenData &&
 					directory === dist &&
 					file.isDirectory() &&
-					(file.name === "datos" || file.name === "estadisticas");
+					["datos", "estadisticas", "transparencia"].includes(file.name);
 				check(file.name, undefined, portalDirectory ? "directory" : undefined);
 			}
 			if (file.isDirectory()) scan(path);
@@ -550,6 +574,8 @@ function inspect(registry: Registry, dist: string, options: OutputOptions) {
 					? directory
 					: undefined;
 				let context: PortalContext | undefined;
+				if (requireOpenData && directory === dist && file.name === "404.html")
+					context = "missing";
 				if (requireOpenData && file.name === "index.html") {
 					context =
 						directory === dist
@@ -559,6 +585,7 @@ function inspect(registry: Registry, dist: string, options: OutputOptions) {
 						"datos",
 						"estadisticas",
 						"metodologia",
+						"transparencia",
 					] as const) {
 						if (directory === join(dist, section)) context = section;
 					}
