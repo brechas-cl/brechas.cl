@@ -1,4 +1,11 @@
-import { existsSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
+import {
+	existsSync,
+	mkdirSync,
+	readFileSync,
+	rmdirSync,
+	unlinkSync,
+	writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
@@ -9,11 +16,88 @@ import { type Registry, registrySchema } from "../src/domain/validation";
 import { assertPublicOutput } from "../src/registry/output";
 import { correction, original } from "./fixtures/feeds";
 import {
+	incident,
 	publicCopy,
 	registry,
 	syntheticAuthorization,
 } from "./fixtures/registry";
 import { createAstroSite } from "./helpers/astro-site";
+
+test.each([
+	{
+		count: 0,
+		ids: [
+			"datos",
+			"estadisticas",
+			"data",
+			"v1",
+			"contrato-datos",
+			"location",
+			"alternate",
+			"brechas-cl",
+			"blob",
+			"main",
+			"docs",
+			"licenses",
+			"by",
+		],
+	},
+	{ count: 5, ids: ["5", "2026"] },
+])(
+	"open data with $count published incidents distinguishes omitted IDs",
+	({ count, ids }) => {
+		const { build, dist } = createAstroSite();
+		const data = registrySchema.parse({
+			...registry,
+			incidents: Array.from({ length: count }, (_, i) => ({
+				...original,
+				id: `public-${i}`,
+			})),
+		});
+		data.incidents = data.incidents.map((item) =>
+			syntheticAuthorization(item, data),
+		);
+		data.incidents.push(...ids.map((id) => ({ ...incident, id })));
+		build(data);
+		const recheck = () =>
+			assertPublicOutput(data, dist, { requireOpenData: true });
+		const page = join(dist, count ? "estadisticas" : "datos", "index.html");
+		const html = readFileSync(page, "utf8");
+		if (count) {
+			expect(html).toContain(">Año 2026<");
+			expect(html).toContain(">5 fichas<");
+		}
+		for (const leak of count
+			? ["<td>5</td>", "<th>2026</th>"]
+			: [
+					'<a href="/brechas/datos/">Ficha</a>',
+					'<a href="/otro/estadisticas/">Otra</a>',
+					'<a href="/data/v1/extra.json" download>Otra</a>',
+					'<a href="https://github.com/brechas-cl/brechas.cl/blob/main/docs/contrato-datos.md?extra">Otra</a>',
+					'<meta content="/datos/">',
+					'<link rel="alternate" href="/otra-ruta/">',
+					'<link rel="alternate" type="application/rss+xml" title="brechas.cl · RSS" href="/rss.xml">',
+					'<a href="/otro/by/">Otro enlace</a>',
+					"<p>v1</p>",
+					'<a href="/datos/" data-id="location">Otra</a>',
+					'<script>const url = "/data/v1/schema.json";</script>',
+				]) {
+			writeFileSync(page, html + leak);
+			expect(recheck, leak).toThrow("Unsafe static output");
+		}
+		writeFileSync(page, html);
+		for (const path of [
+			join(dist, "brechas", ids[0]),
+			join(dist, "datos", ids[1]),
+		]) {
+			mkdirSync(path);
+			expect(recheck).toThrow("Unsafe static output");
+			rmdirSync(path);
+		}
+		recheck();
+	},
+	30_000,
+);
 
 function validate(dist: string, data: Registry) {
 	const view = projectPublicRegistry(data);
@@ -123,6 +207,11 @@ test("downloads, statistics and feeds follow corrections and withdrawal across c
 		assertPublicOutput(data, dist, { requireOpenData: true });
 	for (const path of [
 		"rss.xml",
+		"atom.xml",
+		"data/v1/incidents.json",
+		"data/v1/organizations.json",
+		"data/v1/sources.json",
+		"data/v1/metadata.json",
 		"data/v1/incidents.csv",
 		"data/v1/schema.json",
 	]) {

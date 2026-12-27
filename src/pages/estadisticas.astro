@@ -26,6 +26,11 @@ const title = "Estadísticas del registro";
     Contamos fichas publicadas, no personas afectadas. El registro no abarca
     todas las brechas que ocurren en Chile.
   </p>
+  <p>
+    La cobertura depende de la disponibilidad de evidencia pública y de la
+    revisión editorial. Las diferencias en los recuentos entre sectores o años
+    no miden la incidencia real de brechas.
+  </p>
   <div class="panel summary">
     <strong>
       {number.format(total)}{" "}
@@ -66,8 +71,10 @@ const title = "Estadísticas del registro";
                 <tbody>
                   {rows.map(({ label, count }) => (
                     <tr>
-                      <th scope="row">{label}</th>
-                      <td>{number.format(count)}</td>
+                      <th scope="row">
+                        {rows === stats.years ? `Año ${label}` : label}
+                      </th>
+                      <td>{number.format(count)} fichas</td>
                     </tr>
                   ))}
                 </tbody>

@@ -2,6 +2,8 @@
 
 `/estadisticas/` se genera con las fichas autorizadas que entrega `getPublicRegistry()` en cada compilación. El total público cuenta una ficha por identificador, incluso cuando hay menos de cinco. No representa todas las brechas ocurridas en Chile. No sumamos personas ni registros afectados.
 
+La cobertura depende de la disponibilidad de evidencia pública y de la revisión editorial. Las diferencias en los recuentos entre sectores o años no miden la incidencia real de brechas.
+
 ## Cómo leer las tablas
 
 - El año corresponde a la publicación de la versión vigente, no a la ocurrencia de la brecha. Una revisión puede cambiar el año de una ficha. Si se retira, deja de contar en la siguiente compilación.
