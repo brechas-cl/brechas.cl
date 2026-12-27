@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## [0.2.1](https://github.com/brechas-cl/brechas.cl/compare/v0.2.0...v0.2.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* **ui:** prevent layout shifts while fonts and search controls load ([#51](https://github.com/brechas-cl/brechas.cl/issues/51)) ([6b3f435](https://github.com/brechas-cl/brechas.cl/commit/6b3f435618ebd713e3a7f8f8ca1efb4af92258881cd5261ee0f80c03705cf006))
+
 ## 0.2.0 (2026-12-27)
 
 Primera versión del software de **brechas.cl**. Reúne la metodología editorial y el registro estático. El sitio sigue en preparación, sin incidentes publicados ni recepción de denuncias. Esta versión no despliega el sitio ni autoriza la publicación de casos.
