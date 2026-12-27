@@ -40,8 +40,11 @@ type Balance = {
 	recordIds: readonly string[];
 };
 
+type PeriodHistory = "none" | "notices" | "balance" | "unknown";
+
 export type DisclosureInput = {
 	currentMonth: string;
+	historyByPeriod: Readonly<Record<string, PeriodHistory>>;
 	events: readonly (Notice & Reviews<Notice> & { revision: string })[];
 	balance:
 		| (Balance &
@@ -80,8 +83,24 @@ function authorized<T>(
 	);
 }
 
+function allowsDisclosure(
+	history: DisclosureInput["historyByPeriod"],
+	period: string,
+	mode: Scope["mode"],
+) {
+	if (
+		!history ||
+		typeof history !== "object" ||
+		Array.isArray(history) ||
+		!Object.hasOwn(history, period)
+	)
+		return false;
+	const prior = history[period];
+	return prior === "none" || (mode === "notice" && prior === "notices");
+}
+
 function projectBalance(
-	{ currentMonth, balance }: DisclosureInput,
+	{ currentMonth, balance, historyByPeriod }: DisclosureInput,
 	notices: PublicTransparency["notices"],
 ) {
 	if (!balance) return null;
@@ -92,6 +111,7 @@ function projectBalance(
 		period >= currentMonth.slice(0, 4) ||
 		currentMonth < `${Number(period) + 1}-02` ||
 		balance.priorBalances !== "none" ||
+		!allowsDisclosure(historyByPeriod, period, "indicator") ||
 		balance.inferenceRisk !== "cleared" ||
 		notices.some(({ month }) => month.startsWith(period)) ||
 		!Array.isArray(recordIds) ||
@@ -135,6 +155,7 @@ export function projectTransparency(
 			kinds.includes(kind) &&
 			validMonth(month) &&
 			month <= input.currentMonth &&
+			allowsDisclosure(input.historyByPeriod, month.slice(0, 4), "notice") &&
 			authorized<Notice>(
 				event,
 				"notice",

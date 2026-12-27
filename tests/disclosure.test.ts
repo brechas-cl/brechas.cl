@@ -30,6 +30,7 @@ function event(kind: Event["kind"] = "publication", month = "2025-01") {
 
 const input: DisclosureInput = {
 	currentMonth: "2025-02",
+	historyByPeriod: { "2023": "none", "2024": "none", "2025": "none" },
 	events: [],
 	balance: null,
 };
@@ -99,6 +100,62 @@ describe("public notices", () => {
 				events: [item, { ...item, status: "restricted" }],
 			}).notices,
 		).toEqual([]);
+	});
+});
+
+describe("permanent disclosures across batches", () => {
+	it("blocks a balance after an earlier notice for that year", () => {
+		const events = [event("update", "2024-12")];
+		expect(projectTransparency({ ...input, events }).notices).toHaveLength(1);
+		const historyByPeriod = { "2024": "notices" } as const;
+		expect(
+			projectTransparency({ ...input, historyByPeriod, balance: balance() }),
+		).toStrictEqual({ notices: [], indicator: null });
+		expect(
+			projectTransparency({
+				...input,
+				historyByPeriod,
+				events: [event("correction", "2024-01")],
+			}).notices,
+		).toHaveLength(1);
+	});
+
+	it("blocks late notices only for the year of a published balance", () => {
+		expect(
+			projectTransparency({ ...input, balance: balance() }).indicator,
+		).toEqual({
+			period: "2024",
+			total: 5,
+		});
+		expect(
+			projectTransparency({
+				...input,
+				historyByPeriod: { "2024": "balance", "2025": "none" },
+				events: [event("withdrawal", "2024-12"), event()],
+			}),
+		).toStrictEqual({
+			notices: [{ kind: "publication", month: "2025-01" }],
+			indicator: null,
+		});
+	});
+
+	it("requires explicit, valid history for each mode independently", () => {
+		for (const historyByPeriod of [
+			undefined,
+			null,
+			{ "2025": "none" },
+			{ "2024": "unknown" },
+			{ "2024": "invalid" },
+			{ "2024": ["none"] },
+			Object.create({ "2024": "none" }),
+		]) {
+			const batch = { ...input, historyByPeriod };
+			const events = [event("update", "2024-01")];
+			expect(
+				projectTransparency({ ...batch, balance: balance() }).indicator,
+			).toBeNull();
+			expect(projectTransparency({ ...batch, events }).notices).toEqual([]);
+		}
 	});
 });
 

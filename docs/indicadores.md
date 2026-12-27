@@ -7,6 +7,15 @@ El equipo editorial y el de privacidad deben aprobar por separado la misma revis
 - **Avisos (`notice`).** Se compara el evento exacto, su tipo y el mes (`YYYY-MM`) con ambas decisiones. Solo se muestra el tipo de cambio y el mes, hasta `currentMonth`. Se excluyen los eventos duplicados, pendientes, restringidos y preventivos. Un retiro exige un evento definitivo explícito. La ausencia de una ficha no basta.
 - **Balance (`indicator`).** Se acepta un solo año calendario cerrado, a partir de febrero del año siguiente. Se cuenta una vez cada ficha del conjunto anual autorizado, sin desgloses. Se exige la misma lista ordenada en ambas decisiones y se suprime el balance si hay duplicados o menos de cinco fichas. `null` significa que no se divulga una cifra, nunca que el total sea cero.
 
-El umbral por sí solo no protege la privacidad. Se suprime el balance si hay avisos del mismo año, si ya se divulgó otro balance o si se desconoce el historial. La revisión humana debe descartar cruces con otras publicaciones, comparaciones por diferencia y solapamientos antes de marcar `inferenceRisk` como `cleared`.
+## Historial entre lotes
 
-La función no mantiene historial ni autentica a quienes revisan. Quien la invoca debe aportar el mes vigente, decisiones independientes e inmutables, identificadores canónicos, el conjunto anual completo de fichas habilitadas y el historial de divulgación (`priorBalances`). Si cambia el conjunto o el contexto de riesgo, corresponde una nueva revisión. Los antecedentes privados no se envían al sitio.
+Antes de cada lote, quien invoca la función debe actualizar `historyByPeriod` con las divulgaciones permanentes de los lotes anteriores. Para cada año (`YYYY`) basta un estado, sin identificadores, fechas exactas ni cantidades. Se usa el año del mes del aviso o el período del balance, aunque se publiquen más tarde.
+
+- `none`: se confirmó que no hubo avisos ni balance. Si el lote contiene avisos autorizados de ese año, se publican los avisos y se omite el balance.
+- `notices`: solo hubo avisos. Se admiten más avisos, pero se omite el balance aunque el lote actual no incluya avisos.
+- `balance`: ya se publicó el balance. Se omiten tanto los avisos posteriores de ese año como un nuevo balance del período.
+- `unknown`: no se puede confirmar el historial. Se omiten ambas modalidades para ese año. Lo mismo ocurre si falta el historial, falta el año o su estado no es válido.
+
+El umbral por sí solo no protege la privacidad. Además del control anual, el balance exige confirmar que no se divulgó otro balance (`priorBalances: "none"`). La revisión humana debe descartar cruces con otras publicaciones, comparaciones por diferencia y solapamientos antes de marcar `inferenceRisk` como `cleared`.
+
+La función no mantiene historial ni autentica a quienes revisan. Quien la invoca debe aportar también el mes vigente, decisiones independientes e inmutables, identificadores canónicos y el conjunto anual completo de fichas habilitadas. Si cambia el conjunto o el contexto de riesgo, corresponde una nueva revisión. Los antecedentes privados no se envían al sitio.
