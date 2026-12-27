@@ -191,12 +191,19 @@ export function openRehearsal(root: string, clock: () => number) {
 		stop: (...args: Parameters<Vault["stop"]>) =>
 			run((vault, ledger) => {
 				const [role, target, kind] = args;
-				if (vault.snapshot().closed) {
-					ensure(
-						kind === "preventive_withdrawal" &&
-							(role === "privacy" || role === "editor"),
-					);
-					ensure(ledger.isConfirmed(target.id, target.cycle));
+				const { closed, entries } = vault.snapshot();
+				const confirmedStop =
+					kind === "preventive_withdrawal" &&
+					(role === "privacy" || role === "editor") &&
+					ledger.isConfirmed(target.id, target.cycle);
+				if (closed) ensure(confirmedStop);
+				else if (confirmedStop) {
+					const current = entries.find(
+						(entry) => entry.target.id === target.id,
+					)?.target;
+					ensure(current);
+					const pending = current.cycle !== target.cycle;
+					vault.stop(role, pending ? current : target, kind);
 				} else vault.stop(...args);
 				if (kind !== "review_required") ledger.suppress(target.id);
 			}),

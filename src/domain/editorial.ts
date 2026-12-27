@@ -263,8 +263,9 @@ export function createEditorialVault(
 
 	function now() {
 		const at = clock();
+		requireValid(Number.isSafeInteger(at) && at >= latest);
 		expire(at);
-		requireValid(!closed && Number.isSafeInteger(at) && at >= latest);
+		requireValid(!closed);
 		latest = at;
 		return at;
 	}

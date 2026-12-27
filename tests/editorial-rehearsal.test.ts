@@ -310,6 +310,85 @@ test("confirmed output survives restart, suppresses on withdrawal and cannot be 
 	}
 }, 180_000);
 
+test("stopping confirmed cycles invalidates an open renewal and an authorized correction", () => {
+	const root = start();
+	const session = openRehearsal(root, clock);
+	const renderer = createRenderer();
+	const first = material(1);
+	const revised = material(1);
+	revised.incidents[1] = syntheticAuthorization(
+		material(2).incidents[1],
+		revised,
+	);
+	try {
+		const [a, other] = ids.map((id) =>
+			authorize(root, first, id, "publication"),
+		);
+		session.publish(first, empty, renderer);
+		const before = session.confirmed();
+		const stale = session.begin("editor", revised, a.id, "renewal", expires);
+		const renewal = session.begin("editor", revised, a.id, "renewal", expires);
+		const correction = authorize(root, revised, other.id, "correction");
+		expect(correction.revision).not.toBe(other.revision);
+		for (const role of ["auditor", "publisher"] as const)
+			expect(() => session.stop(role, a, "preventive_withdrawal")).toThrow();
+		for (const target of [stale, { ...a, id: other.id }])
+			expect(() =>
+				session.stop("privacy", target, "preventive_withdrawal"),
+			).toThrow();
+		expect(session.confirmed()).toEqual(before);
+		session.stop("privacy", a, "preventive_withdrawal");
+		restart(root, [other.id]);
+		session.stop("editor", other, "preventive_withdrawal");
+		restart(root, []);
+		const reopened = openRehearsal(root, clock);
+		let altered = false;
+		expect(() =>
+			reopened.publish(revised, empty, renderer, (path) => {
+				appendFileSync(join(path, "index.html"), "altered");
+				altered = true;
+			}),
+		).toThrow();
+		expect(altered).toBe(true);
+		expect(reopened.confirmed()).toEqual({
+			active: [],
+			receipt: before.receipt,
+		});
+		for (const target of [renewal, correction]) {
+			expect(reopened.history("auditor", target.id).at(-1)).toMatchObject({
+				cycle: target.cycle,
+				kind: "preventive_withdrawal",
+			});
+			reopened.stop("publisher", target, "withdrawal");
+		}
+		expect(reopened.publish(revised, empty, renderer).withdrawals).toEqual(ids);
+		restart(root, []);
+		expect(() =>
+			reopened.decide("editor", revised, renewal, "confirm", "stale-confirm"),
+		).toThrow();
+		expect(
+			decodeExchange(reopened.exchange(revised, empty)).registry.incidents,
+		).toEqual([]);
+		const next = reopened.begin(
+			"editor",
+			revised,
+			other.id,
+			"republication",
+			expires,
+		);
+		expect(next.cycle).not.toBe(correction.cycle);
+		reopened.decide("editor", revised, next, "confirm", "fresh-one");
+		reopened.decide("privacy", revised, next, "approve_privacy", "fresh-two");
+		expect(reopened.exchange(revised, empty)).not.toContain(other.id);
+		reopened.decide("publisher", revised, next, "authorize", "fresh-three");
+		expect(reopened.publish(revised, empty, renderer).restored).toEqual([
+			other.id,
+		]);
+	} finally {
+		renderer.dispose();
+	}
+}, 180_000);
+
 test.each(["begin", "decide"])(
 	"suppressed %s persists shared source changes only for authorized roles",
 	(operation) => {

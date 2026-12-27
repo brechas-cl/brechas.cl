@@ -115,6 +115,23 @@ test("a rejected decision persists review and both source and document high wate
 	}
 });
 
+test.each([NaN, Infinity, 100.5, Number.MAX_SAFE_INTEGER + 1])(
+	"a rejected clock reading of %s preserves custody across restarts",
+	(at) => {
+		const { state, target } = live();
+		const vault = restore(state, () => at);
+		expect(() => vault.publicRegistry(data)).toThrow(
+			"Editorial operation denied",
+		);
+		const restarted = restore(vault.snapshot());
+		expect(restarted.snapshot()).toEqual(state);
+		expect(restarted.cycles().get(id)).toBe(target.cycle);
+		vault.stop("privacy", target, "preventive_withdrawal");
+		const stopped = restore(vault.snapshot());
+		expect(stopped.publicRegistry(data).incidents).toEqual([]);
+	},
+);
+
 test("a broken clock cannot prevent suppression or allow early republication", () => {
 	const { state, target } = live();
 	const broken = restore(state, () => {
