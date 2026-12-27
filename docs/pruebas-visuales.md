@@ -8,6 +8,14 @@ pnpm test:visual http://127.0.0.1:4322/
 
 Usa solo la demo de confianza, con los datos de `tests/fixtures/demo.json`. La dirección debe ser la raíz HTTP local. La prueba inicia Chrome sin interfaz, crea un perfil temporal y controla una pestaña nueva por WebSocket local en un puerto aleatorio. Al terminar, cierra Chrome y elimina el perfil. No necesita conectarse al navegador de uso personal.
 
+## Integración continua
+
+Después de `pnpm build`, el trabajo `verify` usa Chrome preinstalado en `ubuntu-latest`. Para repetir ese paso desde la raíz en Linux, ejecuta `node scripts/browser-ci.ts` sin iniciar la demo por separado.
+
+El script inicia la demo con `--port 0`, espera que anuncie la dirección en `127.0.0.1` con el puerto asignado por el sistema y ejecuta `pnpm test:visual` con esa URL. Si la demo se detiene antes de tiempo, falla la prueba o se superan cuatro minutos, el paso falla. Al terminar, el script cierra los procesos y elimina los archivos temporales.
+
+El registro de CI solo indica la etapa y el resultado. No se suben capturas ni se registran consultas. Para investigar un fallo, ejecuta la demo y la prueba por separado como se indica arriba.
+
 ## Qué se comprueba
 
 La prueba recorre la portada, los dos listados, una ficha, un perfil con nombre largo, la metodología, el proyecto, `/datos/`, `/estadisticas/`, `/transparencia/` y `/404.html`. Se esperan 66 resultados.
@@ -18,7 +26,10 @@ En cada página se simulan los temas claro y oscuro del sistema, con anchos de 3
 - La marca, el título y el pie empiezan en posiciones distintas, el encabezado no ocupa el ancho del contenido o los márgenes cambian respecto de la portada al cambiar de página o tema.
 - El contraste de texto en la muestra es inferior a 4,5:1, o a 3:1 para texto de al menos 24 px o de 18,67 px en negrita. Se calcula la luminancia relativa a partir del color y los fondos sólidos de los antecesores, incluidas sus transparencias. La muestra incluye texto directo en títulos, párrafos, enlaces, etiquetas, listas, tablas, resúmenes y botones visibles.
 - Al presionar Tab, el enlace de salto no recibe foco visible con contorno, su centro queda cubierto o Enter no lleva el foco al contenido principal. En la portada también se usa Tab y Enter para abrir una ficha.
+- Falta el idioma, el título o un encabezado principal único, hay identificadores repetidos, referencias ARIA sin destino o avisos de desarrollo visibles.
 - La captura de la vista inicial no se estabiliza: se exigen dos PNG consecutivos idénticos en un máximo de cinco intentos, después de cargar las fuentes y antes de usar el teclado. La comparación visual cubre solo los primeros 800 píxeles de alto. El reflujo y la muestra de contraste se revisan en todo el documento.
+
+Además de las 66 vistas, se revisan enlaces y fragmentos locales y se consulta el árbol de accesibilidad de Chrome para comprobar las regiones y los nombres de controles. Se prueban las flechas, Escape y el retorno del foco en el selector de tema, la persistencia de la preferencia, el traspaso local de una búsqueda, los filtros, la ausencia de coincidencias y la recuperación de resultados. Sin JavaScript se navega por teclado hasta una ficha y se abren y cierran sus detalles. El estado del registro sin fichas se verifica aparte en las pruebas de compilación y en el [recorrido del equipo](revision-equipo.md).
 
 ## Comparar dos versiones
 

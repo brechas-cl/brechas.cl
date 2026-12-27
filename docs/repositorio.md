@@ -1,0 +1,68 @@
+# Control de cambios y recuperación de automatizaciones
+
+Esta guía describe los controles del repositorio del software, `brechas-cl/brechas.cl`. Comprueba la configuración en GitHub al cambiar los flujos o los permisos. El registro público tiene controles propios.
+
+## Protecciones requeridas
+
+| Ámbito | Regla |
+| --- | --- |
+| Integración | Habilitar solo **Squash and merge**. Usar el título Conventional Commit del PR como primera línea del commit integrado. `pr-title` valida el título del PR, no el texto que alguien pueda editar al integrar. |
+| Rama `main` | Exigir PR, historial lineal, conversaciones resueltas y los checks estrictos `verify` (CI) y `pr-title` (Conventional Commits): la rama debe estar al día con `main`. Aplicar las reglas también a administradores, sin excepciones para bots. Bloquear el borrado y el force push. |
+| Etiquetas `v*` | Impedir la modificación y el borrado de etiquetas existentes. Mantener permitida la creación de una etiqueta nueva por Release Please con su permiso de escritura. |
+| GitHub Actions | Exigir SHA completo y permitir solo las nueve referencias exactas de la lista de abajo. No habilitar categorías amplias ni comodines. Exigir aprobación para ejecuciones de **todos** los colaboradores de forks. Usar permisos mínimos para `GITHUB_TOKEN`, con elevación solo por trabajo. |
+| Dependencias y secretos | Mantener alertas y actualizaciones de seguridad de Dependabot, análisis de secretos y protección de envíos activados. Revisar las alertas y los intentos de actualización fallidos, aunque CI pase. |
+| Reportes privados | Activar **Private vulnerability reporting** en GitHub solo para vulnerabilidades del software. Sigue la [política de seguridad](../SECURITY.md); este canal no recibe incidentes de terceros ni rectificaciones editoriales. |
+
+Quienes administran el repositorio aplican y comprueban estas reglas. La aprobación de una ejecución, la revisión de un PR y la integración son decisiones distintas. Los bots no aprueban revisiones. El candidato no contiene `CODEOWNERS`: no se agrega uno ni se fija un mínimo de revisiones sin una decisión humana sobre quién revisa, con qué disponibilidad y con qué permisos. Si se adopta `CODEOWNERS`, conviene verificar primero que los responsables designados puedan revisar también los PR de versión y los de dependencias.
+
+## Automatizaciones
+
+| Flujo | Cuándo se ejecuta y con qué permisos |
+| --- | --- |
+| `CI` | En PR y en push a `main`. `verify` instala con lockfile congelado, ejecuta `pnpm check`, `pnpm test:coverage`, `pnpm build` y las [pruebas en Chrome](pruebas-visuales.md) con `contents: read`. En el repositorio del software conserva solo `coverage/lcov.info` por un día. `codecov` depende de `verify` y usa `contents: read` e `id-token: write`. Usa OIDC para push a `main` y PR internos que no sean de Dependabot; para forks y Dependabot, la carga es sin token. |
+| `Conventional Commits` | En apertura, edición, reapertura o actualización del PR. `pr-title` valida el título sin checkout ni permisos para `GITHUB_TOKEN`. |
+| `Labeler` | En issues y, para preparar etiquetas, cuando cambia su workflow en `main` (`issues: write`). Para PR usa `workflow_run` de CI en estado `requested` (`pull-requests: write`): consulta metadatos del repositorio base y verifica que haya un solo PR hacia `main` con el mismo commit. No ejecuta código del PR ni descarga sus artefactos. Conserva las etiquetas existentes. |
+| `Release Please` | Al completar con éxito toda la CI de un push al `main` vigente del repositorio del software. Ejecuta un solo flujo de versiones a la vez y usa `contents: write`, `issues: write` y `pull-requests: write` para mantener el PR, sus etiquetas y la versión de GitHub. No despliega ni publica en npm. |
+
+Los cuatro workflows declaran `permissions: {}` a nivel de flujo. Configura `verify` y `pr-title` como los checks requeridos de GitHub Actions y confirma los nombres que GitHub muestra en un PR hacia `main`. No uses Codecov, Labeler ni Release Please como checks requeridos: un fallo de Codecov puede impedir el lanzamiento al dejar sin éxito la CI de `main`, aunque no sea un requisito directo para integrar el PR. Mientras Codecov reciba un prefijo de 40 caracteres del SHA-256 local, su estado puede faltar en GitHub; para verificar el envío, revisa el trabajo `codecov` y su resumen.
+
+### Lista permitida
+
+Los ocho primeros valores corresponden a `uses:` en los flujos del proyecto. El último es una dependencia de Codecov para OIDC: usa una revisión de `actions/github-script` distinta de la del proyecto.
+
+```text
+actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5
+actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3
+googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc
+actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd
+```
+
+### Dependabot y actualización de pines
+
+`.github/dependabot.yml` revisa pnpm (`npm`) y `github-actions` desde `/` los lunes a las 09:00 de `America/Santiago`. Aplica una espera de siete días a versiones nuevas, sin retrasar las actualizaciones de seguridad. Agrupa las versiones menores y de parche de npm por tipo (producción o desarrollo) y las de Actions en un grupo. Los prefijos son `chore(deps)`, `chore(deps-dev)` y `ci(deps)`. La configuración versionada no acredita el estado de alertas o actualizaciones de seguridad en GitHub.
+
+1. Antes de autorizar un SHA nuevo, verifica en el repositorio oficial de la acción que corresponde a la versión publicada y al commit esperado, no a un fork. Revisa el diff entre ambos SHA, incluidas las dependencias, las acciones que se invocan a su vez, las descargas externas, los permisos y los datos enviados. Para pnpm, revisa también los cambios del manifiesto y del lockfile, incluidas las dependencias transitivas. Un PR de Dependabot propone el cambio; no reemplaza esa revisión.
+2. Cambia todas las apariciones del pin afectado y la lista documentada. Coordina con quien administra GitHub el reemplazo exacto del pin en la lista permitida antes de ejecutar las pruebas de esa propuesta. Durante el cambio pueden quedar pendientes corridas que todavía consumen el pin anterior: programa el cambio para no interrumpir una versión en curso. No amplíes la lista con comodines ni desactives los checks.
+3. Ejecuta con Node.js 24 `pnpm install --frozen-lockfile`, `pnpm check`, `pnpm test:coverage`, `pnpm build` y `git diff --check`. En el PR al día con `main`, confirma `verify` y `pr-title` exitosos para la revisión vigente y sin conversaciones pendientes. Si viene de un fork, una persona autorizada revisa el contenido y aprueba la ejecución antes de esperar los resultados. Después del squash, comprueba CI en `main` y revisa las ejecuciones de los flujos afectados cuando se produzcan sus eventos reales.
+
+## Recuperación
+
+### Un check falta o falla
+
+Comprueba que el PR esté abierto hacia `main`, sin conflictos y al día con la base. Revisa el evento, el commit del PR y el primer paso que falló. Un PR actualizado requiere nuevos checks; editar el título para corregir `pr-title` dispara su validación. Si un pin fue rechazado, compara el `uses:` exacto del commit con la lista permitida. Si falta aprobación, corresponde a una persona autorizada revisar el cambio y usar el control de GitHub. Reejecuta solo una corrida existente si el fallo fue transitorio y la revisión sigue vigente. Si requiere una corrección, intégrala mediante PR. Para revertir un cambio ya integrado usa otro PR con squash y las mismas protecciones. Si el pin anterior es el objetivo de la reversión, verifícalo y coordina su autorización antes de validar ese PR.
+
+Para `Labeler`, comprueba una nueva solicitud de CI de un PR hacia `main`, conforme a la [guía de contribución](../CONTRIBUTING.md#issues-y-pull-requests). Reejecutar CI no emite un nuevo evento `requested`. No traslades la ejecución de código del PR a un workflow con permisos de escritura.
+
+### Release Please no abre el PR o no crea la versión
+
+1. Revisa que la CI de un push al `main` vigente haya concluido con éxito, incluido `codecov`. Un PR verde o una CI exitosa para un commit anterior no basta. En el workflow **Release Please**, comprueba si el trabajo se omitió por el evento o el SHA, si falló la acción, o si no hubo commits que ameritaran una versión. Para un fallo transitorio, vuelve a ejecutar el flujo fallido solo si su revisión sigue vigente; para un problema de configuración versionada, sigue el procedimiento de corrección por PR.
+2. GitHub debe permitir que GitHub Actions cree PR. El ajuste se llama **Allow GitHub Actions to create and approve pull requests**: el workflow necesita la creación, pero no usa la capacidad de aprobar. Conserva los permisos de escritura acotados al trabajo de Release Please y no concedas excepciones de revisión, push a `main` ni edición de etiquetas existentes.
+3. Si existe el PR de versión pero faltan checks, revisa **Actions** y la página del PR. GitHub trata de forma especial los eventos de PR originados por `GITHUB_TOKEN`: una ejecución puede quedar pendiente de aprobación humana. Apruébala desde el control habilitado luego de revisar el PR. Si no se generó ninguna corrida, comprueba que un evento normal del PR iniciado por una persona autorizada vuelva a disparar los workflows, por ejemplo una reapertura tras revisar la propuesta. Si sigue sin haber checks, detén la integración y registra el bloqueo; no uses credenciales adicionales ni sustituyas los checks por aprobaciones manuales.
+4. En el PR de versión revisa `package.json`, `.release-please-manifest.json`, `CHANGELOG.md`, el título y los checks obligatorios. Después del squash y de la CI exitosa de `main`, confirma que la etiqueta nueva `vX.Y.Z` y la versión de GitHub apunten al commit esperado. Si ya existe una etiqueta con un destino incorrecto, no la muevas ni la borres: el equipo debe decidir una corrección hacia adelante por PR y una nueva versión.
+
+En un registro de mantenimiento basta con indicar el SHA, los nombres de los checks, el resultado y el enlace a la corrida. Excluye datos personales, credenciales, evidencias privadas y material filtrado. Para reportar una vulnerabilidad del software, usa el canal privado indicado en la [política de seguridad](../SECURITY.md).
