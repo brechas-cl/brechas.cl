@@ -1,0 +1,11 @@
+# Intercambio v2 para el ensayo local
+
+Usa solo datos ficticios en un espacio privado y temporal fuera de Git. El intercambio incluye textos y enlaces de la proyección pública. No subas el archivo a Git ni lo guardes en registros de ejecución o artefactos permanentes. Descártalo al terminar. El ensayo no exige retención indefinida ni habilita la difusión. El sitio de producción sigue usando el registro vacío v1.
+
+En `scripts/editorial/exchange.ts`, `encodeExchange(registry, transparency)` recibe las dos proyecciones públicas y devuelve un texto JSON compacto. Usa UTF-8 sin marca inicial ni salto de línea final. El esquema fija el orden de las claves y conserva el orden de las listas. `decodeExchange(text)` valida la versión, la estructura y las relaciones, y exige que la nueva serialización coincida exactamente con el texto recibido. Rechaza incluso claves repetidas, espacios adicionales y escapes equivalentes.
+
+Cada ficha incluye las afirmaciones públicas de `facts` con su fuente original, sin el expediente de evidencia, las decisiones ni los ciclos. Los avisos incluyen solo tipo y mes, sin identificadores. El ensayo rechaza avisos idénticos o futuros. El indicador anual requiere al menos cinco casos, se admite desde febrero del año siguiente según el reloj UTC y no puede coincidir con avisos del mismo año.
+
+Un intercambio válido no acredita su origen. Antes de usarlo en el sitio temporal, el coordinador debe comprobar la autorización vigente, el historial de divulgación y el riesgo de inferencia, y comparar los bytes recibidos con los que generan las proyecciones autorizadas. Si algo falla, descarta la propuesta.
+
+Para probar el contrato con la demo ficticia y el registro vacío, ejecuta `pnpm exec vitest run tests/exchange.test.ts`.

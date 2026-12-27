@@ -1,0 +1,190 @@
+import { expect, test } from "vitest";
+import { createEditorialVault, type VaultState } from "../src/domain/editorial";
+import { registrySchema } from "../src/domain/validation";
+import {
+	incident,
+	publicCopy,
+	registry,
+	syntheticAuthorization,
+} from "./fixtures/registry";
+
+const { id } = incident;
+const data = registrySchema.parse({
+	...registry,
+	incidents: [{ ...incident, publicCopy }],
+});
+data.incidents[0] = syntheticAuthorization(data.incidents[0], data);
+const clock = () => 3;
+
+function restore(state: VaultState, read = clock) {
+	return createEditorialVault(100, read, JSON.parse(JSON.stringify(state)));
+}
+
+function live() {
+	const vault = createEditorialVault(100, clock);
+	const target = vault.begin("editor", data, id, "publication", 20);
+	vault.decide("editor", data, target, "confirm", "one");
+	vault.decide("privacy", data, target, "approve_privacy", "two");
+	vault.decide("publisher", data, target, "authorize", "three");
+	return { target, state: vault.snapshot() };
+}
+
+test("roles remain separate across restarts and rejected roles cannot alter state", () => {
+	let vault = createEditorialVault(100, clock);
+	const roles = ["auditor", "editor", "publisher", "privacy"] as const;
+	for (const role of roles) {
+		if (role !== "editor")
+			expect(() => vault.begin(role, data, id, "publication", 20)).toThrow();
+	}
+	const target = vault.begin("editor", data, id, "publication", 20);
+	for (const [owner, decision] of [
+		["editor", "confirm"],
+		["privacy", "approve_privacy"],
+		["publisher", "authorize"],
+	] as const) {
+		const before = vault.snapshot();
+		vault = restore(before);
+		expect(vault.cycles().size).toBe(0);
+		for (const role of roles) {
+			if (role !== owner)
+				expect(() =>
+					vault.decide(role, data, target, decision, decision),
+				).toThrow();
+		}
+		expect(vault.snapshot()).toEqual(before);
+		vault.decide(owner, data, target, decision, decision);
+	}
+	const state = vault.snapshot();
+	for (const role of roles) {
+		vault = restore(state);
+		if (role !== "auditor") expect(() => vault.history(role, id)).toThrow();
+		else expect(vault.history(role, id)).toHaveLength(5);
+		if (role !== "publisher")
+			expect(() => vault.stop(role, target, "withdrawal")).toThrow();
+		for (const kind of ["review_required", "preventive_withdrawal"] as const) {
+			if (role === "publisher" || role === "auditor")
+				expect(() => vault.stop(role, target, kind)).toThrow();
+			else restore(state).stop(role, target, kind);
+		}
+		expect(vault.snapshot()).toEqual(state);
+	}
+});
+
+test("private snapshots and live cycle maps are detached and omit source material", () => {
+	const { state, target } = live();
+	const text = JSON.stringify(state);
+	for (const source of data.sources) {
+		expect(text).not.toContain(source.url);
+		expect(text).not.toContain(source.title);
+	}
+	const vault = createEditorialVault(100, clock, state);
+	state.entries[0].stage = "withdrawal";
+	vault.snapshot().entries.length = 0;
+	expect(vault.publicRegistry(data).incidents).toHaveLength(1);
+	vault.cycles().clear();
+	expect(vault.cycles()).toEqual(new Map([[id, target.cycle]]));
+	const next = vault.begin("editor", data, id, "renewal", 30);
+	const restarted = restore(vault.snapshot());
+	expect(restarted.publicRegistry(data).incidents).toEqual([]);
+	expect(restarted.cycles().size).toBe(0);
+	expect(() =>
+		restarted.decide("editor", data, next, "confirm", "three"),
+	).toThrow();
+});
+
+test("a rejected decision persists review and both source and document high water marks", () => {
+	const { state, target } = live();
+	const vault = restore(state);
+	const changed = structuredClone(data);
+	const source = changed.sources[0];
+	source.documentVersion++;
+	expect(() =>
+		vault.decide("editor", changed, target, "confirm", "late"),
+	).toThrow();
+	const saved = vault.snapshot();
+	expect(restore(saved).history("auditor", id).at(-1)?.kind).toBe(
+		"review_required",
+	);
+	for (const stale of [
+		{ ...data.sources[0], id: "alias" },
+		{ ...data.sources[0], url: "https://other.example/report" },
+	]) {
+		const input = { incidents: [], organizations: [], sources: [stale] };
+		expect(registrySchema.safeParse(input).success).toBe(true);
+		expect(() => restore(saved).publicRegistry(input)).toThrow();
+	}
+});
+
+test("a broken clock cannot prevent suppression or allow early republication", () => {
+	const { state, target } = live();
+	const broken = restore(state, () => {
+		throw new Error("Unavailable");
+	});
+	broken.stop("privacy", target, "preventive_withdrawal");
+	const vault = restore(broken.snapshot());
+	expect(vault.publicRegistry(data).incidents).toEqual([]);
+	expect(vault.cycles().size).toBe(0);
+	expect(() => vault.begin("editor", data, id, "republication", 40)).toThrow();
+	vault.stop("publisher", target, "withdrawal");
+	const withdrawn = restore(vault.snapshot());
+	const next = withdrawn.begin("editor", data, id, "republication", 40);
+	expect(() =>
+		restore(withdrawn.snapshot()).decide(
+			"editor",
+			data,
+			next,
+			"confirm",
+			"one",
+		),
+	).toThrow();
+});
+
+test("cycle expiry, clock rollback and retention erasure survive rejected calls", () => {
+	const { state } = live();
+	const expired = restore(state, () => 20);
+	expect(expired.publicRegistry(data).incidents).toEqual([]);
+	const saved = expired.snapshot();
+	expect(() => restore(saved).publicRegistry(data)).toThrow();
+	const closed = restore(saved, () => 100);
+	expect(() => closed.history("auditor", id)).toThrow();
+	const erased = closed.snapshot();
+	expect(erased).toMatchObject({
+		closed: true,
+		entries: [],
+		used: [],
+		versions: [],
+	});
+	expect(() => restore(erased).publicRegistry(data)).toThrow();
+});
+
+test("invalid metadata and inconsistent decision trails fail closed on opening", () => {
+	const { state } = live();
+	const [entry] = state.entries;
+	for (const invalid of [
+		null,
+		{ ...state, extra: true },
+		{ ...state, retainUntil: 101 },
+		{ ...state, latest: 2 },
+		{ ...state, closed: true },
+		{ ...state, used: ["one", "one", "two"] },
+		{ ...state, versions: [...state.versions, state.versions[0]] },
+		{ ...state, entries: [entry, entry] },
+	]) {
+		expect(() => restore(invalid as VaultState)).toThrow(
+			"Editorial operation denied",
+		);
+	}
+	for (const change of [
+		{ stage: "confirm" },
+		{ withdrawn: true },
+		{ expiresAt: 3 },
+		{ lastPublished: null },
+		{ history: entry.history.slice(0, -1) },
+		{ history: entry.history.map((event) => ({ ...event, role: "editor" })) },
+		{ target: { ...entry.target, extra: true } },
+	]) {
+		expect(() =>
+			restore({ ...state, entries: [{ ...entry, ...change }] } as VaultState),
+		).toThrow("Editorial operation denied");
+	}
+});

@@ -1,0 +1,297 @@
+import { spawnSync } from "node:child_process";
+import {
+	appendFileSync,
+	existsSync,
+	readdirSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
+import { join } from "node:path";
+import { afterEach, expect, test } from "vitest";
+import { decodeExchange } from "../scripts/editorial/exchange";
+import { createRenderer } from "../scripts/editorial/render";
+import { openRehearsal, startRehearsal } from "../scripts/editorial/session";
+import { discardStore } from "../scripts/editorial/storage";
+import type { DisclosureInput } from "../src/domain/disclosure";
+import type { Cycle, Release } from "../src/domain/editorial";
+import { type Registry, registrySchema } from "../src/domain/validation";
+import {
+	incident,
+	publicCopy,
+	registry,
+	syntheticAuthorization,
+} from "./fixtures/registry";
+
+const at = Date.UTC(2026, 2, 1);
+const clock = () => at;
+const expires = at + 86_400_000;
+const retain = expires + 86_400_000;
+const empty = { balance: null, events: [] };
+const roots: string[] = [];
+const ids = ["synthetic-first", "synthetic-second"];
+
+function start() {
+	const root = startRehearsal(retain, clock);
+	roots.push(root);
+	return root;
+}
+
+afterEach(() => {
+	for (const root of roots.splice(0))
+		rmSync(root, { recursive: true, force: true });
+});
+
+function material(version: number): Registry {
+	const data = registrySchema.parse({
+		...registry,
+		incidents: ids.map((id) => ({
+			...incident,
+			id,
+			publicCopy: { ...publicCopy, title: `Synthetic case ${id}` },
+			summary: `Synthetic description ${id} version ${version}`,
+			changes:
+				version === 1
+					? undefined
+					: [
+							{
+								kind: "correction",
+								reason: "Synthetic new evidence",
+								date: "2026-01-22",
+								scope: "Synthetic figures",
+							},
+						],
+		})),
+	});
+	data.sources[0].documentVersion = version;
+	data.incidents = data.incidents.map((item) =>
+		syntheticAuthorization(item, data),
+	);
+	return data;
+}
+
+function authorize(
+	root: string,
+	data: Registry,
+	id: string,
+	release: Release,
+): Cycle {
+	const session = openRehearsal(root, clock);
+	const target = session.begin("editor", data, id, release, expires);
+	session.decide("editor", data, target, "confirm", `${release}-${id}-one`);
+	session.decide(
+		"privacy",
+		data,
+		target,
+		"approve_privacy",
+		`${release}-${id}-two`,
+	);
+	session.decide(
+		"publisher",
+		data,
+		target,
+		"authorize",
+		`${release}-${id}-three`,
+	);
+	return target;
+}
+
+function history(year: string) {
+	const notice = {
+		eventId: "synthetic-notice",
+		kind: "publication" as const,
+		month: "2024-01",
+		revision: "notice-review",
+	};
+	const scope = {
+		...notice,
+		approved: true,
+		permanentRetention: true,
+		mode: "notice" as const,
+	};
+	const balance = {
+		period: year,
+		recordIds: ["a", "b", "c", "d", "e"],
+		revision: "balance-review",
+	};
+	const totals = {
+		...balance,
+		approved: true,
+		permanentRetention: true,
+		mode: "indicator" as const,
+	};
+	return {
+		events: [
+			{
+				...notice,
+				status: "final",
+				editorial: { ...scope, role: "editorial" },
+				privacy: { ...scope, role: "privacy" },
+			},
+		],
+		balance: {
+			...balance,
+			status: "final",
+			priorBalances: "none",
+			inferenceRisk: "cleared",
+			editorial: { ...totals, role: "editorial" },
+			privacy: { ...totals, role: "privacy" },
+		},
+	} satisfies Pick<DisclosureInput, "events" | "balance">;
+}
+
+function checkAbsent(root: string, marker: string) {
+	for (const file of readdirSync(root, {
+		recursive: true,
+		withFileTypes: true,
+	})) {
+		if (!file.isFile()) continue;
+		expect(file.name.includes(marker)).toBe(false);
+		expect(
+			readFileSync(join(file.parentPath, file.name)).includes(marker),
+		).toBe(false);
+	}
+}
+
+function restart(root: string, expected: string[]) {
+	const child = spawnSync(
+		process.execPath,
+		[
+			"--input-type=module",
+			"-e",
+			`
+		import { openRehearsal } from './scripts/editorial/session.ts';
+		import { readFileSync } from 'node:fs';
+		const { root, at, expected } = JSON.parse(readFileSync(0, 'utf8'));
+		const session = openRehearsal(root, () => at);
+		if (JSON.stringify(session.confirmed().active) !== JSON.stringify(expected)) process.exit(2);
+	`,
+		],
+		{
+			input: JSON.stringify({ root, at, expected }),
+			stdio: ["pipe", "ignore", "ignore"],
+		},
+	);
+	expect(child.status).toBe(0);
+}
+
+test("confirmed output survives restart, suppresses on withdrawal and cannot be restored from a stale backup", () => {
+	const root = start();
+	const renderer = createRenderer();
+	const session = openRehearsal(root, clock);
+	const first = material(1);
+	const revised = material(2);
+	try {
+		for (const id of ids) authorize(root, first, id, "publication");
+		const disclosures = history("2023");
+		expect(session.publish(first, disclosures, renderer).added).toEqual(ids);
+		restart(root, ids);
+		const before = session.confirmed();
+		expect(before.receipt).toMatch(/^[a-f0-9]{64}$/);
+		const prior = openRehearsal(root, clock);
+		const other = history("2022");
+		other.events[0].month =
+			other.events[0].privacy.month =
+			other.events[0].editorial.month =
+				"2023-02";
+		expect(decodeExchange(prior.exchange(first, other)).transparency).toEqual({
+			notices: [],
+			indicator: null,
+		});
+		const changed = structuredClone(first);
+		changed.sources[0].documentVersion++;
+		expect(
+			decodeExchange(prior.exchange(changed, empty)).registry.incidents,
+		).toHaveLength(0);
+		expect(() => prior.exchange(first, empty)).toThrow();
+		for (const id of ids)
+			expect(prior.history("auditor", id).at(-1)?.kind).toBe("review_required");
+		expect(() => prior.publish(revised, empty, renderer)).toThrow();
+		expect(prior.confirmed()).toEqual(before);
+		const [target] = ids.map((id) =>
+			authorize(root, revised, id, "correction"),
+		);
+		expect(session.publish(revised, empty, renderer).changed).toEqual(ids);
+		const confirmed = session.confirmed();
+		expect(confirmed.receipt).not.toBe(before.receipt);
+		const file = join(root, "vault.json");
+		const old = readFileSync(file);
+		session.stop("privacy", target, "preventive_withdrawal");
+		restart(root, [ids[1]]);
+		expect(() =>
+			session.publish(revised, empty, renderer, (path) =>
+				appendFileSync(join(path, "index.html"), "altered"),
+			),
+		).toThrow();
+		expect(session.confirmed()).toEqual({
+			active: [ids[1]],
+			receipt: confirmed.receipt,
+		});
+		session.stop("publisher", target, "withdrawal");
+		const withdrawal = session.publish(revised, empty, renderer, (path) => {
+			checkAbsent(path, ids[0]);
+			checkAbsent(path, target.cycle);
+			checkAbsent(path, target.revision);
+			checkAbsent(path, "synthetic-privacy");
+			expect(existsSync(join(path, `brechas/${ids[1]}/index.html`))).toBe(true);
+		});
+		expect(withdrawal.withdrawals).toEqual([ids[0]]);
+		const current = readFileSync(file);
+		writeFileSync(file, old);
+		expect(() => openRehearsal(root, clock).exchange(revised, empty)).toThrow();
+		writeFileSync(file, current);
+		restart(root, [ids[1]]);
+		const next = prior.begin(
+			"editor",
+			revised,
+			ids[0],
+			"republication",
+			expires,
+		);
+		expect(next.revision).toBe(target.revision);
+		expect(next.cycle).not.toBe(target.cycle);
+		expect(() =>
+			prior.decide(
+				"editor",
+				revised,
+				next,
+				"confirm",
+				`correction-${ids[0]}-one`,
+			),
+		).toThrow();
+		prior.decide("editor", revised, next, "confirm", "new-one");
+		prior.decide("privacy", revised, next, "approve_privacy", "new-two");
+		expect(
+			decodeExchange(prior.exchange(revised, empty)).registry.incidents.map(
+				(item) => item.id,
+			),
+		).toEqual([ids[1]]);
+		prior.decide("publisher", revised, next, "authorize", "new-three");
+		expect(prior.publish(revised, empty, renderer).restored).toEqual([ids[0]]);
+		restart(root, ids);
+		discardStore(root);
+		expect(existsSync(root)).toBe(false);
+	} finally {
+		renderer.dispose();
+	}
+}, 180_000);
+
+test("expiry erases private records without clearing a preventive stop", () => {
+	const root = start();
+	const data = material(1);
+	const target = authorize(root, data, ids[0], "publication");
+	const session = openRehearsal(root, clock);
+	expect(() => session.stop("auditor", target, "withdrawal")).toThrow();
+	session.stop("privacy", target, "preventive_withdrawal");
+	expect(() =>
+		openRehearsal(root, () => retain).exchange(data, empty),
+	).toThrow();
+	expect(() => session.exchange(data, empty)).toThrow();
+	expect(readFileSync(join(root, "vault.json"), "utf8")).not.toContain(
+		target.cycle,
+	);
+	expect(
+		JSON.parse(readFileSync(join(root, "control.json"), "utf8")).value.ledger
+			.suppressed,
+	).toEqual([ids[0]]);
+});

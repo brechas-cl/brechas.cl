@@ -61,6 +61,7 @@ pnpm dev
 - `pnpm build` genera el sitio estático en `dist/`.
 - `pnpm preview` sirve la compilación localmente.
 - `pnpm dev:demo` genera y sirve una [vista previa con datos ficticios](docs/vista-previa.md) en una carpeta temporal. A diferencia de `pnpm preview`, no usa el `dist/` del proyecto.
+- `pnpm editorial:rehearse` ejecuta el [ensayo de recuperación editorial](docs/ensayo-editorial.md) en Linux. Comprueba con fichas ficticias que restaurar una copia antigua no revierta un retiro.
 - `pnpm test:visual http://127.0.0.1:4322/` ejecuta las [pruebas de navegador](docs/pruebas-visuales.md) con la dirección de esa demo.
 
 Consulta la [decisión de arquitectura](docs/architecture/decisions/0001-static.md), la [hoja de ruta](docs/roadmap.md) y la [guía de contribución](CONTRIBUTING.md).

@@ -1,0 +1,30 @@
+# Ensayo de recuperación editorial
+
+El objetivo es comprobar que una ficha retirada sigue fuera de la consulta después de un reinicio, una verificación fallida o un intento de restaurar un respaldo antiguo. El ejercicio utiliza dos fichas ficticias vinculadas a una misma fuente y un reloj simulado. Todo ocurre localmente, sin recepción de antecedentes ni publicación en internet.
+
+## Cómo repetirlo
+
+Usa Linux con `/proc`, un directorio `/tmp` local, Node.js 24 y pnpm 11.25.0. Desde la raíz del software ejecuta:
+
+```sh
+pnpm install --frozen-lockfile
+pnpm editorial:rehearse
+```
+
+El comando solo admite el escenario incluido en `tests/editorial-rehearsal.test.ts`. No acepta rutas, documentos, claves ni decisiones externas. Descarta la salida de los procesos de prueba. El código de salida `0` indica que el ensayo terminó correctamente, `2` que se pasaron argumentos al programa y `1` que el ensayo falló. Ante un fallo, comprueba los requisitos y el espacio temporal disponible. Repite el ensayo desde cero. No copies archivos privados en el repositorio, en informes de errores ni en GitHub.
+
+## Qué se comprueba
+
+1. Edición abre un ciclo y confirma el material. Privacidad revisa esa misma versión y Publicación la autoriza. Solo Auditoría consulta el historial privado. Los roles son simulados; no hay autenticación de personas.
+2. El [intercambio v2](intercambio.md) incluye las fichas vigentes y las constancias e indicadores que pasan su propia revisión. El ejercicio lleva esa proyección a una copia temporal de Astro. Comprueba el sitio generado y una segunda copia que representa el sitio servido. Solo entonces confirma la referencia y los períodos divulgados.
+3. Otro proceso vuelve a leer los archivos. El cambio de una fuente compartida invalida ambas autorizaciones. Se rechaza la desaparición sin explicación y se comprueba la corrección tras dos ciclos completos.
+4. Privacidad suspende una ficha y se altera la copia simulada. El control conserva el bloqueo y el recibo anterior. Tras el retiro definitivo se comprueba que la otra ficha sigue disponible y que la retirada desaparece de rutas, páginas, descargas y canales.
+5. Se intenta restaurar una copia anterior del expediente. Al detectar la discrepancia con el control, el programa rechaza la operación. Con el expediente vigente, la reposición exige otras tres decisiones, incluso si el contenido coincide. Se prueba también el vencimiento del expediente con un bloqueo pendiente.
+
+## Conservación y fallos
+
+La carpeta temporal de custodia permite acceso solo a la cuenta local (`0700`); sus archivos usan `0600`. `vault.json` contiene el estado editorial, las decisiones y las versiones de fuentes. El plazo simulado es de dos días, con autorizaciones de hasta un día. Al consultar tras el vencimiento se eliminan los antecedentes de custodia. `control.json` conserva por separado las revocaciones, la referencia confirmada y el control de integridad del expediente. **La restauración del ensayo abarca solo `vault.json`**. Restituir también el control eliminaría la referencia independiente para detectar el retroceso.
+
+Una escritura interrumpida puede dejar la marca `pending`. Si falta el control, hay diferencias, el almacenamiento está ocupado o los permisos son incorrectos, la operación falla. No borres la marca para forzar una reapertura. Al terminar se descartan los directorios temporales. Ante una interrupción externa, retira solo los residuos identificados como propios del ensayo.
+
+Los roles, plazos, el control local y la copia simulada sirven para probar el procedimiento. Antes de usar expedientes reales se requieren cuentas y permisos separados, custodia independiente del control, plazos y respaldos aprobados, verificación del sitio efectivamente servido y canales privados operativos. Consulta el [ADR 0009](architecture/decisions/0009-editorial-rehearsal.md). El contrato público de producción continúa en v1 y solo admite el registro vacío.

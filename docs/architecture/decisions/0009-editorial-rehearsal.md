@@ -1,0 +1,18 @@
+# ADR 0009 — Rehearse editorial recovery across process restarts
+
+## Context
+
+The in-memory checks in [ADR 0007](0007-editorial-accountability.md) cannot detect a restored authorization after a restart. We need a repeatable local exercise that includes the rendered site and a failed confirmation. Production consumes the pinned empty v1 contract under [ADR 0008](0008-registry-boundaries.md).
+
+## Decision
+
+Use only synthetic fixtures and a disposable, single-writer Linux workspace. The trusted test harness supplies role assignments, the current clock, source revisions, disclosure reviews and the intended retention deadline. The operator command accepts no paths, credentials, records or decisions. The test harness never contacts the public registry, serves a site or installs an alternative production loader.
+
+- The restorable vault stores minimal private decision metadata, consumed event IDs and source high-water marks, never document text. The separate control record holds the expected vault digest, the last confirmed projection by cycle and digest, withdrawals, suppression and disclosure history. Only the vault may be restored. A mismatch, missing control, concurrent use, invalid permissions or interrupted write prevents further operation. No read failure can initialize a new store.
+- Rehydrate and validate both records on each operation. Save even the effects of rejected decisions. Retention expiry erases the vault on access; it does not lift an urgent suppression. Suppression takes effect independently of a successful build or confirmation. A new cycle with three ordered decisions is required for republication, even for identical material.
+- Project current records and separately reviewed disclosures. Only canonical public v2 bytes enter a disposable Astro copy. Bind them to the current decisions before rendering and before confirmation. Check the generated pages, dependencies, downloads and feeds, then verify the copied artifact against the original. A successful compilation alone does not advance the confirmed reference. A failed check leaves the previous reference and any pending suppression in force.
+- The harness discards the entire exercise, including private snapshots and simulated deployments. It neither exports v2 to Git nor changes the v1 download schema. No review, publication or permanent retention of real data is authorized by this decision.
+
+## Limits
+
+Local file modes, checksums and exclusive writes detect accidents, not a privileged actor replacing both stores. Storage is temporary, not a durable service. Before real operations, require authenticated and separated roles, a trusted clock, independent control custody, reviewed retention and backup policies, private rectification, operational drills and human authorization. Checking a local copy says nothing about HTTP delivery or third-party caches.
