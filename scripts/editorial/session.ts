@@ -17,7 +17,7 @@ import {
 } from "../../src/domain/reconciliation.ts";
 import type { Registry } from "../../src/domain/validation.ts";
 import { encodeExchange } from "./exchange.ts";
-import { inspectArtifact } from "./observe.ts";
+import { createInspection } from "./observe.ts";
 import type { createRenderer } from "./render.ts";
 import { createStore, transact } from "./storage.ts";
 
@@ -82,11 +82,16 @@ export function openRehearsal(root: string, clock: () => number) {
 
 	function project(
 		vault: Vault,
+		ledger: Ledger,
 		control: Control,
 		data: Registry,
 		reviews: Reviews,
 	) {
 		const registry = vault.publicRegistry(data);
+		ensure(!registry.incidents.some(({ id }) => ledger.isSuppressed(id)));
+		const generatedAt = new Date(clock())
+			.toISOString()
+			.replace(/\.\d{3}Z$/, "Z");
 		const periods = new Set(
 			reviews.events.map(({ month }) => month.slice(0, 4)),
 		);
@@ -94,16 +99,25 @@ export function openRehearsal(root: string, clock: () => number) {
 		const transparency = projectTransparency({
 			events: reviews.events,
 			balance: reviews.balance,
-			currentMonth: new Date(clock()).toISOString().slice(0, 7),
+			currentMonth: generatedAt.slice(0, 7),
 			historyByPeriod: {
 				...Object.fromEntries([...periods].map((year) => [year, "none"])),
 				...control.periods,
 			},
 		});
-		const text = encodeExchange(registry, transparency);
+		const text = encodeExchange(registry, transparency, generatedAt);
 		const cycles = vault.cycles();
 		ensure(cycles.size === registry.incidents.length);
-		return { registry, transparency, cycles, text, receipt: control.receipt };
+		return {
+			generatedAt,
+			candidate: {
+				registry,
+				transparency,
+				cycles,
+				text,
+				receipt: control.receipt,
+			},
+		};
 	}
 
 	function publish(
@@ -112,32 +126,39 @@ export function openRehearsal(root: string, clock: () => number) {
 		renderer: ReturnType<typeof createRenderer>,
 		inspectCopy?: (path: string) => void,
 	) {
-		const expected = run((vault, _, control) =>
-			project(vault, control, data, reviews),
+		const { generatedAt, candidate: expected } = run((vault, ledger, control) =>
+			project(vault, ledger, control, data, reviews),
 		);
-		const { dist, generatedAt } = renderer.render(expected.text);
-		const artifact = inspectArtifact(dist, expected.text, generatedAt);
+		const { dist } = renderer.render(expected.text, generatedAt);
+		const inspect = createInspection(expected.text, generatedAt);
+		const artifact = inspect(dist);
+		function prepare(vault: Vault, ledger: Ledger, control: Control) {
+			const { candidate } = project(vault, ledger, control, data, reviews);
+			ensure(isDeepStrictEqual(expected, candidate));
+			const { registry, cycles } = candidate;
+			const { attempt, ...diff } = ledger.prepare(ledger.reference(), {
+				registry,
+				cycles,
+				artifact,
+			});
+			ensure(attempt);
+			return { attempt, diff };
+		}
+		run(prepare);
 		const temporary = mkdtempSync(join(tmpdir(), "observed-"));
 		try {
 			const copy = join(temporary, "site");
 			cpSync(dist, copy, { recursive: true });
 			inspectCopy?.(copy);
 			return run((vault, ledger, control) => {
-				const { attempt, ...diff } = ledger.prepare(ledger.reference(), {
-					registry: expected.registry,
-					cycles: expected.cycles,
-					artifact,
-				});
-				ensure(attempt);
-				const observed = inspectArtifact(copy, expected.text, generatedAt);
-				const current = project(vault, control, data, reviews);
-				ensure(isDeepStrictEqual(expected, current));
+				const observed = inspect(copy);
+				const { attempt, diff } = prepare(vault, ledger, control);
 				ensure(
 					ledger.confirm({
 						attempt,
 						observed: {
-							registry: current.registry,
-							cycles: current.cycles,
+							registry: expected.registry,
+							cycles: expected.cycles,
 							artifact: observed,
 						},
 						artifactVerified: observed === artifact,
@@ -146,10 +167,10 @@ export function openRehearsal(root: string, clock: () => number) {
 					}),
 				);
 				control.receipt = observed;
-				for (const { month } of current.transparency.notices)
+				for (const { month } of expected.transparency.notices)
 					control.periods[month.slice(0, 4)] = "notices";
-				if (current.transparency.indicator)
-					control.periods[current.transparency.indicator.period] = "balance";
+				if (expected.transparency.indicator)
+					control.periods[expected.transparency.indicator.period] = "balance";
 				return diff;
 			});
 		} catch {
@@ -161,15 +182,28 @@ export function openRehearsal(root: string, clock: () => number) {
 
 	return {
 		begin: (...args: Parameters<Vault["begin"]>) =>
-			run((vault) => vault.begin(...args)),
+			run((vault, ledger) => {
+				ensure(!ledger.isSuppressed(args[2]));
+				return vault.begin(...args);
+			}),
 		decide: (...args: Parameters<Vault["decide"]>) =>
-			run((vault) => vault.decide(...args)),
+			run((vault, ledger) => {
+				ensure(!ledger.isSuppressed(args[2].id));
+				vault.decide(...args);
+			}),
 		history: (...args: Parameters<Vault["history"]>) =>
 			run((vault) => vault.history(...args)),
 		stop: (...args: Parameters<Vault["stop"]>) =>
 			run((vault, ledger) => {
-				vault.stop(...args);
-				if (args[2] !== "review_required") ledger.suppress(args[1].id);
+				const [role, target, kind] = args;
+				if (vault.snapshot().closed) {
+					ensure(
+						kind === "preventive_withdrawal" &&
+							(role === "privacy" || role === "editor"),
+					);
+					ensure(ledger.isConfirmed(target.id, target.cycle));
+				} else vault.stop(...args);
+				if (kind !== "review_required") ledger.suppress(target.id);
 			}),
 		confirmed: () =>
 			run((_, ledger, control) => ({
@@ -177,7 +211,10 @@ export function openRehearsal(root: string, clock: () => number) {
 				receipt: control.receipt,
 			})),
 		exchange: (data: Registry, reviews: Reviews) =>
-			run((vault, _, control) => project(vault, control, data, reviews).text),
+			run(
+				(vault, ledger, control) =>
+					project(vault, ledger, control, data, reviews).candidate.text,
+			),
 		publish,
 	};
 }

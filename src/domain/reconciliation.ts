@@ -240,6 +240,9 @@ export function createReconciliation(state?: LedgerState) {
 			return { ...data, checksum: digest(data) };
 		},
 		reference: () => reference,
+		isSuppressed: (id: string) => suppressed.has(id),
+		isConfirmed: (id: string, cycle: string) =>
+			confirmed.has(id) && confirmed.get(id)?.cycle === cycle,
 		activeIds: () =>
 			Array.from(confirmed.keys()).filter((id) => !suppressed.has(id)),
 		suppress,

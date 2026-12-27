@@ -43,11 +43,10 @@ export function createRenderer() {
 	const exchange = join(root, "exchange.json");
 	let disposed = false;
 
-	function render(text: string) {
+	function render(text: string, generatedAt = generationTime()) {
 		if (disposed) throw new Error("Renderer disposed");
 		remove(dist);
-		decodeExchange(text);
-		const generatedAt = generationTime();
+		decodeExchange(text, generatedAt);
 		try {
 			writeFileSync(exchange, text, { flag: "wx", mode: 0o600 });
 			const result = spawnSync(

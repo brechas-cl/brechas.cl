@@ -19,6 +19,7 @@ import {
 	responseSchema,
 } from "../../src/domain/schemas/transparency.ts";
 import { documentKey } from "../../src/domain/validation.ts";
+import { generationTime } from "../../src/registry/feeds.ts";
 
 export type Exchange = {
 	version: 2;
@@ -29,6 +30,7 @@ export type Exchange = {
 const fields = incidentSchema.shape;
 const copy = fields.publicCopy.unwrap().shape;
 const date = z.iso.date().refine((value) => !value.startsWith("0000"));
+const instant = z.iso.datetime({ precision: 0 });
 const risk = z.union([
 	z.strictObject({
 		level: z.literal("undetermined"),
@@ -242,12 +244,12 @@ function checkRegistry({ incidents, organizations, sources }: PublicRegistry) {
 	for (const item of incidents) checkIncident(item, byId);
 }
 
-function validate(input: unknown): Exchange {
+function validate(input: unknown, generatedAt: string): Exchange {
+	const current = instant.parse(generatedAt).slice(0, 7);
 	const value = exchange.parse(input);
 	requireValid(isDeepStrictEqual(input, value));
 	checkRegistry(value.registry);
 	const { notices, indicator } = value.transparency;
-	const current = new Date().toISOString().slice(0, 7);
 	unique(notices);
 	for (const { month } of notices)
 		requireValid(month <= current && month.slice(0, 4) !== indicator?.period);
@@ -262,17 +264,23 @@ function validate(input: unknown): Exchange {
 export function encodeExchange(
 	registry: PublicRegistry,
 	transparency: PublicTransparency,
+	generatedAt = generationTime(),
 ): string {
 	try {
-		return JSON.stringify(validate({ version: 2, registry, transparency }));
+		return JSON.stringify(
+			validate({ version: 2, registry, transparency }, generatedAt),
+		);
 	} catch {
 		throw new Error("Invalid exchange");
 	}
 }
 
-export function decodeExchange(text: string): Exchange {
+export function decodeExchange(
+	text: string,
+	generatedAt = generationTime(),
+): Exchange {
 	try {
-		const value = validate(JSON.parse(text));
+		const value = validate(JSON.parse(text), generatedAt);
 		requireValid(JSON.stringify(value) === text);
 		return value;
 	} catch {

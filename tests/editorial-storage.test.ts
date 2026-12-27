@@ -132,6 +132,51 @@ it("keeps the marker if the second write fails", () => {
 	denied(root);
 });
 
+function failDirectorySync(root: string, whilePending: boolean) {
+	return child(
+		root,
+		`
+		import fs from 'node:fs';
+		import { syncBuiltinESMExports } from 'node:module';
+		const sync = fs.fsyncSync;
+		let injected = false;
+		fs.fsyncSync = fd => {
+			if (fs.fstatSync(fd).isDirectory() && fs.existsSync(root + '/pending') === ${whilePending}) {
+				injected = true;
+				throw new Error('synthetic');
+			}
+			sync(fd);
+		};
+		try {
+			transact(root, state => {
+				state.vault = { revision: 2 };
+				state.control = { blocked: true };
+				syncBuiltinESMExports();
+			});
+		} catch (error) {
+			process.exit(injected && error.message === 'Editorial store operation failed' ? 4 : 5);
+		}
+		if (injected) process.exit(6);
+	`,
+	);
+}
+
+it("keeps the store closed if the final directory sync fails", () => {
+	const root = fixture();
+	expect(failDirectorySync(root, true)).toBe(4);
+	expect(existsSync(`${root}/pending`)).toBe(true);
+	denied(root);
+});
+
+it("commits both files without another directory sync after unlocking", () => {
+	const root = fixture();
+	expect(failDirectorySync(root, false)).toBe(0);
+	expect(transact(root, (state) => state)).toEqual({
+		vault: { revision: 2 },
+		control: { blocked: true },
+	});
+});
+
 it("blocks on failed persistence even after restoring matching bytes", () => {
 	const root = fixture();
 	const path = `${root}/control.json`;

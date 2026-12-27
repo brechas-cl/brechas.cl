@@ -5,6 +5,7 @@ import { downloadFiles } from "../../src/registry/downloads.ts";
 import { feedFiles } from "../../src/registry/feeds.ts";
 import { labelOrganizations } from "../../src/registry/presentation.ts";
 import { decodeExchange, type Exchange } from "./exchange.ts";
+import { createRenderer } from "./render.ts";
 
 function requireMatch(condition: boolean) {
 	if (!condition) throw new Error("Invalid artifact");
@@ -212,14 +213,29 @@ function inspect(dist: string, exchange: Exchange, generatedAt: string) {
 	return hash.digest("hex");
 }
 
-export function inspectArtifact(
+export function measureArtifact(
 	dist: string,
 	text: string,
 	generatedAt: string,
 ): string {
 	try {
-		return inspect(dist, decodeExchange(text), generatedAt);
+		return inspect(dist, decodeExchange(text, generatedAt), generatedAt);
 	} catch {
 		throw new Error("Invalid artifact");
+	}
+}
+
+export function createInspection(text: string, generatedAt: string) {
+	const clean = createRenderer();
+	try {
+		const { dist } = clean.render(text, generatedAt);
+		const reference = measureArtifact(dist, text, generatedAt);
+		return (path: string) => {
+			const measured = measureArtifact(path, text, generatedAt);
+			requireMatch(measured === reference);
+			return measured;
+		};
+	} finally {
+		clean.dispose();
 	}
 }

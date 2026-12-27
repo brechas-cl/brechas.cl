@@ -206,7 +206,13 @@ test("confirmed output survives restart, suppresses on withdrawal and cannot be 
 		expect(() => prior.exchange(first, empty)).toThrow();
 		for (const id of ids)
 			expect(prior.history("auditor", id).at(-1)?.kind).toBe("review_required");
-		expect(() => prior.publish(revised, empty, renderer)).toThrow();
+		let copied = false;
+		expect(() =>
+			prior.publish(revised, empty, renderer, () => {
+				copied = true;
+			}),
+		).toThrow();
+		expect(copied).toBe(false);
 		expect(prior.confirmed()).toEqual(before);
 		const [target] = ids.map((id) =>
 			authorize(root, revised, id, "correction"),
@@ -228,6 +234,12 @@ test("confirmed output survives restart, suppresses on withdrawal and cannot be 
 			receipt: confirmed.receipt,
 		});
 		session.stop("publisher", target, "withdrawal");
+		restart(root, [ids[1]]);
+		const pending = openRehearsal(root, clock);
+		expect(() =>
+			pending.begin("editor", revised, ids[0], "republication", expires),
+		).toThrow();
+		expect(pending.exchange(revised, empty)).not.toContain(ids[0]);
 		const withdrawal = session.publish(revised, empty, renderer, (path) => {
 			checkAbsent(path, ids[0]);
 			checkAbsent(path, target.cycle);
@@ -269,6 +281,28 @@ test("confirmed output survives restart, suppresses on withdrawal and cannot be 
 		prior.decide("publisher", revised, next, "authorize", "new-three");
 		expect(prior.publish(revised, empty, renderer).restored).toEqual([ids[0]]);
 		restart(root, ids);
+		const expired = openRehearsal(root, () => retain);
+		const last = expired.confirmed();
+		restart(root, ids);
+		const reopened = openRehearsal(root, () => retain);
+		expect(() =>
+			reopened.stop("auditor", next, "preventive_withdrawal"),
+		).toThrow();
+		expect(() =>
+			reopened.stop("privacy", target, "preventive_withdrawal"),
+		).toThrow();
+		expect(() =>
+			reopened.stop(
+				"privacy",
+				{ ...next, id: ids[1] },
+				"preventive_withdrawal",
+			),
+		).toThrow();
+		expect(reopened.confirmed()).toEqual(last);
+		reopened.stop("privacy", next, "preventive_withdrawal");
+		restart(root, [ids[1]]);
+		expect(reopened.confirmed().receipt).toBe(last.receipt);
+		expect(readFileSync(file, "utf8")).not.toContain(next.cycle);
 		discardStore(root);
 		expect(existsSync(root)).toBe(false);
 	} finally {

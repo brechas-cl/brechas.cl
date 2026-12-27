@@ -121,7 +121,6 @@ function locked<T>(
 		const result = action(dir, identity);
 		fsyncSync(fd);
 		unlinkSync(lock);
-		fsyncSync(fd);
 		return result;
 	});
 }

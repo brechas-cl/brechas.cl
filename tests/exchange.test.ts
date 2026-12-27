@@ -166,6 +166,49 @@ test("public assertions, dates, types and risk must agree", () => {
 	);
 });
 
+test("the session clock controls annual balances and notice months independently", () => {
+	const january = "2025-01-31T23:59:59Z";
+	const february = "2025-02-01T00:00:00Z";
+	const { registry } = demo();
+	vi.useFakeTimers();
+	try {
+		for (const transparency of [
+			{ notices: [], indicator: { period: "2024", total: 5 } },
+			{ notices: [{ kind: "publication", month: "2025-02" }], indicator: null },
+		] satisfies Exchange["transparency"][]) {
+			vi.setSystemTime(new Date("2024-12-01T00:00:00Z"));
+			const text = encodeExchange(registry, transparency, february);
+			expect(decodeExchange(text, february).transparency).toEqual(transparency);
+			vi.setSystemTime(new Date(february));
+			expect(() => encodeExchange(registry, transparency, january)).toThrow(
+				"Invalid exchange",
+			);
+			expect(() => decodeExchange(text, january)).toThrow("Invalid exchange");
+		}
+	} finally {
+		vi.useRealTimers();
+	}
+});
+
+test("even empty exchanges require a canonical UTC instant", () => {
+	const registry = { incidents: [], organizations: [], sources: [] };
+	const transparency = { notices: [], indicator: null };
+	const text = encodeExchange(registry, transparency);
+	for (const time of [
+		"",
+		"2025-02-29T00:00:00Z",
+		"2025-02-01T24:00:00Z",
+		"2025-02-01T00:00Z",
+		"2025-02-01T00:00:00.000Z",
+		"2025-02-01T00:00:00+00:00",
+	]) {
+		expect(() => encodeExchange(registry, transparency, time)).toThrow(
+			"Invalid exchange",
+		);
+		expect(() => decodeExchange(text, time)).toThrow("Invalid exchange");
+	}
+});
+
 test("annual disclosure waits until February and cannot overlap notices", () => {
 	vi.useFakeTimers();
 	try {
