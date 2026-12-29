@@ -514,22 +514,22 @@ async function interactions(browser: Browser) {
 			`document.querySelector('#guideSearch').hidden && Array.from(document.querySelectorAll('#guideResults section')).filter(section=>section.checkVisibility()).length===3`,
 			"Acceso a las tres guías sin JavaScript",
 		);
-		await tabTo(`main a[href="${fraudGuide}#situacionGuia2"]`);
+		const anchor = "situacionGuia-tarjeta-bloqueada";
+		const section = `section[aria-labelledby=${anchor}]`;
+		await tabTo(`main a[href="${fraudGuide}#${anchor}"]`);
 		await press("Enter");
 		await ready(fraudGuide);
 		await expect(
-			`document.activeElement.matches('h2#situacionGuia2:target')`,
+			`document.activeElement.matches('h2#${anchor}:target')`,
 			"Foco de la situación elegida",
 		);
-		await tabTo("section[aria-labelledby=situacionGuia2] summary");
+		await tabTo(`${section} summary`);
 		await press("Enter");
 		await expect(
-			`document.querySelector('section[aria-labelledby=situacionGuia2] details[open] a[rel~=external]').checkVisibility()`,
+			`document.querySelector('${section} details[open] a[rel~=external]').checkVisibility()`,
 			"Fuente oficial sin JavaScript",
 		);
-		await tabTo(
-			'section[aria-labelledby=situacionGuia2] a[href="#situaciones"]',
-		);
+		await tabTo(`${section} a[href="#situaciones"]`);
 		await press("Enter");
 		await expect(
 			`document.activeElement.matches('h2#situaciones:target')`,

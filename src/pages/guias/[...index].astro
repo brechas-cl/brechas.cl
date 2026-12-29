@@ -42,10 +42,10 @@ const description =
         </h2>
         <p>{scope}</p>
         <ul role="list">
-          {situations.map((situation, index) => (
+          {situations.map(({ id, title }) => (
             <li>
-              <a href={`${path}#${situationId(index)}`}>
-                {situation.title}
+              <a href={`${path}#${situationId(id)}`}>
+                {title}
                 <ChevronRight size={16} aria-hidden="true" />
               </a>
             </li>

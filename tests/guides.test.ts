@@ -53,6 +53,10 @@ describe("guide content", () => {
 		{ title: " " },
 		{ scope: "" },
 		{ situations: [] },
+		{ situations: [situation, { ...situation, title: "Different topic" }] },
+		{ situations: [{ ...situation, id: "1" }] },
+		{ situations: [{ ...situation, id: "invalid#id" }] },
+		{ situations: [{ ...situation, id: undefined }] },
 		{ situations: [{ ...situation, steps: [] }] },
 		{ review: { ...guide.review, backupRole: guide.review.ownerRole } },
 		{ publishedOn: "2024-02-01" },
@@ -78,7 +82,7 @@ describe("guide content", () => {
 		{ primarySources: [source, { ...source, url: `${source.url}#start` }] },
 	])("requires explicit support for every step %#", (fields) => {
 		const steps = [step, { ...step, ...fields }];
-		const situations = [situation, { ...situation, steps }];
+		const situations = [situation, { ...situation, id: "second", steps }];
 		expect(guideSchema.safeParse({ ...guide, situations }).success).toBe(false);
 	});
 
@@ -145,6 +149,7 @@ describe("public guides", () => {
 				scope: guide.scope,
 				situations: [
 					{
+						id: situation.id,
 						title: situation.title,
 						steps: [
 							{

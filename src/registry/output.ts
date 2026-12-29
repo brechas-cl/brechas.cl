@@ -395,7 +395,7 @@ function guidePages(
 		join(dist, "guias"),
 		guides.flatMap(({ path, situations }) => [
 			path,
-			...situations.map((_, i) => `${path}#${situationId(i)}`),
+			...situations.map(({ id }) => `${path}#${situationId(id)}`),
 		]),
 	);
 	for (const guide of guides)

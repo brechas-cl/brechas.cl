@@ -30,9 +30,9 @@ export function getStaticPaths() {
 }
 
 const { guide, related } = Astro.props;
-const situations = guide.situations.map((situation, index) => ({
+const situations = guide.situations.map((situation) => ({
   ...situation,
-  id: situationId(index),
+  id: situationId(situation.id),
 }));
 ---
 

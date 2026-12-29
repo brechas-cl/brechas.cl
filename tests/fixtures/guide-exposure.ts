@@ -1,6 +1,26 @@
 import type { Guide } from "../../src/domain/guides.ts";
 
 const checkedOn = "2026-12-29";
+const malware = {
+	authority: "National Cyber Security Centre (Nueva Zelanda)",
+	title: "Remove malware from your device",
+	url: "https://www.ownyouronline.govt.nz/personal/get-protected/guides/removing-malware-from-your-device/",
+	checkedOn,
+};
+const malwareTypes = {
+	authority: malware.authority,
+	title: "Malware",
+	url: "https://www.ownyouronline.govt.nz/personal/know-the-risks/common-risks-and-threats/malware/",
+	checkedOn,
+};
+const scan = {
+	authority: "National Cyber Security Centre (Reino Unido)",
+	title: "Phishing scams: If you've shared sensitive information",
+	url: "https://www.ncsc.gov.uk/collection/phishing-scams/what-to-do",
+	section:
+		"You opened a link on your computer, or followed instructions to install software",
+	checkedOn,
+};
 const afterClick = {
 	authority: "Agencia Nacional de Ciberseguridad",
 	title: "Ciberconsejos | ¿Y si ya hice clic?",
@@ -49,6 +69,7 @@ export default {
 		"Qué hacer ante un aviso de filtración o un enlace sospechoso. Si entregaste datos de pago o un código para autorizar una compra, avisa primero al emisor.",
 	situations: [
 		{
+			id: "aviso-de-filtracion",
 			title: "Recibí un aviso y no sé si me afecta",
 			steps: [
 				{
@@ -69,12 +90,13 @@ export default {
 			],
 		},
 		{
+			id: "enlace-sospechoso",
 			title: "Abrí un enlace sospechoso",
 			steps: [
 				{
 					action: "Cierra la pestaña sin interactuar con la página.",
 					appliesTo:
-						"Si solo abriste el enlace, sin descargar archivos, instalar nada, dar permisos ni entregar datos o códigos.",
+						"Si solo hiciste clic, sin descargar archivos, instalar nada, dar permisos ni entregar datos o códigos.",
 					primarySources: [
 						{
 							...apple,
@@ -92,9 +114,21 @@ export default {
 					],
 				},
 				{
+					action: "Ejecuta un análisis completo con tu antivirus.",
+					appliesTo:
+						"Si abriste el enlace en un computador con antivirus, aunque no hayas descargado nada.",
+					primarySources: [scan],
+				},
+			],
+		},
+		{
+			id: "archivo-descargado",
+			title: "Descargué un archivo sospechoso, pero no lo abrí",
+			steps: [
+				{
 					action: "No abras el archivo sospechoso.",
 					appliesTo:
-						"Si el archivo ya se descargó y aún no lo has abierto, por ejemplo, al navegar con Safari en tu Mac.",
+						"Si se descargó un archivo que no esperabas, incluso un documento o un PDF.",
 					primarySources: [
 						{
 							authority: "Apple",
@@ -104,26 +138,68 @@ export default {
 								"Aviso «Importante» sobre descargas que contienen software",
 							checkedOn,
 						},
-					],
-				},
-				{
-					action: "Ejecuta un análisis completo con tu antivirus.",
-					appliesTo:
-						"Si abriste el enlace en un computador con antivirus, incluso si no descargaste nada. Hazlo también si ejecutaste o instalaste un programa del sitio.",
-					primarySources: [
 						{
-							authority: "National Cyber Security Centre (Reino Unido)",
-							title: "Phishing scams: If you've shared sensitive information",
-							url: "https://www.ncsc.gov.uk/collection/phishing-scams/what-to-do",
-							section:
-								"You opened a link on your computer, or followed instructions to install software",
-							checkedOn,
+							...malwareTypes,
+							section: "Common types of malware: Trojans",
 						},
 					],
 				},
 			],
 		},
 		{
+			id: "archivo-abierto",
+			title:
+				"Abrí un archivo sospechoso, ejecuté un programa o instalé una aplicación",
+			steps: [
+				{
+					action: "Desconecta de internet el dispositivo afectado.",
+					appliesTo: "Si sospechas que el dispositivo se infectó.",
+					primarySources: [
+						{ ...malware, section: "Disconnect the device from the internet" },
+					],
+				},
+				{
+					action:
+						"Cambia las claves de tus cuentas desde otro dispositivo de confianza.",
+					appliesTo:
+						"Si sospechas que tus claves quedaron expuestas. Algunos programas espía registran lo que escribes.",
+					primarySources: [
+						password,
+						{ ...malwareTypes, section: "Spyware and adware" },
+					],
+				},
+				{
+					action: "Ejecuta un análisis completo con tu antivirus.",
+					appliesTo:
+						"Si usas un computador con antivirus. Un análisis sin alertas no descarta una infección.",
+					primarySources: [scan, { ...malware, section: "What is malware?" }],
+				},
+				{
+					action:
+						"Sigue las indicaciones del antivirus para eliminar la amenaza.",
+					appliesTo: "Si el análisis detectó un programa malicioso.",
+					primarySources: [scan],
+				},
+				{
+					action: "Pide ayuda a un servicio técnico de confianza.",
+					appliesTo:
+						"Si el antivirus no pudo eliminar la amenaza o aún sospechas que el dispositivo está infectado.",
+					primarySources: [
+						{
+							authority: scan.authority,
+							title: "How to recover an infected device",
+							url: "https://www.ncsc.gov.uk/guidance/hacked-device-action-to-take",
+							section:
+								"2. Try and fix the infection: If you are using a PC or laptop",
+							checkedOn,
+						},
+						{ ...malware, section: "After the device is cleaned" },
+					],
+				},
+			],
+		},
+		{
+			id: "permisos-y-extensiones",
 			title: "Instalé una extensión o di permisos a una aplicación",
 			steps: [
 				{
@@ -161,6 +237,7 @@ export default {
 			],
 		},
 		{
+			id: "datos-de-pago",
 			title: "Entregué datos o un código de pago",
 			steps: [
 				{
@@ -209,6 +286,7 @@ export default {
 			],
 		},
 		{
+			id: "codigo-apple",
 			title: "Compartí un código de inicio de sesión de Apple",
 			steps: [
 				{
@@ -243,6 +321,7 @@ export default {
 			],
 		},
 		{
+			id: "codigo-google",
 			title: "Compartí un código de inicio de sesión de Google",
 			steps: [
 				{
@@ -278,6 +357,7 @@ export default {
 			],
 		},
 		{
+			id: "clave-compartida",
 			title: "Entregué una clave",
 			steps: [
 				{

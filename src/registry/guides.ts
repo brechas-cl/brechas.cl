@@ -9,8 +9,8 @@ export function getPublicGuides(
 	return projectPublicGuides(collection, generatedAt.slice(0, 10));
 }
 
-export function situationId(index: number) {
-	return `situacionGuia${index + 1}`;
+export function situationId(id: string) {
+	return `situacionGuia-${id}`;
 }
 
 export function suggestedGuides(

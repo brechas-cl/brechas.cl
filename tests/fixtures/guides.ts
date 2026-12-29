@@ -8,6 +8,7 @@ export function guideFixture() {
 		scope: "Training environment",
 		situations: [
 			{
+				id: "start-drill",
 				title: "Starting a drill",
 				steps: [
 					{

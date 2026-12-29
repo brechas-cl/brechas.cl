@@ -47,7 +47,9 @@ test("isolated Astro builds omit draft, withdrawn and maintenance data across re
 			expect(home).toContain('href="/guias/"');
 			expect(home).toContain(`href="${guide.path}"`);
 			expect(home).not.toContain('id="home-search"');
-			expect(read("/guias/")).toContain(`${guide.path}#situacionGuia1`);
+			expect(read("/guias/")).toContain(
+				`${guide.path}#situacionGuia-start-drill`,
+			);
 			const page = read(guide.path);
 			for (const text of [
 				guide.title,
@@ -100,7 +102,11 @@ test("incident advice survives withdrawal of a suggested guide and omits unpubli
 		const guides = allPublished
 			? demoGuides
 			: [
-					{ ...first, relatedPaths: [] },
+					{
+						...first,
+						situations: first.situations.toReversed(),
+						relatedPaths: [],
+					},
 					{ ...accounts, status: "withdrawn" },
 					{
 						status: "draft",
@@ -117,6 +123,19 @@ test("incident advice survives withdrawal of a suggested guide and omits unpubli
 			JSON.stringify(guides),
 		);
 		build(data, "2026-12-29T00:00:00Z");
+		const index = read("/guias/");
+		const article = read(first.path);
+		for (const { id, title } of first.situations) {
+			const anchor = `situacionGuia-${id}`;
+			expect(index).toContain(`href="${first.path}#${anchor}"`);
+			expect(article).toContain(`href="#${anchor}"`);
+			const heading = article.split(`id="${anchor}"`)[1]?.split("</h2>")[0];
+			expect(heading).toContain(title);
+		}
+		expect(
+			article.indexOf(first.situations[0].title) <
+				article.indexOf(first.situations[1].title),
+		).toBe(allPublished);
 		for (const { id, recommendedActions } of projectPublicRegistry(data)
 			.incidents) {
 			const html = read(`/brechas/${id}/`);

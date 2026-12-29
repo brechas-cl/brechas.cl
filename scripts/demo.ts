@@ -3,7 +3,6 @@ import { cpSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { demoGuides } from "../tests/fixtures/demo-guides.ts";
 import { prepareIsolatedSite } from "./isolated-site.ts";
 
 const { values } = parseArgs({
@@ -25,6 +24,7 @@ for (const signal of ["SIGINT", "SIGTERM"]) {
 }
 
 prepareIsolatedSite(root);
+const { demoGuides } = await import("../tests/fixtures/demo-guides.ts");
 writeFileSync(
 	join(root, "src/registry/guide-data.json"),
 	JSON.stringify(demoGuides),

@@ -30,6 +30,7 @@ export default {
 		"Qué hacer si sospechas un fraude con tu tarjeta o ves un cobro que no reconoces.",
 	situations: [
 		{
+			id: "cargo-desconocido",
 			title: "Sospecho un fraude o veo un cargo desconocido",
 			steps: [
 				{
@@ -50,42 +51,60 @@ export default {
 					appliesTo: "En ese mismo contacto con la entidad.",
 					primarySources: [alert],
 				},
-			],
-		},
-		{
-			title: "Ya bloqueé mi tarjeta",
-			steps: [
 				{
 					action:
-						"Presenta un reclamo formal por los cargos que no reconoces ante la entidad que emitió tu tarjeta.",
-					appliesTo: "Si hasta ahora solo pediste el bloqueo.",
-					primarySources: [
-						{ ...sernac, section: "¿Qué hacer ante un fraude? · 2. Reclama" },
-					],
-				},
-				{
-					action:
-						"Guarda el número de recepción del aviso con la fecha y la hora.",
-					appliesTo: "Si la entidad te entregó ese comprobante.",
+						"Pide y guarda el número o código de recepción del aviso, con la fecha y la hora.",
+					appliesTo:
+						"Si no te lo entregan, sigue con el reclamo sin esperar ese código.",
 					primarySources: [
 						{ ...fraud, section: "Importante · Número de recepción" },
-					],
-				},
-				{
-					action:
-						"Consulta en el SERNAC cómo hacer la denuncia y entregar el comprobante a la entidad.",
-					appliesTo:
-						"Si hubo operaciones que no autorizaste. El bloqueo por sí solo no es una denuncia.",
-					primarySources: [
 						{
-							...fraud,
-							section: "¿Qué hacer ante un fraude? · Denuncia y comprobante",
+							...sernac,
+							section:
+								"¿Qué hacer ante un fraude? · 3. Entrega tu comprobante · Importante",
 						},
 					],
 				},
 			],
 		},
 		{
+			id: "tarjeta-bloqueada",
+			title: "Ya bloqueé mi tarjeta",
+			steps: [
+				{
+					action:
+						"Reclama cuanto antes los cargos que no reconoces ante la entidad que emitió tu tarjeta.",
+					appliesTo:
+						"El bloqueo no reemplaza el reclamo formal. Revisa el plazo para reclamar en el paso 2 del especial del SERNAC.",
+					primarySources: [
+						{ ...sernac, section: "¿Qué hacer ante un fraude? · 2. Reclama" },
+					],
+				},
+				{
+					action:
+						"Haz la denuncia ante Carabineros, la PDI, el Ministerio Público o un tribunal con competencia penal.",
+					appliesTo:
+						"Si hubo operaciones que no autorizaste. Una constancia no reemplaza la denuncia.",
+					primarySources: [
+						{ ...sernac, section: "¿Qué hacer ante un fraude? · 2. Reclama" },
+					],
+				},
+				{
+					action:
+						"Entrega de inmediato el comprobante de la denuncia a la entidad financiera.",
+					appliesTo:
+						"Es distinto del código del aviso. Consulta en el paso 3 del especial del SERNAC el plazo de entrega y qué pasa si se vence.",
+					primarySources: [
+						{
+							...sernac,
+							section: "¿Qué hacer ante un fraude? · 3. Entrega tu comprobante",
+						},
+					],
+				},
+			],
+		},
+		{
+			id: "respuesta-del-emisor",
 			title: "Tengo problemas con la respuesta de la entidad",
 			steps: [
 				{
@@ -96,6 +115,7 @@ export default {
 			],
 		},
 		{
+			id: "prevencion",
 			title: "Quiero prevenir fraudes",
 			steps: [
 				{

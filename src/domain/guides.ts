@@ -32,8 +32,18 @@ const content = {
 	path,
 	scope: text,
 	situations: z
-		.array(z.strictObject({ title: text, steps: z.array(step).min(1) }))
-		.min(1),
+		.array(
+			z.strictObject({
+				id: z.string().regex(/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/),
+				title: text,
+				steps: z.array(step).min(1),
+			}),
+		)
+		.min(1)
+		.refine(
+			(items) => new Set(items.map(({ id }) => id)).size === items.length,
+			"Duplicate situation id",
+		),
 	relatedPaths: z.array(path),
 	review: z.strictObject({ ownerRole: id, backupRole: id, nextReviewOn: date }),
 };
@@ -140,7 +150,8 @@ export function projectPublicGuides(input: unknown, asOf: string) {
 		title: guide.title,
 		path: guide.path,
 		scope: guide.scope,
-		situations: guide.situations.map(({ title, steps }) => ({
+		situations: guide.situations.map(({ id, title, steps }) => ({
+			id,
 			title,
 			steps: steps.map(({ action, appliesTo, primarySources }) => ({
 				action,
