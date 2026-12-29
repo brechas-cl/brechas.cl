@@ -2,12 +2,13 @@ name: Informar un error
 description: Algo del sitio o del proyecto no funciona como esperabas.
 title: "[Bug] "
 labels: [bug]
+type: Bug
 body:
   - type: markdown
     attributes:
       value: |
-        Este issue es público. Usa solo ejemplos sintéticos, sin datos personales, credenciales ni filtraciones.
-        Si detectaste una vulnerabilidad, sigue la [política de seguridad](https://github.com/brechas-cl/brechas.cl/security/policy).
+        Este issue es público. No recibimos denuncias de incidentes, expedientes reales ni solicitudes de rectificación editorial por GitHub. Usa solo ejemplos sintéticos, sin datos personales, credenciales, evidencia privada ni filtraciones.
+        Si detectaste una vulnerabilidad del software de brechas.cl, repórtala en privado según la [política de seguridad](https://github.com/brechas-cl/brechas.cl/security/policy).
   - type: textarea
     id: steps
     attributes:
@@ -32,3 +33,10 @@ body:
     attributes:
       label: Entorno
       description: Si es relevante, indica el navegador, el lector de pantalla o las versiones de Node.js y pnpm.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacidad y contenido público
+      options:
+        - label: Confirmo que este issue no incluye datos personales, credenciales, evidencia privada ni enlaces a filtraciones, y que cualquier ejemplo es sintético.
+          required: true

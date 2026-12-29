@@ -6,8 +6,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        Este issue es público. No recibimos denuncias ni casos. Omite datos personales, credenciales y filtraciones.
-        Para consultas sobre vulnerabilidades, revisa la [política de seguridad](https://github.com/brechas-cl/brechas.cl/security/policy).
+        Este issue es público. No recibimos denuncias de incidentes, expedientes reales ni solicitudes de rectificación editorial por GitHub. Usa solo ejemplos sintéticos, sin datos personales, credenciales, evidencia privada ni filtraciones.
+        Si detectaste una vulnerabilidad del software de brechas.cl, repórtala en privado según la [política de seguridad](https://github.com/brechas-cl/brechas.cl/security/policy).
   - type: textarea
     id: question
     attributes:
@@ -19,3 +19,10 @@ body:
     attributes:
       label: ¿Qué revisaste hasta ahora?
       description: Puedes mencionar la sección de la documentación que te generó la duda.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacidad y contenido público
+      options:
+        - label: Confirmo que este issue no incluye datos personales, credenciales, evidencia privada ni enlaces a filtraciones, y que cualquier ejemplo es sintético.
+          required: true

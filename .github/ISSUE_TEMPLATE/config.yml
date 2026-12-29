@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Vulnerabilidades de brechas.cl
-    url: https://github.com/brechas-cl/brechas.cl/security/policy
-    about: Revisa cómo avisar al equipo sin publicar detalles técnicos. No recibimos denuncias de terceros.
+  - name: Denuncias de terceros y rectificaciones
+    url: https://github.com/brechas-cl/brechas.cl/blob/main/docs/transparencia.md
+    about: GitHub no recibe denuncias de incidentes ni solicitudes de rectificación editorial. Revisa la política vigente.
