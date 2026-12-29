@@ -11,10 +11,36 @@ import {
 } from "node:fs/promises";
 import { createServer, type Socket } from "node:net";
 import { dirname, join } from "node:path";
+import { PassThrough } from "node:stream";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { expect, test } from "vitest";
 import { waitForNavigation } from "../scripts/browser-navigation.ts";
+import { waitForDevTools } from "../scripts/browser-startup.ts";
+
+test("waits for the full local DevTools address across stderr chunks", async () => {
+	const stderr = new PassThrough();
+	const endpoint = waitForDevTools(stderr);
+	const url =
+		"ws://127.0.0.1:4242/devtools/browser/01234567-89ab-cdef-0123-456789abcdef";
+	stderr.write(
+		`DevTools listening on ${url.replace("127.0.0.1", "example.invalid")}\n`,
+	);
+	stderr.write(`DevTools listening on ${url.slice(0, -12)}`);
+	stderr.end(`${url.slice(-12)}\r\n`);
+	await expect(endpoint).resolves.toBe(url);
+});
+
+test("rejects truncated Chrome output at EOF without echoing it", async () => {
+	const stderr = new PassThrough();
+	const endpoint = waitForDevTools(stderr);
+	stderr.end(
+		"DevTools listening on ws://127.0.0.1:4242/devtools/browser/01234567",
+	);
+	await expect(endpoint).rejects.toThrow(
+		/^Chrome terminó antes de iniciar CDP$/,
+	);
+});
 
 test("waits for the new document when Chrome replaces the execution context", async () => {
 	let reads = 0;

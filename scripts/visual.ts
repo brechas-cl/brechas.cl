@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { waitForNavigation } from "./browser-navigation.ts";
 import { checkpoint } from "./browser-progress.ts";
+import { waitForDevTools } from "./browser-startup.ts";
 
 const [, , address] = process.argv;
 assert(address && process.argv.length === 3, "Uso: pnpm test:visual URL");
@@ -27,8 +28,9 @@ assert(
 );
 
 async function connect(endpoint: string) {
+	checkpoint("socket");
 	const socket = new WebSocket(endpoint);
-	await once(socket, "open", { signal: AbortSignal.timeout(5000) });
+	await once(socket, "open", { signal: AbortSignal.timeout(10000) });
 	let sequence = 0;
 	let sessionId: string | undefined;
 	async function send<T = unknown>(
@@ -39,7 +41,7 @@ async function connect(endpoint: string) {
 		return new Promise((resolve, reject) => {
 			const timer = setTimeout(
 				() => finish(new Error(`Tiempo agotado: ${method}`)),
-				10000,
+				sessionId ? 10000 : 30000,
 			);
 			function finish(error?: Error) {
 				clearTimeout(timer);
@@ -58,9 +60,11 @@ async function connect(endpoint: string) {
 			socket.send(JSON.stringify({ id, sessionId, method, params }));
 		});
 	}
+	checkpoint("create-target");
 	const { targetId } = await send<{ targetId: string }>("Target.createTarget", {
 		url: "about:blank",
 	});
+	checkpoint("attach-target");
 	sessionId = (
 		await send<{ sessionId: string }>("Target.attachToTarget", {
 			targetId,
@@ -712,6 +716,7 @@ async function run(browser: Browser) {
 }
 
 const profile = await mkdtemp(join(tmpdir(), "brechas-visual-"));
+checkpoint("chrome");
 const chrome = spawn(
 	process.env.CHROME_BIN || "google-chrome",
 	[
@@ -734,26 +739,10 @@ const closed = new Promise<void>((resolve) =>
 	chrome.once("close", () => resolve()),
 );
 try {
-	const endpoint = await new Promise<string>((resolve, reject) => {
-		const timer = setTimeout(
-			() => reject(new Error("Chrome no inició")),
-			10000,
-		);
-		chrome.once("error", reject);
-		chrome.once("close", () => {
-			clearTimeout(timer);
-			reject(new Error("Chrome terminó antes de iniciar CDP"));
-		});
-		chrome.stderr.on("data", (chunk) => {
-			const match = String(chunk).match(
-				/DevTools listening on (ws:\/\/127\.0\.0\.1:\d+\/devtools\/browser\/[\da-f-]+)/,
-			);
-			if (match) {
-				clearTimeout(timer);
-				resolve(match[1]);
-			}
-		});
-	});
+	const endpoint = await Promise.race([
+		waitForDevTools(chrome.stderr),
+		new Promise<never>((_, reject) => chrome.once("error", reject)),
+	]);
 	const client = await connect(endpoint);
 	try {
 		await run(client);
