@@ -3,6 +3,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
+import { browserProgress } from "./browser-progress.ts";
 
 function createTempRoot() {
 	const prefix = "brechas-browser-ci-";
@@ -34,6 +35,7 @@ const demo = spawn(process.execPath, ["scripts/demo.ts", "--port", "0"], {
 	stdio: ["ignore", "pipe", "ignore"],
 });
 const lines = createInterface({ input: demo.stdout });
+const progress = browserProgress();
 let visual: ReturnType<typeof spawn> | undefined;
 let finished = false;
 
@@ -50,7 +52,7 @@ function finish(code: number, message: string) {
 	if (finished) return;
 	finished = true;
 	process.exitCode = code;
-	console.log(message);
+	console.log(code && visual ? `${message} ${progress.describe()}` : message);
 	clearTimeout(timeout);
 	lines.close();
 	stop(visual?.pid, "SIGTERM");
@@ -85,10 +87,13 @@ lines.on("line", (line) => {
 	);
 	if (!match) return;
 	console.log("Demo ready. Running pnpm test:visual.");
-	visual = spawn("pnpm", ["test:visual", match[1]], {
+	const checks = spawn("pnpm", ["test:visual", match[1]], {
 		...options,
-		stdio: "ignore",
+		env: { ...options.env, BRECHAS_BROWSER_PROGRESS: "1" },
+		stdio: ["ignore", "pipe", "ignore"],
 	});
+	visual = checks;
+	createInterface({ input: checks.stdout }).on("line", progress.record);
 	visual.once("error", () => finish(1, "Could not start browser checks."));
 	visual.once("exit", (code) => {
 		finish(

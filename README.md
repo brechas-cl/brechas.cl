@@ -63,6 +63,7 @@ pnpm dev
 - `pnpm build` genera el sitio estático en `dist/`.
 - `pnpm preview` sirve la compilación localmente.
 - `pnpm dev:demo` genera y sirve una [vista previa con datos ficticios](docs/vista-previa.md) en una carpeta temporal. A diferencia de `pnpm preview`, no usa el `dist/` del proyecto.
+- `pnpm editorial:rehearse` ejecuta el [ensayo de recuperación editorial](docs/ensayo-editorial.md) en Linux. Comprueba con fichas ficticias que restaurar una copia antigua no revierta un retiro.
 - `pnpm test:visual http://127.0.0.1:4322/` ejecuta las [pruebas de navegador](docs/pruebas-visuales.md) con la dirección de esa demo.
 - `node scripts/browser-ci.ts` inicia la demo en un puerto local disponible, ejecuta las pruebas en Chrome y detiene la demo, igual que en CI.
 

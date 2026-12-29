@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { z } from "astro/zod";
 import type { PublicRegistry } from "./publication.ts";
 
 export type Candidate = {
@@ -15,7 +16,25 @@ export type DeploymentCheck = {
 	derivativesVerified: boolean;
 };
 
-type Entry = { cycle: string; content: string };
+const identifier = z
+	.string()
+	.min(1)
+	.refine((value) => value.trim() === value);
+const fingerprint = z.string().regex(/^[a-f0-9]{64}$/);
+const entry = z.strictObject({ cycle: identifier, content: fingerprint });
+const records = z.array(z.tuple([identifier, entry]));
+const ledger = z.strictObject({
+	version: z.literal(1),
+	confirmed: records,
+	reserved: records,
+	suppressed: z.array(identifier),
+	withdrawn: z.array(identifier),
+	used: z.array(identifier),
+	checksum: fingerprint,
+});
+
+type Entry = z.infer<typeof entry>;
+export type LedgerState = z.infer<typeof ledger>;
 
 function digest(value: unknown) {
 	const json = JSON.stringify(value, (_, item) => {
@@ -79,14 +98,37 @@ function snapshot({ registry, cycles, artifact }: Candidate) {
 	};
 }
 
-export function createReconciliation() {
-	let confirmed = new Map<string, Entry>();
+function restore(state: LedgerState) {
+	const result = ledger.safeParse(state);
+	if (!result.success) throw new Error("Invalid ledger state");
+	const { checksum, ...data } = result.data;
+	const cycles = new Set(data.used);
+	const suppressed = new Set(data.suppressed);
+	if (
+		checksum !== digest(data) ||
+		cycles.size !== data.used.length ||
+		suppressed.size !== data.suppressed.length ||
+		new Set(data.withdrawn).size !== data.withdrawn.length ||
+		new Map(data.confirmed).size !== data.confirmed.length ||
+		new Map(data.reserved).size !== data.reserved.length ||
+		data.reserved.some(([id]) => suppressed.has(id))
+	)
+		throw new Error("Invalid ledger state");
+	for (const [, { cycle }] of [...data.confirmed, ...data.reserved]) {
+		if (!cycles.delete(cycle)) throw new Error("Invalid ledger state");
+	}
+	return data;
+}
+
+export function createReconciliation(state?: LedgerState) {
+	const initial = state === undefined ? undefined : restore(state);
+	let confirmed = new Map(initial?.confirmed);
 	let reference = Symbol();
 	let pending: { attempt: symbol; binding: string } | undefined;
-	const suppressed = new Set<string>();
-	const withdrawn = new Set<string>();
-	const used = new Set<string>();
-	const reserved = new Map<string, Entry>();
+	const suppressed = new Set(initial?.suppressed);
+	const withdrawn = new Set(initial?.withdrawn);
+	const used = new Set(initial?.used);
+	const reserved = new Map(initial?.reserved);
 
 	function suppress(id: string) {
 		suppressed.add(token(id));
@@ -105,7 +147,11 @@ export function createReconciliation() {
 		for (const entry of observed.entries.values()) used.add(entry.cycle);
 	}
 
-	function prepare(base: symbol, candidate: Candidate) {
+	function prepare(
+		base: symbol,
+		candidate: Candidate,
+		expiredCycles?: ReadonlyMap<string, string>,
+	) {
 		if (base !== reference) {
 			observeRejected(candidate);
 			throw new Error("Stale reference");
@@ -116,9 +162,15 @@ export function createReconciliation() {
 		const changed: string[] = [];
 		const restored: string[] = [];
 		const missing: string[] = [];
+		const expired: string[] = [];
 		const blocked: string[] = [];
-		for (const id of confirmed.keys()) {
-			if (!entries.has(id) && !suppressed.has(id)) missing.push(id);
+		const withdrawals = [...suppressed];
+		const removing = withdrawals.some((id) => confirmed.has(id));
+		for (const [id, previous] of confirmed) {
+			if (entries.has(id) || suppressed.has(id)) continue;
+			if (removing && expiredCycles?.get(id) === previous.cycle)
+				expired.push(id);
+			else missing.push(id);
 		}
 		for (const [id, next] of entries) {
 			const previous = confirmed.get(id);
@@ -145,12 +197,15 @@ export function createReconciliation() {
 			added,
 			changed,
 			restored,
+			expired,
 			missing,
 			blocked,
-			withdrawals: [...suppressed],
+			withdrawals,
 		};
 		if (missing.length || blocked.length) return { ...diff, attempt: null };
-		for (const [id, entry] of entries) reserved.set(id, entry);
+		for (const [id, entry] of entries) {
+			if (confirmed.get(id)?.cycle === entry.cycle) reserved.delete(id);
+		}
 		pending = { attempt: Symbol(), binding };
 		return { ...diff, attempt: pending.attempt };
 	}
@@ -184,7 +239,21 @@ export function createReconciliation() {
 	}
 
 	return {
+		snapshot(): LedgerState {
+			const data = {
+				version: 1 as const,
+				confirmed: structuredClone([...confirmed]),
+				reserved: structuredClone([...reserved]),
+				suppressed: [...suppressed],
+				withdrawn: [...withdrawn],
+				used: [...used],
+			};
+			return { ...data, checksum: digest(data) };
+		},
 		reference: () => reference,
+		isSuppressed: (id: string) => suppressed.has(id),
+		isConfirmed: (id: string, cycle: string) =>
+			confirmed.has(id) && confirmed.get(id)?.cycle === cycle,
 		activeIds: () =>
 			Array.from(confirmed.keys()).filter((id) => !suppressed.has(id)),
 		suppress,
