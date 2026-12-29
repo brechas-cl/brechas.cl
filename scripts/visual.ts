@@ -418,8 +418,8 @@ async function interactions(browser: Browser) {
 	await press("Enter");
 	await results(5);
 
-	checkpoint("no-script");
 	await send("Emulation.setScriptExecutionDisabled", { value: true });
+	checkpoint("no-script");
 	await visit("/");
 	await expect(
 		`document.querySelector('#home-search').hidden && document.querySelector('#themeSwitcher').hidden`,
