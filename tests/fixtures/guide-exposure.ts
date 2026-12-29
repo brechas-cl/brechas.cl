@@ -29,6 +29,18 @@ const apple = {
 	url: "https://support.apple.com/es-cl/102568",
 	checkedOn,
 };
+const appleRecovery = {
+	authority: "Apple",
+	title: "Qué hacer si crees que tu cuenta de Apple está en riesgo",
+	url: "https://support.apple.com/es-cl/102560",
+	checkedOn,
+};
+const googleRecovery = {
+	authority: "Google",
+	title: "Cómo proteger una Cuenta de Google hackeada o vulnerada",
+	url: "https://support.google.com/accounts/answer/6294825?hl=es-419",
+	checkedOn,
+};
 
 export default {
 	title: "Primeros pasos ante una filtración",
@@ -97,7 +109,7 @@ export default {
 				{
 					action: "Ejecuta un análisis completo con tu antivirus.",
 					appliesTo:
-						"Si ejecutaste o instalaste un programa del sitio en un computador con antivirus.",
+						"Si abriste el enlace en un computador con antivirus, incluso si no descargaste nada. Hazlo también si ejecutaste o instalaste un programa del sitio.",
 					primarySources: [
 						{
 							authority: "National Cyber Security Centre (Reino Unido)",
@@ -210,11 +222,56 @@ export default {
 								"Cuenta de Apple en riesgo y protección de los códigos de verificación",
 						},
 						{
-							authority: "Apple",
-							title: "Qué hacer si crees que tu cuenta de Apple está en riesgo",
-							url: "https://support.apple.com/es-cl/102560",
+							...appleRecovery,
 							section: "Obtén el control de tu cuenta de Apple",
-							checkedOn,
+						},
+					],
+				},
+				{
+					action:
+						"Escribe iforgot.apple.com en el navegador para iniciar la recuperación de tu cuenta de Apple.",
+					appliesTo:
+						"Si ya no puedes iniciar sesión o no puedes restablecer la contraseña.",
+					primarySources: [
+						{
+							...appleRecovery,
+							section:
+								"Si no puedes restablecer la contraseña de tu cuenta de Apple o iniciar sesión",
+						},
+					],
+				},
+			],
+		},
+		{
+			title: "Compartí un código de inicio de sesión de Google",
+			steps: [
+				{
+					action: "Cambia de inmediato la contraseña de tu Cuenta de Google.",
+					appliesTo:
+						"Si aún puedes entrar, aunque solo hayas entregado el código.",
+					primarySources: [
+						{
+							...googleRecovery,
+							section: "Cómo descubrir si hackearon tu Cuenta de Google",
+						},
+					],
+				},
+				{
+					action:
+						"Inicia la recuperación desde «Si no puedes acceder» en la ayuda de Google.",
+					appliesTo: "Si perdiste el acceso a tu cuenta.",
+					primarySources: [
+						{ ...googleRecovery, section: "Paso 1: Si no puedes acceder" },
+					],
+				},
+				{
+					action:
+						"Revisa «Tus dispositivos» en tu Cuenta de Google y sigue las indicaciones si ves uno que no reconoces.",
+					appliesTo: "Después de cambiar la clave o recuperar el acceso.",
+					primarySources: [
+						{
+							...googleRecovery,
+							section: "Cómo revisar los dispositivos que usan tu cuenta",
 						},
 					],
 				},
