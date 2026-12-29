@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import type { Registry } from "../domain/validation.ts";
 import { loadArchive } from "./archive.ts";
 import { generationTime } from "./feeds.ts";
+import { getPublicGuides } from "./guides.ts";
 import { assertPublicOutput } from "./output.ts";
 
 const root = new URL("../../", import.meta.url);
@@ -30,6 +31,7 @@ function build() {
 		assertPublicOutput(registry, fileURLToPath(new URL("dist", root)), {
 			requireOpenData: true,
 			generatedAt,
+			guides: getPublicGuides(generatedAt),
 		});
 	} catch {
 		return "Unsafe static output";

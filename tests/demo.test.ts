@@ -62,6 +62,10 @@ function emptySite() {
 		"scripts/demo.ts",
 		"scripts/isolated-site.ts",
 		"tests/fixtures/demo.json",
+		"tests/fixtures/demo-guides.ts",
+		"tests/fixtures/guide-exposure.ts",
+		"tests/fixtures/guide-accounts.ts",
+		"tests/fixtures/guide-fraud.ts",
 	]) {
 		cpSync(path, join(root, path));
 	}

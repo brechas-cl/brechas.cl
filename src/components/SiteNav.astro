@@ -51,20 +51,18 @@ function current(href: string) {
     background: var(--accent);
   }
 
-  @media (max-width: 30rem) {
-    nav {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
+  @media (min-width: 64rem) and (max-width: 72rem) {
     a {
-      padding-inline: var(--space-1);
-      font-size: var(--text-label);
+      padding-inline: var(--space-2);
     }
   }
 
-  @media (max-width: 24rem) {
-    nav {
-      grid-template-columns: 1fr 1fr;
+  @media (max-width: 30rem) {
+    a {
+      flex: auto;
+      justify-content: center;
+      padding-inline: var(--space-1);
+      font-size: var(--text-label);
     }
   }
 </style>

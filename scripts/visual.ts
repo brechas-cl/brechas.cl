@@ -241,6 +241,9 @@ function inspectPage() {
 }
 
 type Browser = Awaited<ReturnType<typeof connect>>;
+const exposureGuide = "/guias/que-hacer-ante-una-filtracion/";
+const accountsGuide = "/guias/recuperar-proteger-cuentas/";
+const fraudGuide = "/guias/fraude-financiero/";
 
 async function checkNames({ send }: Browser, label: string) {
 	const { nodes } = await send<{
@@ -411,6 +414,28 @@ async function interactions(browser: Browser) {
 	await press("Enter");
 	await results(5);
 
+	await tabTo('header a[href="/guias/"]');
+	await press("Enter");
+	await ready("/guias/");
+	await tabTo("#guideQuery");
+	await evaluate("performance.clearResourceTimings()");
+	await send("Input.insertText", { text: "CLAVEUNICA" });
+	await expect(
+		`document.querySelector('#guideCount[role=status]').innerText==='1 guía' && document.querySelector('#guideResults a[href="${accountsGuide}"]').checkVisibility() && !document.querySelector('#guideResults a[href="${fraudGuide}"]').checkVisibility()`,
+		"Filtro de situaciones sin tildes",
+	);
+	await send("Input.insertText", { text: "zzz" });
+	await press("Enter");
+	await expect(
+		`!document.querySelector('#guideResults section:not([hidden])') && document.querySelector('#guideCount').innerText.startsWith('No hay guías')`,
+		"Sin coincidencias en guías",
+	);
+	await press("Escape");
+	await expect(
+		`document.querySelectorAll('#guideResults section:not([hidden])').length===3 && !document.querySelector('#guideQuery').value && location.pathname==='/guias/' && !location.search && !location.hash && !localStorage.length && !sessionStorage.length && !performance.getEntriesByType('resource').length`,
+		"Limpiar la consulta de guías sin solicitudes, URL ni almacenamiento",
+	);
+
 	await send("Emulation.setScriptExecutionDisabled", { value: true });
 	await visit("/");
 	await expect(
@@ -455,12 +480,59 @@ async function interactions(browser: Browser) {
 			`Cerrar detalle ${i + 1} sin JavaScript`,
 		);
 	}
+	await tabTo(`main a[href="${accountsGuide}"]`);
+	await press("Enter");
+	await ready(accountsGuide);
+	for (const width of [1280, 320]) {
+		await send("Emulation.setDeviceMetricsOverride", {
+			width,
+			height: 800,
+			deviceScaleFactor: 1,
+			mobile: false,
+		});
+		await visit("/");
+		await tabTo(`main a[href="${exposureGuide}"]`);
+		await press("Enter");
+		await ready(exposureGuide);
+		await tabTo('main a[href="/guias/"]');
+		await press("Enter");
+		await ready("/guias/");
+		await expect(
+			`document.querySelector('#guideSearch').hidden && Array.from(document.querySelectorAll('#guideResults section')).filter(section=>section.checkVisibility()).length===3`,
+			"Acceso a las tres guías sin JavaScript",
+		);
+		await tabTo(`main a[href="${fraudGuide}#situacionGuia2"]`);
+		await press("Enter");
+		await ready(fraudGuide);
+		await expect(
+			`document.activeElement.matches('h2#situacionGuia2:target')`,
+			"Foco de la situación elegida",
+		);
+		await tabTo("section[aria-labelledby=situacionGuia2] summary");
+		await press("Enter");
+		await expect(
+			`document.querySelector('section[aria-labelledby=situacionGuia2] details[open] a[rel~=external]').checkVisibility()`,
+			"Fuente oficial sin JavaScript",
+		);
+		await tabTo(
+			'section[aria-labelledby=situacionGuia2] a[href="#situaciones"]',
+		);
+		await press("Enter");
+		await expect(
+			`document.activeElement.matches('h2#situaciones:target')`,
+			"Volver al menú de situaciones",
+		);
+	}
 }
 
 async function run(browser: Browser) {
 	const { send, evaluate, press } = browser;
 	const routes = [
 		"/",
+		"/guias/",
+		exposureGuide,
+		accountsGuide,
+		fraudGuide,
 		"/brechas/",
 		"/brechas/demo-acceso/",
 		"/organizaciones/",

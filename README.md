@@ -17,6 +17,8 @@ Iniciativa independiente, gratuita y de código abierto. El registro no contiene
 
 Desde la portada puedes consultar la metodología, conocer el proyecto y recorrer los listados de brechas y organizaciones, incluso sin JavaScript. La portada destaca hasta tres fichas según su fecha de publicación, no la fecha del incidente.
 
+La [vista previa local](docs/vista-previa.md) incluye tres [guías prácticas](docs/modelo-guias.md) para orientarse ante una filtración, recuperar cuentas y actuar ante un cargo desconocido. Los textos se pueden recorrer sin JavaScript. Con JavaScript, el índice de guías permite filtrar por tema o situación en el navegador, sin guardar ni enviar la consulta. La colección de producción está vacía.
+
 El sitio sigue el tema de tu dispositivo. Si eliges claro u oscuro en la cabecera, se guarda solo esa preferencia en el almacenamiento local del navegador. Al volver al modo del sistema se borra. No se envía al servidor. Sin JavaScript se respeta el tema del dispositivo.
 
 Las [fichas](docs/ficha.md) distinguen los hechos documentados, las respuestas de cada organización, las actuaciones oficiales y los cambios editoriales. En `/proyecto/` puedes consultar la [carta fundacional](docs/fundamentos.md), las responsabilidades del equipo y el procedimiento de rectificación.

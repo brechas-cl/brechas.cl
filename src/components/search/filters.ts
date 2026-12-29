@@ -30,11 +30,16 @@ function normalize(text: string) {
 		.replace(/[\t\p{Zs}]+/gu, " ");
 }
 
-export function matches({ query, sector, risk, category }: Filters) {
+export function matchesText(query: string) {
 	const term = normalize(query.trim());
+	return (text: string) => !term || normalize(text).includes(term);
+}
+
+export function matches({ query, sector, risk, category }: Filters) {
+	const includesQuery = matchesText(query);
 	return (entry: Entry) =>
 		(!sector || entry.sectors.includes(sector)) &&
 		(!risk || entry.risk === risk) &&
 		(!category || entry.categories.includes(category)) &&
-		(!term || normalize(entry.text).includes(term));
+		includesQuery(entry.text);
 }

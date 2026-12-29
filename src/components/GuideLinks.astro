@@ -1,0 +1,62 @@
+---
+import ArrowRight from "@lucide/astro/icons/arrow-right";
+import BookOpen from "@lucide/astro/icons/book-open";
+import CreditCard from "@lucide/astro/icons/credit-card";
+import KeyRound from "@lucide/astro/icons/key-round";
+import ShieldCheck from "@lucide/astro/icons/shield-check";
+import type { PublicGuide } from "../domain/guides";
+
+interface Props {
+  guides: PublicGuide[];
+}
+
+const { guides } = Astro.props;
+const icons = new Map([
+  ["/guias/que-hacer-ante-una-filtracion/", ShieldCheck],
+  ["/guias/recuperar-proteger-cuentas/", KeyRound],
+  ["/guias/fraude-financiero/", CreditCard],
+]);
+---
+
+<nav aria-label="Guías prácticas">
+  {guides.map(({ path, title }) => {
+    const Icon = icons.get(path) ?? BookOpen;
+    return (
+      <a class="panel" href={path}>
+        <Icon size={18} aria-hidden="true" />
+        {title}
+        <ArrowRight size={16} aria-hidden="true" />
+      </a>
+    );
+  })}
+</nav>
+
+<style>
+  nav {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: var(--space-2);
+    margin-block-end: var(--space-4);
+  }
+
+  a {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: var(--space-2);
+    align-items: center;
+    min-block-size: var(--control-height);
+    padding: var(--space-3);
+    font-weight: 650;
+    font-size: var(--text-small);
+    text-decoration: none;
+  }
+
+  a :global(svg:first-child) {
+    color: var(--link);
+  }
+
+  a:hover {
+    border-color: var(--link);
+    color: var(--link);
+  }
+</style>

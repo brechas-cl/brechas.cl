@@ -1,7 +1,8 @@
 import { lstatSync, readdirSync, readFileSync } from "node:fs";
-import { basename, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { visit as visitJson } from "jsonc-parser";
 import { themeScript } from "../components/theme-script.ts";
+import type { PublicGuide } from "../domain/guides.ts";
 import {
 	type PublicRegistry,
 	projectPublicRegistry,
@@ -9,6 +10,7 @@ import {
 import type { Registry } from "../domain/validation.ts";
 import { downloadFiles } from "./downloads.ts";
 import { feedFiles } from "./feeds.ts";
+import { situationId, suggestedGuides } from "./guides.ts";
 import {
 	categoryLabels,
 	labelOrganizations,
@@ -17,7 +19,7 @@ import {
 } from "./presentation.ts";
 
 const internalField =
-	/\b(?:editorialReview|privacyReview|publicationDecision|publicCopy|documentVersion|reviewedOn|factsChecked|publicSourcesChecked|combinationRisk|authorizedBy|authorizedOn|withdrawnBy|withdrawnOn|otherScenario|unresolvedConflict|riskExplanation)\b/;
+	/\b(?:editorialReview|privacyReview|publicationDecision|publicCopy|documentVersion|reviewedOn|factsChecked|publicSourcesChecked|combinationRisk|authorizedBy|authorizedOn|withdrawnBy|withdrawnOn|otherScenario|unresolvedConflict|riskExplanation|ownerRole|backupRole|nextReviewOn|checkedOn)\b/;
 const internalKey =
 	/[{,]\s*["']?(?:reviewer|decision|revision|rationale|evidence|harm)["']?\s*:/;
 
@@ -377,11 +379,82 @@ function omittedMarkers(registry: Registry, projected: PublicRegistry) {
 }
 
 type OutputOptions =
-	{ requireOpenData?: false } | { requireOpenData: true; generatedAt: string };
+	| { requireOpenData?: false }
+	| { requireOpenData: true; generatedAt: string; guides?: PublicGuide[] };
+
+function guidePages(
+	dist: string,
+	guides: PublicGuide[],
+	projected: PublicRegistry,
+) {
+	const pages = new Map<string, string[]>();
+	if (!guides.length) return pages;
+	const paths = guides.map(({ path }) => path);
+	pages.set(dist, paths);
+	pages.set(
+		join(dist, "guias"),
+		guides.flatMap(({ path, situations }) => [
+			path,
+			...situations.map((_, i) => `${path}#${situationId(i)}`),
+		]),
+	);
+	for (const guide of guides)
+		pages.set(join(dist, guide.path.slice(0, -1)), guide.relatedPaths);
+	for (const incident of projected.incidents) {
+		pages.set(
+			join(dist, "brechas", incident.id),
+			suggestedGuides(incident, guides).map(({ path }) => path),
+		);
+	}
+	return pages;
+}
+
+function guideContexts(
+	html: string,
+	directory: string,
+	root: string,
+	pages: Map<string, string[]>,
+) {
+	const destinations = new Set(pages.get(directory));
+	const index = directory === root;
+	const detail = dirname(directory) === root && pages.has(directory);
+	let breadcrumb = detail;
+	let navigation = true;
+	return html.replace(/<script\b[^>]*>.*?<\/script>|<[a-z][^>]*>/gis, (tag) => {
+		const match =
+			/^<a (?:class="(panel|kicker)" )?href="(\/guias\/[^" ]*)"(?: aria-current="(location|page)")? data-astro-cid-\w+>$/.exec(
+				tag,
+			);
+		if (!match) return tag;
+		const [, style, href, current] = match;
+		if (href === "/guias/") {
+			if (
+				navigation &&
+				!style &&
+				current === (detail ? "location" : index ? "page" : undefined)
+			) {
+				navigation = false;
+				return tag.replace(href, "").replace('"location"', '""');
+			}
+			if (breadcrumb && style === "kicker" && !current) {
+				breadcrumb = false;
+				return tag.replace(href, "");
+			}
+		} else if (!current && style !== "kicker" && destinations.delete(href))
+			return tag.replace(href, "");
+		return tag;
+	});
+}
 
 function inspect(registry: Registry, dist: string, options: OutputOptions) {
 	const { requireOpenData } = options;
 	const projected = projectPublicRegistry(registry);
+	const guideRoot = join(dist, "guias");
+	const guides = guidePages(
+		dist,
+		requireOpenData ? (options.guides ?? []) : [],
+		projected,
+	);
 	const expected = new Map<string, string>();
 	const dataRoot = join(dist, "data");
 	const downloads = new Set<string>();
@@ -474,8 +547,11 @@ function inspect(registry: Registry, dist: string, options: OutputOptions) {
 			)
 		)
 			throw new Error("Unsafe static output");
-		if (context && context !== "directory" && omitted.size)
+		if (context && context !== "directory" && omitted.size) {
+			if (pageDirectory && guides.size)
+				links = guideContexts(links, pageDirectory, guideRoot, guides);
 			links = portalContexts(links, context, downloads);
+		}
 		for (const [marker, overlaps] of omitted) {
 			if (!text.includes(marker)) continue;
 			const isId = collections.some(([, ids]) => ids.has(marker));
@@ -525,12 +601,20 @@ function inspect(registry: Registry, dist: string, options: OutputOptions) {
 				if (directory !== dataRoot || file.name !== "v1" || !file.isDirectory())
 					throw new Error("Unexpected download");
 			} else if (!requireOpenData || path !== dataRoot) {
+				const guideDirectory =
+					file.isDirectory() &&
+					guides.has(path) &&
+					(path === guideRoot || directory === guideRoot);
 				const portalDirectory =
 					requireOpenData &&
 					directory === dist &&
 					file.isDirectory() &&
 					["datos", "estadisticas", "transparencia"].includes(file.name);
-				check(file.name, undefined, portalDirectory ? "directory" : undefined);
+				check(
+					file.name,
+					undefined,
+					portalDirectory || guideDirectory ? "directory" : undefined,
+				);
 			}
 			if (file.isDirectory()) scan(path);
 			else if (file.isFile()) {
