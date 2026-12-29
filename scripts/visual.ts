@@ -5,7 +5,8 @@ import { once } from "node:events";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { setTimeout as wait } from "node:timers/promises";
+import { waitForNavigation } from "./browser-navigation.ts";
+import { checkpoint } from "./browser-progress.ts";
 
 const [, , address] = process.argv;
 assert(address && process.argv.length === 3, "Uso: pnpm test:visual URL");
@@ -89,7 +90,20 @@ async function connect(endpoint: string) {
 				windowsVirtualKeyCode: codes[key],
 			});
 	}
-	return { send, evaluate, press, socket };
+	async function waitForPage(path: string, exact = true) {
+		const url = new URL(path, base);
+		const destination = exact
+			? `location.href===${JSON.stringify(url.href)}`
+			: `location.origin===${JSON.stringify(base.origin)} && location.pathname===${JSON.stringify(url.pathname)}`;
+		await waitForNavigation(
+			() =>
+				evaluate<boolean>(
+					`${destination} && document.readyState==='complete' && !!document.querySelector('main#contenido h1')`,
+				),
+			path,
+		);
+	}
+	return { send, evaluate, press, socket, waitForPage };
 }
 
 function inspectContent() {
@@ -291,16 +305,7 @@ async function interactions(browser: Browser) {
 		assert(await evaluate(expression), message);
 	}
 	async function ready(path: string) {
-		for (
-			let i = 0;
-			!(await evaluate(
-				`location.pathname===${JSON.stringify(path)} && document.readyState==='complete' && !!document.querySelector('main#contenido h1')`,
-			));
-			i++
-		) {
-			assert(i < 100, `${path}: no cargó`);
-			await wait(50);
-		}
+		await browser.waitForPage(path, false);
 	}
 	async function visit(path: string) {
 		await send("Page.navigate", { url: new URL(path, base).href });
@@ -325,6 +330,7 @@ async function interactions(browser: Browser) {
 		);
 	}
 	const trigger = "#themeSwitcher summary";
+	checkpoint("theme");
 	const closed = `document.activeElement.matches('${trigger}:focus-visible') && !document.querySelector('#themeSwitcher').open`;
 	await visit("/");
 	await theme("system");
@@ -364,6 +370,7 @@ async function interactions(browser: Browser) {
 			`Resultados esperados: ${count}`,
 		);
 	}
+	checkpoint("filters");
 	await visit("/");
 	await tabTo("#home-search #query");
 	await send("Input.insertText", { text: "nubula" });
@@ -411,6 +418,7 @@ async function interactions(browser: Browser) {
 	await press("Enter");
 	await results(5);
 
+	checkpoint("no-script");
 	await send("Emulation.setScriptExecutionDisabled", { value: true });
 	await visit("/");
 	await expect(
@@ -428,6 +436,7 @@ async function interactions(browser: Browser) {
 	await tabTo('main a[href="/brechas/demo-acceso/"]');
 	await press("Enter");
 	await ready("/brechas/demo-acceso/");
+	checkpoint("details");
 	const details = await evaluate<number>(
 		"document.querySelectorAll('main details').length",
 	);
@@ -472,6 +481,7 @@ async function run(browser: Browser) {
 		"/transparencia/",
 		"/404.html",
 	];
+	checkpoint("routes");
 	for (const path of routes) {
 		const page = await fetch(new URL(path, base), {
 			method: "HEAD",
@@ -515,20 +525,21 @@ async function run(browser: Browser) {
 				],
 			});
 			for (const path of routes) {
+				checkpoint("navigation");
 				const label = `${width} ${theme} ${path}`;
 				const url = new URL(path, base).href;
 				await send("Page.navigate", { url });
-				const ready = `location.href===${JSON.stringify(url)} && document.readyState==='complete' && !!document.querySelector('main#contenido h1')`;
-				for (let i = 0; !(await evaluate(ready)); i++) {
-					assert(i < 100, `${label}: no cargó`);
-					await wait(50);
-				}
+				await browser.waitForPage(path);
 				await evaluate(
 					"document.fonts.ready.then(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true)))))",
 				);
+				checkpoint("content");
 				await inspect(path);
-				if (width === 1280 && theme === "light")
+				if (width === 1280 && theme === "light") {
+					checkpoint("accessibility");
 					await checkNames(browser, path);
+				}
+				checkpoint("layout");
 				const audit = await evaluate<ReturnType<typeof inspectPage>>(
 					`(${inspectPage})()`,
 				);
@@ -549,6 +560,7 @@ async function run(browser: Browser) {
 						backgrounds.get(path),
 						`${label}: fondo sin cambio`,
 					);
+				checkpoint("screenshot");
 				let hash = "";
 				for (let i = 0; ; i++) {
 					assert(i < 5, `${label}: captura inestable`);
@@ -562,6 +574,7 @@ async function run(browser: Browser) {
 					if (next === hash) break;
 					hash = next;
 				}
+				checkpoint("skip-link");
 				await press("Tab");
 				assert(
 					await evaluate(`(()=>{
@@ -573,13 +586,15 @@ async function run(browser: Browser) {
 					`${label}: foco del enlace de salto`,
 				);
 				await press("Enter");
-				assert(
-					await evaluate(
-						`document.activeElement===document.querySelector('main#contenido')`,
-					),
+				await waitForNavigation(
+					() =>
+						evaluate<boolean>(
+							`location.hash==='#contenido' && document.activeElement===document.querySelector('main#contenido')`,
+						),
 					`${label}: salto al contenido`,
 				);
 				if (path === "/") {
+					checkpoint("incident-link");
 					const target = new URL("/brechas/demo-acceso/", base).href;
 					for (let i = 0; ; i++) {
 						assert(i < 30, `${label}: ficha inaccesible con Tab`);
@@ -588,16 +603,13 @@ async function run(browser: Browser) {
 							break;
 					}
 					await press("Enter");
-					for (let i = 0; ; i++) {
-						assert(i < 100, `${label}: no se abrió la ficha`);
-						await wait(50);
-						if ((await evaluate("document.URL")) === target) break;
-					}
+					await browser.waitForPage(target);
 				}
 				console.log(`${hash}  ${label}`);
 			}
 		}
 	}
+	checkpoint("destinations");
 	for (const path of destinations.keys()) {
 		if (!anchors.has(path)) {
 			const url = new URL(base);
@@ -610,21 +622,13 @@ async function run(browser: Browser) {
 			assert(result.ok, `${path}: HTTP ${result.status}`);
 			if (result.headers.get("content-type")?.includes("text/html")) {
 				await send("Page.navigate", { url: url.href });
-				for (
-					let i = 0;
-					!(await evaluate(
-						`location.href===${JSON.stringify(url.href)} && document.readyState==='complete'`,
-					));
-					i++
-				) {
-					assert(i < 100, `${path}: no cargó`);
-					await wait(50);
-				}
+				await browser.waitForPage(path);
 				await inspect(path);
 				await checkNames(browser, path);
 			}
 		}
 	}
+	checkpoint("fragments");
 	for (const [path, fragments] of destinations) {
 		for (const fragment of fragments)
 			assert(
