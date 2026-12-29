@@ -75,9 +75,10 @@ function authorize(
 	data: Registry,
 	id: string,
 	release: Release,
+	expiresAt = expires,
 ): Cycle {
 	const session = openRehearsal(root, clock);
-	const target = session.begin("editor", data, id, release, expires);
+	const target = session.begin("editor", data, id, release, expiresAt);
 	session.decide("editor", data, target, "confirm", `${release}-${id}-one`);
 	session.decide(
 		"privacy",
@@ -157,6 +158,7 @@ function restart(
 	root: string,
 	expected: string[],
 	pending?: { data: Registry; id: string; receipt: string | null },
+	now = at,
 ) {
 	const child = spawnSync(
 		process.execPath,
@@ -181,7 +183,14 @@ function restart(
 	`,
 		],
 		{
-			input: JSON.stringify({ root, at, expected, pending, empty, expires }),
+			input: JSON.stringify({
+				root,
+				at: now,
+				expected,
+				pending,
+				empty,
+				expires,
+			}),
 			stdio: ["pipe", "ignore", "ignore"],
 		},
 	);
@@ -369,6 +378,82 @@ test("a preventive stop with an invalid clock survives restart until absence is 
 		expect(absence.withdrawals).toEqual([target.id]);
 		expect(reopened.confirmed().receipt).not.toBe(before.receipt);
 		expect(republish().cycle).not.toBe(target.cycle);
+	} finally {
+		renderer.dispose();
+	}
+}, 180_000);
+
+test("a preventive withdrawal and simultaneous expiry require a verified copy without either case", () => {
+	const root = start();
+	const data = material(1);
+	const deadline = expires - 3_600_000;
+	const atExpiry = () => deadline;
+	const a = authorize(root, data, ids[0], "publication");
+	const b = authorize(root, data, ids[1], "publication", deadline);
+	const renderer = createRenderer();
+	try {
+		const initial = openRehearsal(root, clock);
+		expect(initial.publish(data, empty, renderer).added).toEqual(ids);
+		const before = initial.confirmed();
+		expect(before.active).toEqual(ids);
+		expect(before.receipt).toMatch(/^[a-f0-9]{64}$/);
+
+		const session = openRehearsal(root, atExpiry);
+		session.stop("privacy", a, "preventive_withdrawal");
+		function inspect(path: string) {
+			for (const id of ids) {
+				expect(existsSync(join(path, "brechas", id))).toBe(false);
+				checkAbsent(path, id);
+			}
+		}
+		let copied = false;
+		let injected = false;
+		expect(() =>
+			session.publish(data, empty, renderer, (path) => {
+				copied = true;
+				inspect(path);
+				appendFileSync(join(path, "index.html"), b.id);
+				injected = true;
+			}),
+		).toThrow();
+		expect(copied).toBe(true);
+		expect(injected).toBe(true);
+		const retry = openRehearsal(root, atExpiry);
+		const pending = retry.confirmed();
+		expect(pending.receipt).toBe(before.receipt);
+		expect(pending.active).not.toContain(a.id);
+		expect(
+			decodeExchange(retry.exchange(data, empty)).registry.incidents,
+		).toEqual([]);
+
+		let inspected = false;
+		const diff = retry.publish(data, empty, renderer, (path) => {
+			inspect(path);
+			inspected = true;
+		});
+		expect(inspected).toBe(true);
+		expect(diff).toMatchObject({
+			withdrawals: [a.id],
+			expired: [b.id],
+			missing: [],
+			blocked: [],
+		});
+		const confirmed = retry.confirmed();
+		expect(confirmed.active).toEqual([]);
+		expect(confirmed.receipt).toMatch(/^[a-f0-9]{64}$/);
+		expect(confirmed.receipt).not.toBe(before.receipt);
+		restart(root, [], { data, id: a.id, receipt: confirmed.receipt }, deadline);
+		const reopened = openRehearsal(root, atExpiry);
+		expect(reopened.history("auditor", a.id).at(-1)).toMatchObject({
+			cycle: a.cycle,
+			kind: "preventive_withdrawal",
+			role: "privacy",
+		});
+		expect(reopened.history("auditor", b.id).at(-1)).toMatchObject({
+			cycle: b.cycle,
+			kind: "review_required",
+			role: "system",
+		});
 	} finally {
 		renderer.dispose();
 	}

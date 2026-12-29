@@ -104,7 +104,17 @@ export function openRehearsal(root: string, clock: () => number) {
 	) {
 		const registry = vault.publicRegistry(data);
 		ensure(!registry.incidents.some(({ id }) => ledger.isSuppressed(id)));
-		const generatedAt = new Date(vault.snapshot().latest)
+		const { latest, entries } = vault.snapshot();
+		const expiredCycles = new Map<string, string>();
+		for (const { stage, target, expiresAt } of entries) {
+			if (
+				stage === "review_required" &&
+				expiresAt <= latest &&
+				ledger.isConfirmed(target.id, target.cycle)
+			)
+				expiredCycles.set(target.id, target.cycle);
+		}
+		const generatedAt = new Date(latest)
 			.toISOString()
 			.replace(/\.\d{3}Z$/, "Z");
 		const periods = new Set(
@@ -129,6 +139,7 @@ export function openRehearsal(root: string, clock: () => number) {
 				registry,
 				transparency,
 				cycles,
+				expiredCycles,
 				text,
 				receipt: control.receipt,
 			},
@@ -150,12 +161,12 @@ export function openRehearsal(root: string, clock: () => number) {
 		function prepare(vault: Vault, ledger: Ledger, control: Control) {
 			const { candidate } = project(vault, ledger, control, data, reviews);
 			ensure(isDeepStrictEqual(expected, candidate));
-			const { registry, cycles } = candidate;
-			const { attempt, ...diff } = ledger.prepare(ledger.reference(), {
-				registry,
-				cycles,
-				artifact,
-			});
+			const { registry, cycles, expiredCycles } = candidate;
+			const { attempt, ...diff } = ledger.prepare(
+				ledger.reference(),
+				{ registry, cycles, artifact },
+				expiredCycles,
+			);
 			ensure(attempt);
 			return { attempt, diff };
 		}

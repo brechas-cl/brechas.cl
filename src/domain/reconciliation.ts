@@ -147,7 +147,11 @@ export function createReconciliation(state?: LedgerState) {
 		for (const entry of observed.entries.values()) used.add(entry.cycle);
 	}
 
-	function prepare(base: symbol, candidate: Candidate) {
+	function prepare(
+		base: symbol,
+		candidate: Candidate,
+		expiredCycles?: ReadonlyMap<string, string>,
+	) {
 		if (base !== reference) {
 			observeRejected(candidate);
 			throw new Error("Stale reference");
@@ -158,9 +162,15 @@ export function createReconciliation(state?: LedgerState) {
 		const changed: string[] = [];
 		const restored: string[] = [];
 		const missing: string[] = [];
+		const expired: string[] = [];
 		const blocked: string[] = [];
-		for (const id of confirmed.keys()) {
-			if (!entries.has(id) && !suppressed.has(id)) missing.push(id);
+		const withdrawals = [...suppressed];
+		const removing = withdrawals.some((id) => confirmed.has(id));
+		for (const [id, previous] of confirmed) {
+			if (entries.has(id) || suppressed.has(id)) continue;
+			if (removing && expiredCycles?.get(id) === previous.cycle)
+				expired.push(id);
+			else missing.push(id);
 		}
 		for (const [id, next] of entries) {
 			const previous = confirmed.get(id);
@@ -187,9 +197,10 @@ export function createReconciliation(state?: LedgerState) {
 			added,
 			changed,
 			restored,
+			expired,
 			missing,
 			blocked,
-			withdrawals: [...suppressed],
+			withdrawals,
 		};
 		if (missing.length || blocked.length) return { ...diff, attempt: null };
 		for (const [id, entry] of entries) {
