@@ -8,6 +8,14 @@ Comprueba la normativa chilena vigente, la asignación de responsables y suplent
 
 Mantén la selección preliminar, los expedientes y las deliberaciones en custodia privada, fuera de Git y GitHub. Para este trabajo, comparte en GitHub solo procedimientos y resultados generales.
 
+### Qué normativa contrastar
+
+Verifica la versión de cada norma aplicable al momento de los hechos y la que rige al tratar y publicar información. Revisa las modificaciones, las disposiciones transitorias y las reglas sectoriales. Estas referencias, comprobadas al 29 de diciembre de 2026, orientan la [revisión jurídica](https://github.com/brechas-cl/brechas.cl/issues/31):
+
+- **Datos personales.** La [Ley 19.628](https://www.bcn.cl/leychile/navegar?idNorma=141599), publicada el 28 de agosto de 1999, sigue vigente con sus modificaciones. Su artículo primero transitorio estableció un plazo general de 60 días y uno de un año para el artículo 22.
+- **Reforma de protección de datos.** El artículo único, número 2, de la [Ley 21.855](https://www.diariooficial.interior.gob.cl/publicaciones/2026/11/23/44606/01/2907953.pdf) fijó para el **15 de octubre de 2027** la entrada en vigencia de las modificaciones de los artículos primero, segundo y tercero permanentes de la [Ley 21.719](https://www.bcn.cl/leychile/navegar?idNorma=1209272). Comprueba por separado las disposiciones de implementación institucional.
+- **Ciberseguridad.** La [Ley 21.663](https://www.bcn.cl/leychile/navegar?idNorma=1202434) rige en general desde el 1 de enero de 2025. Sus artículos 5, 8 y 9 y su título VII rigen desde el 1 de marzo de 2025, según el artículo 2 del [DFL 1-21.663](https://www.diariooficial.interior.gob.cl/publicaciones/2024/12/24/44032/01/2588834.pdf). Antes de describir un deber de reporte, verifica a quiénes alcanza y qué hechos cubre. La vigencia de una norma no prueba un incumplimiento.
+
 ## Qué cuenta para la colección
 
 1. **Identifica el incidente.** Compara el período, el origen de la exposición y los sistemas afectados. Si varias organizaciones participan en el mismo hecho, prepara una sola ficha y documenta el vínculo y la respuesta de cada una. Una republicación, un oficio, una demanda o una actualización no suman otro incidente. Abre otra ficha solo si las fuentes originales acreditan un hecho independiente. Si hay dudas, no lo cuentes por separado.
