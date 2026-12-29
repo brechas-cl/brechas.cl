@@ -79,6 +79,21 @@ describe("guide content", () => {
 		{ primarySources: [{ ...source, authority: "" }] },
 		{ primarySources: [{ ...source, section: "" }] },
 		{ primarySources: [{ ...source, checkedOn: "2024-02-01" }] },
+		{ primarySources: [{ ...source, inlineLabel: "unknown phrase" }] },
+		{
+			appliesTo: "Read the manual before opening the manual",
+			primarySources: [{ ...source, inlineLabel: "the manual" }],
+		},
+		{
+			primarySources: [
+				{ ...source, inlineLabel: "Participants" },
+				{
+					...source,
+					url: "https://training.example/access",
+					inlineLabel: "access",
+				},
+			],
+		},
 		{ primarySources: [source, { ...source, url: `${source.url}#start` }] },
 	])("requires explicit support for every step %#", (fields) => {
 		const steps = [step, { ...step, ...fields }];

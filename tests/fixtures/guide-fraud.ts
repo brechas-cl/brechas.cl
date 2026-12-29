@@ -77,7 +77,11 @@ export default {
 					appliesTo:
 						"El bloqueo no reemplaza el reclamo formal. Revisa el plazo para reclamar en el paso 2 del especial del SERNAC.",
 					primarySources: [
-						{ ...sernac, section: "¿Qué hacer ante un fraude? · 2. Reclama" },
+						{
+							...sernac,
+							section: "¿Qué hacer ante un fraude? · 2. Reclama",
+							inlineLabel: "paso 2 del especial del SERNAC",
+						},
 					],
 				},
 				{
@@ -98,6 +102,7 @@ export default {
 						{
 							...sernac,
 							section: "¿Qué hacer ante un fraude? · 3. Entrega tu comprobante",
+							inlineLabel: "paso 3 del especial del SERNAC",
 						},
 					],
 				},

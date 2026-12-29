@@ -68,32 +68,48 @@ const situations = guide.situations.map((situation) => ({
             {title}
           </h2>
           <ol>
-            {steps.map(({ action, appliesTo, primarySources }) => (
-              <li>
-                <strong>{action}</strong>
-                <p>{appliesTo}</p>
-                <details>
-                  <summary>
-                    {primarySources.length === 1
-                      ? "Fuente oficial"
-                      : "Fuentes oficiales"}
-                  </summary>
-                  <ul>
-                    {primarySources.map(
-                      ({ authority, title, url, section }) => (
-                        <li>
-                          <a href={url} rel="external noreferrer">
-                            {authority}: {title}
-                            <ExternalLink size={14} aria-hidden="true" />
-                          </a>
-                          <p>Sección: {section}</p>
-                        </li>
-                      ),
+            {steps.map(({ action, appliesTo, primarySources }) => {
+              const citation = primarySources.find(
+                (source) => source.inlineLabel,
+              );
+              const [before, after] = citation?.inlineLabel
+                ? appliesTo.split(citation.inlineLabel)
+                : [appliesTo];
+              return (
+                <li>
+                  <strong>{action}</strong>
+                  <p>
+                    {before}
+                    {citation && (
+                      <a href={citation.url} rel="external noreferrer">
+                        {citation.inlineLabel}
+                      </a>
                     )}
-                  </ul>
-                </details>
-              </li>
-            ))}
+                    {after}
+                  </p>
+                  <details>
+                    <summary>
+                      {primarySources.length === 1
+                        ? "Fuente oficial"
+                        : "Fuentes oficiales"}
+                    </summary>
+                    <ul>
+                      {primarySources.map(
+                        ({ authority, title, url, section }) => (
+                          <li>
+                            <a href={url} rel="external noreferrer">
+                              {authority}: {title}
+                              <ExternalLink size={14} aria-hidden="true" />
+                            </a>
+                            <p>Sección: {section}</p>
+                          </li>
+                        ),
+                      )}
+                    </ul>
+                  </details>
+                </li>
+              );
+            })}
           </ol>
           <a class="back" href="#situaciones">
             <ArrowUp size={16} aria-hidden="true" /> Volver a las situaciones

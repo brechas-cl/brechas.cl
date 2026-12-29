@@ -10,22 +10,37 @@ const primarySource = z.strictObject({
 	title: text,
 	url: sourceSchema.shape.url.regex(/^https:\/\/[^\s\\]+$/i),
 	section: text,
+	inlineLabel: text.optional(),
 	checkedOn: date,
 });
 
-const step = z.strictObject({
-	action: text,
-	appliesTo: text,
-	primarySources: z
-		.array(primarySource)
-		.min(1)
-		.refine(
-			(sources) =>
-				new Set(sources.map(({ url }) => documentKey(url))).size ===
-				sources.length,
-			"Duplicate primary source for this step",
-		),
-});
+const step = z
+	.strictObject({
+		action: text,
+		appliesTo: text,
+		primarySources: z
+			.array(primarySource)
+			.min(1)
+			.refine(
+				(sources) =>
+					new Set(sources.map(({ url }) => documentKey(url))).size ===
+					sources.length,
+				"Duplicate primary source for this step",
+			),
+	})
+	.refine(({ appliesTo, primarySources }) => {
+		const labels = primarySources
+			.map(({ inlineLabel }) => inlineLabel)
+			.filter(Boolean);
+		const [label] = labels;
+		if (!label) return true;
+		const start = appliesTo.indexOf(label);
+		return (
+			labels.length === 1 &&
+			start !== -1 &&
+			start === appliesTo.lastIndexOf(label)
+		);
+	}, "An inline citation must match a single phrase in the step");
 
 const content = {
 	title: text,
@@ -157,11 +172,12 @@ export function projectPublicGuides(input: unknown, asOf: string) {
 				action,
 				appliesTo,
 				primarySources: primarySources.map(
-					({ authority, title, url, section }) => ({
+					({ authority, title, url, section, inlineLabel }) => ({
 						authority,
 						title,
 						url,
 						section,
+						...(inlineLabel && { inlineLabel }),
 					}),
 				),
 			})),

@@ -123,6 +123,19 @@ test("incident advice survives withdrawal of a suggested guide and omits unpubli
 			JSON.stringify(guides),
 		);
 		build(data, "2026-12-29T00:00:00Z");
+		if (allPublished) {
+			const steps = read(fraud.path).split("</details>");
+			const target =
+				'href="https://www.sernac.cl/portal/604/w3-propertyname-791.html"';
+			for (const number of [2, 3]) {
+				const label = `paso ${number} del especial del SERNAC`;
+				const step = steps.find((html) => html.includes(label));
+				const [advice, disclosure] = step?.split("<details") ?? [];
+				expect(advice).toContain(`${target} rel="external noreferrer"`);
+				expect(advice).toContain(`>${label}</a>`);
+				expect(disclosure).toContain(target);
+			}
+		}
 		const index = read("/guias/");
 		const article = read(first.path);
 		for (const { id, title } of first.situations) {
