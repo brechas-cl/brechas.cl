@@ -16,6 +16,29 @@ const googleDevices = {
 	checkedOn,
 };
 
+const googleVerification = {
+	authority: "Google",
+	title: "Cómo activar la Verificación en 2 pasos",
+	url: "https://support.google.com/accounts/answer/185839?hl=es-419",
+	checkedOn,
+};
+
+const googleRecovery = {
+	...googleAccount,
+	section:
+		"Cambios desconocidos en opciones importantes de la configuración de seguridad",
+};
+
+const googleApps = {
+	authority: "Google",
+	title:
+		"Administra las vinculaciones entre tu Cuenta de Google y otros desarrolladores",
+	url: "https://support.google.com/accounts/answer/13533235?hl=es-419",
+	section:
+		"Cómo compartir el acceso a tu Cuenta de Google con una app de un desarrollador que no sea de Google",
+	checkedOn,
+};
+
 export default {
 	title: "Recuperar y proteger mis cuentas",
 	path: "/guias/recuperar-proteger-cuentas/",
@@ -23,13 +46,23 @@ export default {
 		"Si usas Gmail para recuperar otras cuentas, protege primero ese correo.",
 	situations: [
 		{
-			title: "Veo actividad extraña en Gmail y aún puedo entrar",
+			title:
+				"Compartí un código de inicio de sesión de Google o veo actividad extraña en Gmail",
 			steps: [
 				{
 					action:
 						"Cambia tu clave en tu Cuenta de Google, en «Seguridad y acceso», opción «Contraseña».",
-					appliesTo: "Si sospechas que alguien más entró a tu correo.",
+					appliesTo:
+						"Si aún puedes entrar, incluso si solo compartiste el código.",
 					primarySources: [
+						{
+							...googleVerification,
+							section: "Cómo usar otros métodos de verificación",
+						},
+						{
+							...googleAccount,
+							section: "Cómo descubrir si hackearon tu Cuenta de Google",
+						},
 						{
 							authority: "Google",
 							title: "Cómo cambiar o restablecer tu contraseña",
@@ -48,7 +81,7 @@ export default {
 					],
 				},
 				{
-					action: "Usa «Salir» en cada sesión que no reconozcas.",
+					action: "Cierra cada sesión que no reconozcas con «Salir».",
 					appliesTo: "Un mismo dispositivo puede mostrar varias sesiones.",
 					primarySources: [
 						{
@@ -79,15 +112,26 @@ export default {
 			steps: [
 				{
 					action:
+						"Comprueba que el correo y el teléfono de recuperación sean tuyos.",
+					appliesTo: "También si acabas de recuperar tu Cuenta de Google.",
+					primarySources: [googleRecovery],
+				},
+				{
+					action:
 						"Corrige el correo o el teléfono de recuperación en tu Cuenta de Google.",
 					appliesTo: "Si encuentras cambios que no hiciste.",
-					primarySources: [
-						{
-							...googleAccount,
-							section:
-								"Cambios desconocidos en opciones importantes de la configuración de seguridad",
-						},
-					],
+					primarySources: [googleRecovery],
+				},
+				{
+					action: "Revisa los permisos de cada aplicación en «Ver detalles».",
+					appliesTo:
+						"En las aplicaciones vinculadas, bajo «Acceso a tu Cuenta de Google».",
+					primarySources: [googleApps],
+				},
+				{
+					action: "Revoca los permisos con «Quitar acceso» y «Confirmar».",
+					appliesTo: "Si no reconoces la aplicación o sus permisos.",
+					primarySources: [googleApps],
 				},
 				{
 					action:
@@ -106,8 +150,8 @@ export default {
 						"Para confirmar el acceso con algo más que tu clave, como tu teléfono.",
 					primarySources: [
 						{
-							...googleAccount,
-							section: "Cómo activar la verificación en dos pasos",
+							...googleVerification,
+							section: "Cómo permitir la Verificación en 2 pasos",
 						},
 					],
 				},

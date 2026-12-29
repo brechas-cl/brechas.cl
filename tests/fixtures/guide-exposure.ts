@@ -22,12 +22,19 @@ const password = {
 	...afterClick,
 	section: "Si ingresaste tu clave de alguna cuenta",
 };
+const apple = {
+	authority: "Apple",
+	title:
+		"Reconoce y evita las trampas de ingeniería social, como mensajes de suplantación de identidad (phishing), llamadas de soporte técnico falsas y otras estafas",
+	url: "https://support.apple.com/es-cl/102568",
+	checkedOn,
+};
 
 export default {
 	title: "Primeros pasos ante una filtración",
 	path: "/guias/que-hacer-ante-una-filtracion/",
 	scope:
-		"Qué hacer si recibiste un aviso de filtración o entregaste información en un sitio sospechoso.",
+		"Qué hacer ante un aviso de filtración o un enlace sospechoso. Si entregaste datos de pago o un código para autorizar una compra, avisa primero al emisor.",
 	situations: [
 		{
 			title: "Recibí un aviso y no sé si me afecta",
@@ -53,9 +60,15 @@ export default {
 			title: "Abrí un enlace sospechoso",
 			steps: [
 				{
-					action: "Cierra la página sin ingresar datos ni descargar archivos.",
-					appliesTo: "Si abriste el sitio pero no entregaste información.",
+					action: "Cierra la pestaña sin interactuar con la página.",
+					appliesTo:
+						"Si solo abriste el enlace, sin descargar archivos, instalar nada, dar permisos ni entregar datos o códigos.",
 					primarySources: [
+						{
+							...apple,
+							section:
+								"Si en el navegador web aparecen ventanas emergentes molestas",
+						},
 						{
 							authority: "Google Chrome",
 							title: "Administra las advertencias sobre sitios no seguros",
@@ -67,8 +80,24 @@ export default {
 					],
 				},
 				{
+					action: "No abras el archivo sospechoso.",
+					appliesTo:
+						"Si el archivo ya se descargó y aún no lo has abierto, por ejemplo, al navegar con Safari en tu Mac.",
+					primarySources: [
+						{
+							authority: "Apple",
+							title: "Descargar elementos de la web usando Safari en la Mac",
+							url: "https://support.apple.com/es-mx/guide/safari/sfri40598/mac",
+							section:
+								"Aviso «Importante» sobre descargas que contienen software",
+							checkedOn,
+						},
+					],
+				},
+				{
 					action: "Ejecuta un análisis completo con tu antivirus.",
-					appliesTo: "Si usaste un computador con antivirus instalado.",
+					appliesTo:
+						"Si ejecutaste o instalaste un programa del sitio en un computador con antivirus.",
 					primarySources: [
 						{
 							authority: "National Cyber Security Centre (Reino Unido)",
@@ -83,13 +112,50 @@ export default {
 			],
 		},
 		{
-			title: "Entregué datos de pago",
+			title: "Instalé una extensión o di permisos a una aplicación",
 			steps: [
 				{
 					action:
-						"Avisa de inmediato a la entidad que emitió tu tarjeta o administra tu cuenta bancaria.",
+						"Desactiva la extensión en Más > Extensiones > Administrar extensiones.",
 					appliesTo:
-						"Esto incluye las tarjetas de prepago. Llama al número de emergencias del sitio oficial de la entidad, sin seguir enlaces del mensaje.",
+						"Si instalaste una extensión sospechosa en Chrome en tu computador.",
+					primarySources: [
+						{
+							authority: "Google Chrome",
+							title: "Cómo instalar y administrar extensiones",
+							url: "https://support.google.com/chrome/answer/2664769?hl=es-419",
+							section: "Cómo administrar tus extensiones: activar o desactivar",
+							checkedOn,
+						},
+					],
+				},
+				{
+					action:
+						"En las aplicaciones vinculadas a tu Cuenta de Google, elige «Ver detalles», «Quitar acceso» y «Confirmar».",
+					appliesTo:
+						"Si autorizaste a una aplicación sospechosa a acceder a datos de esa cuenta.",
+					primarySources: [
+						{
+							authority: "Google",
+							title:
+								"Administra las vinculaciones entre tu Cuenta de Google y otros desarrolladores",
+							url: "https://support.google.com/accounts/answer/13533235?hl=es-419",
+							section:
+								"Cómo compartir el acceso a tu Cuenta de Google con una app de un desarrollador que no sea de Google",
+							checkedOn,
+						},
+					],
+				},
+			],
+		},
+		{
+			title: "Entregué datos o un código de pago",
+			steps: [
+				{
+					action:
+						"Avisa de inmediato al emisor de tu tarjeta o a la entidad que administra tu cuenta. Usa el teléfono de emergencias de su sitio oficial.",
+					appliesTo:
+						"Si entregaste datos bancarios, datos de una tarjeta (incluso de prepago) o un código para autorizar un pago.",
 					primarySources: [
 						payments,
 						banking,
@@ -98,7 +164,8 @@ export default {
 							title:
 								"Ciberconsejos | El fraude de la cuenta bancaria bloqueada",
 							url: "https://www.anci.gob.cl/ciberconsejos/ciberconsejos-el-fraude-de-la-cuenta-bancaria-bloqueada/",
-							section: "Párrafo final sobre el teléfono de emergencias",
+							section:
+								"Código de verificación, solicitudes de autenticación y teléfono de emergencias",
 							checkedOn,
 						},
 					],
@@ -123,6 +190,30 @@ export default {
 							title: "What to do if you're a victim of fraud",
 							url: "https://antifraudcentre-centreantifraude.ca/scams-fraudes/victim-victime-eng.htm",
 							section: "Collect your thoughts",
+							checkedOn,
+						},
+					],
+				},
+			],
+		},
+		{
+			title: "Compartí un código de inicio de sesión de Apple",
+			steps: [
+				{
+					action: "Cambia de inmediato la contraseña de tu cuenta de Apple.",
+					appliesTo:
+						"Si entregaste el código de autenticación de dos factores de Apple y aún puedes entrar.",
+					primarySources: [
+						{
+							...apple,
+							section:
+								"Cuenta de Apple en riesgo y protección de los códigos de verificación",
+						},
+						{
+							authority: "Apple",
+							title: "Qué hacer si crees que tu cuenta de Apple está en riesgo",
+							url: "https://support.apple.com/es-cl/102560",
+							section: "Obtén el control de tu cuenta de Apple",
 							checkedOn,
 						},
 					],
