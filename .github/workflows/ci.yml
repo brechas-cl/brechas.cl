@@ -28,6 +28,7 @@ jobs:
       - run: pnpm test:coverage
       - name: Build the static site and check dist for unapproved content
         run: pnpm build
+      - run: node scripts/browser-ci.ts
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: github.repository == 'brechas-cl/brechas.cl'
         with:

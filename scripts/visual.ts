@@ -5,7 +5,8 @@ import { once } from "node:events";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { setTimeout as wait } from "node:timers/promises";
+import { waitForNavigation } from "./browser-navigation.ts";
+import { checkpoint } from "./browser-progress.ts";
 
 const [, , address] = process.argv;
 assert(address && process.argv.length === 3, "Uso: pnpm test:visual URL");
@@ -78,16 +79,88 @@ async function connect(endpoint: string) {
 		assert(!exceptionDetails, "Falló la evaluación en Chrome");
 		return result.value;
 	}
-	async function press(key: "Tab" | "Enter") {
-		for (const type of ["rawKeyDown", "keyUp"])
+	const codes = { Tab: 9, Enter: 13, Escape: 27, ArrowUp: 38, ArrowDown: 40 };
+	async function press(key: keyof typeof codes) {
+		for (const type of [key === "Enter" ? "keyDown" : "rawKeyDown", "keyUp"])
 			await send("Input.dispatchKeyEvent", {
 				type,
+				text: type === "keyDown" ? "\r" : undefined,
 				key,
 				code: key,
-				windowsVirtualKeyCode: key === "Tab" ? 9 : 13,
+				windowsVirtualKeyCode: codes[key],
 			});
 	}
-	return { send, evaluate, press, socket };
+	async function waitForPage(path: string, exact = true) {
+		const url = new URL(path, base);
+		const destination = exact
+			? `location.href===${JSON.stringify(url.href)}`
+			: `location.origin===${JSON.stringify(base.origin)} && location.pathname===${JSON.stringify(url.pathname)}`;
+		await waitForNavigation(
+			() =>
+				evaluate<boolean>(
+					`${destination} && document.readyState==='complete' && !!document.querySelector('main#contenido h1')`,
+				),
+			path,
+		);
+	}
+	return { send, evaluate, press, socket, waitForPage };
+}
+
+function inspectContent() {
+	const failures: string[] = [];
+	if (document.documentElement.lang !== "es-CL" || !document.title.trim())
+		failures.push("Idioma o título ausente");
+	if (
+		document.querySelectorAll("h1").length !== 1 ||
+		!document.querySelector("main#contenido h1")?.checkVisibility()
+	)
+		failures.push("Título principal inválido");
+	const ids = Array.from(document.querySelectorAll("[id]"), (node) => node.id);
+	if (new Set(ids).size !== ids.length)
+		failures.push("Identificadores repetidos");
+	for (const attribute of [
+		"aria-labelledby",
+		"aria-describedby",
+		"aria-controls",
+	]) {
+		for (const node of document.querySelectorAll(`[${attribute}]`)) {
+			if (
+				node
+					.getAttribute(attribute)
+					?.split(/\s+/)
+					.some((id) => !document.getElementById(id))
+			)
+				failures.push(`${attribute} sin destino`);
+		}
+	}
+	const links = Array.from(
+		document.querySelectorAll<HTMLAnchorElement>("a[href]"),
+		(link) => link.href,
+	);
+	const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+	const visible = [];
+	while (walker.nextNode()) {
+		const node = walker.currentNode;
+		if (
+			node.parentElement?.checkVisibility({
+				visibilityProperty: true,
+				opacityProperty: true,
+			})
+		)
+			visible.push(node.textContent);
+	}
+	if (
+		/\ben (?:preparación|desarrollo|construcción)\b|próximamente|cuando se habilite|en esta etapa solo usamos|todavía no está abierto|vista previa local|muestra de diseño|zona de desarrollo/i.test(
+			visible.join(" ").replace(/\s+/g, " "),
+		) ||
+		Array.from(
+			document.querySelectorAll(
+				'astro-dev-toolbar, [data-dev], a[href^="/dev/"]',
+			),
+		).some((node) => node.checkVisibility())
+	)
+		failures.push("Zona o aviso de desarrollo visible");
+	return { failures, ids, links };
 }
 
 function inspectPage() {
@@ -181,11 +254,220 @@ function inspectPage() {
 	};
 }
 
-async function run({
-	send,
-	evaluate,
-	press,
-}: Awaited<ReturnType<typeof connect>>) {
+type Browser = Awaited<ReturnType<typeof connect>>;
+
+async function checkNames({ send }: Browser, label: string) {
+	const { nodes } = await send<{
+		nodes: {
+			ignored: boolean;
+			role: { value: string };
+			name?: { value: string };
+		}[];
+	}>("Accessibility.getFullAXTree");
+	const exposed = nodes.filter((node) => !node.ignored);
+	for (const role of ["main", "banner", "contentinfo"]) {
+		assert.equal(
+			exposed.filter((node) => node.role.value === role).length,
+			1,
+			`${label}: ${role}`,
+		);
+	}
+	assert(
+		exposed.some(
+			(node) =>
+				node.role.value === "navigation" && node.name?.value === "Principal",
+		),
+		`${label}: navegación principal`,
+	);
+	for (const node of exposed) {
+		if (
+			[
+				"navigation",
+				"link",
+				"heading",
+				"button",
+				"searchbox",
+				"textbox",
+				"combobox",
+				"DisclosureTriangle",
+			].includes(node.role.value)
+		)
+			assert(
+				node.name?.value.trim(),
+				`${label}: ${node.role.value} sin nombre accesible`,
+			);
+	}
+}
+
+async function interactions(browser: Browser) {
+	const { send, evaluate, press } = browser;
+	async function expect(expression: string, message: string) {
+		assert(await evaluate(expression), message);
+	}
+	async function ready(path: string) {
+		await browser.waitForPage(path, false);
+	}
+	async function visit(path: string) {
+		await send("Page.navigate", { url: new URL(path, base).href });
+		await ready(path);
+	}
+	async function tabTo(selector: string) {
+		for (let i = 0; i < 60; i++) {
+			await press("Tab");
+			if (
+				await evaluate(
+					`document.activeElement.matches(${JSON.stringify(`${selector}:focus-visible`)})`,
+				)
+			)
+				return;
+		}
+		assert.fail(`Sin foco de teclado: ${selector}`);
+	}
+	async function theme(value: string) {
+		await expect(
+			`document.querySelectorAll('#themeSwitcher button[aria-pressed=true]').length===1 && document.querySelector('#themeSwitcher button[aria-pressed=true]').value==='${value}' && document.querySelectorAll('#themeSwitcher button[aria-pressed=false]').length===2 && localStorage.getItem('brechas:theme')===${value === "system" ? "null" : JSON.stringify(value)}`,
+			`Tema: ${value}`,
+		);
+	}
+	const trigger = "#themeSwitcher summary";
+	checkpoint("theme");
+	const closed = `document.activeElement.matches('${trigger}:focus-visible') && !document.querySelector('#themeSwitcher').open`;
+	await visit("/");
+	await theme("system");
+	const background = "getComputedStyle(document.body).backgroundColor";
+	const dark = await evaluate(background);
+	await tabTo(trigger);
+	await press("Enter");
+	await expect(
+		"document.querySelector('#themeSwitcher').open",
+		"Apertura del tema",
+	);
+	await checkNames(browser, "Opciones de tema");
+	await press("ArrowDown");
+	await expect("document.activeElement.value==='light'", "Primera opción");
+	await press("ArrowUp");
+	await expect("document.activeElement.value==='system'", "Última opción");
+	await press("Escape");
+	await expect(closed, "Escape no devolvió el foco");
+	await theme("system");
+	await press("ArrowDown");
+	await press("Enter");
+	await expect(closed, "Selección no devolvió el foco");
+	await theme("light");
+	assert.notEqual(await evaluate(background), dark);
+	await visit("/brechas/");
+	await theme("light");
+	assert.notEqual(await evaluate(background), dark);
+	await tabTo(trigger);
+	await press("ArrowUp");
+	await press("Enter");
+	await theme("system");
+	assert.equal(await evaluate(background), dark);
+
+	async function results(count: number) {
+		await expect(
+			`document.querySelector('#count[role=status]').innerText.trim()==='${count} ${count === 1 ? "incidente" : "incidentes"}' && Array.from(document.querySelectorAll('#results li[data-sectors]')).filter(row=>row.checkVisibility()).length===${count} && document.querySelector('#no-matches').checkVisibility()===${!count}`,
+			`Resultados esperados: ${count}`,
+		);
+	}
+	checkpoint("filters");
+	await visit("/");
+	await tabTo("#home-search #query");
+	await send("Input.insertText", { text: "nubula" });
+	await press("Enter");
+	await ready("/brechas/");
+	await expect(
+		`!location.search && location.hash==='#q=nubula' && document.querySelector('#filters #query').value==='nubula'`,
+		"Traspaso local de búsqueda",
+	);
+	await results(2);
+	await tabTo("#sector");
+	await evaluate(
+		`(()=>{const sector=document.querySelector('#sector');sector.value=Array.from(sector.options).find(option=>option.text==='Tecnología').value;sector.dispatchEvent(new Event('change'))})()`,
+	);
+	await results(1);
+	await expect(
+		`document.querySelector('#results a[href="/brechas/demo-acceso/"]').checkVisibility()`,
+		"Filtro por sector",
+	);
+	for (const filter of ["risk", "category"]) {
+		await tabTo(`#${filter}`);
+		await evaluate(`(()=>{
+			const select=document.activeElement;
+			const row=document.querySelector('#results li[data-sectors]:not([hidden])');
+			const values=select.id==='risk' ? [row.querySelector('[data-risk]').dataset.risk] : row.dataset.categories.split(' ');
+			select.value=Array.from(select.options).find(option=>option.value && !values.includes(option.value)).value;
+			select.dispatchEvent(new Event('change'));
+		})()`);
+		await results(0);
+		await evaluate(
+			`document.activeElement.value='';document.activeElement.dispatchEvent(new Event('change'))`,
+		);
+		await results(1);
+	}
+	await tabTo("#filters button");
+	await press("Enter");
+	await expect(
+		`!location.hash && document.activeElement.matches('#query') && !document.activeElement.value && Array.from(document.querySelectorAll('#filters select')).every(select=>!select.value)`,
+		"Limpiar filtros y recuperar foco",
+	);
+	await results(5);
+	await send("Input.insertText", { text: "zzzzzzz" });
+	await results(0);
+	await tabTo("#filters button");
+	await press("Enter");
+	await results(5);
+
+	checkpoint("no-script");
+	await send("Emulation.setScriptExecutionDisabled", { value: true });
+	await visit("/");
+	await expect(
+		`document.querySelector('#home-search').hidden && document.querySelector('#themeSwitcher').hidden`,
+		"Controles sin JavaScript",
+	);
+	await tabTo('main a[href="/brechas/"]');
+	await press("Enter");
+	await ready("/brechas/");
+	await expect(
+		`document.querySelector('#filters').hidden`,
+		"Filtros sin JavaScript",
+	);
+	await results(5);
+	await tabTo('main a[href="/brechas/demo-acceso/"]');
+	await press("Enter");
+	await ready("/brechas/demo-acceso/");
+	checkpoint("details");
+	const details = await evaluate<number>(
+		"document.querySelectorAll('main details').length",
+	);
+	assert(details >= 3, "Faltan detalles de la ficha");
+	await expect(
+		`document.querySelectorAll('main details summary').length===${details}`,
+		"Se espera un resumen por detalle",
+	);
+	for (let i = 0; i < details; i++) {
+		const detail = `document.querySelectorAll('main details')[${i}]`;
+		const focused = `document.activeElement===${detail}.querySelector(':scope > summary') && document.activeElement.matches(':focus-visible')`;
+		await tabTo("main details summary");
+		await expect(
+			`${focused} && !${detail}.open`,
+			`Foco de teclado en el detalle ${i + 1} cerrado`,
+		);
+		await press("Enter");
+		await expect(
+			`${focused} && ${detail}.open && document.activeElement.nextElementSibling.checkVisibility()`,
+			`Desplegar detalle ${i + 1} sin JavaScript`,
+		);
+		await press("Enter");
+		await expect(
+			`${focused} && !${detail}.open`,
+			`Cerrar detalle ${i + 1} sin JavaScript`,
+		);
+	}
+}
+
+async function run(browser: Browser) {
+	const { send, evaluate, press } = browser;
 	const routes = [
 		"/",
 		"/brechas/",
@@ -199,6 +481,7 @@ async function run({
 		"/transparencia/",
 		"/404.html",
 	];
+	checkpoint("routes");
 	for (const path of routes) {
 		const page = await fetch(new URL(path, base), {
 			method: "HEAD",
@@ -206,6 +489,24 @@ async function run({
 			signal: AbortSignal.timeout(5000),
 		});
 		assert(page.ok, `${path}: HTTP ${page.status}`);
+	}
+	const destinations = new Map<string, Set<string>>();
+	const anchors = new Map<string, string[]>();
+	async function inspect(path: string) {
+		const content = await evaluate<ReturnType<typeof inspectContent>>(
+			`(${inspectContent})()`,
+		);
+		assert(!content.failures.length, `${path}: ${content.failures.join(", ")}`);
+		anchors.set(path, content.ids);
+		for (const href of content.links) {
+			const url = new URL(href);
+			if (url.origin !== base.origin || url.protocol !== "http:") continue;
+			const target = url.pathname;
+			assert(!target.startsWith("/dev/"), `${path}: enlace de desarrollo`);
+			if (!destinations.has(target)) destinations.set(target, new Set());
+			if (url.hash)
+				destinations.get(target)?.add(decodeURIComponent(url.hash.slice(1)));
+		}
 	}
 	const backgrounds = new Map<string, string>();
 	for (const width of [320, 768, 1280]) {
@@ -224,17 +525,21 @@ async function run({
 				],
 			});
 			for (const path of routes) {
+				checkpoint("navigation");
 				const label = `${width} ${theme} ${path}`;
 				const url = new URL(path, base).href;
 				await send("Page.navigate", { url });
-				const ready = `location.href===${JSON.stringify(url)} && document.readyState==='complete' && !!document.querySelector('main#contenido h1')`;
-				for (let i = 0; !(await evaluate(ready)); i++) {
-					assert(i < 100, `${label}: no cargó`);
-					await wait(50);
-				}
+				await browser.waitForPage(path);
 				await evaluate(
 					"document.fonts.ready.then(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true)))))",
 				);
+				checkpoint("content");
+				await inspect(path);
+				if (width === 1280 && theme === "light") {
+					checkpoint("accessibility");
+					await checkNames(browser, path);
+				}
+				checkpoint("layout");
 				const audit = await evaluate<ReturnType<typeof inspectPage>>(
 					`(${inspectPage})()`,
 				);
@@ -255,6 +560,7 @@ async function run({
 						backgrounds.get(path),
 						`${label}: fondo sin cambio`,
 					);
+				checkpoint("screenshot");
 				let hash = "";
 				for (let i = 0; ; i++) {
 					assert(i < 5, `${label}: captura inestable`);
@@ -268,6 +574,7 @@ async function run({
 					if (next === hash) break;
 					hash = next;
 				}
+				checkpoint("skip-link");
 				await press("Tab");
 				assert(
 					await evaluate(`(()=>{
@@ -279,13 +586,15 @@ async function run({
 					`${label}: foco del enlace de salto`,
 				);
 				await press("Enter");
-				assert(
-					await evaluate(
-						`document.activeElement===document.querySelector('main#contenido')`,
-					),
+				await waitForNavigation(
+					() =>
+						evaluate<boolean>(
+							`location.hash==='#contenido' && document.activeElement===document.querySelector('main#contenido')`,
+						),
 					`${label}: salto al contenido`,
 				);
 				if (path === "/") {
+					checkpoint("incident-link");
 					const target = new URL("/brechas/demo-acceso/", base).href;
 					for (let i = 0; ; i++) {
 						assert(i < 30, `${label}: ficha inaccesible con Tab`);
@@ -294,16 +603,40 @@ async function run({
 							break;
 					}
 					await press("Enter");
-					for (let i = 0; ; i++) {
-						assert(i < 100, `${label}: no se abrió la ficha`);
-						await wait(50);
-						if ((await evaluate("document.URL")) === target) break;
-					}
+					await browser.waitForPage(target);
 				}
 				console.log(`${hash}  ${label}`);
 			}
 		}
 	}
+	checkpoint("destinations");
+	for (const path of destinations.keys()) {
+		if (!anchors.has(path)) {
+			const url = new URL(base);
+			url.pathname = path;
+			const result = await fetch(url, {
+				method: "HEAD",
+				redirect: "error",
+				signal: AbortSignal.timeout(5000),
+			});
+			assert(result.ok, `${path}: HTTP ${result.status}`);
+			if (result.headers.get("content-type")?.includes("text/html")) {
+				await send("Page.navigate", { url: url.href });
+				await browser.waitForPage(path);
+				await inspect(path);
+				await checkNames(browser, path);
+			}
+		}
+	}
+	checkpoint("fragments");
+	for (const [path, fragments] of destinations) {
+		for (const fragment of fragments)
+			assert(
+				anchors.get(path)?.includes(fragment),
+				`${path}#${fragment}: fragmento sin destino`,
+			);
+	}
+	await interactions(browser);
 }
 
 const profile = await mkdtemp(join(tmpdir(), "brechas-visual-"));
@@ -314,6 +647,7 @@ const chrome = spawn(
 		"--disable-gpu",
 		"--force-color-profile=srgb",
 		"--disable-background-networking",
+		"--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1, EXCLUDE [::1]",
 		"--disable-extensions",
 		"--no-first-run",
 		"--no-default-browser-check",

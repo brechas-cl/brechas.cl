@@ -14,17 +14,21 @@
 	},
 	"devDependencies": {
 		"@astrojs/check": "0.9.12",
+		"@astrojs/compiler-rs": "0.6.0",
 		"@biomejs/biome": "2.6.11",
-		"@types/node": "24.19.5",
+		"@csstools/css-tokenizer": "4.0.3",
+		"@types/node": "26.6.12",
 		"@vitest/coverage-v8": "5.1.2",
 		"ajv": "8.21.0",
 		"ajv-formats": "3.0.1",
 		"jsonc-parser": "3.3.1",
+		"parse5": "8.1.1",
 		"prettier": "3.10.3",
 		"prettier-plugin-astro": "1.1.2",
 		"saxes": "6.0.0",
 		"typescript": "^6.0.3",
-		"vitest": "5.1.2"
+		"vitest": "5.1.2",
+		"yaml": "2.9.1"
 	},
 	"description": "Registro público de brechas de seguridad en Chile",
 	"scripts": {
@@ -36,7 +40,7 @@
 		"test": "vitest run",
 		"test:visual": "node scripts/visual.ts",
 		"test:coverage": "vitest run --coverage",
-		"check": "biome check astro.config.mjs package.json tsconfig.json vitest.config.ts scripts src/components/search/filters.ts src/content.config.ts src/domain src/registry tests && prettier --check '**/*.astro' 'src/styles/*.css' && astro check",
+		"check": "node scripts/no-comments.ts && biome check astro.config.mjs package.json tsconfig.json vitest.config.ts scripts src/components/search/filters.ts src/content.config.ts src/domain src/registry tests && prettier --check '**/*.astro' 'src/styles/*.css' && astro check",
 		"format": "biome check --write astro.config.mjs package.json tsconfig.json vitest.config.ts scripts src/components/search/filters.ts src/content.config.ts src/domain src/registry tests && prettier --write '**/*.astro' 'src/styles/*.css'"
 	}
 }

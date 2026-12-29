@@ -56,15 +56,16 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-- `pnpm check` verifica formato, lint y tipos.
+- `pnpm check` verifica la [política de código sin comentarios](docs/politica-codigo.md), formato, lint y tipos.
 - `pnpm test` comprueba la portada, los esquemas y las reglas de verificación y riesgo con casos sintéticos. `pnpm test:coverage` también genera `coverage/lcov.info` para Codecov.
 - `pnpm build` genera el sitio estático en `dist/`.
 - `pnpm preview` sirve la compilación localmente.
 - `pnpm dev:demo` genera y sirve una [vista previa con datos ficticios](docs/vista-previa.md) en una carpeta temporal. A diferencia de `pnpm preview`, no usa el `dist/` del proyecto.
 - `pnpm editorial:rehearse` ejecuta el [ensayo de recuperación editorial](docs/ensayo-editorial.md) en Linux. Comprueba con fichas ficticias que restaurar una copia antigua no revierta un retiro.
 - `pnpm test:visual http://127.0.0.1:4322/` ejecuta las [pruebas de navegador](docs/pruebas-visuales.md) con la dirección de esa demo.
+- `node scripts/browser-ci.ts` inicia la demo en un puerto local disponible, ejecuta las pruebas en Chrome y detiene la demo, igual que en CI.
 
-Consulta la [decisión de arquitectura](docs/architecture/decisions/0001-static.md), la [hoja de ruta](docs/roadmap.md) y la [guía de contribución](CONTRIBUTING.md).
+Consulta la [decisión de arquitectura](docs/architecture/decisions/0001-static.md), la [hoja de ruta](docs/roadmap.md), la [guía de contribución](CONTRIBUTING.md), los [controles de GitHub](docs/repositorio.md) y el [recorrido de revisión del equipo](docs/revision-equipo.md).
 
 **No adjuntes filtraciones, credenciales ni datos personales en GitHub.** Revisa la [política de seguridad](SECURITY.md).
 
