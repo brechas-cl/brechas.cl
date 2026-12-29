@@ -79,6 +79,44 @@ test("an unexplained omission requires review and never creates a withdrawal", (
 	expect(state.prepare(base, candidate()).changed).toEqual([]);
 });
 
+test("only expiry of the confirmed cycle can accompany a confirmed record's removal", () => {
+	const state = createReconciliation();
+	deploy(state, pair());
+	const expired = new Map([[other, "b"]]);
+	state.suppress("never-published");
+	expect(state.prepare(state.reference(), candidate(), expired)).toMatchObject({
+		missing: [other],
+		expired: [],
+		attempt: null,
+	});
+	state.suppress(id);
+	const base = state.reference();
+	for (const unproven of [undefined, new Map([[other, "unconfirmed"]])]) {
+		expect(state.prepare(base, empty, unproven)).toMatchObject({
+			missing: [other],
+			expired: [],
+			attempt: null,
+		});
+	}
+	expect(state.prepare(base, candidate(), expired)).toMatchObject({
+		blocked: [id],
+		attempt: null,
+	});
+	const plan = state.prepare(base, empty, expired);
+	expect(plan).toMatchObject({
+		withdrawals: ["never-published", id],
+		expired: [other],
+		missing: [],
+	});
+	expect(state.confirm(proof(plan.attempt, empty))).toBe(true);
+	const reopened = createReconciliation(state.snapshot());
+	expect(reopened.activeIds()).toEqual([]);
+	expect(reopened.prepare(reopened.reference(), pair())).toMatchObject({
+		blocked: [id, other],
+		attempt: null,
+	});
+});
+
 test.each(["sources", "organizations", "incidents"] as const)(
 	"changes in %s require a fresh cycle",
 	(field) => {

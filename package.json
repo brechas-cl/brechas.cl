@@ -34,6 +34,7 @@
 	"scripts": {
 		"dev": "astro dev",
 		"dev:demo": "node scripts/demo.ts",
+		"editorial:rehearse": "node scripts/editorial/rehearse.ts",
 		"build": "node src/registry/build-site.ts",
 		"preview": "astro preview",
 		"test": "vitest run",

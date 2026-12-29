@@ -16,7 +16,9 @@ El script inicia la demo con `--port 0`, espera que anuncie la dirección en `12
 
 En Linux, si la ruta temporal heredada no deja espacio para el socket Unix de Chrome, el script crea un directorio privado corto en `/tmp` y lo usa como `TMPDIR` para la demo y la prueba visual. Esto permite ejecutar el paso aunque `TMPDIR` apunte a una ruta absoluta larga.
 
-El registro de CI solo indica la etapa y el resultado. No se suben capturas ni se registran consultas. Para investigar un fallo, ejecuta la demo y la prueba por separado como se indica arriba.
+Si falla el navegador, CI muestra la última etapa reconocida y cuántas vistas comenzaron. El contador sigue el orden de anchos, temas y rutas de la prueba. No se reenvían mensajes de Chrome, rutas, consultas ni capturas. Para investigar un fallo, ejecuta la demo y la prueba por separado como se indica arriba.
+
+Al navegar, la prueba espera la dirección de destino, la carga completa del documento y el título principal. Durante esa espera admite que Chrome reemplace el contexto de la página anterior. El salto al contenido requiere tanto el fragmento como el foco en el destino. Cada espera tiene un límite de cinco segundos; no se repiten las pulsaciones ni se reinicia la batería ante un fallo.
 
 ## Qué se comprueba
 

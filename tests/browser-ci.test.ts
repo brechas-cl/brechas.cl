@@ -14,6 +14,30 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { expect, test } from "vitest";
+import { waitForNavigation } from "../scripts/browser-navigation.ts";
+
+test("waits for the new document when Chrome replaces the execution context", async () => {
+	let reads = 0;
+	await waitForNavigation(async () => {
+		reads++;
+		if (reads === 1)
+			throw new Error("Runtime.evaluate: Execution context was destroyed.");
+		return reads === 3;
+	}, "fixture");
+	expect(reads).toBe(3);
+});
+
+test("does not retry failed assertions or disconnected browser sessions", async () => {
+	const failure = new Error("Runtime.evaluate: Session closed");
+	let reads = 0;
+	await expect(
+		waitForNavigation(async () => {
+			reads++;
+			throw failure;
+		}, "fixture"),
+	).rejects.toBe(failure);
+	expect(reads).toBe(1);
+});
 
 const browserCi = fileURLToPath(
 	new URL("../scripts/browser-ci.ts", import.meta.url),
@@ -87,6 +111,10 @@ setTimeout(() => process.exit(1), 12000);`,
 			await writeFile(
 				join(root, "test:visual"),
 				`import { fork } from "node:child_process";
+console.log("browser-step:navigation");
+console.log("browser-step:screenshot");
+console.log("browser-step:theme?fixture=discard");
+console.error("discard");
 fork("descendant.cjs").once("message", () => process.exit(7));`,
 			);
 			await writeFile(
@@ -116,7 +144,13 @@ socket.once("close", () => process.exit(0));`,
 				killSignal: "SIGKILL",
 			}).catch((error: unknown) => error);
 			const [descendant] = (await connected) as [Socket];
-			expect(await exit).toMatchObject({ code: 7, signal: null });
+			expect(await exit).toMatchObject({
+				code: 7,
+				signal: null,
+				stdout:
+					"Demo ready. Running pnpm test:visual.\nBrowser checks failed. stage=screenshot, views started=1\n",
+				stderr: "",
+			});
 			if (!descendant.destroyed) {
 				await once(descendant, "close", { signal: AbortSignal.timeout(1000) });
 			}
