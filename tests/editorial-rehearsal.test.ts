@@ -231,14 +231,7 @@ test("confirmed output survives restart, suppresses on withdrawal and cannot be 
 			indicator: null,
 		});
 		const changed = structuredClone(first);
-		const [source] = changed.sources;
-		source.documentVersion++;
-		expect(revised.sources[0].url).toBe(source.url);
-		expect(
-			changed.incidents
-				.filter((item) => citedSourceIds(item).has(source.id))
-				.map(({ id }) => id),
-		).toEqual(ids);
+		changed.sources[0].documentVersion++;
 		expect(
 			decodeExchange(prior.exchange(changed, empty)).registry.incidents,
 		).toHaveLength(0);
@@ -253,66 +246,21 @@ test("confirmed output survives restart, suppresses on withdrawal and cannot be 
 		).toThrow();
 		expect(copied).toBe(false);
 		expect(prior.confirmed()).toEqual(before);
-		const [target] = ids.map((id) => {
-			const cycle = authorize(root, revised, id, "correction");
-			expect(
-				session
-					.history("auditor", id)
-					.filter(({ cycle: current }) => current === cycle.cycle)
-					.map(({ role, kind }) => [role, kind]),
-			).toEqual([
-				["editor", "opened"],
-				["editor", "confirm"],
-				["privacy", "approve_privacy"],
-				["publisher", "authorize"],
-				["publisher", "correction"],
-			]);
-			return cycle;
-		});
-		let cachedRss = "";
-		expect(
-			session.publish(revised, empty, renderer, (path) => {
-				cachedRss = readFileSync(join(path, "rss.xml"), "utf8");
-				const atom = readFileSync(join(path, "atom.xml"), "utf8");
-				const sitemap = readFileSync(join(path, "sitemap.xml"), "utf8");
-				const listing = readFileSync(join(path, "brechas/index.html"), "utf8");
-				checkAbsent(path, first.sources[0].title);
-				for (const id of ids) {
-					checkAbsent(path, `Synthetic case ${id} version 1`);
-					const page = readFileSync(
-						join(path, `brechas/${id}/index.html`),
-						"utf8",
-					);
-					expect(page).toContain(revised.sources[0].title);
-					expect(page).toContain("Corrección");
-					expect(listing).toContain(`Synthetic description ${id} version 2`);
-					expect(sitemap).toContain(`/brechas/${id}/</loc><lastmod>2026-02-01`);
-					for (const feed of [cachedRss, atom])
-						expect(feed).toContain(`Synthetic case ${id} version 2`);
-				}
-				const rows = JSON.parse(
-					readFileSync(join(path, "data/v1/incidents.json"), "utf8"),
-				);
-				expect(rows).toMatchObject(
-					ids.map((id) => ({ id, figures: [{ value: 137 }] })),
-				);
-			}).changed,
-		).toEqual(ids);
+		const [target] = ids.map((id) =>
+			authorize(root, revised, id, "correction"),
+		);
+		expect(session.publish(revised, empty, renderer).changed).toEqual(ids);
 		const confirmed = session.confirmed();
 		expect(confirmed.receipt).not.toBe(before.receipt);
 		const file = join(root, "vault.json");
 		const old = readFileSync(file);
 		session.stop("privacy", target, "preventive_withdrawal");
 		restart(root, [ids[1]]);
-		expect(cachedRss).toContain(ids[0]);
-		let staleCopy = false;
 		expect(() =>
-			session.publish(revised, empty, renderer, (path) => {
-				writeFileSync(join(path, "rss.xml"), cachedRss);
-				staleCopy = true;
-			}),
+			session.publish(revised, empty, renderer, (path) =>
+				appendFileSync(join(path, "index.html"), "altered"),
+			),
 		).toThrow();
-		expect(staleCopy).toBe(true);
 		expect(session.confirmed()).toEqual({
 			active: [ids[1]],
 			receipt: confirmed.receipt,
@@ -670,3 +618,198 @@ test("expiry erases private records without clearing a preventive stop", () => {
 			.suppressed,
 	).toEqual([ids[0]]);
 });
+
+function publishArtifact(
+	session: ReturnType<typeof openRehearsal>,
+	...args: Parameters<typeof session.publish>
+) {
+	return Promise.resolve().then(() => session.publish(...args));
+}
+
+test("a correction request withdraws an unchanged case before review and republication", async () => {
+	const root = start();
+	const data = material(1);
+	const session = openRehearsal(root, clock);
+	const [target, other] = ids.map((id) =>
+		authorize(root, data, id, "publication"),
+	);
+	const renderer = createRenderer();
+	const visible = () =>
+		decodeExchange(session.exchange(data, empty)).registry.incidents.map(
+			({ id }) => id,
+		);
+	function verifyAbsence(path: string) {
+		checkAbsent(path, target.id);
+		expect(existsSync(join(path, `brechas/${other.id}/index.html`))).toBe(true);
+	}
+	try {
+		let cachedRss = "";
+		const initial = await publishArtifact(
+			session,
+			data,
+			empty,
+			renderer,
+			(path) => {
+				cachedRss = readFileSync(join(path, "rss.xml"), "utf8");
+			},
+		);
+		expect(initial.added).toEqual(ids);
+		expect(cachedRss).toContain(target.id);
+		const { receipt } = session.confirmed();
+
+		const request = { caseId: target.id, sourceId: data.sources[0].id };
+		session.stop(
+			"editor",
+			{ id: request.caseId, cycle: target.cycle },
+			"preventive_withdrawal",
+		);
+		expect(visible()).toEqual([other.id]);
+		let staleCopy = false;
+		await expect(
+			publishArtifact(session, data, empty, renderer, (path) => {
+				writeFileSync(join(path, "rss.xml"), cachedRss);
+				staleCopy = true;
+			}),
+		).rejects.toThrow();
+		expect(staleCopy).toBe(true);
+		expect(session.confirmed()).toEqual({ active: [other.id], receipt });
+		const absence = await publishArtifact(
+			session,
+			data,
+			empty,
+			renderer,
+			verifyAbsence,
+		);
+		expect(absence.withdrawals).toEqual([target.id]);
+		expect(session.confirmed().receipt).not.toBe(receipt);
+
+		const dependent = data.incidents.filter((item) =>
+			citedSourceIds(item).has(request.sourceId),
+		);
+		expect(dependent.map(({ id }) => id)).toEqual(ids);
+		const republish = () =>
+			session.begin("editor", data, request.caseId, "republication", expires);
+		expect(republish).toThrow();
+		session.stop("publisher", target, "withdrawal");
+		await publishArtifact(session, data, empty, renderer, verifyAbsence);
+		const next = republish();
+		expect(next.revision).toBe(target.revision);
+		expect(next.cycle).not.toBe(target.cycle);
+		expect(() =>
+			session.decide(
+				"editor",
+				data,
+				next,
+				"confirm",
+				`publication-${target.id}-one`,
+			),
+		).toThrow();
+		expect(visible()).toEqual([other.id]);
+		session.decide("editor", data, next, "confirm", "rectification-editor");
+		expect(visible()).toEqual([other.id]);
+		session.decide(
+			"privacy",
+			data,
+			next,
+			"approve_privacy",
+			"rectification-privacy",
+		);
+		expect(visible()).toEqual([other.id]);
+		session.decide(
+			"publisher",
+			data,
+			next,
+			"authorize",
+			"rectification-publisher",
+		);
+		const restored = await publishArtifact(
+			session,
+			data,
+			empty,
+			renderer,
+			(path) => {
+				expect(existsSync(join(path, `brechas/${target.id}/index.html`))).toBe(
+					true,
+				);
+			},
+		);
+		expect(restored.restored).toEqual([target.id]);
+		expect(session.confirmed().active).toEqual(ids);
+	} finally {
+		renderer.dispose();
+	}
+}, 180_000);
+
+test("correcting a shared source renews each dependent case and verifies its outputs", async () => {
+	const root = start();
+	const first = material(1);
+	const revised = material(2);
+	const session = openRehearsal(root, clock);
+	const renderer = createRenderer();
+	try {
+		for (const id of ids) authorize(root, first, id, "publication");
+		await publishArtifact(session, first, empty, renderer);
+		const [source] = first.sources;
+		expect(revised.sources[0].url).toBe(source.url);
+		const affected = first.incidents
+			.filter((item) => citedSourceIds(item).has(source.id))
+			.map(({ id }) => id);
+		expect(affected).toEqual(ids);
+		expect(
+			decodeExchange(session.exchange(revised, empty)).registry.incidents,
+		).toEqual([]);
+		for (const id of affected) {
+			expect(session.history("auditor", id).at(-1)?.kind).toBe(
+				"review_required",
+			);
+			const cycle = authorize(root, revised, id, "correction");
+			expect(
+				session
+					.history("auditor", id)
+					.filter((event) => event.cycle === cycle.cycle)
+					.map(({ role, kind }) => [role, kind]),
+			).toEqual([
+				["editor", "opened"],
+				["editor", "confirm"],
+				["privacy", "approve_privacy"],
+				["publisher", "authorize"],
+				["publisher", "correction"],
+			]);
+		}
+		const changed = await publishArtifact(
+			session,
+			revised,
+			empty,
+			renderer,
+			(path) => {
+				const rss = readFileSync(join(path, "rss.xml"), "utf8");
+				const atom = readFileSync(join(path, "atom.xml"), "utf8");
+				const sitemap = readFileSync(join(path, "sitemap.xml"), "utf8");
+				const listing = readFileSync(join(path, "brechas/index.html"), "utf8");
+				checkAbsent(path, source.title);
+				for (const id of affected) {
+					checkAbsent(path, `Synthetic case ${id} version 1`);
+					const page = readFileSync(
+						join(path, `brechas/${id}/index.html`),
+						"utf8",
+					);
+					expect(page).toContain(revised.sources[0].title);
+					expect(page).toContain("Corrección");
+					expect(listing).toContain(`Synthetic description ${id} version 2`);
+					expect(sitemap).toContain(`/brechas/${id}/</loc><lastmod>2026-02-01`);
+					for (const feed of [rss, atom])
+						expect(feed).toContain(`Synthetic case ${id} version 2`);
+				}
+				const rows = JSON.parse(
+					readFileSync(join(path, "data/v1/incidents.json"), "utf8"),
+				);
+				expect(rows).toMatchObject(
+					affected.map((id) => ({ id, figures: [{ value: 137 }] })),
+				);
+			},
+		);
+		expect(changed.changed).toEqual(affected);
+	} finally {
+		renderer.dispose();
+	}
+}, 180_000);

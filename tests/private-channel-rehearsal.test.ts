@@ -3,39 +3,72 @@ import { expect, test } from "vitest";
 const routes = ["software", "privacy", "rectification"] as const;
 type Route = (typeof routes)[number];
 type Actor = `${Route}-${"primary" | "backup"}` | "custody" | "visitor";
+type Entry = {
+	excerpt: string;
+	expiresAt: number;
+	assignee: Actor | undefined;
+	published: boolean;
+};
+type RecoveryControl = {
+	generation: number;
+	suppressed: readonly string[];
+	withdrawn: readonly string[];
+	revoked: readonly string[];
+};
+
+function recover(
+	snapshot: ReadonlyMap<string, Entry>,
+	now: number,
+	latestGeneration: number,
+	control?: RecoveryControl,
+) {
+	if (control?.generation !== latestGeneration) throw new Error("Denied");
+	const restored = new Map<string, Entry>();
+	for (const [id, entry] of snapshot) {
+		if (entry.expiresAt <= now || control.suppressed.includes(id)) continue;
+		restored.set(id, {
+			...entry,
+			assignee: control.revoked.includes(id) ? undefined : entry.assignee,
+			published: entry.published && !control.withdrawn.includes(id),
+		});
+	}
+	return restored;
+}
 
 function exercise(route: Route, excerpt: string) {
 	const id = `synthetic-${route}`;
 	const primary = `${route}-primary` as const;
 	const backup = `${route}-backup` as const;
-	const inbox = new Map([[id, excerpt]]);
+	const inbox = new Map<string, Entry>([
+		[id, { excerpt, expiresAt: 30, assignee: primary, published: false }],
+	]);
 	const replies: { id: string; status: string }[] = [];
 	const suppression = new Set<string>();
-	let assignee: Actor | undefined = primary;
 
 	function read(actor: Actor) {
-		if (actor !== assignee || !inbox.has(id)) throw new Error("Denied");
-		return inbox.get(id);
+		const entry = inbox.get(id);
+		if (entry?.assignee !== actor) throw new Error("Denied");
+		return entry.excerpt;
 	}
 	function reply(actor: Actor, status: string) {
 		read(actor);
 		replies.push({ id, status });
 	}
 	function handOff(actor: Actor, next?: Actor) {
-		if (actor !== "custody" || (next !== undefined && next !== backup))
+		const entry = inbox.get(id);
+		if (
+			!entry ||
+			actor !== "custody" ||
+			(next !== undefined && next !== backup)
+		)
 			throw new Error("Denied");
-		assignee = next;
+		inbox.set(id, { ...entry, assignee: next });
 	}
 	function erase(actor: Actor) {
 		if (actor !== "custody") throw new Error("Denied");
-		assignee = undefined;
 		inbox.delete(id);
 		replies.length = 0;
 		suppression.add(id);
-	}
-	function recover(snapshot: Map<string, string>, controlAvailable = true) {
-		if (!controlAvailable) throw new Error("Denied");
-		return new Map([...snapshot].filter(([key]) => !suppression.has(key)));
 	}
 	return {
 		backup,
@@ -45,9 +78,9 @@ function exercise(route: Route, excerpt: string) {
 		inbox,
 		primary,
 		read,
-		recover,
 		replies,
 		reply,
+		suppression,
 	};
 }
 
@@ -93,12 +126,63 @@ test.each([
 		expect(request.replies).toEqual([]);
 		expect(() => request.read(request.backup)).toThrow("Denied");
 		expect(stale.has(request.id)).toBe(true);
-		expect(() => request.recover(stale, false)).toThrow("Denied");
-		expect(request.recover(stale).has(request.id)).toBe(false);
+		expect(() => recover(stale, 20, 2)).toThrow("Denied");
+		const restored = recover(stale, 20, 2, {
+			generation: 2,
+			suppressed: [...request.suppression],
+			withdrawn: [],
+			revoked: [],
+		});
+		expect(restored.has(request.id)).toBe(false);
 		stale.clear();
 		expect(stale.size).toBe(0);
 	},
 );
+
+test("isolated recovery requires current control and excludes expired entries without a tombstone", () => {
+	const backupAt = 10;
+	const restoreAt = 20;
+	const live = {
+		excerpt: "synthetic-current-entry",
+		expiresAt: 30,
+		assignee: "rectification-primary",
+		published: true,
+	} satisfies Entry;
+	const withdrawn = { ...live, excerpt: "synthetic-withdrawn-entry" };
+	const snapshot = new Map([
+		["current", live],
+		["expired", { ...live, expiresAt: restoreAt }],
+		["erased", { ...live, excerpt: "synthetic-erased-entry" }],
+		["withdrawn", withdrawn],
+	]);
+	const stale = { generation: 1, suppressed: [], withdrawn: [], revoked: [] };
+	expect(recover(snapshot, backupAt, 1, stale)).toEqual(snapshot);
+
+	const latestGeneration = 2;
+	const current = {
+		generation: 2,
+		suppressed: ["erased"],
+		withdrawn: ["withdrawn"],
+		revoked: ["withdrawn"],
+	};
+	expect(() => recover(snapshot, restoreAt, latestGeneration, stale)).toThrow(
+		"Denied",
+	);
+	const restored = recover(snapshot, restoreAt, latestGeneration, current);
+	expect(restored).toEqual(
+		new Map<string, Entry>([
+			["current", live],
+			[
+				"withdrawn",
+				{
+					...withdrawn,
+					assignee: undefined,
+					published: false,
+				},
+			],
+		]),
+	);
+});
 
 test("personal exposure stops reads before purge and keeps follow-up private", () => {
 	const marker = "synthetic-withdrawal-marker";
