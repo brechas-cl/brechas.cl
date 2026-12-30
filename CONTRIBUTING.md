@@ -42,7 +42,7 @@ Valida el conjunto con `registrySchema.parse` antes de usar `verifyIncident(fich
 
 ## Issues y pull requests
 
-Elige el formulario que corresponda y conserva el prefijo del título: `[Task]` para tareas, `[Bug]` para errores, `[Enhancement]` para mejoras y `[Question]` para preguntas. Usa los mismos prefijos desde la línea de comandos. El etiquetador también reconoce `[Tarea]`, `[Error]`, `[Mejora]` y `[Pregunta]`. Para informar una vulnerabilidad del proyecto, sigue la [política de seguridad](SECURITY.md).
+Elige el formulario que corresponda y conserva el prefijo del título: `[Task]` para tareas, `[Bug]` para errores, `[Enhancement]` para mejoras y `[Question]` para preguntas. Los formularios de tareas, errores y mejoras asignan además el tipo de issue de GitHub correspondiente (`Task`, `Bug` o `Feature`). Usa los mismos prefijos desde la línea de comandos. El etiquetador también reconoce `[Tarea]`, `[Error]`, `[Mejora]` y `[Pregunta]`. GitHub no recibe denuncias de incidentes, expedientes reales ni solicitudes de rectificación editorial; consulta la [política de transparencia](docs/transparencia.md). Para informar una vulnerabilidad del proyecto, sigue la [política de seguridad](SECURITY.md).
 
 En la descripción del PR, escribe `Closes` seguido de `#` y el número de la tarea si el cambio cumple todos sus criterios. Para un avance parcial usa `Refs`. Si completas una subtarea, vincula el cierre solo a esa subtarea.
 

@@ -2,11 +2,13 @@ name: Proponer una mejora
 description: Sugiere una funcionalidad o un cambio en la experiencia de uso.
 title: "[Enhancement] "
 labels: [enhancement]
+type: Feature
 body:
   - type: markdown
     attributes:
       value: |
-        Este issue es público. Usa solo ejemplos sintéticos, sin datos personales, credenciales ni filtraciones.
+        Este issue es público. No recibimos denuncias de incidentes, expedientes reales ni solicitudes de rectificación editorial por GitHub. Usa solo ejemplos sintéticos, sin datos personales, credenciales, evidencia privada ni filtraciones.
+        Si detectaste una vulnerabilidad del software de brechas.cl, repórtala en privado según la [política de seguridad](https://github.com/brechas-cl/brechas.cl/security/policy).
   - type: textarea
     id: need
     attributes:
@@ -25,3 +27,10 @@ body:
     attributes:
       label: ¿Qué impacto podría tener en la privacidad o la accesibilidad?
       description: Si la propuesta requiere recopilar o compartir datos, explica cuáles y para qué.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacidad y contenido público
+      options:
+        - label: Confirmo que este issue no incluye datos personales, credenciales, evidencia privada ni enlaces a filtraciones, y que cualquier ejemplo es sintético.
+          required: true

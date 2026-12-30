@@ -92,6 +92,10 @@ Comprueba el orden: publicación de cada fuente citada → confirmación editori
 
 ### Correcciones e historial
 
+Para cada publicación, modificación, retiro o republicación, registra en la custodia privada quién autorizó la decisión, la fecha, la versión afectada, qué cambió, el motivo y las fuentes públicas que la respaldan, si las hay. Distingue a quien autorizó el cambio de quien hizo el commit.
+
+El futuro contrato de [brechas-cl/registro](https://github.com/brechas-cl/registro) deberá permitir que cada constancia pública incluya el alias editorial estable de quien autorizó el cambio, la fecha, el alcance, el motivo y las fuentes públicas pertinentes. Solo se podrán exportar datos [autorizados para su difusión permanente](transparencia.md#qué-se-puede-divulgar). El contrato vigente solo admite un historial vacío.
+
 El canal privado de rectificación aún no está habilitado. No solicites antecedentes por GitHub. Cuando esté disponible, el equipo editorial seguirá estos pasos:
 
 1. Recibir y evaluar la solicitud en privado. Mantener fuera de Git la solicitud, las identidades y los documentos privados. Si hay riesgo para una persona, [retirar la ficha de inmediato](#cómo-retirar-la-autorización) y limitar la exposición sin esperar a resolver la solicitud.
