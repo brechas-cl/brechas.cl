@@ -8,9 +8,10 @@ import SourceLinks from "./SourceLinks.astro";
 interface Props {
   risk: PublicRisk;
   sources: PublicSource[];
+  uncertainty?: string;
 }
 
-const { risk, sources } = Astro.props;
+const { risk, sources, uncertainty } = Astro.props;
 const severity = {
   limited: "Limitada",
   substantial: "Considerable",
@@ -35,16 +36,23 @@ const missing = {
 <Disclosure title="Evaluación editorial del riesgo">
   <Shield slot="icon" size={18} aria-hidden="true" />
   {risk.level === "undetermined" ? (
-    <>
+    risk.reasons.length ? (
+      <>
+        <p>
+          La brecha está verificada, pero para evaluar el riesgo falta aclarar:
+        </p>
+        <ul>
+          {risk.reasons.map((reason) => (
+            <li>{missing[reason]}</li>
+          ))}
+        </ul>
+      </>
+    ) : (
       <p>
-        La brecha está verificada, pero para evaluar el riesgo falta aclarar:
+        La brecha está verificada, pero el riesgo es indeterminado.{" "}
+        {uncertainty}
       </p>
-      <ul>
-        {risk.reasons.map((reason) => (
-          <li>{missing[reason]}</li>
-        ))}
-      </ul>
-    </>
+    )
   ) : (
     <>
       <p>{risk.explanation}</p>

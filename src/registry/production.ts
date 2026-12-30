@@ -1,6 +1,10 @@
 import { isDeepStrictEqual } from "node:util";
 import { z } from "astro/zod";
-import type { PublicRegistry, PublicRisk } from "../domain/publication.ts";
+import {
+	newestFirst,
+	type PublicRegistry,
+	type PublicRisk,
+} from "../domain/publication.ts";
 import { riskMatrix } from "../domain/risk.ts";
 import { id, text } from "../domain/schemas/common.ts";
 import { factSchema, incidentSchema } from "../domain/schemas/incident.ts";
@@ -157,12 +161,7 @@ export function projectCards(input: unknown): PublicRegistry {
 			assessment = { ...risk, level: riskMatrix[risk.severity][risk.exposure] };
 		} else {
 			ensure(entry.uncertainty);
-			assessment = {
-				level: "undetermined",
-				reasons: dataCategories.length
-					? ["harm", "exposure"]
-					: ["data_categories", "harm", "exposure"],
-			};
+			assessment = { level: "undetermined", reasons: [] };
 		}
 		incidents.push({
 			id,
@@ -193,7 +192,7 @@ export function projectCards(input: unknown): PublicRegistry {
 	return {
 		organizations: [...organizations.values()],
 		sources: [...sources.values()],
-		incidents,
+		incidents: incidents.sort(newestFirst),
 	};
 }
 

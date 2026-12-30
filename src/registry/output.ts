@@ -491,6 +491,7 @@ function inspect(registry: Archive, dist: string, options: OutputOptions) {
 		details.set(join(dist, "brechas", id), "brechas");
 	for (const { id } of projected.organizations)
 		details.set(join(dist, "organizaciones", id), "organizaciones");
+	const pendingPages = new Set(registry.production ? details.keys() : []);
 	const collections = [
 		["brechas", incidents],
 		["organizaciones", omittedIds("organizations")],
@@ -595,6 +596,15 @@ function inspect(registry: Archive, dist: string, options: OutputOptions) {
 			)
 				throw new Error("Unsafe static output");
 			const path = join(directory, file.name);
+			if (registry.production) {
+				const index = file.name === "index.html" && file.isFile();
+				if (ids && !index && !(file.isDirectory() && details.has(path)))
+					throw new Error("Unexpected detail route");
+				if (details.has(directory)) {
+					if (!index) throw new Error("Unexpected detail file");
+					pendingPages.delete(directory);
+				}
+			}
 			const body = expected.get(path);
 			if (body !== undefined) {
 				if (!file.isFile() || !readFileSync(path).equals(Buffer.from(body)))
@@ -682,11 +692,12 @@ function inspect(registry: Archive, dist: string, options: OutputOptions) {
 		}
 	}
 	if (lstatSync(dist).isDirectory()) scan(dist);
-	if (!files || expected.size) throw new Error("Missing output");
+	if (!files || expected.size || pendingPages.size)
+		throw new Error("Missing output");
 }
 
 export function assertPublicOutput(
-	registry: Registry,
+	registry: Archive,
 	dist: string,
 	options: OutputOptions = {},
 ) {

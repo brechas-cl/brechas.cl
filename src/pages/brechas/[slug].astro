@@ -166,7 +166,11 @@ const latest = changes.filter(({ date }) => date === changes[0].date);
         <Evidence {incident} {sources} />
       </div>
     </div>
-    <RiskAssessment risk={incident.risk} {sources} />
+    <RiskAssessment
+      risk={incident.risk}
+      uncertainty={incident.uncertainty}
+      {sources}
+    />
     <Timeline {incident} {organizations} {sources} />
     <OfficialProceedings proceedings={incident.proceedings} {sources} />
     <EditorialHistory {changes} />

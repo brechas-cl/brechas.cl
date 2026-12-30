@@ -14,6 +14,7 @@ import { pathToFileURL } from "node:url";
 import { expect, onTestFinished, test } from "vitest";
 import { prepareIsolatedSite } from "../scripts/isolated-site";
 import { productionRevision } from "../src/registry/contract";
+import { assertPublicOutput } from "../src/registry/output";
 import { projectCards, readProduction } from "../src/registry/production";
 import { organization, original } from "./fixtures/registry";
 
@@ -62,10 +63,56 @@ test("reuses shared references and classifies only documented risks", () => {
 	const result = projectCards({ version: 3, entries: [card, assessed] });
 	expect(result.sources).toEqual([source]);
 	expect(result.organizations).toEqual([organization]);
-	expect(result.incidents[0].risk.level).toBe("undetermined");
+	expect(result.incidents[0].risk).toEqual({
+		level: "undetermined",
+		reasons: [],
+	});
 	expect(result.incidents[1].risk.level).toBe("high");
 	expect(result.incidents[1].figures[0].scope).toEqual({ kind: "chile" });
 	expect(result.incidents[0].summary).toContain(proposal.impactInChile);
+});
+
+test("orders recent editions first, then by incident ID", () => {
+	const { incidents } = projectCards({
+		version: 3,
+		entries: [
+			card,
+			{ ...assessed, publishedOn: "2026-01-16" },
+			{ ...card, id: "synthetic-third" },
+		],
+	});
+	expect(incidents.map(({ id }) => id)).toEqual([
+		assessed.id,
+		card.id,
+		"synthetic-third",
+	]);
+});
+
+test("checks the exact set of detail routes even after the last withdrawal", () => {
+	const dist = mkdtempSync(join(tmpdir(), "brechas-routes-"));
+	onTestFinished(() => rmSync(dist, { recursive: true, force: true }));
+	const check = (entries: unknown[]) =>
+		assertPublicOutput(
+			{
+				organizations: [],
+				incidents: [],
+				sources: [],
+				production: projectCards({ version: 3, entries }),
+			},
+			dist,
+		);
+	writeFileSync(join(dist, "index.html"), "Inicio");
+	check([]);
+	expect(() => check([card])).toThrow();
+	for (const path of [
+		`brechas/${card.id}`,
+		`organizaciones/${organization.id}`,
+	]) {
+		mkdirSync(join(dist, path), { recursive: true });
+		writeFileSync(join(dist, path, "index.html"), "Detalle");
+		expect(() => check([])).toThrow();
+	}
+	check([card]);
 });
 
 test("refuses partial proposals, unsupported claims, unsafe fields and ambiguous identities", () => {
@@ -136,18 +183,20 @@ test.runIf(checkout)(
 			ASTRO_TELEMETRY_DISABLED: "1",
 		};
 		const git = (...args: string[]) =>
-			execFileSync("git", args, { cwd: repo, env, encoding: "utf8" }).trim();
+			execFileSync(
+				"git",
+				[
+					"-c",
+					"user.name=Fixture",
+					"-c",
+					"user.email=fixture@example.invalid",
+					...args,
+				],
+				{ cwd: repo, env, encoding: "utf8" },
+			).trim();
 		function commit() {
 			git("add", ".");
-			git(
-				"-c",
-				"user.name=Fixture",
-				"-c",
-				"user.email=fixture@example.invalid",
-				"commit",
-				"-qm",
-				"test: synthetic edition",
-			);
+			git("commit", "-qm", "test: synthetic edition");
 			return git("rev-parse", "HEAD");
 		}
 		function check(...args: string[]) {
@@ -199,6 +248,10 @@ test.runIf(checkout)(
 		const page = join(site, "dist/brechas", card.id, "index.html");
 		expect(build(first)).toBe(0);
 		expect(readFileSync(page, "utf8")).toContain(card.title);
+		expect(readFileSync(page, "utf8")).toContain(card.uncertainty);
+		expect(readFileSync(page, "utf8")).not.toContain(
+			"Qué grado de exposición hubo",
+		);
 		const correction = {
 			...card,
 			title: "Aviso corregido",
@@ -237,6 +290,18 @@ test.runIf(checkout)(
 		expect(readFileSync(join(site, "dist/registro.txt"), "utf8").trim()).toBe(
 			last,
 		);
+		git("switch", "-q", "-c", "parallel-proposal", base);
+		mkdirSync(join(repo, "fichas"), { recursive: true });
+		const parallel = join(repo, `fichas/${assessed.id}.json`);
+		writeFileSync(parallel, JSON.stringify({ ...proposal, id: assessed.id }));
+		commit();
+		git("merge", "-q", "--no-edit", first);
+		expect(check("--proposal", "--history", first)).toBe(0);
+		expect(check("--history", first)).not.toBe(0);
+		writeFileSync(parallel, JSON.stringify(assessed));
+		expect(check("--generate")).toBe(0);
+		commit();
+		expect(check("--history", first)).toBe(0);
 	},
 	120000,
 );

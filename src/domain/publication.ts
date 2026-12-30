@@ -108,6 +108,11 @@ function byId(a: { id: string }, b: { id: string }) {
 	return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
 }
 
+export function newestFirst(a: PublicIncident, b: PublicIncident) {
+	if (a.publishedOn === b.publishedOn) return byId(a, b);
+	return a.publishedOn > b.publishedOn ? -1 : 1;
+}
+
 export function projectPublicRegistry(registry: Registry): PublicRegistry {
 	const originals = new Set(
 		registry.sources
@@ -203,13 +208,7 @@ export function projectPublicRegistry(registry: Registry): PublicRegistry {
 	);
 	const sourceIds = new Set(incidents.flatMap((item) => item.sourceIds));
 	return {
-		incidents: incidents.sort((a, b) =>
-			a.publishedOn === b.publishedOn
-				? byId(a, b)
-				: a.publishedOn > b.publishedOn
-					? -1
-					: 1,
-		),
+		incidents: incidents.sort(newestFirst),
 		organizations: registry.organizations
 			.filter(({ id }) => organizationIds.has(id))
 			.map(({ id, name, sector, country, ownership }) => ({
