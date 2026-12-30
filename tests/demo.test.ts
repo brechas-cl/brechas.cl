@@ -6,10 +6,11 @@ import {
 	readdirSync,
 	readFileSync,
 	rmSync,
+	symlinkSync,
 	writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { isDeepStrictEqual } from "node:util";
 import { assert, expect, onTestFinished, test } from "vitest";
@@ -58,7 +59,13 @@ function emptySite() {
 	const root = mkdtempSync(join(tmpdir(), "brechas-demo-test-"));
 	onTestFinished(() => rmSync(root, { recursive: true, force: true }));
 	prepareIsolatedSite(root);
+	symlinkSync(
+		resolve("node_modules/parse5"),
+		join(root, "node_modules/parse5"),
+		"junction",
+	);
 	for (const path of [
+		"scripts/check-links.ts",
 		"scripts/demo.ts",
 		"scripts/isolated-site.ts",
 		"tests/fixtures/demo.json",
