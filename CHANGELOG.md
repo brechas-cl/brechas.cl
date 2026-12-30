@@ -1,5 +1,24 @@
 # Historial de cambios
 
+## [0.6.0](https://github.com/brechas-cl/brechas.cl/compare/v0.5.0...v0.6.0) (2026-12-30)
+
+
+### Features
+
+* **brand:** animate the site fingerprint and update the favicon ([#160](https://github.com/brechas-cl/brechas.cl/issues/160)) ([d50df59](https://github.com/brechas-cl/brechas.cl/commit/d50df5902262d6922935791263b323df65bfae1ddbdfe367fdde32abc1430b5c))
+* **ci:** deliver verified static builds and gate stable releases ([#157](https://github.com/brechas-cl/brechas.cl/issues/157)) ([907828a](https://github.com/brechas-cl/brechas.cl/commit/907828a7bda996cadf9d3ad94a82099f79d60cc32d1fc706de442acf483b3919))
+* **editorial:** rehearse persistent publication and withdrawal recovery ([#119](https://github.com/brechas-cl/brechas.cl/issues/119)) ([0f686df](https://github.com/brechas-cl/brechas.cl/commit/0f686df5bd8b8b5692f05117b74ec2022031a6bec1737f398cfce23d2141645f))
+* **guides:** add practical guides and local search to the synthetic preview ([#144](https://github.com/brechas-cl/brechas.cl/issues/144)) ([284a35e](https://github.com/brechas-cl/brechas.cl/commit/284a35e050932a1cd9ad0a740c7b25f81f16137204043f0346b0f5d5d1cbe39a))
+* **project:** disclose funding and editorial independence ([#158](https://github.com/brechas-cl/brechas.cl/issues/158)) ([e97c99e](https://github.com/brechas-cl/brechas.cl/commit/e97c99e8807fa4dc57a98f437e514feefcc5dc6a838b66f2fd1172d5cec8011a))
+* **validation:** check internal links and fragments in static builds ([#146](https://github.com/brechas-cl/brechas.cl/issues/146)) ([7629911](https://github.com/brechas-cl/brechas.cl/commit/7629911ed16e328796539083f9e78a0d00636f7b60f86ea456ecf94711df4eb6))
+* **validation:** classify external link responses ([#162](https://github.com/brechas-cl/brechas.cl/issues/162)) ([a8e980a](https://github.com/brechas-cl/brechas.cl/commit/a8e980a6d267b78cf92408eb049258525bd91f4428b712cc0c239e9be0d8b90f))
+
+
+### Bug Fixes
+
+* **deps:** resolve SVG dependency advisories before release ([#145](https://github.com/brechas-cl/brechas.cl/issues/145)) ([fdd3242](https://github.com/brechas-cl/brechas.cl/commit/fdd324232f3f39b33d3d6b91e1f8e431945301abdc5a8e32c1dfa6f1e347a6d1))
+* **ui:** clarify empty states and remove development notices ([#116](https://github.com/brechas-cl/brechas.cl/issues/116)) ([1788afa](https://github.com/brechas-cl/brechas.cl/commit/1788afa83ed6977fd247bf7c844f2de578e32f833644cf1cecf323ebb3911c6c))
+
 ## [0.5.0](https://github.com/brechas-cl/brechas.cl/compare/v0.4.1...v0.5.0) (2026-12-27)
 
 
