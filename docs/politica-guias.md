@@ -4,11 +4,26 @@
 
 ## Qué debe resolver cada guía
 
-Las siguientes prioridades orientan la redacción. Cada acción requiere comprobación antes de publicarse.
+Para cada situación, distinguir qué se sabe de los datos y qué le pasó a la persona. Una brecha en una organización no implica que la persona haya abierto un enlace, perdido el acceso a una cuenta o sufrido un fraude. Cada acción requiere comprobación antes de publicarse.
 
-- **Primeros pasos ante una filtración.** Si la persona solo recibió un aviso, verificarlo por una vía oficial independiente, sin abrir sus enlaces. Si abrió el enlace, distinguir qué hizo después. Cerrar la página puede ser insuficiente: diferenciar la descarga de un archivo de su ejecución, la instalación de una extensión y los permisos otorgados a una aplicación. Indicar la medida que corresponde al dispositivo y al servicio. Si entregó una clave o un código de inicio de sesión, pasar a proteger la cuenta; si entregó datos o un código de pago, priorizar el contacto con el emisor. No confirmar una exposición individual ni ofrecer consultas de datos filtrados.
-- **Proteger y recuperar cuentas.** Priorizar el correo que permite recuperar las demás. Si la persona perdió el acceso, iniciar la recuperación oficial del proveedor. Si lo conserva o lo recuperó, explicar cómo cambiar la clave, cerrar sesiones desconocidas, comprobar los métodos de recuperación, revisar las aplicaciones autorizadas y revocar permisos desconocidos. Incluir la activación de un segundo factor y el cambio de claves reutilizadas en otros servicios, según la ayuda oficial de cada proveedor. No ofrecer recuperación por cuenta de la persona ni sugerir que omita controles de identidad.
-- **Fraude y cargos desconocidos.** Para quien sospecha un fraude o ve un cobro que no reconoce. Contactar de inmediato al emisor desde su aplicación oficial o el número impreso en la tarjeta para avisar y solicitar el bloqueo del medio de pago. Si ya está bloqueado, informar el cargo y guardar el comprobante del aviso. No retrasar el contacto para reunir antecedentes ni anticipar el resultado del reclamo.
+### Primeros pasos ante una filtración
+
+- **Sin interacción previa.** Contrastar por separado la orientación para datos de contacto, identidad (RUT o cédula), salud y tipo de dato desconocido. Distinguir la exposición de información de la pérdida física de un documento. Si faltan detalles, explicar dónde consultar los avisos oficiales sin presuponer qué datos están involucrados. No confirmar una exposición individual ni ofrecer consultas de datos filtrados.
+- **Ante un mensaje.** Si la persona solo recibió un aviso, verificarlo por una vía oficial independiente, sin abrir sus enlaces. Si abrió un enlace, distinguir qué hizo después. Cerrar la página puede ser insuficiente: diferenciar la descarga de un archivo de su ejecución, la instalación de una extensión y los permisos otorgados a una aplicación. Indicar la medida que corresponde al dispositivo y al servicio.
+- **Si entregó información.** Ante una clave o un código de inicio de sesión, pasar a proteger la cuenta. Ante datos o un código de pago, priorizar el contacto con el emisor.
+
+### Recuperar y proteger cuentas
+
+Priorizar el correo que permite recuperar las demás cuentas. Comprobar las rutas por servicio, incluida ClaveÚnica. No trasladar a otro proveedor las opciones de un servicio ni sugerir que se omitan controles de identidad.
+
+- **Sin acceso.** Indicar cómo iniciar la recuperación oficial del proveedor y qué opciones ofrece si tampoco se puede entrar al correo de recuperación. No ofrecer recuperación por cuenta de la persona.
+- **Con acceso conservado o recuperado.** Explicar cómo cambiar la clave, revisar dispositivos y cerrar sesiones desconocidas, comprobar los métodos de recuperación, revisar las aplicaciones autorizadas y revocar permisos desconocidos. Incluir la activación de un segundo factor y el cambio de claves reutilizadas en otros servicios, según la ayuda oficial de cada proveedor.
+
+### Fraude financiero y cargos desconocidos
+
+Distinguir la exposición de datos financieros de la sospecha de fraude o de un cargo desconocido. Comprobar qué medida corresponde a cada situación y medio de pago. Identificar a la entidad emisora sin suponer que siempre es el banco de la persona.
+
+Ante sospecha de fraude o un cargo desconocido, priorizar el contacto inmediato con el emisor desde su aplicación oficial o el número impreso en la tarjeta para avisar y solicitar el bloqueo. Si ya está bloqueada, informar el cargo y guardar el comprobante del aviso. Distinguir el aviso del reclamo. No retrasar el contacto para reunir antecedentes ni anticipar el resultado del reclamo.
 
 ## Cuándo admitir una recomendación
 
@@ -19,6 +34,14 @@ Por cada acción, registrar quién tiene autoridad sobre el tema, el enlace dire
 - **Derechos y obligaciones en Chile:** contrastar el texto oficial de la norma, su entrada en vigencia y su alcance. Exigir revisión jurídica de la versión antes de indicar derechos, obligaciones o plazos. No dar asesoría individual ni prometer resultados.
 
 Redactar con palabras propias, en español claro de Chile. Usar una acción por paso, explicar los términos técnicos y nombrar el destino de cada enlace. No solicitar ni recopilar datos personales, claves, códigos o comprobantes.
+
+## Cómo comprobar la cobertura
+
+Cruzar cada situación con el tipo de dato involucrado. Registrar una fila por acción con su respaldo y sus límites de aplicación. Si una situación carece de respaldo, anotar el vacío y qué falta verificar. Una fuente que respalda un cambio de clave tras entregarla a un tercero no justifica indicarlo ante cualquier exposición de datos de contacto.
+
+Antes de convocar participantes, preparar recorridos ficticios con una pregunta neutral, el primer paso y el canal esperados. Comparar «tu banco» en [la ficha de pago](../tests/fixtures/demo.json) con «la entidad que emitió tu tarjeta» en [el borrador de la guía](../tests/fixtures/guide-fraud.ts). Si pueden llevar a destinos distintos, aclarar quién debe recibir el aviso.
+
+En la evaluación con personas, comprobar que la ficha y la guía orienten hacia el mismo paso y canal para la misma situación. Probar también una ficha sin categorías conocidas ni guía sugerida y una búsqueda sin coincidencias. Comprobar que la persona sepa dónde buscar orientación y entienda que la ausencia de una ficha no descarta una brecha.
 
 ## Publicar, corregir o retirar
 

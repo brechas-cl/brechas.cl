@@ -1,6 +1,6 @@
 # Modelo de las guías
 
-Este borrador de [G02](https://github.com/brechas-cl/brechas.cl/issues/122) aplica la [política editorial](politica-guias.md). El [modelo](../src/domain/guides.ts) trabaja con texto plano. No se deben ingresar nombres de responsables, decisiones privadas ni antecedentes de personas. Para ensayarlo, usa solo el [ejemplo sintético](../tests/fixtures/guides.ts).
+El [modelo](../src/domain/guides.ts) aplica la [política editorial](politica-guias.md) y trabaja con texto plano. No se deben ingresar nombres de responsables, decisiones privadas ni antecedentes de personas. Para ensayarlo, usa solo el [ejemplo sintético](../tests/fixtures/guides.ts).
 
 ## Qué se valida
 
@@ -13,7 +13,7 @@ Este borrador de [G02](https://github.com/brechas-cl/brechas.cl/issues/122) apli
 
 ## Qué se puede mostrar
 
-`projectPublicGuides(colección, díaDeCorte)` valida la colección completa y usa el día UTC de la compilación. Rechaza una guía publicada con una revisión o publicación futura. Una fecha de mantenimiento vencida requiere atención del equipo; no renueva fechas ni cambia el estado. El seguimiento de enlaces y vencimientos corresponde a [G09](https://github.com/brechas-cl/brechas.cl/issues/129).
+`projectPublicGuides(colección, díaDeCorte)` valida la colección completa y usa el día UTC de la compilación. Rechaza una guía publicada con una revisión o publicación futura. Una fecha de mantenimiento vencida requiere atención del equipo; no renueva fechas ni cambia el estado. El seguimiento de enlaces y vencimientos forma parte de la [revisión periódica de las guías](politica-guias.md#publicar-corregir-o-retirar).
 
 Solo se devuelve la lista de guías publicadas, con sus campos de lectura, fechas visibles y cambios, sin `status`, `review` ni `checkedOn`. Los consumidores deben usar esta proyección, no la entrada de mantenimiento. `published` presupone la autorización humana para la versión exacta; ni escribir ese valor ni compilar concede autorización. Para retirar una guía, quitar sus referencias desde otras guías vigentes en la misma entrega. Si una referencia queda rota, se rechaza la colección. Ante un retiro urgente, retirar de inmediato la salida afectada sin esperar una nueva compilación.
 
@@ -27,7 +27,7 @@ En cada ficha se mantienen sus propias recomendaciones. `suggestedGuides()` usa 
 
 ## Revisión de la guía de fraude
 
-El borrador distingue el aviso al emisor y su identificador con fecha y hora, el bloqueo, el reclamo formal, la denuncia y la entrega de su comprobante. Los pasos 2 y 3 del [especial del SERNAC](https://www.sernac.cl/portal/604/w3-propertyname-791.html) orientan sobre dos plazos distintos. En [G06](https://github.com/brechas-cl/brechas.cl/issues/126), cotejar los artículos 2 y 4 de la [Ley 20.009](https://www.bcn.cl/leychile/navegar?idNorma=236736) vigentes a la fecha de la revisión: respaldo del aviso, días hábiles frente a corridos, hecho que inicia cada cómputo, declaración jurada cuando corresponda y consecuencias de no entregar el comprobante a tiempo. Documentar la revisión jurídica de la versión exacta antes de incluir plazos, derechos u obligaciones. No prometer restitución.
+El borrador distingue el aviso al emisor y su identificador con fecha y hora, el bloqueo, el reclamo formal, la denuncia y la entrega de su comprobante. Los pasos 2 y 3 del [especial del SERNAC](https://www.sernac.cl/portal/604/w3-propertyname-791.html) orientan sobre dos plazos distintos. Al revisar la guía, cotejar los artículos 2 y 4 de la [Ley 20.009](https://www.bcn.cl/leychile/navegar?idNorma=236736) vigentes a la fecha de la revisión: respaldo del aviso, días hábiles frente a corridos, hecho que inicia cada cómputo, declaración jurada cuando corresponda y consecuencias de no entregar el comprobante a tiempo. Documentar la revisión jurídica de la versión exacta antes de incluir plazos, derechos u obligaciones. No prometer restitución.
 
 ## Cómo comprobarlo
 

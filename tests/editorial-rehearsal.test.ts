@@ -16,7 +16,6 @@ import { discardStore } from "../scripts/editorial/storage";
 import type { DisclosureInput } from "../src/domain/disclosure";
 import type { Cycle, Release } from "../src/domain/editorial";
 import { type Registry, registrySchema } from "../src/domain/validation";
-import { citedSourceIds } from "../src/domain/verification";
 import {
 	incident,
 	publicCopy,
@@ -49,16 +48,8 @@ function material(version: number): Registry {
 		incidents: ids.map((id) => ({
 			...incident,
 			id,
-			publicCopy: {
-				...publicCopy,
-				title: `Synthetic case ${id} version ${version}`,
-				publishedOn: version === 1 ? publicCopy.publishedOn : "2026-02-01",
-			},
+			publicCopy: { ...publicCopy, title: `Synthetic case ${id}` },
 			summary: `Synthetic description ${id} version ${version}`,
-			figures: incident.figures?.map((figure) => ({
-				...figure,
-				value: version === 1 ? 100 : 137,
-			})),
 			changes:
 				version === 1
 					? undefined
@@ -73,7 +64,6 @@ function material(version: number): Registry {
 		})),
 	});
 	data.sources[0].documentVersion = version;
-	data.sources[0].title = `Synthetic source version ${version}`;
 	data.incidents = data.incidents.map((item) =>
 		syntheticAuthorization(item, data),
 	);
@@ -619,11 +609,43 @@ test("expiry erases private records without clearing a preventive stop", () => {
 	).toEqual([ids[0]]);
 });
 
-function publishArtifact(
+async function publishArtifact(
 	session: ReturnType<typeof openRehearsal>,
 	...args: Parameters<typeof session.publish>
 ) {
-	return Promise.resolve().then(() => session.publish(...args));
+	return session.publish(...args);
+}
+
+async function casesCiting(data: Registry, sourceId: string) {
+	const { citedSourceIds } = await import("../src/domain/verification");
+	return data.incidents
+		.filter((item) => citedSourceIds(item).has(sourceId))
+		.map(({ id }) => id);
+}
+
+function sharedSourceMaterial(version: number): Registry {
+	const data = material(version);
+	data.sources[0].title = `Synthetic source version ${version}`;
+	data.incidents = data.incidents.map((item) => {
+		const { publicCopy, figures } = item;
+		if (!publicCopy || !figures) throw new Error("Incomplete synthetic case");
+		return syntheticAuthorization(
+			{
+				...item,
+				publicCopy: {
+					...publicCopy,
+					title: `Synthetic case ${item.id} version ${version}`,
+					publishedOn: version === 1 ? publicCopy.publishedOn : "2026-02-01",
+				},
+				figures: figures.map((figure) => ({
+					...figure,
+					value: version === 1 ? figure.value : 137,
+				})),
+			},
+			data,
+		);
+	});
+	return data;
 }
 
 test("a correction request withdraws an unchanged case before review and republication", async () => {
@@ -683,10 +705,7 @@ test("a correction request withdraws an unchanged case before review and republi
 		expect(absence.withdrawals).toEqual([target.id]);
 		expect(session.confirmed().receipt).not.toBe(receipt);
 
-		const dependent = data.incidents.filter((item) =>
-			citedSourceIds(item).has(request.sourceId),
-		);
-		expect(dependent.map(({ id }) => id)).toEqual(ids);
+		expect(await casesCiting(data, request.sourceId)).toEqual(ids);
 		const republish = () =>
 			session.begin("editor", data, request.caseId, "republication", expires);
 		expect(republish).toThrow();
@@ -742,22 +761,29 @@ test("a correction request withdraws an unchanged case before review and republi
 
 test("correcting a shared source renews each dependent case and verifies its outputs", async () => {
 	const root = start();
-	const first = material(1);
-	const revised = material(2);
+	const first = sharedSourceMaterial(1);
+	const revised = sharedSourceMaterial(2);
 	const session = openRehearsal(root, clock);
 	const renderer = createRenderer();
 	try {
 		for (const id of ids) authorize(root, first, id, "publication");
 		await publishArtifact(session, first, empty, renderer);
+		const confirmed = session.confirmed();
 		const [source] = first.sources;
 		expect(revised.sources[0].url).toBe(source.url);
-		const affected = first.incidents
-			.filter((item) => citedSourceIds(item).has(source.id))
-			.map(({ id }) => id);
+		const affected = await casesCiting(first, source.id);
 		expect(affected).toEqual(ids);
 		expect(
 			decodeExchange(session.exchange(revised, empty)).registry.incidents,
 		).toEqual([]);
+		let copied = false;
+		await expect(
+			publishArtifact(session, revised, empty, renderer, () => {
+				copied = true;
+			}),
+		).rejects.toThrow();
+		expect(copied).toBe(false);
+		expect(session.confirmed()).toEqual(confirmed);
 		for (const id of affected) {
 			expect(session.history("auditor", id).at(-1)?.kind).toBe(
 				"review_required",

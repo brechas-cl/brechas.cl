@@ -1,18 +1,32 @@
 # Cómo incorporar una ficha y vincular sus fuentes
 
-**El registro aún no recibe casos.** Antes de publicar el primero hay que cumplir las condiciones de la [hoja de ruta](roadmap.md). Para probar cambios técnicos, usa solo datos sintéticos en `tests/fixtures/`. Las pruebas los cargan en copias temporales del sitio.
+**El registro oficial aún no contiene fichas.** Antes de publicar la primera hay que cumplir las [condiciones de apertura](roadmap.md#condiciones-de-apertura). Para probar cambios técnicos, usa solo datos sintéticos en `tests/fixtures/`. Las pruebas los cargan en copias temporales del sitio.
 
 ## Antes de editar
 
-Revisa la [carta fundacional](fundamentos.md) y la [metodología](metodologia.md). Prepara la ficha fuera del repositorio. GitHub es público, incluidas las ramas, las solicitudes de cambio y el historial. No subas borradores, reportes privados, datos personales, muestras ni enlaces a filtraciones. Tampoco los pegues en mensajes de error. Consulta la [política de seguridad](../SECURITY.md).
+Revisa la [carta fundacional](fundamentos.md) y la [metodología](metodologia.md). Esta guía describe la preparación de la ficha oficial, fuera del repositorio. La [investigación comunitaria](roadmap.md#investigación-abierta) tiene un alcance distinto. No subas borradores a Git ni a solicitudes de cambio. No compartas reportes privados, datos personales, muestras ni enlaces a filtraciones, tampoco en mensajes de error. Consulta la [política de seguridad](../SECURITY.md).
 
 El expediente editorial y las decisiones sobre cada versión se mantienen fuera de Git. El equipo editorial debe comprobar las fuentes y revisar si alguien podría identificar a una persona al combinar los datos. Para el [registro público](https://github.com/brechas-cl/registro) se necesita además autorización de conservación permanente. Su contrato v1 solo permite el estado inicial vacío. Se genera en un directorio nuevo con `node scripts/export-contract.ts <directorio>` y se revisa antes de transferirlo. Consulta la [política de transparencia](transparencia.md).
 
 Revisa también los nombres de archivo, los enlaces completos y los archivos que se copiarán desde `public/`. Hazlo antes de `git add`. Borrar el contenido en otro commit o retirar la autorización no lo elimina del historial público.
 
+## De la redacción al modelo editorial
+
+Esta tabla relaciona la [plantilla de ficha del registro](https://github.com/brechas-cl/registro/blob/main/CONTRIBUTING.md#plantilla-de-ficha) con el modelo de ensayo. No es una lista de campos autorizados para conservar en Git.
+
+| Parte de la ficha | Dónde comprobarla en el modelo |
+| --- | --- |
+| Qué ocurrió y a quiénes afecta | `publicCopy.title`, `summary`, `organizationIds` y los dos hechos de `evidence`. |
+| Datos, alcance y riesgo | `risk`, `figures` y `publicCopy.riskExplanation`. Contrasta cada referencia con `sources` y la versión del documento. |
+| Dudas y primer paso | `publicCopy.uncertainty` y `publicCopy.recommendedActions`. |
+| Fechas, respuestas y actuaciones | `timeline`, `responses` y `proceedings`. |
+| Publicación y cambios editoriales | `publicCopy.publishedOn` y `changes`. |
+
+`recommendedActions` exige al menos una acción en texto plano. El modelo no vincula cada acción con su fuente. El respaldo se comprueba durante la [revisión editorial](https://github.com/brechas-cl/registro/blob/main/CONTRIBUTING.md#pauta-de-redacción). Las notas internas y las decisiones quedan fuera de los textos públicos.
+
 ## Cómo completar el registro
 
-El sitio toma una [revisión exacta del registro externo](adquisicion.md). Las instrucciones siguientes describen el modelo editorial que se ensaya con [ejemplos sintéticos](vista-previa.md) en copias desechables. No agregues expedientes a ninguno de los dos repositorios. Para casos reales se requiere [custodia privada](architecture/decisions/0008-registry-boundaries.md) y un contrato público posterior a v1.
+El sitio toma una [revisión exacta del registro externo](adquisicion.md). Las instrucciones siguientes describen el modelo editorial que se ensaya con [ejemplos sintéticos](vista-previa.md) en copias desechables. No agregues expedientes a ninguno de los dos repositorios. La incorporación de fichas al registro oficial requiere [custodia privada](architecture/decisions/0008-registry-boundaries.md) y un contrato público posterior a v1.
 
 Actualiza las tres colecciones juntas. Cada entrada lleva un `id` estable y único dentro de su colección. Usa letras minúsculas sin tildes, números y guiones entre palabras. El `id` de la ficha también sirve para su dirección web.
 
@@ -94,11 +108,11 @@ Comprueba el orden: publicación de cada fuente citada → confirmación editori
 
 Para cada publicación, modificación, retiro o republicación, registra en la custodia privada quién autorizó la decisión, la fecha, la versión afectada, qué cambió, el motivo y las fuentes públicas que la respaldan, si las hay. Distingue a quien autorizó el cambio de quien hizo el commit.
 
-El futuro contrato de [brechas-cl/registro](https://github.com/brechas-cl/registro) deberá permitir que cada constancia pública incluya el alias editorial estable de quien autorizó el cambio, la fecha, el alcance, el motivo y las fuentes públicas pertinentes. Solo se podrán exportar datos [autorizados para su difusión permanente](transparencia.md#qué-se-puede-divulgar). El contrato vigente solo admite un historial vacío.
+El futuro contrato de producción deberá distinguir el usuario de GitHub de quien autorizó la acción, su alias editorial y la autoría del commit. Mantén en privado la correspondencia con la identidad de la persona. La constancia pública debe indicar quién autorizó qué acción, en qué fecha y sobre qué versión, su alcance, el motivo y las fuentes públicas pertinentes. La atribución a una cuenta de GitHub está sujeta a revisión jurídica y de privacidad. Cada campo, incluida esa atribución, requiere [permiso expreso para su conservación permanente](transparencia.md#qué-se-puede-divulgar) en Git. Si falta ese permiso, no exportes el campo ni retrases un retiro urgente. El contrato vigente solo admite un historial vacío.
 
-El canal privado de rectificación aún no está habilitado. No solicites antecedentes por GitHub. Cuando esté disponible, el equipo editorial seguirá estos pasos:
+El canal privado de rectificación aún no está habilitado. No solicites antecedentes privados por GitHub. Cuando esté disponible, el equipo editorial seguirá estos pasos:
 
-1. Recibir y evaluar la solicitud en privado. Mantener fuera de Git la solicitud, las identidades y los documentos privados. Si hay riesgo para una persona, [retirar la ficha de inmediato](#cómo-retirar-la-autorización) y limitar la exposición sin esperar a resolver la solicitud.
+1. Recibir la solicitud en privado y aplicar el [retiro preventivo de la ficha](canales-privados.md#rectificación-de-una-ficha-retiro-preventivo) antes de evaluarla. Mantener fuera de Git la solicitud, las identidades y los documentos privados. Si hay exposición personal, [limitarla de inmediato](canales-privados.md#exposición-personal-retiro-inmediato), sin esperar un acuse ni la resolución.
 2. Contrastar los antecedentes públicos y corregir la versión completa. Eliminar el dato que se deba suprimir también de las explicaciones previas, referencias y dependencias compartidas. Revisar las demás fichas afectadas.
 3. En `changes`, distinguir una corrección de un error (`kind: "correction"`) de una actualización por nuevos antecedentes (`kind: "update"`). Indicar el día del cambio (`date`, `AAAA-MM-DD`, a más tardar el día de publicación de esta versión), el motivo (`reason`) y qué parte cambió (`scope`). Explicar el alcance sin copiar el valor retirado, ni siquiera para comparar versiones. Actualizar `publicCopy.publishedOn`.
 4. Renovar las tres decisiones y recompilar. Comprobar la supresión en el contenido y los nombres de todo `dist/`, incluidas la ficha, las explicaciones anteriores, el listado que usa el buscador, la portada y los metadatos. Reemplazar las salidas anteriores y comprobar las cachés como en el procedimiento de retiro. La [prueba de supresión](../tests/editorial-history.test.ts) usa un marcador ficticio en dos compilaciones sucesivas; no reemplaza esta comprobación.

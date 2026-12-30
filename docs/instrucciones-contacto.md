@@ -12,6 +12,10 @@ Sigue la [política de seguridad del software](../SECURITY.md) para reportarla e
 
 Los canales de privacidad y rectificación todavía no están habilitados. No envíes solicitudes, identidades, documentos, capturas, contraseñas, archivos filtrados ni enlaces a filtraciones en issues, PR, discusiones o comentarios de GitHub. El canal de seguridad del software tampoco recibe esas solicitudes. brechas.cl no recibe denuncias de incidentes de terceros.
 
+### Si quieres colaborar con fuentes públicas
+
+Consulta la [guía de contribución del registro](https://github.com/brechas-cl/registro/blob/main/CONTRIBUTING.md). La investigación documental es pública desde el primer mensaje y corresponde a espacios moderados del registro. Sirve para proponer incidentes con indicios de impacto en personas en Chile, contrastar fuentes seguras y señalar erratas que no expongan a nadie. No compartas antecedentes privados ni uses esa vía para pedir una respuesta personal, corregir o retirar una ficha oficial.
+
 ## Texto para cuando se habilite cada canal
 
 ### Solicitar una revisión por privacidad
@@ -20,6 +24,6 @@ Si algo publicado por brechas.cl permite identificar a una persona o te preocupa
 
 ### Pedir una aclaración o rectificación de una ficha
 
-Usa el canal privado de rectificación. Indica la ficha o sección, qué afirmación debemos revisar y por qué. Si tienes una fuente pública segura, puedes indicar dónde encontrarla. Si el problema es que se puede identificar a una persona, elige privacidad. Una corrección documental que se puede discutir solo a partir de fuentes públicas seguras, sin identificar a nadie ni pedir una respuesta personal, es distinta de una solicitud privada.
+Usa el canal privado de rectificación. Indica la ficha o sección, qué afirmación debemos revisar y por qué. Si tienes una fuente pública segura, puedes indicar dónde encontrarla. Suspendemos la difusión de la ficha mientras evaluamos la solicitud de corrección. Si el problema es que se puede identificar a una persona, elige privacidad: ante exposición personal, retiramos la ficha de inmediato sin esperar el resultado de la revisión.
 
 No envíes documentos de identidad, datos de otra persona, credenciales, archivos ni enlaces a filtraciones. Mantén el seguimiento en el mismo canal privado y guarda la referencia que recibas. Si un canal no está disponible, no uses espacios públicos de GitHub ni GitHub Security como alternativa.
