@@ -318,6 +318,13 @@ async function interactions(browser: Browser) {
 		await send("Page.navigate", { url: new URL(path, base).href });
 		await ready(path);
 	}
+	async function waitForGuideHeading(id: string, label: string) {
+		await waitForNavigation(
+			() =>
+				evaluate<boolean>(`document.activeElement.matches('h2#${id}:target')`),
+			label,
+		);
+	}
 	async function tabTo(selector: string) {
 		for (let i = 0; i < 60; i++) {
 			await press("Tab");
@@ -525,6 +532,7 @@ async function interactions(browser: Browser) {
 			`Cerrar detalle ${i + 1} sin JavaScript`,
 		);
 	}
+	checkpoint("guide-navigation");
 	await tabTo(`main a[href="${accountsGuide}"]`);
 	await press("Enter");
 	await ready(accountsGuide);
@@ -550,11 +558,8 @@ async function interactions(browser: Browser) {
 		const section = `section[aria-labelledby=${anchor}]`;
 		await tabTo(`main a[href="${fraudGuide}#${anchor}"]`);
 		await press("Enter");
-		await ready(fraudGuide);
-		await expect(
-			`document.activeElement.matches('h2#${anchor}:target')`,
-			"Foco de la situación elegida",
-		);
+		await browser.waitForPage(`${fraudGuide}#${anchor}`);
+		await waitForGuideHeading(anchor, "Foco de la situación elegida");
 		await tabTo(`${section} summary`);
 		await press("Enter");
 		await expect(
@@ -563,10 +568,7 @@ async function interactions(browser: Browser) {
 		);
 		await tabTo(`${section} a[href="#situaciones"]`);
 		await press("Enter");
-		await expect(
-			`document.activeElement.matches('h2#situaciones:target')`,
-			"Volver al menú de situaciones",
-		);
+		await waitForGuideHeading("situaciones", "Volver al menú de situaciones");
 	}
 }
 

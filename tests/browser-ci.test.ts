@@ -139,6 +139,7 @@ setTimeout(() => process.exit(1), 12000);`,
 				`import { fork } from "node:child_process";
 console.log("browser-step:navigation");
 console.log("browser-step:screenshot");
+console.log("browser-step:guide-navigation");
 console.log("browser-step:theme?fixture=discard");
 console.error("discard");
 fork("descendant.cjs").once("message", () => process.exit(7));`,
@@ -174,7 +175,7 @@ socket.once("close", () => process.exit(0));`,
 				code: 7,
 				signal: null,
 				stdout:
-					"Demo ready. Running pnpm test:visual.\nBrowser checks failed. stage=screenshot, views started=1\n",
+					"Demo ready. Running pnpm test:visual.\nBrowser checks failed. stage=guide-navigation, views started=1\n",
 				stderr: "",
 			});
 			if (!descendant.destroyed) {

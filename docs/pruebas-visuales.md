@@ -20,7 +20,7 @@ Si falla el navegador, CI muestra la última etapa reconocida y cuántas vistas 
 
 Antes de la primera vista se distingue el inicio de Chrome (`chrome`), la conexión local (`socket`), la creación de la pestaña (`create-target`) y la conexión a ella (`attach-target`). Se espera la línea completa con la dirección local de DevTools, aunque llegue en varios fragmentos. El anuncio y las dos operaciones de pestaña disponen de hasta 30 segundos cada una y la conexión WebSocket de 10 segundos, dentro del límite total de cuatro minutos.
 
-Al navegar, la prueba espera la dirección de destino, la carga completa del documento y el título principal. Durante esa espera admite que Chrome reemplace el contexto de la página anterior. El salto al contenido requiere tanto el fragmento como el foco en el destino. Cada espera tiene un límite de cinco segundos; no se repiten las pulsaciones ni se reinicia la batería ante un fallo.
+Al navegar, la prueba espera la dirección de destino, la carga completa del documento y el título principal. Durante esa espera admite que Chrome reemplace el contexto de la página anterior. Al saltar al contenido, elegir una situación en una guía o volver al menú de situaciones, espera que el destino del fragmento reciba el foco. Chrome puede mover el foco después de completar la carga. Cada espera tiene un límite de cinco segundos; no se repiten las pulsaciones ni se reinicia la batería ante un fallo.
 
 ## Qué se comprueba
 
@@ -37,7 +37,7 @@ En cada página se simulan los temas claro y oscuro del sistema, con anchos de 3
 
 Además de las 90 vistas, se revisan enlaces y fragmentos locales y se consulta el árbol de accesibilidad de Chrome para comprobar las regiones y los nombres de controles. Se prueban las flechas, Escape y el retorno del foco en el selector de tema, la persistencia de la preferencia, el traspaso local de una búsqueda, los filtros, la ausencia de coincidencias y la recuperación de resultados. También se comprueba que la huella de la cabecera y del pie cambie con el tema y que solo se anime si no se pidió reducir el movimiento. En las guías se comprueba que filtrar no agregue recursos, consultas a la URL ni entradas al almacenamiento local o de sesión.
 
-Sin JavaScript se navega por teclado hasta una ficha, se abren y cierran sus detalles y se sigue una sugerencia. A 320 y 1280 px se accede desde la portada a una guía, se elige una situación en el índice, se comprueba el foco del destino, se abre una fuente y se vuelve al menú. El estado del registro sin fichas se verifica aparte en las pruebas de compilación y en el [recorrido del equipo](revision-equipo.md).
+Sin JavaScript se navega por teclado hasta una ficha y se abren y cierran sus detalles (`details`). En la etapa `guide-navigation` se sigue una sugerencia de la ficha. Luego, a 320 y 1280 px, se accede desde la portada a una guía, se elige una situación en el índice, se comprueba el foco del destino, se abre una fuente y se vuelve al menú. El estado del registro sin fichas se verifica aparte en las pruebas de compilación y en el [recorrido del equipo](revision-equipo.md).
 
 ## Comparar dos versiones
 

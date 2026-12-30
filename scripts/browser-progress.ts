@@ -18,6 +18,7 @@ const stages = [
 	"filters",
 	"no-script",
 	"details",
+	"guide-navigation",
 ] as const;
 
 export function checkpoint(stage: (typeof stages)[number]) {
