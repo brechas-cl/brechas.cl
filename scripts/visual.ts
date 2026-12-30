@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { waitForNavigation } from "./browser-navigation.ts";
 import { checkpoint } from "./browser-progress.ts";
+import { waitForDevTools } from "./browser-startup.ts";
 
 const [, , address] = process.argv;
 assert(address && process.argv.length === 3, "Uso: pnpm test:visual URL");
@@ -27,8 +28,9 @@ assert(
 );
 
 async function connect(endpoint: string) {
+	checkpoint("socket");
 	const socket = new WebSocket(endpoint);
-	await once(socket, "open", { signal: AbortSignal.timeout(5000) });
+	await once(socket, "open", { signal: AbortSignal.timeout(10000) });
 	let sequence = 0;
 	let sessionId: string | undefined;
 	async function send<T = unknown>(
@@ -39,7 +41,7 @@ async function connect(endpoint: string) {
 		return new Promise((resolve, reject) => {
 			const timer = setTimeout(
 				() => finish(new Error(`Tiempo agotado: ${method}`)),
-				10000,
+				sessionId ? 10000 : 30000,
 			);
 			function finish(error?: Error) {
 				clearTimeout(timer);
@@ -58,9 +60,11 @@ async function connect(endpoint: string) {
 			socket.send(JSON.stringify({ id, sessionId, method, params }));
 		});
 	}
+	checkpoint("create-target");
 	const { targetId } = await send<{ targetId: string }>("Target.createTarget", {
 		url: "about:blank",
 	});
+	checkpoint("attach-target");
 	sessionId = (
 		await send<{ sessionId: string }>("Target.attachToTarget", {
 			targetId,
@@ -255,6 +259,9 @@ function inspectPage() {
 }
 
 type Browser = Awaited<ReturnType<typeof connect>>;
+const exposureGuide = "/guias/que-hacer-ante-una-filtracion/";
+const accountsGuide = "/guias/recuperar-proteger-cuentas/";
+const fraudGuide = "/guias/fraude-financiero/";
 
 async function checkNames({ send }: Browser, label: string) {
 	const { nodes } = await send<{
@@ -418,6 +425,28 @@ async function interactions(browser: Browser) {
 	await press("Enter");
 	await results(5);
 
+	await tabTo('header a[href="/guias/"]');
+	await press("Enter");
+	await ready("/guias/");
+	await tabTo("#guideQuery");
+	await evaluate("performance.clearResourceTimings()");
+	await send("Input.insertText", { text: "CLAVEUNICA" });
+	await expect(
+		`document.querySelector('#guideCount[role=status]').innerText==='1 guía' && document.querySelector('#guideResults a[href="${accountsGuide}"]').checkVisibility() && !document.querySelector('#guideResults a[href="${fraudGuide}"]').checkVisibility()`,
+		"Filtro de situaciones sin tildes",
+	);
+	await send("Input.insertText", { text: "zzz" });
+	await press("Enter");
+	await expect(
+		`!document.querySelector('#guideResults section:not([hidden])') && document.querySelector('#guideCount').innerText.startsWith('No hay guías')`,
+		"Sin coincidencias en guías",
+	);
+	await press("Escape");
+	await expect(
+		`document.querySelectorAll('#guideResults section:not([hidden])').length===3 && !document.querySelector('#guideQuery').value && location.pathname==='/guias/' && !location.search && !location.hash && !localStorage.length && !sessionStorage.length && !performance.getEntriesByType('resource').length`,
+		"Limpiar la consulta de guías sin solicitudes, URL ni almacenamiento",
+	);
+
 	await send("Emulation.setScriptExecutionDisabled", { value: true });
 	checkpoint("no-script");
 	await visit("/");
@@ -464,12 +493,59 @@ async function interactions(browser: Browser) {
 			`Cerrar detalle ${i + 1} sin JavaScript`,
 		);
 	}
+	await tabTo(`main a[href="${accountsGuide}"]`);
+	await press("Enter");
+	await ready(accountsGuide);
+	for (const width of [1280, 320]) {
+		await send("Emulation.setDeviceMetricsOverride", {
+			width,
+			height: 800,
+			deviceScaleFactor: 1,
+			mobile: false,
+		});
+		await visit("/");
+		await tabTo(`main a[href="${exposureGuide}"]`);
+		await press("Enter");
+		await ready(exposureGuide);
+		await tabTo('main a[href="/guias/"]');
+		await press("Enter");
+		await ready("/guias/");
+		await expect(
+			`document.querySelector('#guideSearch').hidden && Array.from(document.querySelectorAll('#guideResults section')).filter(section=>section.checkVisibility()).length===3`,
+			"Acceso a las tres guías sin JavaScript",
+		);
+		const anchor = "situacionGuia-tarjeta-bloqueada";
+		const section = `section[aria-labelledby=${anchor}]`;
+		await tabTo(`main a[href="${fraudGuide}#${anchor}"]`);
+		await press("Enter");
+		await ready(fraudGuide);
+		await expect(
+			`document.activeElement.matches('h2#${anchor}:target')`,
+			"Foco de la situación elegida",
+		);
+		await tabTo(`${section} summary`);
+		await press("Enter");
+		await expect(
+			`document.querySelector('${section} details[open] a[rel~=external]').checkVisibility()`,
+			"Fuente oficial sin JavaScript",
+		);
+		await tabTo(`${section} a[href="#situaciones"]`);
+		await press("Enter");
+		await expect(
+			`document.activeElement.matches('h2#situaciones:target')`,
+			"Volver al menú de situaciones",
+		);
+	}
 }
 
 async function run(browser: Browser) {
 	const { send, evaluate, press } = browser;
 	const routes = [
 		"/",
+		"/guias/",
+		exposureGuide,
+		accountsGuide,
+		fraudGuide,
 		"/brechas/",
 		"/brechas/demo-acceso/",
 		"/organizaciones/",
@@ -640,6 +716,7 @@ async function run(browser: Browser) {
 }
 
 const profile = await mkdtemp(join(tmpdir(), "brechas-visual-"));
+checkpoint("chrome");
 const chrome = spawn(
 	process.env.CHROME_BIN || "google-chrome",
 	[
@@ -662,26 +739,10 @@ const closed = new Promise<void>((resolve) =>
 	chrome.once("close", () => resolve()),
 );
 try {
-	const endpoint = await new Promise<string>((resolve, reject) => {
-		const timer = setTimeout(
-			() => reject(new Error("Chrome no inició")),
-			10000,
-		);
-		chrome.once("error", reject);
-		chrome.once("close", () => {
-			clearTimeout(timer);
-			reject(new Error("Chrome terminó antes de iniciar CDP"));
-		});
-		chrome.stderr.on("data", (chunk) => {
-			const match = String(chunk).match(
-				/DevTools listening on (ws:\/\/127\.0\.0\.1:\d+\/devtools\/browser\/[\da-f-]+)/,
-			);
-			if (match) {
-				clearTimeout(timer);
-				resolve(match[1]);
-			}
-		});
-	});
+	const endpoint = await Promise.race([
+		waitForDevTools(chrome.stderr),
+		new Promise<never>((_, reject) => chrome.once("error", reject)),
+	]);
 	const client = await connect(endpoint);
 	try {
 		await run(client);

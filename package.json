@@ -36,6 +36,7 @@
 		"dev:demo": "node scripts/demo.ts",
 		"editorial:rehearse": "node scripts/editorial/rehearse.ts",
 		"build": "node src/registry/build-site.ts",
+		"check:links": "node scripts/check-links.ts",
 		"preview": "astro preview",
 		"test": "vitest run",
 		"test:visual": "node scripts/visual.ts",

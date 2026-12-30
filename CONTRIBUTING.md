@@ -1,12 +1,38 @@
 # Cómo contribuir
 
-Lee la [carta fundacional](docs/fundamentos.md) y el [código de conducta](CODE_OF_CONDUCT.md). Aceptamos cambios técnicos y documentales. El registro aún no recibe casos.
+Aceptamos aportes de documentación, accesibilidad, pruebas y código. Lee la [carta fundacional](docs/fundamentos.md) y el [código de conducta](CODE_OF_CONDUCT.md).
 
-Crea una rama desde `main`. Usa español de Chile en contenido público e inglés en código, commits y títulos de pull requests (PR). Ejecuta `pnpm format`, `pnpm check`, `pnpm test:coverage` y `pnpm build`. Describe el motivo, las pruebas y el impacto en privacidad y accesibilidad en tu PR.
+El registro aún no recibe casos. Usa datos ficticios en los ejemplos y las pruebas. Deja fuera datos personales, credenciales, expedientes y enlaces a filtraciones.
 
-Mantén el código, las pruebas y la configuración sin comentarios. Usa nombres descriptivos y documenta las decisiones en las guías del proyecto o en un ADR.
+## Tu primer aporte
 
-Usa únicamente ejemplos sintéticos. GitHub es público, incluso en el historial de cambios. No incluyas reportes privados ni muestras reales. Consulta [Seguridad](SECURITY.md).
+1. Elige una [primera tarea](https://github.com/brechas-cl/brechas.cl/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22%20no%3Aassignee) o busca [dónde necesitamos ayuda](https://github.com/brechas-cl/brechas.cl/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22help%20wanted%22%20no%3Aassignee). Revisa los comentarios y avisa en el issue si quieres tomarlo.
+2. Comprueba qué se pide entregar. Si la tarea consiste en informar el resultado de una prueba, basta con describir los pasos y lo observado en el issue.
+3. Para cambiar archivos, crea una rama desde `main` y prepara el [entorno local](#entorno-local). Usa español de Chile en contenido público e inglés en código, commits y títulos de pull requests (PR).
+4. Ejecuta `pnpm format`, `pnpm check`, `pnpm test:coverage` y `pnpm build`. Revisa los cambios antes de abrir el PR. Describe el motivo, las pruebas y el impacto en privacidad y accesibilidad.
+
+Mantén el código, las pruebas y la configuración [sin comentarios](docs/politica-codigo.md). Usa nombres descriptivos y documenta las decisiones en las guías del proyecto o en un ADR, como la [decisión de arquitectura](docs/architecture/decisions/0001-static.md).
+
+## Entorno local
+
+Necesitas Git, Node.js 24 LTS (desde 24.14.0) y pnpm 11.25.0. Desde la raíz del repositorio ejecuta:
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+Abre la dirección que indica Astro. La primera lectura del [registro público](https://github.com/brechas-cl/registro) requiere acceso HTTPS a GitHub. El sitio [verifica la revisión exacta](docs/adquisicion.md) incluso al usar la caché local.
+
+Para explorar fichas de ejemplo, usa `pnpm dev:demo`. La [vista previa con datos ficticios](docs/vista-previa.md) se genera en una carpeta temporal. Puedes seguir el [recorrido de revisión](docs/revision-equipo.md) para probar la navegación y la accesibilidad.
+
+### Pruebas y compilación
+
+- `pnpm check` revisa el formato, las reglas de código y los tipos.
+- `pnpm test` ejecuta las pruebas con datos ficticios. `pnpm test:coverage` también genera el informe de cobertura.
+- `pnpm build` genera el sitio en `dist/`. Usa `pnpm preview` para verlo localmente.
+- `pnpm test:visual http://127.0.0.1:4322/` ejecuta las [pruebas de navegador](docs/pruebas-visuales.md) con la demo en marcha. `node scripts/browser-ci.ts` inicia y detiene su propia demo, como en CI.
+- `pnpm editorial:rehearse` ejecuta el [ensayo de recuperación editorial](docs/ensayo-editorial.md) en Linux.
 
 ## Reglas editoriales
 
@@ -18,13 +44,9 @@ Valida el conjunto con `registrySchema.parse` antes de usar `verifyIncident(fich
 
 Elige el formulario que corresponda y conserva el prefijo del título: `[Task]` para tareas, `[Bug]` para errores, `[Enhancement]` para mejoras y `[Question]` para preguntas. Los formularios de tareas, errores y mejoras asignan además el tipo de issue de GitHub correspondiente (`Task`, `Bug` o `Feature`). Usa los mismos prefijos desde la línea de comandos. El etiquetador también reconoce `[Tarea]`, `[Error]`, `[Mejora]` y `[Pregunta]`. GitHub no recibe denuncias de incidentes, expedientes reales ni solicitudes de rectificación editorial; consulta la [política de transparencia](docs/transparencia.md). Para informar una vulnerabilidad del proyecto, sigue la [política de seguridad](SECURITY.md).
 
-Si corresponde, vincula el issue desde la plantilla del PR con `Closes #123`. El etiquetador agrega etiquetas según la rama de origen y las rutas modificadas, sin quitar las que asigne el equipo.
+En la descripción del PR, escribe `Closes` seguido de `#` y el número de la tarea si el cambio cumple todos sus criterios. Para un avance parcial usa `Refs`. Si completas una subtarea, vincula el cierre solo a esa subtarea.
 
-GitHub [bloqueó `pull_request_target` antes de iniciar los trabajos](https://github.com/brechas-cl/brechas.cl/actions/runs/51863447072). Por eso, cuando GitHub solicita la ejecución de `CI` para un PR, `Labeler` usa `workflow_run` (`requested`). Aplica las reglas de `main` a los PR abiertos hacia esa rama. Consulta solo metadatos del repositorio base, sin ejecutar código del PR ni descargar artefactos. Si no puede identificar un único PR o el commit ya cambió, no agrega etiquetas.
-
-El trabajo de PR solo necesita `pull-requests: write` para consultar el PR y agregar etiquetas. Los trabajos que clasifican issues o crean etiquetas en `main` solo necesitan `issues: write`.
-
-Para comprobar un cambio del etiquetador, espera a que se integre en `main`. En un PR posterior, por ejemplo desde `fix/enlaces` con cambios en `docs/`, agrega una etiqueta manual y sube un nuevo commit. Revisa en **Actions** que se ejecute el trabajo `pull-requests` de `Labeler`. Confirma en el PR que aparezcan `bug` y `documentation` y se conserve la etiqueta manual. Volver a ejecutar la CI anterior no genera el evento `requested`.
+El [etiquetador](docs/repositorio.md#etiquetado-de-pr) agrega etiquetas según la rama de origen y los archivos modificados, sin quitar las que asigne el equipo.
 
 ## Commits y versiones
 
@@ -36,5 +58,5 @@ Después de verificar `main`, release-please usa los commits para proponer cambi
 
 - Dependabot revisa las dependencias de pnpm y GitHub Actions semanalmente. Revisa los cambios en el archivo de bloqueo y los SHA de las acciones antes de integrarlos. El período de espera de las versiones nuevas no retrasa las actualizaciones de seguridad.
 - La CI genera `coverage/lcov.info` al ejecutar las pruebas. GitHub conserva el informe por un día. Un trabajo separado envía a Codecov las rutas, funciones y líneas ejecutadas de `src/` y metadatos del repositorio, commit y ejecución. Usa OIDC en `main` y en PR internos, y el modo sin token para PR de forks y de Dependabot. Las pruebas locales no envían informes.
-- Consulta el informe de Codecov desde el resumen de la ejecución de **CI** en GitHub Actions. Mientras [Codecov no procese los identificadores SHA-256 completos](https://github.com/codecov/feedback/issues/1004), la CI le envía los primeros 40 caracteres del commit de `main` o del último commit del PR. GitHub no reconoce ese prefijo como el commit del PR, por lo que pueden faltar los comentarios y estados de cobertura.
+- Consulta el informe de Codecov desde el resumen de **CI** en GitHub Actions. Por compatibilidad con Codecov, la CI envía solo los primeros 40 caracteres del identificador SHA-256 del commit de `main` o del último commit del PR. GitHub no reconoce ese prefijo como el commit del PR, por lo que pueden faltar los comentarios y estados de cobertura.
 - Las insignias del README muestran datos públicos de GitHub Actions, Codecov y GitHub Releases (a través de Shields.io). Solo se incluyen en el README, sin agregar solicitudes externas ni seguimiento al sitio.

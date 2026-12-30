@@ -1,0 +1,168 @@
+---
+import ArrowRight from "@lucide/astro/icons/arrow-right";
+import ChevronRight from "@lucide/astro/icons/chevron-right";
+import SearchField from "../../components/ui/SearchField.astro";
+import PageLayout from "../../layouts/PageLayout.astro";
+import { getPublicGuides, situationId } from "../../registry/guides";
+
+export function getStaticPaths() {
+  return getPublicGuides().length ? [{ params: { index: undefined } }] : [];
+}
+
+const guides = getPublicGuides();
+const description =
+  "Elige tu situación para saber qué hacer primero y dónde pedir ayuda.";
+---
+
+<PageLayout
+  title="Guías prácticas"
+  {description}
+  lead={description}
+  kicker="Protege tus datos"
+>
+  <search aria-label="Guías" id="guideSearch" hidden>
+    <SearchField
+      id="guideQuery"
+      label="Buscar por tema o situación"
+      placeholder="Ej.: tarjeta, correo o clave"
+      aria-describedby="guideHint"
+      spellcheck="false"
+      autocorrect="off"
+    />
+    <p id="guideHint">Búsqueda local. No ingreses datos personales.</p>
+    <p role="status" id="guideCount"></p>
+  </search>
+  <div class="topics" id="guideResults">
+    {guides.map(({ title, scope, path, situations }) => (
+      <section class="panel">
+        <h2>
+          <a href={path}>
+            {title} <ArrowRight size={19} aria-hidden="true" />
+          </a>
+        </h2>
+        <p>{scope}</p>
+        <ul role="list">
+          {situations.map(({ id, title }) => (
+            <li>
+              <a href={`${path}#${situationId(id)}`}>
+                {title}
+                <ChevronRight size={16} aria-hidden="true" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</PageLayout>
+
+<script>
+  import { matchesText } from "../../components/search/filters";
+
+  const search = document.getElementById("guideSearch")!;
+  const query = search.querySelector("input")!;
+  const count = document.getElementById("guideCount")!;
+  const topics = Array.from(
+    document.querySelectorAll("#guideResults section"),
+    (section) => ({
+      section: section as HTMLElement,
+      text: Array.from(section.querySelectorAll("h2, p, li"), (node) =>
+        node.textContent.trim(),
+      ).join("\n"),
+    }),
+  );
+  function filter() {
+    const matches = matchesText(query.value);
+    let total = 0;
+    for (const { section, text } of topics) {
+      section.hidden = !matches(text);
+      if (!section.hidden) total++;
+    }
+    count.textContent =
+      total === 0
+        ? "No hay guías con ese término. Prueba con otra palabra."
+        : total === 1
+          ? "1 guía"
+          : `${total} guías`;
+  }
+  query.addEventListener("input", filter);
+  window.addEventListener("pageshow", () => {
+    query.value = "";
+    filter();
+  });
+  filter();
+  search.hidden = false;
+</script>
+
+<style>
+  search:not([hidden]) {
+    display: grid;
+    align-items: end;
+    grid-template-columns: minmax(0, 28rem) 1fr;
+    gap: var(--space-1) var(--space-4);
+    margin-block-end: var(--space-4);
+  }
+  #guideHint {
+    grid-column: 1;
+    margin: 0;
+    font-size: var(--text-label);
+  }
+  #guideCount {
+    grid-column: 2;
+    grid-row: 1;
+    font-weight: 650;
+    padding-block-end: var(--space-2);
+  }
+  .topics {
+    display: grid;
+    gap: var(--space-3);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  }
+  section {
+    padding: var(--space-4);
+  }
+  h2 {
+    font-size: var(--text-title);
+    margin: 0 0 var(--space-2);
+  }
+  p {
+    color: var(--muted-foreground);
+    font-size: var(--text-small);
+  }
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-small);
+    font-weight: 550;
+  }
+  li {
+    border-block-start: 1px solid var(--border);
+  }
+  a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-2);
+    text-decoration: none;
+  }
+  li a {
+    min-block-size: var(--control-height);
+    padding-block: var(--space-2);
+  }
+  a:hover {
+    text-decoration: underline;
+  }
+  h2 a {
+    color: var(--link);
+  }
+  @media (max-width: 44rem) {
+    search:not([hidden]) {
+      display: block;
+    }
+    #guideHint,
+    #guideCount {
+      margin-block-start: var(--space-2);
+    }
+  }
+</style>

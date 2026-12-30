@@ -1,0 +1,257 @@
+---
+import ArrowDown from "@lucide/astro/icons/arrow-down";
+import ArrowRight from "@lucide/astro/icons/arrow-right";
+import ArrowUp from "@lucide/astro/icons/arrow-up";
+import ExternalLink from "@lucide/astro/icons/external-link";
+import type { PublicGuide } from "../../domain/guides";
+import PageColumns from "../../layouts/PageColumns.astro";
+import PageLayout from "../../layouts/PageLayout.astro";
+import { getPublicGuides, situationId } from "../../registry/guides";
+import { formatDate } from "../../registry/presentation";
+
+interface Props {
+  guide: PublicGuide;
+  related: Pick<PublicGuide, "path" | "title">[];
+}
+
+export function getStaticPaths() {
+  const guides = getPublicGuides();
+  const titles = new Map(guides.map(({ path, title }) => [path, title]));
+  return guides.map((guide) => ({
+    params: { slug: guide.path.slice("/guias/".length, -1) },
+    props: {
+      guide,
+      related: guide.relatedPaths.map((path) => ({
+        path,
+        title: titles.get(path)!,
+      })),
+    },
+  }));
+}
+
+const { guide, related } = Astro.props;
+const situations = guide.situations.map((situation) => ({
+  ...situation,
+  id: situationId(situation.id),
+}));
+---
+
+<PageLayout
+  as="article"
+  title={guide.title}
+  description={guide.scope}
+  lead={guide.scope}
+>
+  <a slot="before" class="kicker" href="/guias/">
+    Guías
+  </a>
+  <PageColumns sidebar="start">
+    <nav slot="sidebar" aria-labelledby="situaciones" class="panel">
+      <h2 id="situaciones" tabindex="-1">
+        ¿Qué te pasó?
+      </h2>
+      <ul>
+        {situations.map(({ id, title }) => (
+          <li>
+            <a href={`#${id}`}>
+              {title}
+              <ArrowDown size={18} aria-hidden="true" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <div class="reading">
+      {situations.map(({ id, title, steps }) => (
+        <section aria-labelledby={id}>
+          <h2 id={id} tabindex="-1">
+            {title}
+          </h2>
+          <ol>
+            {steps.map(({ action, appliesTo, primarySources }) => {
+              const citation = primarySources.find(
+                (source) => source.inlineLabel,
+              );
+              const [before, after] = citation?.inlineLabel
+                ? appliesTo.split(citation.inlineLabel)
+                : [appliesTo];
+              return (
+                <li>
+                  <strong>{action}</strong>
+                  <p>
+                    {before}
+                    {citation && (
+                      <a href={citation.url} rel="external noreferrer">
+                        {citation.inlineLabel}
+                      </a>
+                    )}
+                    {after}
+                  </p>
+                  <details>
+                    <summary>
+                      {primarySources.length === 1
+                        ? "Fuente oficial"
+                        : "Fuentes oficiales"}
+                    </summary>
+                    <ul>
+                      {primarySources.map(
+                        ({ authority, title, url, section }) => (
+                          <li>
+                            <a href={url} rel="external noreferrer">
+                              {authority}: {title}
+                              <ExternalLink size={14} aria-hidden="true" />
+                            </a>
+                            <p>Sección: {section}</p>
+                          </li>
+                        ),
+                      )}
+                    </ul>
+                  </details>
+                </li>
+              );
+            })}
+          </ol>
+          <a class="back" href="#situaciones">
+            <ArrowUp size={16} aria-hidden="true" /> Volver a las situaciones
+          </a>
+        </section>
+      ))}
+      {related.length > 0 && (
+        <nav aria-labelledby="relacionadas">
+          <h2 id="relacionadas">Guías relacionadas</h2>
+          <ul>
+            {related.map(({ path, title }) => (
+              <li>
+                <a href={path}>
+                  {title}
+                  <ArrowRight size={18} aria-hidden="true" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+      <div class="review">
+        <p>
+          Última revisión:
+          <time datetime={guide.lastReviewedOn}>
+            {formatDate(guide.lastReviewedOn)}
+          </time>
+        </p>
+        {guide.changes.length > 0 && (
+          <details>
+            <summary>Historial de cambios</summary>
+            <ul>
+              {guide.changes.map(({ date, scope, reason }) => (
+                <li>
+                  <time datetime={date}>{formatDate(date)}</time>
+                  <p>
+                    <strong>{scope}</strong>
+                  </p>
+                  <p>Motivo: {reason}</p>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+      </div>
+    </div>
+  </PageColumns>
+</PageLayout>
+
+<style>
+  .panel {
+    padding: var(--space-4);
+  }
+
+  .panel h2 {
+    font-size: var(--text-title);
+    margin-block-end: var(--space-2);
+  }
+
+  ul,
+  ol {
+    margin: 0;
+    padding: 0;
+  }
+
+  ul {
+    list-style: none;
+  }
+
+  nav li + li {
+    border-block-start: 1px solid var(--border);
+  }
+
+  nav a,
+  .back {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-block-size: var(--control-height);
+    padding-block: var(--space-2);
+    font-weight: 600;
+  }
+
+  nav a {
+    justify-content: space-between;
+  }
+
+  .reading {
+    max-inline-size: var(--reading-width);
+  }
+
+  .reading > * + * {
+    margin-block-start: var(--space-4);
+    padding-block-start: var(--space-5);
+    border-block-start: 1px solid var(--border);
+  }
+
+  h2:target {
+    color: var(--link);
+  }
+
+  ol {
+    padding-inline-start: var(--space-5);
+  }
+
+  ol > li::marker {
+    font-weight: 750;
+    color: var(--link);
+  }
+
+  ol > li:first-child strong,
+  ol > li:first-child::marker {
+    font-size: var(--text-title);
+  }
+
+  ol > li + li,
+  details li + li {
+    margin-block-start: var(--space-3);
+  }
+
+  p,
+  details,
+  .review,
+  .back {
+    font-size: var(--text-small);
+    color: var(--muted-foreground);
+  }
+
+  p {
+    margin: var(--space-1) 0 0;
+  }
+
+  summary {
+    cursor: pointer;
+    padding-block: var(--space-2);
+    color: var(--link);
+    font-weight: 600;
+  }
+
+  details ul {
+    border-inline-start: 2px solid var(--border);
+    padding-inline-start: var(--space-3);
+    margin-block-end: var(--space-3);
+  }
+</style>

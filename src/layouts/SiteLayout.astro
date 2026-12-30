@@ -5,6 +5,7 @@ import SiteNav from "../components/SiteNav.astro";
 import ThemeSwitcher from "../components/ThemeSwitcher.astro";
 import { themeScript } from "../components/theme-script";
 import Wordmark from "../components/Wordmark.astro";
+import { getPublicGuides } from "../registry/guides";
 import "../styles/base.css";
 
 interface Props extends Partial<ComponentProps<typeof SiteNav>> {
@@ -17,6 +18,7 @@ const {
   description,
   links = [
     { href: "/brechas/", label: "Brechas" },
+    ...(getPublicGuides().length ? [{ href: "/guias/", label: "Guías" }] : []),
     { href: "/organizaciones/", label: "Organizaciones" },
     { href: "/datos/", label: "Datos" },
     { href: "/metodologia/", label: "Metodología" },

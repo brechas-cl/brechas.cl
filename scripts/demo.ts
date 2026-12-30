@@ -1,8 +1,9 @@
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdtempSync, rmSync } from "node:fs";
+import { cpSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
+import { checkLinks } from "./check-links.ts";
 import { prepareIsolatedSite } from "./isolated-site.ts";
 
 const { values } = parseArgs({
@@ -24,6 +25,11 @@ for (const signal of ["SIGINT", "SIGTERM"]) {
 }
 
 prepareIsolatedSite(root);
+const { demoGuides } = await import("../tests/fixtures/demo-guides.ts");
+writeFileSync(
+	join(root, "src/registry/guide-data.json"),
+	JSON.stringify(demoGuides),
+);
 cpSync(
 	join(project, "tests/fixtures/demo.json"),
 	join(root, "src/content/registry.json"),
@@ -35,6 +41,12 @@ const build = spawnSync(process.execPath, ["src/registry/build-site.ts"], {
 	stdio: "inherit",
 });
 if (build.status !== 0) process.exit(1);
+
+const { errors } = checkLinks(join(root, "dist"));
+if (errors.length) {
+	for (const error of errors) console.error(error);
+	process.exit(1);
+}
 
 const { preview } = await import("astro");
 const server = await preview({

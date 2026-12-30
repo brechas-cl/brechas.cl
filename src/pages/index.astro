@@ -4,15 +4,18 @@ import Building from "@lucide/astro/icons/building";
 import ChevronRight from "@lucide/astro/icons/chevron-right";
 import Files from "@lucide/astro/icons/files";
 import Library from "@lucide/astro/icons/library";
+import GuideLinks from "../components/GuideLinks.astro";
 import HomeSearch from "../components/HomeSearch.astro";
 import Link from "../components/ui/Link.astro";
 import RiskBadge from "../components/ui/RiskBadge.astro";
 import VerificationStatus from "../components/ui/VerificationStatus.astro";
 import PageLayout from "../layouts/PageLayout.astro";
+import { getPublicGuides } from "../registry/guides";
 import { formatDate, labelOrganizations } from "../registry/presentation";
 import { getPublicRegistry } from "../registry/public";
 
 const { incidents, organizations, sources } = await getPublicRegistry();
+const guides = getPublicGuides();
 const directory = labelOrganizations(organizations);
 const list = new Intl.ListFormat("es-CL");
 const recent = incidents.slice(0, 3).map((incident) => ({
@@ -54,7 +57,9 @@ const repo = "https://github.com/brechas-cl/brechas.cl";
   lead={
     recent.length
       ? "Revisa qué pasó, qué datos podrían estar en riesgo y cómo protegerte."
-      : "Conoce cómo verificamos las brechas de seguridad y evaluamos el riesgo para las personas."
+      : guides.length
+        ? "Elige una guía para saber cómo proteger tus datos y tus cuentas."
+        : "Conoce cómo verificamos las brechas de seguridad y evaluamos el riesgo para las personas."
   }
 >
   <Fragment slot="aside">
@@ -69,6 +74,8 @@ const repo = "https://github.com/brechas-cl/brechas.cl";
       </ul>
     )}
   </Fragment>
+
+  {guides.length > 0 && <GuideLinks {guides} />}
 
   {recent.length ? (
     <>

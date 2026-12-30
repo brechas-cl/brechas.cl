@@ -8,7 +8,17 @@ pnpm dev:demo
 
 Abre `http://127.0.0.1:4322/` en el mismo equipo. Para usar otro puerto, ejecuta, por ejemplo, `pnpm dev:demo --port 45313`. Con `--port 0`, el sistema elige un puerto libre. La terminal muestra la dirección al terminar la compilación. Detén el servidor con `Ctrl+C`. Para ver cambios en el código, vuelve a ejecutar el comando.
 
-**Todos los casos, organizaciones, fuentes, cifras y decisiones de esta vista son ficticios.** Los enlaces usan el dominio reservado `demo.example`; no hace falta abrirlos ni conectarse a internet.
+**Las brechas, organizaciones, cifras y decisiones de la demo son ficticias.** Los enlaces de las fichas usan el dominio reservado `demo.example`. Las guías, en cambio, citan fuentes oficiales reales. Son borradores con fechas de revisión y publicación simuladas. La demo no representa una autorización editorial.
+
+## Probar las guías
+
+En la portada hay tres accesos directos. También puedes entrar a `/guias/` y elegir una situación:
+
+- `/guias/que-hacer-ante-una-filtracion/`: distingue recibir un aviso, abrir un enlace y entregar datos de pago o una clave.
+- `/guias/recuperar-proteger-cuentas/`: compara qué hacer si aún tienes acceso a Gmail y si lo perdiste. En el caso de ClaveÚnica solo se indica el portal oficial.
+- `/guias/fraude-financiero/`: distingue el aviso inmediato y bloqueo del reclamo posterior. Los pasos están pendientes de revisión jurídica.
+
+Prueba `claveunica` sin tilde en el índice y borra la consulta. Sin JavaScript, usa los enlaces a cada situación, abre las fuentes y vuelve al menú de la guía. En `demo-acceso` y `demo-pagos` hay sugerencias distintas según la categoría de datos; `demo-respaldo` mantiene sus recomendaciones sin sugerir una guía.
 
 ## Comparar con el sitio habitual
 
@@ -45,6 +55,6 @@ En el buscador de `/brechas`, prueba `NUBULA` sin tilde: deberían aparecer dos 
 
 ## Reutilizar los datos en pruebas
 
-Usa `tests/fixtures/demo.json` como entrada en una copia temporal del sitio, nunca en el registro del proyecto. Las páginas de Astro consultan exclusivamente `getPublicRegistry()`. Las decisiones ficticias del archivo corresponden a revisiones específicas del material. Si cambia la versión de `demo-informe`, dejan de aparecer `demo-acceso` y `demo-permisos`; las otras tres brechas siguen disponibles.
+Usa `tests/fixtures/demo.json` y `tests/fixtures/demo-guides.ts` como entradas solo en una copia temporal del sitio. Las páginas de Astro consultan `getPublicRegistry()` para las fichas y `getPublicGuides()` para las guías. Las decisiones ficticias del registro corresponden a revisiones específicas del material. Si cambia la versión de `demo-informe`, dejan de aparecer `demo-acceso` y `demo-permisos`; las otras tres brechas siguen disponibles.
 
 Ejecuta `pnpm exec vitest run tests/demo.test.ts` para comprobar la proyección, el servidor local y la compilación habitual antes y después de la vista previa. Solo la prueba agrega una ruta temporal para consultar la proyección. El caso `demo-pendiente`, su organización y su fuente exclusiva, y las marcas internas `demo-interno` deben quedar fuera de la proyección. Ningún dato ficticio debe aparecer en la salida habitual.

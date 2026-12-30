@@ -18,11 +18,13 @@ En Linux, si la ruta temporal heredada no deja espacio para el socket Unix de Ch
 
 Si falla el navegador, CI muestra la última etapa reconocida y cuántas vistas comenzaron. El contador sigue el orden de anchos, temas y rutas de la prueba. No se reenvían mensajes de Chrome, rutas, consultas ni capturas. Para investigar un fallo, ejecuta la demo y la prueba por separado como se indica arriba.
 
+Antes de la primera vista se distingue el inicio de Chrome (`chrome`), la conexión local (`socket`), la creación de la pestaña (`create-target`) y la conexión a ella (`attach-target`). Se espera la línea completa con la dirección local de DevTools, aunque llegue en varios fragmentos. El anuncio y las dos operaciones de pestaña disponen de hasta 30 segundos cada una y la conexión WebSocket de 10 segundos, dentro del límite total de cuatro minutos.
+
 Al navegar, la prueba espera la dirección de destino, la carga completa del documento y el título principal. Durante esa espera admite que Chrome reemplace el contexto de la página anterior. El salto al contenido requiere tanto el fragmento como el foco en el destino. Cada espera tiene un límite de cinco segundos; no se repiten las pulsaciones ni se reinicia la batería ante un fallo.
 
 ## Qué se comprueba
 
-La prueba recorre la portada, los dos listados, una ficha, un perfil con nombre largo, la metodología, el proyecto, `/datos/`, `/estadisticas/`, `/transparencia/` y `/404.html`. Se esperan 66 resultados.
+La prueba recorre la portada, el índice y las tres guías, los dos listados del registro, una ficha, un perfil con nombre largo, la metodología, el proyecto, `/datos/`, `/estadisticas/`, `/transparencia/` y `/404.html`. Se esperan 90 resultados.
 
 En cada página se simulan los temas claro y oscuro del sistema, con anchos de 320, 768 y 1280 píxeles CSS, altura de 800, escala 1 y movimiento reducido. La prueba falla si detecta alguno de estos problemas:
 
@@ -33,7 +35,9 @@ En cada página se simulan los temas claro y oscuro del sistema, con anchos de 3
 - Falta el idioma, el título o un encabezado principal único, hay identificadores repetidos, referencias ARIA sin destino o avisos de desarrollo visibles.
 - La captura de la vista inicial no se estabiliza: se exigen dos PNG consecutivos idénticos en un máximo de cinco intentos, después de cargar las fuentes y antes de usar el teclado. La comparación visual cubre solo los primeros 800 píxeles de alto. El reflujo y la muestra de contraste se revisan en todo el documento.
 
-Además de las 66 vistas, se revisan enlaces y fragmentos locales y se consulta el árbol de accesibilidad de Chrome para comprobar las regiones y los nombres de controles. Se prueban las flechas, Escape y el retorno del foco en el selector de tema, la persistencia de la preferencia, el traspaso local de una búsqueda, los filtros, la ausencia de coincidencias y la recuperación de resultados. Sin JavaScript se navega por teclado hasta una ficha y se abren y cierran sus detalles. El estado del registro sin fichas se verifica aparte en las pruebas de compilación y en el [recorrido del equipo](revision-equipo.md).
+Además de las 90 vistas, se revisan enlaces y fragmentos locales y se consulta el árbol de accesibilidad de Chrome para comprobar las regiones y los nombres de controles. Se prueban las flechas, Escape y el retorno del foco en el selector de tema, la persistencia de la preferencia, el traspaso local de una búsqueda, los filtros, la ausencia de coincidencias y la recuperación de resultados. En las guías se comprueba que filtrar no agregue recursos, consultas a la URL ni entradas al almacenamiento local o de sesión.
+
+Sin JavaScript se navega por teclado hasta una ficha, se abren y cierran sus detalles y se sigue una sugerencia. A 320 y 1280 px se accede desde la portada a una guía, se elige una situación en el índice, se comprueba el foco del destino, se abre una fuente y se vuelve al menú. El estado del registro sin fichas se verifica aparte en las pruebas de compilación y en el [recorrido del equipo](revision-equipo.md).
 
 ## Comparar dos versiones
 

@@ -13,9 +13,13 @@
   <a href="https://github.com/brechas-cl/brechas.cl/releases"><img src="https://img.shields.io/github/v/release/brechas-cl/brechas.cl?label=versi%C3%B3n" alt="Última versión publicada"></a>
 </p>
 
-Iniciativa independiente, gratuita y de código abierto. El registro no contiene incidentes publicados ni recibe denuncias.
+brechas.cl es una iniciativa independiente, gratuita y de código abierto inspirada en [brechas.es](https://github.com/midudev/brechas.es), de Miguel Ángel Durán (midudev).
+
+## Qué puedes consultar
 
 Desde la portada puedes consultar la metodología, conocer el proyecto y recorrer los listados de brechas y organizaciones, incluso sin JavaScript. La portada destaca hasta tres fichas según su fecha de publicación, no la fecha del incidente.
+
+La [vista previa local](docs/vista-previa.md) incluye tres [guías prácticas](docs/modelo-guias.md) para orientarse ante una filtración, recuperar cuentas y actuar ante un cargo desconocido. Los textos se pueden recorrer sin JavaScript. Con JavaScript, el índice de guías permite filtrar por tema o situación en el navegador, sin guardar ni enviar la consulta. La colección de producción está vacía.
 
 El sitio sigue el tema de tu dispositivo. Si eliges claro u oscuro en la cabecera, se guarda solo esa preferencia en el almacenamiento local del navegador. Al volver al modo del sistema se borra. No se envía al servidor. Sin JavaScript se respeta el tema del dispositivo.
 
@@ -47,34 +51,14 @@ La [metodología editorial](docs/metodologia.md) explica cómo verificamos una b
 
 **Huella de alerta** combina una huella digital y un signo de exclamación. La [guía de identidad visual](docs/identidad/README.md) reúne los archivos de la marca y explica cómo usar el logotipo, el color y la tipografía. Consulta el [sistema de diseño](docs/diseno.md) para usar los componentes de Astro y revisar la muestra local.
 
-## Desarrollo
+## Colaborar
 
-Usa Node.js 24 LTS, Git y pnpm 11.25.0. La primera lectura del [registro público](https://github.com/brechas-cl/registro) requiere acceso HTTPS a GitHub. La [adquisición por revisión exacta](docs/adquisicion.md) se valida también al reutilizar la caché local. Desde la raíz del repositorio ejecuta
+Aceptamos correcciones y mejoras al código, la documentación y la accesibilidad del sitio. Consulta la [hoja de ruta](docs/roadmap.md) y las [tareas disponibles](https://github.com/brechas-cl/brechas.cl/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22help%20wanted%22%20no%3Aassignee).
 
-```sh
-pnpm install --frozen-lockfile
-pnpm dev
-```
+La [guía de contribución](CONTRIBUTING.md) explica cómo instalar el proyecto, ejecutar las pruebas y enviar una propuesta de cambio.
 
-- `pnpm check` verifica la [política de código sin comentarios](docs/politica-codigo.md), formato, lint y tipos.
-- `pnpm test` comprueba la portada, los esquemas y las reglas de verificación y riesgo con casos sintéticos. `pnpm test:coverage` también genera `coverage/lcov.info` para Codecov.
-- `pnpm build` genera el sitio estático en `dist/`.
-- `pnpm preview` sirve la compilación localmente.
-- `pnpm dev:demo` genera y sirve una [vista previa con datos ficticios](docs/vista-previa.md) en una carpeta temporal. A diferencia de `pnpm preview`, no usa el `dist/` del proyecto.
-- `pnpm editorial:rehearse` ejecuta el [ensayo de recuperación editorial](docs/ensayo-editorial.md) en Linux. Comprueba con fichas ficticias que restaurar una copia antigua no revierta un retiro.
-- `pnpm test:visual http://127.0.0.1:4322/` ejecuta las [pruebas de navegador](docs/pruebas-visuales.md) con la dirección de esa demo.
-- `node scripts/browser-ci.ts` inicia la demo en un puerto local disponible, ejecuta las pruebas en Chrome y detiene la demo, igual que en CI.
+## Licencias
 
-Consulta la [decisión de arquitectura](docs/architecture/decisions/0001-static.md), la [hoja de ruta](docs/roadmap.md), la [guía de contribución](CONTRIBUTING.md), los [controles de GitHub](docs/repositorio.md) y el [recorrido de revisión del equipo](docs/revision-equipo.md).
+El código se distribuye bajo la [licencia MIT](LICENSE).
 
-**No adjuntes filtraciones, credenciales ni datos personales en GitHub.** Revisa la [política de seguridad](SECURITY.md).
-
-## Créditos
-
-Proyecto chileno independiente inspirado en [brechas.es](https://github.com/midudev/brechas.es), de Miguel Ángel Durán (midudev). Código bajo [licencia MIT](LICENSE).
-
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es) se aplica solo a los derechos del proyecto sobre la selección y organización de metadatos propios. No incluye textos editoriales, identidad visual ni material de terceros.
-
-El sitio sirve localmente [DM Sans](https://github.com/googlefonts/dm-fonts), de The DM Sans Project Authors, bajo la [SIL Open Font License 1.1](public/dm-sans-OFL.txt).
-
-Los íconos de [Lucide](https://lucide.dev/) se integran como SVG estáticos con sus [licencias ISC y MIT](public/lucide-LICENSE.txt).
+La licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es) se aplica solo a los derechos del proyecto sobre la selección y organización de metadatos propios. Quedan fuera los textos editoriales, la identidad visual y el material de terceros.

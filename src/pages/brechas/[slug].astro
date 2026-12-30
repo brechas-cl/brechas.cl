@@ -13,6 +13,7 @@ import Timeline from "../../components/incident/Timeline.astro";
 import RiskBadge from "../../components/ui/RiskBadge.astro";
 import VerificationStatus from "../../components/ui/VerificationStatus.astro";
 import PageLayout from "../../layouts/PageLayout.astro";
+import { getPublicGuides, suggestedGuides } from "../../registry/guides";
 import {
   formatDate,
   labelOrganizations,
@@ -46,6 +47,7 @@ interface Props {
 }
 
 const { incident, organizations, sources } = Astro.props;
+const guides = suggestedGuides(incident, getPublicGuides());
 const changes = incident.changes.toSorted((a, b) =>
   b.date.localeCompare(a.date),
 );
@@ -146,6 +148,18 @@ const latest = changes.filter(({ date }) => date === changes[0].date);
             acceder a tu cuenta, busca ahí un canal de atención que no requiera
             iniciar sesión.
           </p>
+          {guides.length > 0 && (
+            <div class="guideLinks">
+              <h3>Guías que podrían servirte</h3>
+              <ul role="list">
+                {guides.map(({ path, title }) => (
+                  <li>
+                    <a href={path}>{title}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </section>
       </div>
       <div class="stack">
@@ -247,6 +261,19 @@ const latest = changes.filter(({ date }) => date === changes[0].date);
     border-radius: var(--radius);
     font-size: var(--text-small);
     color: var(--muted-foreground);
+  }
+
+  .guideLinks h3 {
+    margin-block-end: var(--space-1);
+    font-size: var(--text-body);
+  }
+
+  .guideLinks a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--control-height);
+    color: var(--link);
+    font-weight: 600;
   }
 
   ol {

@@ -1,5 +1,9 @@
 const stages = [
 	"startup",
+	"chrome",
+	"socket",
+	"create-target",
+	"attach-target",
 	"routes",
 	"navigation",
 	"content",
