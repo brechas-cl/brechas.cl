@@ -24,6 +24,9 @@ jobs:
           package-manager-cache: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
       - run: pnpm install --frozen-lockfile
+      - name: Audit locked dependencies before release
+        if: startsWith(github.head_ref, 'release-please--')
+        run: pnpm audit
       - run: pnpm check
       - run: pnpm test:coverage
       - name: Build the static site and check dist for unapproved content
