@@ -14,10 +14,9 @@ import { changeSchema } from "../domain/schemas/transparency.ts";
 import { digest } from "./contract.ts";
 
 const schemaDigest =
-	"27e8bffe1e09814dcaccb527a6f546787eb6da94d109dbeee878c9752ff0ddff";
+	"09aab9f95c129f90b44e93b2bffc11bd85cca8497fdcf29c297da3aee33180f6";
 const date = z.iso.date().refine((value) => !value.startsWith("0000"));
 const source = sourceSchema.omit({ documentVersion: true }).extend({
-	kind: z.enum(["original", "secondary"]),
 	publishedOn: date,
 	url: sourceSchema.shape.url.refine(
 		(value) =>

@@ -30,7 +30,7 @@ El sitio solo lee la colección v3 vigente de `main`. Para [conversar o enviar u
 | `sources.title` para reconocer | Opc. | Sí | Git | Puede incluir nombres | Descripción segura | Revisar texto y derechos | Renovar si cambia el original |
 | `sources.publisher` para atribuir | Opc. | Sí | Git | Publicar no equivale a avalar | Emisor institucional | Distinguir autor y portal | Corregir todas las citas |
 | `sources.publishedOn` del documento | Opc. | Sí | Git | Puede confundirse con la brecha | Solo día | Contrastar versión pública | Revisar incluso con igual URL |
-| `sources.kind` para calidad | Opc. | Sí | Git | Una réplica no corrobora | Original o secundaria | Rastrear procedencia | Revalidar hechos si cambia |
+| `sources.kind` para calidad | Opc. | Sí | Git | Una réplica no corrobora | Original, secundaria o solicitud de antecedentes | Solo un original puede acreditar los hechos | Revalidar hechos si cambia |
 | `facts.fact` para verificar | Opc. | Ambos hechos | Git | Brecha e impacto son distintos | Sin inferencias | Acreditar ambos por separado | Retirar si falta respaldo |
 | `facts.sourceId` para evidencia | Si se incluye | Sí | Git | Riesgo de referencia cruzada | Original de la ficha | Un original puede acreditar ambos | Revisar cada afirmación |
 | `dataCategories.category` para clasificar | Opc. | Sí con riesgo evaluado | Git | Combinación sensible | Categoría, nunca valores | Revisar grupos pequeños | Recalcular riesgo |

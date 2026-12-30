@@ -95,6 +95,26 @@ test("orders recent editions first, then by incident ID", () => {
 	]);
 });
 
+test("lists a request for information without using it as evidence of either fact", () => {
+	const request = {
+		...source,
+		kind: "information_request",
+		id: "request",
+		url: "https://synthetic.test/request",
+	};
+	const entry = { ...card, sources: [source, request] };
+	const projected = projectCards({ version: 3, entries: [entry] });
+	expect(projected.sources).toContainEqual(request);
+	for (const claim of entry.facts) {
+		const facts = entry.facts.map((item) =>
+			item === claim ? { ...item, sourceId: request.id } : item,
+		);
+		expect(() =>
+			projectCards({ version: 3, entries: [{ ...entry, facts }] }),
+		).toThrow();
+	}
+});
+
 test("checks the exact set of detail routes even after the last withdrawal", () => {
 	const dist = mkdtempSync(join(tmpdir(), "brechas-routes-"));
 	onTestFinished(() => rmSync(dist, { recursive: true, force: true }));
@@ -329,6 +349,7 @@ test.runIf(checkout)(
 		const request = {
 			...source,
 			id: "request",
+			kind: "information_request" as const,
 			url: "https://synthetic.test/request",
 			publisher: "Autoridad de prueba",
 			title: "Oficio de solicitud de información",
@@ -363,6 +384,16 @@ test.runIf(checkout)(
 			],
 			changes,
 		};
+		writeFileSync(
+			path,
+			JSON.stringify({
+				...card,
+				publishedOn: request.publishedOn,
+				sources: [source, request],
+				facts: card.facts.map((claim) => ({ ...claim, sourceId: request.id })),
+			}),
+		);
+		expect(check("--generate")).not.toBe(0);
 		writeFileSync(path, JSON.stringify(updated));
 		expect(check("--generate")).not.toBe(0);
 		const dependent = {
@@ -384,6 +415,9 @@ test.runIf(checkout)(
 			sources: 2,
 		});
 		expect(readFileSync(page, "utf8")).toContain(updated.summary);
+		expect(readFileSync(page, "utf8")).toContain(
+			"Este documento solo acredita la solicitud",
+		);
 		expect(read("rss.xml")).toContain("<category>update</category>");
 		expect(read("atom.xml")).toContain('term="update"');
 		const correction = {
@@ -415,6 +449,11 @@ test.runIf(checkout)(
 		expect(check("--history", update)).toBe(0);
 		expect(build(first)).not.toBe(0);
 		publish(second, [correction, dependent]);
+		const history = `organizaciones/${organization.id}/index.html`;
+		for (const route of ["index.html", history]) {
+			expect(read(route)).toContain(correction.title);
+			expect(read(route)).toContain(dependent.title);
+		}
 		expect(read("rss.xml")).toContain("<category>correction</category>");
 		expect(read("atom.xml")).toContain('term="correction"');
 		expect(readFileSync(page, "utf8")).toContain("Error de transcripción");
@@ -424,7 +463,10 @@ test.runIf(checkout)(
 		expect(check("--history", second)).toBe(0);
 		publish(single, [dependent]);
 		expect(existsSync(page)).toBe(false);
-		expect(read("brechas/index.html")).not.toContain(correction.title);
+		for (const route of ["index.html", "brechas/index.html", history]) {
+			expect(read(route)).not.toContain(correction.title);
+			expect(read(route)).toContain(dependent.title);
+		}
 		expect(json("sources")).toHaveLength(1);
 		expect(json("organizations")).toHaveLength(1);
 		rmSync(other);
@@ -432,6 +474,8 @@ test.runIf(checkout)(
 		const last = commit();
 		expect(check("--history", single)).toBe(0);
 		publish(last, []);
+		expect(existsSync(join(site, "dist", history))).toBe(false);
+		expect(read("index.html")).not.toContain(dependent.title);
 		expect(json("sources")).toEqual([]);
 		expect(build(single)).not.toBe(0);
 		expect(readFileSync(join(site, "dist/registro.txt"), "utf8").trim()).toBe(
