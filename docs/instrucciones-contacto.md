@@ -14,7 +14,7 @@ Los canales de privacidad y rectificación todavía no están habilitados. No en
 
 ### Si quieres colaborar con fuentes públicas
 
-Consulta la [guía de contribución del registro](https://github.com/brechas-cl/registro/blob/main/CONTRIBUTING.md). La investigación documental es pública desde el primer mensaje y corresponde a espacios moderados del registro. Sirve para proponer incidentes con indicios de impacto en personas en Chile, contrastar fuentes seguras y señalar erratas que no expongan a nadie. No compartas antecedentes privados ni uses esa vía para pedir una respuesta personal, corregir o retirar una ficha oficial.
+Consulta la [guía de contribución del registro](https://github.com/brechas-cl/registro/blob/main/CONTRIBUTING.md). Si la guía no admite propuestas sobre incidentes, no las envíes. Cuando las admita, usa solo los espacios moderados que indique para proponer incidentes con indicios de impacto en personas en Chile, contrastar fuentes seguras o señalar erratas. Todo mensaje es público desde el inicio. No compartas antecedentes privados ni uses esa vía para pedir una respuesta personal, corregir o retirar una ficha oficial.
 
 ## Texto para cuando se habilite cada canal
 
