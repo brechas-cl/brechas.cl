@@ -1,5 +1,6 @@
 <!-- Usa un título en inglés con Conventional Commits, por ejemplo: fix(home): preserve heading order. -->
 <!-- Redacta en español de Chile, sin usar la primera persona. Usa solo datos sintéticos, incluso en registros y capturas. Elimina las secciones que no correspondan. -->
+<!-- En la descripción, los comentarios y las revisiones, explica qué cambió o qué se detectó, por qué importa y cómo comprobarlo. Usa enlaces descriptivos y deja los hashes e identificadores internos en la URL. -->
 
 ## Resumen
 
@@ -26,8 +27,8 @@
 
 ## Revisión independiente
 
-<!-- Para cambios coordinados, indica los SHA de la base y del candidato, los hallazgos, las correcciones y los límites de la revisión. Actualiza esta sección si cambia algún SHA. -->
-<!-- Para cambios editoriales, enlaza las fuentes públicas y señala qué revisión humana falta. -->
+<!-- Para cambios coordinados, enlaza el diff exacto entre la base y el candidato con un texto como «Revisar los cambios en la búsqueda». Resume los hallazgos, las correcciones y los límites de la revisión. Actualiza esta sección si cambia cualquiera de los dos commits. -->
+<!-- Para cambios editoriales, enlaza las fuentes públicas. Si queda algo por revisar, indica qué falta comprobar y a quién le corresponde. -->
 
 ## Verificación de la versión
 
