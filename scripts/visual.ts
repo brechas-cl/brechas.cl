@@ -342,7 +342,17 @@ async function interactions(browser: Browser) {
 	await visit("/");
 	await theme("system");
 	const background = "getComputedStyle(document.body).backgroundColor";
+	const fingerprints =
+		"Array.from(document.querySelectorAll('body > header .fingerprint, body > footer .fingerprint'))";
+	const ink = `${fingerprints}.map(icon=>getComputedStyle(icon.querySelector('.ink')).stroke)`;
+	const animated = `${fingerprints}.map(icon=>getComputedStyle(icon.querySelector('[pathLength]')).animationName !== 'none')`;
 	const dark = await evaluate(background);
+	const darkInk = await evaluate<string[]>(ink);
+	assert.deepEqual(
+		await evaluate(animated),
+		[false, false],
+		"Huella con movimiento reducido",
+	);
 	await tabTo(trigger);
 	await press("Enter");
 	await expect(
@@ -362,6 +372,11 @@ async function interactions(browser: Browser) {
 	await expect(closed, "Selección no devolvió el foco");
 	await theme("light");
 	assert.notEqual(await evaluate(background), dark);
+	const lightInk = await evaluate<string[]>(ink);
+	assert(
+		lightInk.length === 2 && lightInk.every((color, i) => color !== darkInk[i]),
+		"Huella sin cambio de tema",
+	);
 	await visit("/brechas/");
 	await theme("light");
 	assert.notEqual(await evaluate(background), dark);
@@ -370,6 +385,23 @@ async function interactions(browser: Browser) {
 	await press("Enter");
 	await theme("system");
 	assert.equal(await evaluate(background), dark);
+	await send("Emulation.setEmulatedMedia", {
+		features: [
+			{ name: "prefers-color-scheme", value: "dark" },
+			{ name: "prefers-reduced-motion", value: "no-preference" },
+		],
+	});
+	assert.deepEqual(
+		await evaluate(animated),
+		[true, true],
+		"Huella sin animación",
+	);
+	await send("Emulation.setEmulatedMedia", {
+		features: [
+			{ name: "prefers-color-scheme", value: "dark" },
+			{ name: "prefers-reduced-motion", value: "reduce" },
+		],
+	});
 
 	async function results(count: number) {
 		await expect(

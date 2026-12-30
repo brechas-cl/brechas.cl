@@ -18,7 +18,7 @@ Consulta la [guía de Huella de alerta](identidad/README.md) para elegir los arc
 
 | Elemento | Decisión y ajuste |
 | --- | --- |
-| Marca | [Wordmark.astro](../src/components/Wordmark.astro) importa el SVG horizontal y le da el nombre accesible «brechas.cl». Usa `compact` en el pie. `SiteLayout` declara el favicon para todas las páginas. |
+| Marca | [Wordmark.astro](../src/components/Wordmark.astro) combina la huella animada con las letras del SVG horizontal y le da el nombre accesible «brechas.cl». Usa `compact` en el pie. `SiteLayout` declara el favicon para todas las páginas. |
 | Paleta | `--background` y `--foreground` definen fondo y texto. Las superficies usan `--card`, `--surface` o `--muted`, y el texto secundario, `--muted-foreground`. Reserva `--alert` para gráficos. |
 | Interacción | Usa `--primary-foreground` sobre `--primary`, `--primary-hover` al pasar el puntero y `--focus` al navegar con teclado. `--link` destaca enlaces, `--accent` resalta una superficie y `--input` delimita los campos. Reserva `--border` para separadores decorativos. |
 | Estados | `--risk-low`, `--risk-medium`, `--risk-high` y `--risk-critical` acompañan al nivel escrito y a su ícono. `--risk-undetermined` es neutro y lleva una línea discontinua. Indeterminado queda fuera de la escala. La verificación usa otros colores: `--verified` y `--in-review`. |

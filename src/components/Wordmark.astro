@@ -1,5 +1,6 @@
 ---
 import Logo from "../../docs/identidad/huella-de-alerta.svg";
+import Fingerprint from "../../docs/identidad/huella-animada.svg";
 
 interface Props {
   compact?: boolean;
@@ -8,20 +9,103 @@ interface Props {
 const { compact = false } = Astro.props;
 ---
 
-<Logo class:list={["wordmark", { compact }]} aria-label="brechas.cl" />
+<span class:list={["wordmark", { compact }]}>
+  <Fingerprint class="fingerprint" aria-hidden="true" focusable="false" />
+  <Logo
+    class="wordmark-name"
+    viewBox="292 0 1055 256"
+    aria-label="brechas.cl"
+  />
+</span>
 
 <style>
   .wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3125rem;
     inline-size: 10rem;
     max-inline-size: 100%;
-    block-size: auto;
-  }
-
-  .wordmark :global(g) {
-    fill: light-dark(#191919, #fbfaf7);
   }
 
   .wordmark:not(.compact) {
     margin-inline-end: clamp(0rem, 3vw - 1.5rem, 1.5rem);
+  }
+
+  .wordmark-name {
+    inline-size: 100%;
+    min-inline-size: 0;
+    block-size: auto;
+    overflow: hidden;
+  }
+
+  .wordmark-name :global(g) {
+    fill: light-dark(#191919, #fbfaf7);
+  }
+
+  .fingerprint {
+    flex: none;
+    inline-size: 1.75rem;
+    block-size: auto;
+    overflow: visible;
+  }
+
+  .fingerprint :global(.ink) {
+    stroke: light-dark(#9da4ae, #fff);
+  }
+
+  .fingerprint :global(.star-light) {
+    fill: light-dark(#9da4ae, transparent);
+  }
+
+  .fingerprint :global(.star-dark) {
+    fill: light-dark(transparent, #fff);
+  }
+
+  .fingerprint :global(.blue) {
+    stroke: light-dark(#0039a6, #6599ff);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .fingerprint :global(path[pathLength]) {
+      animation: draw 700ms cubic-bezier(0.65, 0, 0.35, 1)
+        calc((5 - var(--ring)) * 80ms) backwards;
+    }
+
+    .fingerprint :global(.star) {
+      animation: reveal 220ms ease-out 850ms backwards;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+    .fingerprint :global(.ring) {
+      transform-box: view-box;
+      transform-origin: 50% 50%;
+      transition: scale 350ms cubic-bezier(0.23, 1, 0.32, 1)
+        calc((5 - var(--ring)) * 18ms);
+    }
+
+    .wordmark:hover .fingerprint :global(.ring) {
+      scale: calc(1 + var(--ring) * 0.028);
+      transition-duration: 500ms;
+      transition-delay: calc(var(--ring) * 28ms);
+    }
+  }
+
+  @keyframes draw {
+    from {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+    }
+
+    to {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes reveal {
+    from {
+      opacity: 0;
+    }
   }
 </style>

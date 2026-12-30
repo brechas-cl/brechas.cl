@@ -36,6 +36,10 @@ function expectPublicCopy(html: string) {
 test("the shared header links to real destinations and marks the current page or section", () => {
 	const { dist, build } = createAstroSite();
 	build(loadRegistry(demo));
+	const favicon = readFileSync(join(dist, "favicon.svg"), "utf8");
+	expect(favicon).toContain('viewBox="-2 0 76 76"');
+	expect(favicon).toContain('class="star"');
+	expect(favicon).toContain("(prefers-color-scheme: dark)");
 	const pages = [
 		"/",
 		"/brechas/",
@@ -54,10 +58,25 @@ test("the shared header links to real destinations and marks the current page or
 		const html = page(dist, path);
 		expectPublicCopy(html);
 		const header = html.match(/<header\b[^>]*>(.*?)<\/header>/s)?.[1] ?? "";
-		expect(html).toMatch(/<link\b[^>]*rel="icon"[^>]*href="\/favicon\.svg"/);
+		expect(html).toMatch(
+			/<link\b[^>]*rel="icon"[^>]*type="image\/svg\+xml"[^>]*href="\/favicon\.svg"[^>]*sizes="any"/,
+		);
 		const wordmark = /<svg\b(?=[^>]*role="img")[^>]*aria-label="brechas\.cl"/;
-		expect(header).toMatch(wordmark);
-		expect(html.split("<footer")[1]).toMatch(wordmark);
+		const homeLink = header.match(/<a\b[^>]*href="\/"[^>]*>.*?<\/a>/s)?.[0];
+		const footer = html.split("<footer")[1] ?? "";
+		for (const section of [homeLink ?? "", footer]) {
+			expect(section).toMatch(wordmark);
+			const icons = section.match(
+				/<svg\b[^>]*class="fingerprint"[^>]*>.*?<\/svg>/gs,
+			);
+			expect(icons).toHaveLength(1);
+			const icon = icons?.[0];
+			expect(icon).toContain('aria-hidden="true"');
+			expect(icon).toContain('focusable="false"');
+			expect(icon).toContain('class="star-light"');
+			expect(icon).toContain('class="star-dark"');
+			expect(icon?.match(/\bpathLength="1"/g)).toHaveLength(11);
+		}
 		const links = [...header.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>/g)];
 		expect(links.map(([, href]) => href)).toEqual(pages);
 		const current = links.filter(([tag]) => tag.includes("aria-current="));
@@ -233,6 +252,9 @@ function expectLocalSearch(html: string) {
 function expectIntro(html: string) {
 	expect(html).toContain('lang="es-CL"');
 	expect(text(html)).toContain("Registro público");
+	expect(html.match(/<main\b[^>]*>.*?<\/main>/s)?.[0]).not.toContain(
+		'class="fingerprint"',
+	);
 	expect(text(html.match(/<h1\b[^>]*>(.*?)<\/h1>/s)?.[1] ?? "")).toBe(
 		"Brechas de seguridad en Chile",
 	);

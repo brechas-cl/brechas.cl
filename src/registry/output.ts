@@ -226,7 +226,7 @@ function idContexts(
 				(attribute, name, _, value) => {
 					if (
 						/^\d+$/.test(value) &&
-						/^(?:(?:svg|img|pattern|rect):(?:width|height)|pattern:[xy]|circle:(?:cx|cy|r)|rect:r?[xy]|line:[xy][12]|(?:svg|path):stroke-width)$/.test(
+						/^(?:(?:svg|img|pattern|rect):(?:width|height)|pattern:[xy]|circle:(?:cx|cy|r)|rect:r?[xy]|line:[xy][12]|(?:svg|path):stroke-width|path:pathLength)$/.test(
 							`${element}:${name}`,
 						)
 					)

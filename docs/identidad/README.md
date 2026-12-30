@@ -15,7 +15,9 @@ Escribe **brechas.cl** en minúsculas y con el dominio completo. Cuando haga fal
 | --- | --- | ---: |
 | [Logotipo horizontal](huella-de-alerta.svg) | Símbolo rojo y nombre en tinta sobre blanco o marfil. Es la versión principal. | 160 px |
 | [Logotipo negativo](huella-de-alerta-negativo.svg) | Símbolo rojo y nombre en marfil sobre fondo oscuro. | 160 px |
-| [Símbolo](huella-de-alerta-simbolo.svg) | Espacios reducidos donde el nombre ya se conoce, como el [favicon](../../public/favicon.svg). | 16 px |
+| [Símbolo rojo](huella-de-alerta-simbolo.svg) | Versión estática de la marca original para espacios reducidos donde el nombre ya se conoce. | 16 px |
+| [Huella animada](huella-animada.svg) | Símbolo del logotipo en la cabecera y el pie del sitio. Sus originales son [el oscuro](huella.svg) y [el claro](huella_clara.svg). | 28 px |
+| [Favicon](../../public/favicon.svg) | Huella estática de la pestaña del navegador. Usa un gris más oscuro en modo claro para que los trazos se distingan a tamaño chico. | 16 px |
 
 Deja libre alrededor de la marca al menos un cuarto de la altura del símbolo. Por ejemplo, para un símbolo de 32 px, reserva 8 px por lado. Conserva la proporción, la distancia entre las partes y el punto antes de «cl». Las letras son trazados: no vuelvas a escribirlas con una fuente ni apliques sombras, contornos o degradados. Para impresión a una tinta, usa el conjunto completo en negro o en blanco, según el fondo.
 
@@ -23,7 +25,7 @@ La [huella fragmentada](../../public/huella-digital.svg) ilustra la pérdida de 
 
 ## Color y contraste
 
-El sitio alterna entre fondo blanco y fondo oscuro. El símbolo conserva el rojo de la marca y las letras cambian entre tinta y marfil. Para WCAG 2.2 AA, el texto normal requiere 4,5:1 y el texto grande, 3:1 (desde 24 px o 18,67 px en negrita). Los límites necesarios de controles y el foco requieren al menos 3:1 sobre las superficies contiguas.
+El sitio alterna entre fondo blanco y fondo oscuro. La huella animada adapta sus colores al tema y las letras cambian entre tinta y marfil. Para WCAG 2.2 AA, el texto normal requiere 4,5:1 y el texto grande, 3:1 (desde 24 px o 18,67 px en negrita). Los límites necesarios de controles y el foco requieren al menos 3:1 sobre las superficies contiguas.
 
 Contrastes medidos en la [muestra de diseño](../diseno.md) con los colores de [theme.css](../../src/styles/theme.css):
 
@@ -57,8 +59,9 @@ Alinea el texto a la izquierda y deja un interlineado de 1,5 en los párrafos. S
 
 ## Integración y mantenimiento
 
-- [SiteLayout](../../src/layouts/SiteLayout.astro) incluye [Wordmark](../../src/components/Wordmark.astro) en la cabecera y el pie. El componente incorpora el logotipo principal con el nombre accesible «brechas.cl». En GitHub, usa `<picture>` como en el [README](../../README.md), con la versión negativa para `prefers-color-scheme: dark`.
-- El logotipo horizontal y el símbolo son los originales. Si cambia la geometría del símbolo, actualiza el primer trazado del logotipo y copia el SVG del símbolo completo a `public/favicon.svg`. Para regenerar el negativo, copia el logotipo y cambia solo el relleno del grupo de letras de tinta a marfil. Los SVG deben funcionar sin CSS externo.
+- [SiteLayout](../../src/layouts/SiteLayout.astro) incluye [Wordmark](../../src/components/Wordmark.astro) en la cabecera y el pie de todas las páginas. El componente combina la huella animada con las letras del SVG horizontal, que aportan el nombre accesible «brechas.cl». En GitHub, usa `<picture>` como en el [README](../../README.md), con la versión negativa para `prefers-color-scheme: dark`.
+- La huella se dibuja por anillos una vez al cargar y se expande al pasar el cursor por el logotipo, inspirada en brechas.es. Con movimiento reducido queda quieta y completa. En modo claro muestra los trazos grises y la estrella de esa versión; en modo oscuro muestra los trazos blancos, la otra estrella y un azul más luminoso.
+- Si cambia la nueva huella, actualiza tanto `huella-animada.svg` como `public/favicon.svg`. El favicon usa el tema que informa el navegador y funciona sin CSS externo. La [versión PNG](huella.png) se conserva como original. Para regenerar el negativo del logotipo horizontal, copia el logotipo y cambia solo el relleno del grupo de letras de tinta a marfil.
 - Tras un cambio, revisa ambas variantes sobre sus fondos y el favicon a 16, 32 y 48 px. Con `pnpm build` y `pnpm preview`, comprueba el ajuste desde 320 px, la lectura con ampliación y el foco de cada enlace usando Tab. Repite la revisión con [fichas ficticias](../vista-previa.md) y la [muestra de componentes](../diseno.md).
 - Al actualizar `@fontsource-variable/dm-sans`, comprueba que el [aviso de autoría y la licencia](../../public/dm-sans-OFL.txt) coincidan con el archivo `LICENSE` del paquete.
 
