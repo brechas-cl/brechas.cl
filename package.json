@@ -43,6 +43,7 @@
 		"preview:landing": "astro preview --root landing",
 		"test": "vitest run",
 		"test:visual": "node scripts/visual.ts",
+		"test:performance": "node scripts/performance/run.ts",
 		"test:coverage": "vitest run --coverage",
 		"check": "node scripts/no-comments.ts && biome check astro.config.mjs package.json tsconfig.json vitest.config.ts scripts src/components/search/filters.ts src/content.config.ts src/domain src/registry tests && prettier --check '**/*.astro' 'src/styles/*.css' && astro check",
 		"format": "biome check --write astro.config.mjs package.json tsconfig.json vitest.config.ts scripts src/components/search/filters.ts src/content.config.ts src/domain src/registry tests && prettier --write '**/*.astro' 'src/styles/*.css'"

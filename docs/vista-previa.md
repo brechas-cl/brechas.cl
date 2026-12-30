@@ -65,3 +65,5 @@ En el buscador de `/brechas`, prueba `NUBULA` sin tilde: deberían aparecer dos 
 Usa `tests/fixtures/demo.json` y `tests/fixtures/demo-guides.ts` como entradas solo en una copia temporal del sitio. Las páginas de Astro consultan `getPublicRegistry()` para las fichas y `getPublicGuides()` para las guías. Las decisiones ficticias del registro corresponden a revisiones específicas del material. Si cambia la versión de `demo-informe`, dejan de aparecer `demo-acceso` y `demo-permisos`; las otras tres brechas siguen disponibles.
 
 Ejecuta `pnpm exec vitest run tests/demo.test.ts` para comprobar la proyección, el servidor local y la compilación habitual antes y después de la vista previa. Solo la prueba agrega una ruta temporal para consultar la proyección. El caso `demo-pendiente`, su organización y su fuente exclusiva, y las marcas internas `demo-interno` deben quedar fuera de la proyección. Ningún dato ficticio debe aparecer en la salida habitual.
+
+Para medir carga móvil y búsqueda con distintos tamaños del registro ficticio, sigue el [procedimiento y presupuesto de rendimiento](rendimiento.md).
