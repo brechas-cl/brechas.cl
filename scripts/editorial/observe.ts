@@ -4,6 +4,7 @@ import { join, resolve } from "node:path";
 import { downloadFiles } from "../../src/registry/downloads.ts";
 import { feedFiles } from "../../src/registry/feeds.ts";
 import { labelOrganizations } from "../../src/registry/presentation.ts";
+import { searchFiles } from "../../src/registry/search-files.ts";
 import { decodeExchange, type Exchange } from "./exchange.ts";
 import { createRenderer } from "./render.ts";
 
@@ -142,7 +143,10 @@ function pagesFor({ registry, transparency }: Exchange) {
 function inspect(dist: string, exchange: Exchange, generatedAt: string) {
 	const pages = pagesFor(exchange);
 	const data = new Map(
-		Object.entries(feedFiles(exchange.registry, generatedAt)),
+		Object.entries({
+			...feedFiles(exchange.registry, generatedAt),
+			...searchFiles(exchange.registry, []),
+		}),
 	);
 	data.set(
 		"_headers",

@@ -1,5 +1,5 @@
 import { lstatSync, readdirSync, readFileSync } from "node:fs";
-import { basename, dirname, join } from "node:path";
+import { basename, dirname, join, relative } from "node:path";
 import { visit as visitJson } from "jsonc-parser";
 import { themeScript } from "../components/theme-script.ts";
 import type { PublicGuide } from "../domain/guides.ts";
@@ -17,6 +17,7 @@ import {
 	proceedingLabels,
 	responseLabels,
 } from "./presentation.ts";
+import { searchFiles } from "./search-files.ts";
 
 const internalField =
 	/\b(?:editorialReview|privacyReview|publicationDecision|publicCopy|documentVersion|reviewedOn|factsChecked|publicSourcesChecked|combinationRisk|authorizedBy|authorizedOn|withdrawnBy|withdrawnOn|otherScenario|unresolvedConflict|riskExplanation|ownerRole|backupRole|nextReviewOn|checkedOn)\b/;
@@ -446,6 +447,15 @@ function guideContexts(
 	});
 }
 
+function withoutOwnIndexing(html: string, dist: string, path: string) {
+	const page = relative(dist, path).replaceAll("\\", "/");
+	const tag =
+		page === "404.html"
+			? '<meta name="robots" content="noindex">'
+			: `<link rel="canonical" href="https://brechas.cl/${page.replace(/index\.html$/, "")}">`;
+	return html.replace(tag, "");
+}
+
 function inspect(registry: Registry, dist: string, options: OutputOptions) {
 	const { requireOpenData } = options;
 	const projected = projectPublicRegistry(registry);
@@ -463,9 +473,10 @@ function inspect(registry: Registry, dist: string, options: OutputOptions) {
 			expected.set(join(dataRoot, "v1", file), body);
 			downloads.add(`/data/v1/${file}`);
 		}
-		for (const [file, body] of Object.entries(
-			feedFiles(projected, options.generatedAt),
-		))
+		for (const [file, body] of Object.entries({
+			...feedFiles(projected, options.generatedAt),
+			...searchFiles(projected, options.guides ?? []),
+		}))
 			expected.set(join(dist, file), body);
 	}
 	function omittedIds(collection: "incidents" | "organizations") {
@@ -632,7 +643,10 @@ function inspect(registry: Registry, dist: string, options: OutputOptions) {
 						throw new Error("Unexpected font");
 					continue;
 				}
-				const text = readFileSync(path, "utf8");
+				const source = readFileSync(path, "utf8");
+				const text = file.name.endsWith(".html")
+					? withoutOwnIndexing(source, dist, path)
+					: source;
 				const pageDirectory = /\.(?:html|svg)$/.test(file.name)
 					? directory
 					: undefined;
