@@ -1,8 +1,8 @@
-# Ensayo sintético de canales privados y rectificación
+# Ensayo de canales privados y rectificación
 
-Esta es la evidencia local para [#32](https://github.com/brechas-cl/brechas.cl/issues/32) y el guion pendiente de la [revisión con el equipo](revision-equipo.md). Reutiliza el ensayo editorial de [#21](https://github.com/brechas-cl/brechas.cl/issues/21) y el recorrido de retiro de [#86](https://github.com/brechas-cl/brechas.cl/issues/86). Nada se envió: los recorridos de solicitud son un modelo en memoria y el ensayo editorial compila copias desechables con fichas ficticias. Los eventos de decisión son entradas de prueba, no decisiones del equipo.
+Usa solo solicitudes y fichas ficticias en la [revisión con el equipo](revision-equipo.md). Las pruebas simulan los recorridos en memoria y compilan copias desechables. No envíes formularios ni uses cuentas, datos o antecedentes reales. Las decisiones de prueba no autorizan la publicación.
 
-## Cómo repetirlo
+## Ejecutar las pruebas
 
 Desde la raíz del repositorio, con las dependencias instaladas:
 
@@ -11,43 +11,45 @@ pnpm editorial:rehearse
 pnpm test tests/private-channel-rehearsal.test.ts tests/editorial-rehearsal.test.ts tests/editorial-history.test.ts
 ```
 
-El primer comando ejecuta el ensayo editorial existente; el segundo muestra el detalle de las pruebas de recorridos, artefactos e historial. No uses formularios, cuentas, datos, URLs de incidentes ni evidencias reales al seguir el guion.
+El primer comando ejecuta el ensayo editorial. El segundo comprueba los recorridos, las copias generadas y el historial de decisiones.
 
-## Resultados locales
+## Simular la recepción y el relevo
 
-| Caso ficticio | Qué se hizo y qué se observó |
-| --- | --- |
-| Software | El modelo recibió una versión ficticia y una descripción de impacto. El titular registró acuse y revisión; el suplente terminó con «mitigado». La observación no describe una falla explotable ni se creó un reporte en GitHub. |
-| Privacidad | El modelo recibió una sección ficticia y el propósito de la revisión, sin datos de una persona. El titular registró acuse y revisión; el suplente terminó con «restringido». La exposición se ensayó aparte según el recorrido de abajo. |
-| Rectificación | El modelo recibió una afirmación ficticia y una referencia documental. El titular registró acuse y revisión; el suplente terminó con «corregido». La compilación editorial probó por separado el retiro al recibir una solicitud y la corrección de una fuente compartida. |
-| Permisos, ausencia y borrado en las tres rutas | Se denegó la lectura a una visita, Custodia, los titulares de las otras rutas y el suplente sin asignar. Al faltar el titular, se denegaron su lectura y la respuesta del suplente hasta que Custodia asignó el relevo. El titular revocado tampoco pudo responder. El suplente no pudo borrar; Custodia quitó la entrada, las respuestas y el acceso. Una instantánea todavía conservaba la entrada: se denegó recuperar sin control de supresión, se filtró la entrada al recuperar con ese control y se vació la copia ficticia. |
-| Restauración y vigencia del control | La copia inicial incluía un expediente aún no vencido. Al llegar su vencimiento, se rechazó la restauración con un control presente pero de generación anterior a la constancia independiente que usa el modelo. Con el control vigente se excluyeron el expediente vencido, aun sin constancia de borrado, y otro suprimido. Un retiro quedó fuera de la difusión y su asignación revocada no volvió; la entrada vigente conservó el contenido, la publicación y el acceso asignado. |
-| Exposición personal y retiro inmediato | Un marcador representó material que no debe difundirse. El bloqueo cortó la lectura de página, descarga, índice y canal en el modelo antes del aviso y de la purga. Tras retirar el origen, se dejó deliberadamente una copia en la caché en memoria: la verificación falló y las lecturas siguieron bloqueadas. Se limpió la caché, se repitió la comprobación y pasó. El seguimiento privado solo contuvo la referencia y los estados de bloqueo, purga pendiente y retiro comprobado; no incluyó el marcador. |
-| Instrucciones de contacto | Se contrastó el [borrador](instrucciones-contacto.md) con [SECURITY.md](../SECURITY.md) y el [ADR 0011](architecture/decisions/0011-open-editorial-research.md): GitHub Security solo para software, sin issues como alternativa; privacidad y rectificación sin destino en GitHub. La [colaboración documental](canales-privados.md#elegir-el-recorrido) es pública y moderada, solo admite fuentes públicas seguras y no tramita solicitudes personales ni abre expedientes. Esta comprobación fue de lectura, sin abrir ni enviar formularios. |
+Contrasta las [instrucciones de contacto](instrucciones-contacto.md) con [SECURITY.md](../SECURITY.md) y las reglas de [colaboración documental](canales-privados.md#elegir-el-recorrido). Solo los problemas del software se comunican por GitHub Security. No derives solicitudes personales a un issue ni copies su contenido al cambiar de canal.
 
-### Solicitud de corrección de una ficha sin exposición personal
+| Recorrido | Solicitud ficticia | Respuesta del suplente en la prueba |
+| --- | --- | --- |
+| Software | Versión y descripción del impacto | Mitigado |
+| Privacidad | Sección del sitio y propósito de la revisión | Restringido |
+| Rectificación | Afirmación y referencia documental | Corregido |
 
-1. Se partió de dos fichas difundidas en el ensayo. Al recibir una solicitud ficticia sobre una de ellas, Edición registró el retiro preventivo antes de evaluar la fuente o modificar la ficha. El intercambio técnico dejó de incluirla. Se sustituyó el RSS de la copia de retiro por el RSS anterior, guardado cuando ambas fichas estaban visibles. La comprobación rechazó esa copia y conservó el retiro y el comprobante anterior. La repetición sin el RSS obsoleto verificó la ausencia de la ficha en nombres y contenido de la copia; la otra ficha seguía disponible.
-2. Mientras la ficha estaba fuera, `citedSourceIds` identificó las dos fichas que citaban la referencia de la solicitud. El caso no requirió cambios en la fuente ni en la ficha. El ensayo no permitió abrir un ciclo nuevo mientras el retiro preventivo seguía en evaluación; para abrirlo se cerró el ciclo anterior y se confirmó de nuevo la ausencia en el artefacto.
-3. La huella era la misma, pero se rechazó reutilizar una decisión anterior. La ficha siguió fuera con solo la confirmación de Edición y también tras la revisión de Privacidad. Reapareció en la copia comprobada recién tras la tercera decisión ficticia, de Publicación. Mantener la huella permite probar esa protección; el ensayo no acredita la evaluación editorial ni sustituye registrar el motivo y la nueva fecha cuando corresponda reponer.
+En cada recorrido, asigna las [funciones del canal](canales-privados.md) y comprueba estos pasos:
 
-### Corrección de una fuente compartida
+1. Pide al titular que explique el acuse, la revisión, la respuesta y el vencimiento. Comprueba que una visita, Custodia, los titulares de otros canales y el suplente sin asignar no puedan leer la solicitud.
+2. Simula la ausencia del titular. Revoca su acceso y comprueba que el suplente solo pueda responder después de que Custodia le asigne el caso. Repite sin suplente y con una solicitud recibida por una vía incorrecta.
+3. Pide a Custodia que elimine la entrada, las respuestas y el acceso. Comprueba que el suplente no pueda borrarlos por su cuenta.
+4. Intenta recuperar una copia anterior. Rechaza la restauración si falta el control de supresión o si su generación no coincide con la constancia independiente de vigencia. Pide a Custodia que indique cómo obtiene esa constancia. Con el control vigente, excluye expedientes vencidos o suprimidos, publicaciones retiradas y permisos revocados. Verifica que se conserve lo vigente y elimina la copia de prueba.
 
-1. Partiendo de dos fichas ficticias publicadas en el ensayo, se aumentó `documentVersion` de la fuente común sin cambiar su URL. La búsqueda con `citedSourceIds` encontró las dos fichas. El intercambio dejó de incluirlas y sus historiales marcaron revisión requerida. La entrega sin decisiones vigentes se rechazó antes de inspeccionar una copia y conservó el comprobante anterior.
-2. Se probó un ciclo nuevo por ficha para la versión corregida. El historial registró, en orden, confirmación de Edición, revisión de Privacidad y autorización de Publicación, seguidas del evento técnico de corrección. La compilación incluyó las dos fichas corregidas. Se verificaron la fuente y el aviso de corrección en las fichas, el resumen nuevo en el listado del buscador, la fecha nueva en el sitemap, el título nuevo en RSS y Atom y la cifra corregida en el JSON de incidentes. Los títulos y el título de fuente anteriores no aparecieron en nombres ni contenido. El inspector existente cotejó las seis descargas JSON/CSV, los dos canales y los índices, y comparó el artefacto completo con una compilación independiente. Las pruebas de historial comprueban además la supresión de un marcador ficticio tras recompilar en el mismo espacio de trabajo.
-3. En otro recorrido del ensayo existente, el retiro preventivo persistió tras reiniciar el proceso. Una copia anterior del estado no pudo reactivar la ficha retirada.
+## Contener una exposición personal
 
-### Fallo observado al preparar la prueba
+Usa un marcador ficticio. Pide a Privacidad y Operación que bloqueen el acceso a la página, las descargas, los índices y los canales antes de avisar o purgar. Retira el origen, pero conserva una copia en la caché de prueba. La comprobación debe fallar y el acceso debe seguir bloqueado. Purga la copia y verifica la ausencia. En el seguimiento privado incluye solo la referencia y el estado del retiro, sin repetir el marcador.
 
-En la primera ejecución de las pruebas específicas pasaron 13 de 14. La comprobación nueva del historial omitía el evento técnico `correction` que aparece después de `authorize`. Se corrigió la expectativa para exigir ese evento aparte de las tres decisiones; la repetición pasó las 14 pruebas. Tras separar los recorridos editoriales y agregar la recuperación con control obsoleto, pasaron las 17 pruebas específicas. La primera revisión de tipos de esa corrección señaló una comparación mal tipada en el caso de restauración; se corrigió la expectativa y se repitieron las comprobaciones. Los rechazos por falta de decisiones, por RSS anterior y por recuperación sin control vigente se provocaron deliberadamente; no fueron hallazgos en un sitio desplegado.
+## Retirar una ficha ante una solicitud sin exposición personal
 
-También se completaron `pnpm install --frozen-lockfile`, `pnpm check`, `pnpm test:coverage` (824 pruebas en 53 archivos) y `pnpm build`.
+1. Parte de dos fichas publicadas en el ensayo. Al recibir la solicitud, pide a Edición y Operación que retiren la ficha antes de evaluar la corrección. Comprueba que ya no aparezca en el intercambio.
+2. Sustituye el RSS de la copia de retiro por el anterior. La verificación debe rechazar esa copia y conservar el retiro y el comprobante anterior. Repite con el RSS vigente. Exige la ausencia de la ficha en nombres y contenido, y comprueba que la otra siga disponible.
+3. Identifica las fichas que citan la fuente con `citedSourceIds`. Incluye las referencias de la cronología. No inicies otro ciclo hasta cerrar el anterior y confirmar la ausencia.
+4. Ensaya una reposición sin modificar la ficha. Aunque la huella sea idéntica, rechaza las decisiones anteriores. Comprueba que solo reaparezca tras la confirmación de Edición, la revisión de Privacidad y la autorización de Publicación. Revisa el motivo y la fecha de reposición.
 
-## Lo que falta ensayar con el equipo
+## Corregir una fuente compartida
 
-- Recorrer los tres ejemplos con los roles de [canales privados](canales-privados.md). En cada uno, pedir al titular que explique el acuse, la revisión, la respuesta y el vencimiento; a Custodia y al suplente, comprobar denegación inicial, ausencia, relevo, revocación y borrado. Ensayar también la ausencia sin suplente y la llegada por una ruta incorrecta, sin copiar el contenido ni recurrir a un issue.
-- Para la exposición, pedir a Privacidad y Operación que indiquen quién bloquea al detectar el problema, qué se pausa, cómo se retiran las copias y qué se comunica en privado. Para la solicitud de corrección sin exposición, pedir a Edición y Operación que expliquen cómo retiran la ficha al recibirla y cómo confirman su ausencia antes de evaluar la reposición. Repetir con el RSS obsoleto y acordar qué resultados impedirían reabrir el acceso. Pedir a Edición que identifique todas las fichas que citan la fuente, incluidas citas que podrían estar solo en la cronología. Revisar con Privacidad y Publicación la versión exacta que necesitaría las tres decisiones, incluso si no cambia el contenido. Verificar las salidas antes de levantar el retiro.
-- En el guion de restauración, pedir a Custodia que explique de dónde obtiene la constancia independiente de vigencia. Ensayar con control ausente, obsoleto y vigente; comprobar que no vuelvan expedientes vencidos aunque no tengan orden de borrado, ni publicaciones retiradas ni permisos revocados. Comprobar también que no se pierda lo vigente.
-- Registrar fecha, entorno, versión exacta, función, paso, resultado, fallos, cambios, repetición y siguiente revisión. Registrar por separado cualquier observación editorial o de privacidad y los pendientes. Usar solo referencias ficticias en lo que se comparta.
+1. Aumenta `documentVersion` de la fuente común sin cambiar su URL. Pide a Edición que identifique las dos fichas afectadas. Exige que ambas salgan del intercambio y queden en revisión. Una entrega sin decisiones vigentes debe fallar antes de inspeccionar la copia y conservar el comprobante anterior.
+2. Abre un ciclo por ficha. Comprueba las tres decisiones para la versión corregida y el evento de corrección posterior a la autorización.
+3. Verifica la fuente y el aviso en las fichas, el resumen en el buscador, la fecha en el mapa del sitio, el título en RSS y Atom y la cifra en el JSON de incidentes. Contrasta las seis descargas JSON y CSV, los índices y la copia completa con una compilación independiente. Busca los títulos anteriores en nombres y contenido. Comprueba la supresión también al recompilar en el mismo espacio de trabajo.
+4. Reinicia el proceso con un retiro preventivo activo. Comprueba que una copia anterior del estado no reactive la ficha.
 
-El ejercicio no midió plazos de atención ni comprobó permisos, notificaciones o borrado de proveedores, copias de terceros, restauración real, CDN, caché de navegador, vistas previas, CI remoto ni el repositorio `brechas-cl/registro`. El reloj y la constancia independiente de vigencia son valores de prueba; no acreditan un mecanismo de custodia ni el borrado de un respaldo real. Antes de iniciar [#141](https://github.com/brechas-cl/brechas.cl/issues/141) se requiere la revisión de [#31](https://github.com/brechas-cl/brechas.cl/issues/31) para la operación privada. En #141 se deben nombrar titulares y suplentes, comprobar con ficción sintética las vías privadas reales, permisos, urgencias, revocación, cifrado, restauración y eliminación de respaldos, y registrar la decisión humana. En [#35](https://github.com/brechas-cl/brechas.cl/issues/35) se vuelven a comprobar los canales habilitados, el alcance del artefacto y las instrucciones del sitio y de seguridad antes de abrir recepción. No se abren canales ni expedientes como resultado de este ensayo.
+## Registrar la revisión
+
+Registra en el PR o issue del ensayo la versión, el entorno, la fecha, las funciones, los fallos por paso, las correcciones, los resultados de la repetición y la próxima revisión. Usa solo ejemplos ficticios. Mantén las observaciones privadas fuera del repositorio.
+
+El modelo no acredita plazos, permisos efectivos, cachés externas ni borrado de respaldos reales. Tras la [revisión jurídica](https://github.com/brechas-cl/brechas.cl/issues/31), comprueba con el equipo la [operación de los canales](https://github.com/brechas-cl/brechas.cl/issues/141) y revalida las instrucciones antes de la [apertura](https://github.com/brechas-cl/brechas.cl/issues/35).

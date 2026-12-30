@@ -1,6 +1,6 @@
 # Canales privados de software, privacidad y rectificación
 
-**Procedimiento propuesto para el ensayo de [#32](https://github.com/brechas-cl/brechas.cl/issues/32).** En este ensayo solo se trabaja con ficción sintética. No se habilitan canales de privacidad o rectificación ni se tramitan solicitudes personales. Se mantiene la [política de seguridad del software](../SECURITY.md). Consulta el [borrador para el sitio](instrucciones-contacto.md) y el [guion y registro del ensayo](ensayo-canales-privados.md).
+**Procedimiento propuesto para ensayar con datos ficticios.** Los canales de privacidad y rectificación aún no están habilitados. Para problemas del software, sigue la [política de seguridad](../SECURITY.md). Consulta el [borrador para el sitio](instrucciones-contacto.md) y el [guion del ensayo](ensayo-canales-privados.md).
 
 ## Elegir el recorrido
 
