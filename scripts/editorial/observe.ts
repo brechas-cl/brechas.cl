@@ -144,6 +144,10 @@ function inspect(dist: string, exchange: Exchange, generatedAt: string) {
 	const data = new Map(
 		Object.entries(feedFiles(exchange.registry, generatedAt)),
 	);
+	data.set(
+		"_headers",
+		readFileSync(new URL("../../public/_headers", import.meta.url), "utf8"),
+	);
 	for (const [file, body] of Object.entries(downloadFiles(exchange.registry))) {
 		data.set(`data/v1/${file}`, body);
 	}

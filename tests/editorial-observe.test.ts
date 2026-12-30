@@ -76,6 +76,13 @@ beforeEach(() => {
 
 afterEach(() => rmSync(root, { recursive: true, force: true }));
 
+test("rejects missing or altered delivery headers", () => {
+	write("_headers", "/*\n  Cache-Control: public\n");
+	expect(inspect).toThrow(failure);
+	rmSync(join(dist, "_headers"));
+	expect(inspect).toThrow(failure);
+});
+
 const { recommendedActions, changes } = registry.incidents[0];
 test.each([
 	[first, recommendedActions[0]],
