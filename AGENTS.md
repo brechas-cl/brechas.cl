@@ -16,4 +16,5 @@ Read README.md and docs/fundamentos.md before editing. Keep public text in Chile
 - Before opening an issue or pull request, read the applicable repository template and verify that the title and body follow it, even when using `gh` or the API.
   - Issues: choose the matching form in [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/), keep its title prefix, complete all required fields and verify the privacy confirmation.
   - Pull requests: use an English Conventional Commit title and follow [`.github/pull_request_template.md`](.github/pull_request_template.md) for the body. Complete the applicable sections in Chilean Spanish and check only items you have verified.
+- Write PR descriptions, comments and reviews for people. Explain what changed or what you found, why it matters and how someone can verify it. Use descriptive links to the exact diff, code or test results. Keep hashes and opaque IDs in link targets, out of the visible text.
 - Run pnpm install --frozen-lockfile, pnpm check and pnpm build. Update tests and documentation with behavior changes.
