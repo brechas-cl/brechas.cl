@@ -2,6 +2,8 @@
 
 Astro genera `/brechas/{id}/` por cada incidente que entrega `getPublicRegistry()` al compilar. El identificador es estable aunque cambie el título. La ficha reúne las organizaciones y fuentes vinculadas por sus identificadores. Si el incidente deja de aparecer en la [proyección pública](registro.md), la siguiente compilación ya no genera esa página.
 
+Para preparar el contenido, consulta la [pauta de redacción del registro](https://github.com/brechas-cl/registro/blob/main/CONTRIBUTING.md#pauta-de-redacción).
+
 ## Cómo leerla
 
 Al inicio puedes ver el resumen, las dudas pendientes, las recomendaciones y los antecedentes sobre el alcance. Despliega las secciones siguientes para consultar el fundamento del riesgo, la cronología, las actuaciones, el historial o las fuentes. Estos controles funcionan también sin JavaScript.

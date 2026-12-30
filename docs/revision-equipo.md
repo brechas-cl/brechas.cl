@@ -1,12 +1,12 @@
 # Recorrido de revisión del equipo
 
-Guía para producir observaciones reproducibles al atender los pendientes humanos [#12](https://github.com/brechas-cl/brechas.cl/issues/12), [#20](https://github.com/brechas-cl/brechas.cl/issues/20), [#21](https://github.com/brechas-cl/brechas.cl/issues/21) y [#22](https://github.com/brechas-cl/brechas.cl/issues/22). Los recorridos se organizan por tema y no atribuyen títulos ni decisiones a esos pendientes. Esta guía no registra revisiones como realizadas ni sustituye la decisión de quienes las hagan. Usa exclusivamente la [vista previa con datos ficticios](vista-previa.md) y toma [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/) como referencia.
+Estos recorridos permiten comprobar la accesibilidad y la comprensión del sitio, revisar el tratamiento de las actuaciones oficiales y ensayar una rectificación. Usa exclusivamente la [vista previa con datos ficticios](vista-previa.md) y toma [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/) como referencia.
 
 ## Preparación
 
 1. Instala dependencias y levanta `pnpm dev:demo`; abre la dirección local indicada. Usa una ventana limpia, sin extensiones que alteren la página. La demo usa exclusivamente `tests/fixtures/demo.json`; todas sus organizaciones, fuentes, cantidades y actuaciones son ficticias. Sus enlaces `demo.example` son ilustrativos: no los abras.
 2. Recorre primero a 320 px y 390 px CSS. Después, con ancho de ventana de 1280 px, aplica zoom nativo de 200 % y 400 %. Repite lo pertinente con JavaScript desactivado y con preferencias de tema claro y oscuro.
-3. Anota navegador y versión, sistema operativo, ancho o zoom, ruta y pasos exactos. No marques un pendiente como revisado por el solo hecho de completar el recorrido: la persona revisora debe registrar su propio resultado.
+3. Anota navegador y versión, sistema operativo, ancho o zoom, ruta y pasos exactos. Cada persona que revise el sitio debe registrar su propio resultado.
 
 ## Recorrido
 
@@ -39,17 +39,19 @@ Prueba explícitamente ambos estados vacíos, que no quedan cubiertos por revisa
 
 ### Revisión editorial y de privacidad
 
-- **#12:** después de consultar una ficha, pide distinguir la verificación del hecho y el nivel de riesgo. Registra dónde se confunden, incluso si no hay problemas de lectura o navegación.
-- **#21:** recorre con el equipo el [procedimiento de rectificación](registro.md). Simula una solicitud, un retiro preventivo y la corrección de una fuente compartida. Confirma responsabilidades, renovación de decisiones y verificación de las salidas, incluida la caché. No envíes solicitudes reales.
-- **#22 · Transparencia:** contrasta la carta y las responsabilidades con `/proyecto/`. Comprueba que la declaración refleje cómo se financia el proyecto, los conflictos de interés informados por el equipo y la independencia frente a pagos por publicar, modificar o retirar fichas. Valida con el equipo cualquier cambio antes de publicarlo.
-- **#22 · Revisión editorial de #20:** revisa con Edición el oficio de `/brechas/demo-respaldo/` y los ejemplos de [cierre sin sanción y resolución impugnada](../tests/editorial-history.test.ts). Comprueba que el oficio solo acredite una solicitud, que el cierre indique que no hubo sanción y que la resolución impugnada no se presente como definitiva. Verifica que el texto omita identidades innecesarias y no atribuya negligencia o responsabilidad sin respaldo. Registra el resultado y corrige los textos si corresponde.
+- **Verificación y riesgo:** después de consultar una ficha, pide distinguir la verificación del hecho y el nivel de riesgo. Registra dónde se confunden, incluso si no hay problemas de lectura o navegación.
+- **Rectificación:** recorre con el equipo el [procedimiento de rectificación](registro.md). Simula una solicitud, un retiro preventivo y la corrección de una fuente compartida. Confirma responsabilidades, renovación de decisiones y verificación de las salidas, incluida la caché. No envíes solicitudes reales.
+- **Transparencia:** contrasta la carta y las responsabilidades con `/proyecto/`. Comprueba que la declaración refleje cómo se financia el proyecto, los conflictos de interés informados por el equipo y la independencia frente a pagos por publicar, modificar o retirar fichas. Valida con el equipo cualquier cambio antes de publicarlo.
+- **Actuaciones oficiales:** revisa con Edición el oficio de `/brechas/demo-respaldo/` y los ejemplos de [cierre sin sanción y resolución impugnada](../tests/editorial-history.test.ts). Comprueba que el oficio solo acredite una solicitud, que el cierre indique que no hubo sanción y que la resolución impugnada no se presente como definitiva. Verifica que el texto omita identidades innecesarias y no atribuya negligencia o responsabilidad sin respaldo. Registra el resultado y corrige los textos si corresponde.
 
 ## Registro de hallazgos y evidencia
 
-Por cada observación, registra el número de pendiente, ruta, entorno, pasos mínimos para reproducir, resultado esperado, resultado observado y el criterio de accesibilidad o comprensión implicado. Describe el control por su texto y ubicación, no con datos de personas. Separa un defecto reproducible de una preferencia visual y anota si ocurre con teclado, lector de pantalla, zoom, tema o JavaScript desactivado.
+Por cada observación, registra el recorrido, la ruta, el entorno, los pasos mínimos para reproducirla, el resultado esperado, el resultado observado y el criterio de accesibilidad o comprensión implicado. Describe el control por su texto y ubicación, no con datos de personas. Separa un defecto reproducible de una preferencia visual y anota si ocurre con teclado, lector de pantalla, zoom, tema o JavaScript desactivado.
 
-Se puede conservar una descripción sintética o una captura recortada de la demo ficticia que permita reproducir el problema. Antes de compartirla, elimina identificadores personales, nombres de usuario, rutas del sistema, pestañas, direcciones, tokens y metadatos. No adjuntes grabaciones, árboles de accesibilidad sin revisar, perfiles de navegador, almacenamiento local, consultas de búsqueda, registros, informes automáticos completos ni evidencia real o privada. Solo para vulnerabilidades del software, sigue la [política de seguridad](../SECURITY.md). No remitas solicitudes de rectificación ni incidentes de terceros a GitHub.
+Se puede conservar una descripción sintética o una captura recortada de la demo ficticia que permita reproducir el problema. Antes de compartirla, elimina identificadores personales, nombres de usuario, rutas del sistema, pestañas, direcciones, tokens y metadatos. No adjuntes grabaciones, árboles de accesibilidad sin revisar, perfiles de navegador, almacenamiento local, consultas de búsqueda, registros, informes automáticos completos ni evidencia real o privada.
+
+Para vulnerabilidades del software, sigue la [política de seguridad](../SECURITY.md). Las propuestas documentales sobre incidentes se discuten en [registro](https://github.com/brechas-cl/registro). No envíes antecedentes privados ni solicitudes personales de rectificación por GitHub.
 
 ## Cierre
 
-Antes de dar por terminado un recorrido, confirma que las rutas visitadas eran locales y sintéticas, que los pasos permiten repetir el hallazgo y que la evidencia no expone información. Cada pendiente queda a la espera del registro y la conclusión de su revisión humana; esta guía no declara conformidad ni aprobación.
+Antes de dar por terminado un recorrido, confirma que las rutas visitadas eran locales y sintéticas, que los pasos permiten repetir el hallazgo y que la evidencia no expone información. Completar el recorrido no sustituye la revisión humana ni acredita conformidad.
