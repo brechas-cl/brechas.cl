@@ -20,7 +20,7 @@ La [colección inicial](coleccion-inicial.md) prioriza incidentes ocurridos en 2
 
 ### Investigación abierta
 
-La comunidad puede [proponer y discutir incidentes en registro](https://github.com/brechas-cl/registro/blob/main/CONTRIBUTING.md#tu-primer-aporte) a partir de una noticia pública segura. Buscar los originales, contrastar el impacto en Chile y redactar una ficha son tareas compartidas.
+La comunidad puede [proponer y discutir incidentes en registro](https://github.com/brechas-cl/registro/blob/main/CONTRIBUTING.md#tu-primer-aporte). Una noticia pública con un enlace seguro puede bastar si aporta indicios de que el incidente pudo afectar a personas en Chile. Buscar los originales, comprobar el impacto local y redactar una ficha son tareas compartidas.
 
 Según el [ADR 0011](architecture/decisions/0011-open-editorial-research.md), la discusión requiere reglas públicas, moderación y un procedimiento de retiro. La revisión jurídica acompaña ese trabajo en paralelo. La validación oficial y la apertura del sitio tienen sus propias [condiciones](#condiciones-de-apertura).
 
@@ -42,7 +42,7 @@ La validación incluye probar la migración en copias aisladas, comprobar fechas
 | 0.5 · Transparencia y confianza | Separar el software, el registro público y el expediente privado. Validar los [cambios y retiros](transparencia.md) respecto de la última publicación confirmada. |
 | 0.5.1 · Consolidación | Mejorar textos y estados vacíos, proteger el [repositorio](repositorio.md) y automatizar las [pruebas de navegador](pruebas-visuales.md) y la [política de código](politica-codigo.md). |
 | 0.6 · Operación editorial | [Ensayar la custodia y recuperación](ensayo-editorial.md) con datos ficticios. Comprobar que ningún reinicio o respaldo anterior reactive una ficha retirada. |
-| 0.7 · Infraestructura y producción | Ensayar canales privados con solicitudes ficticias. Probar [despliegue y recuperación](repositorio.md#entrega-del-sitio) en Cloudflare Workers Static Assets sin costo mensual adicional. Antes de cargar ejemplos, restringir el acceso, desactivar las vistas previas públicas y verificar la exclusión de buscadores. Completar el ensayo editorial antes de confirmar el primer despliegue. |
+| 0.7 · Infraestructura y producción | Ensayar canales privados con solicitudes ficticias. Probar [despliegue y recuperación](repositorio.md#entrega-del-sitio) en Cloudflare Workers Static Assets sin costo mensual adicional. Exigir autenticación para las demos de PR y mantener aislados los ensayos editoriales. Solo la vista previa de `main` puede ser pública, con material autorizado y exclusión de buscadores. Verificar cabeceras, metadatos, rendimiento y purga de cachés. Completar el ensayo editorial antes del despliegue del sitio completo. |
 | 0.8 · Comunidad | Orientar la participación y documentar si conviene ofrecer un buzón privado después de 1.0. La decisión requiere revisión jurídica, editorial y de privacidad. Antes de activarlo, comprobar el acceso restringido y la eliminación automática de los antecedentes. |
 | 0.9 · Candidata | Completar la revisión jurídica, que puede empezar en paralelo. [Evaluar con personas](revision-equipo.md) la utilidad y accesibilidad del sitio con casos ficticios. Verificar privacidad, seguridad y rendimiento, corregir los problemas y repetir las pruebas. |
 | 1.0 · Lanzamiento | Documentar la decisión humana de apertura y confirmar qué versión recibe el público. |
@@ -59,7 +59,11 @@ La decisión de apertura debe preceder al primer envío de la colección oficial
 
 ## Mantenimiento y continuidad
 
-La [entrega a producción](repositorio.md#entrega-del-sitio) se habilita después de la decisión de apertura. Antes de cada despliegue se comprueba la vigencia del registro y después se verifica la versión servida.
+Hasta la apertura, `brechas.cl` solo muestra la portada «En preparación». Tras su [primera entrega](repositorio.md#entrega-del-sitio), las versiones estables `v0.x.y` actualizan esa portada.
+
+La decisión de apertura debe quedar documentada antes de integrar el PR de Release Please de la primera versión estable a partir de `v1.0.0`. Quien integre ese PR autoriza el cambio automático al sitio completo que verificó la integración continua para el commit etiquetado.
+
+Antes de cada despliegue se comprueba la vigencia del registro y después se verifica la versión servida.
 
 Las [guías se revisan cada trimestre](politica-guias.md#publicar-corregir-o-retirar). Los avisos automáticos de enlaces rotos y revisiones vencidas no sustituyen la comprobación humana. Si una fuente cambia, se revisan todas las fichas que dependen de ella.
 

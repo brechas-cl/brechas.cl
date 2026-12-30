@@ -4,7 +4,7 @@
 
 ## De la propuesta a la selección
 
-Los criterios de esta guía rigen la selección de fichas oficiales. En la [investigación abierta](roadmap.md#investigación-abierta) se pueden discutir antecedentes históricos y noticias aunque falte confirmar el alcance de la brecha. Para incorporar una ficha, los mantenedores comprueban los originales y aplican los criterios de admisión.
+Para iniciar una [investigación abierta](roadmap.md#investigación-abierta), basta con que una noticia o un antecedente histórico aporte indicios de un posible impacto en personas en Chile. Para incorporar una ficha a la colección, los mantenedores deben comprobar ese impacto en fuentes públicas originales y aplicar los criterios de esta guía.
 
 La validación oficial requiere [habilitación para abrir expedientes](investigacion-privada.md#antes-de-abrir-un-expediente-real). Mantén los expedientes y deliberaciones internas fuera de Git y GitHub. El contrato v1 solo admite un registro vacío. Usa únicamente datos sintéticos en los ensayos del software.
 

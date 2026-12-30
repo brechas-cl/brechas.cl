@@ -8,7 +8,9 @@ Requiring primary evidence before a discussion starts leaves each volunteer to v
 
 Use the existing GitHub Issues in `brechas-cl/registro` for public documentary research, separate from the Git tree described in [ADR 0008](0008-registry-boundaries.md). The [contribution guide](https://github.com/brechas-cl/registro/blob/main/CONTRIBUTING.md) defines the workflow.
 
-Anyone can start a thread with the organization and a safe public link, including a news report. An explanation is optional. Contributors can ask questions, find originals, check local impact, discuss risk and draft or correct text without assignment. Treat claims as attributed and unverified until checked.
+Anyone can start a thread. Name the organization, share a safe public link and briefly explain why the source suggests the incident may have affected people in Chile. A news report can suffice if the affected group plausibly includes people in Chile, even when the report does not name the country. The organization's presence in Chile alone is insufficient. An incident summary is optional.
+
+Contributors can ask questions, find originals, check local impact, discuss risk and draft or correct text without assignment. Treat claims as attributed and unverified until checked.
 
 Maintainers publish the [privacy rules and removal procedure](https://github.com/brechas-cl/registro/blob/main/SECURITY.md) and designate a moderator. Exclude personal data, private reports, samples and links to leaked material. Limit exposure immediately and pause intake if moderation is unavailable. Legal review runs in parallel with this work. The discussion does not depend on formal issue forms, a production contract, private case files or a private inbox.
 
