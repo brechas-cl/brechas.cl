@@ -10,23 +10,20 @@
   <a href="https://github.com/brechas-cl/brechas.cl/releases"><img src="https://img.shields.io/github/v/release/brechas-cl/brechas.cl?label=versi%C3%B3n" alt="Última versión publicada"></a>
 </p>
 
-brechas.cl es una iniciativa independiente, gratuita y de código abierto inspirada en [brechas.es](https://github.com/midudev/brechas.es), de Miguel Ángel Durán (midudev).
+**brechas.cl** es una iniciativa ciudadana independiente y de código abierto dedicada a documentar y divulgar brechas de seguridad que afectan a personas en Chile.
+
+A partir de fuentes públicas, explicamos qué ocurrió, qué datos personales podrían estar en riesgo y qué medidas puedes tomar para protegerte.
 
 ## Qué puedes consultar
 
-Desde la portada puedes consultar la metodología, conocer el proyecto y recorrer los listados de brechas y organizaciones, incluso sin JavaScript. La portada destaca hasta tres fichas según su fecha de publicación, no la fecha del incidente.
+- **[Brechas de seguridad](docs/ficha.md).** Hechos documentados, datos comprometidos, riesgos para las personas, recomendaciones y fuentes originales.
+- **[Organizaciones](docs/organizaciones.md).** Directorio de entidades públicas y privadas y su historial de incidentes documentados.
+- **[Guías prácticas](docs/modelo-guias.md).** Orientación para actuar ante una filtración de datos, recuperar el acceso a tus cuentas o responder a un cargo desconocido.
+- **[Estadísticas](docs/estadisticas.md).** Distribución de las brechas registradas por año de publicación, sector, categoría de datos y nivel de riesgo.
+- **[Datos abiertos](docs/datos-abiertos.md).** Descargas en JSON y CSV para consultar y reutilizar los metadatos del registro.
+- **[Transparencia](docs/transparencia.md).** Criterios de publicación, correcciones, actualizaciones y retiros de fichas.
 
-La [vista previa local](docs/vista-previa.md) incluye tres [guías prácticas](docs/modelo-guias.md) para orientarse ante una filtración, recuperar cuentas y actuar ante un cargo desconocido. Los textos se pueden recorrer sin JavaScript. Con JavaScript, el índice de guías permite filtrar por tema o situación en el navegador, sin guardar ni enviar la consulta. La colección de producción está vacía.
-
-El sitio sigue el tema de tu dispositivo. Si eliges claro u oscuro en la cabecera, se guarda solo esa preferencia en el almacenamiento local del navegador. Al volver al modo del sistema se borra. No se envía al servidor. Sin JavaScript se respeta el tema del dispositivo.
-
-Las [fichas](docs/ficha.md) distinguen los hechos documentados, las respuestas de cada organización, las actuaciones oficiales y los cambios editoriales. En `/proyecto/` puedes consultar la [carta fundacional](docs/fundamentos.md), las responsabilidades del equipo, la declaración de financiamiento y conflictos de interés y el procedimiento de rectificación.
-
-Con fichas disponibles y JavaScript activo, puedes buscar una organización o un incidente. La [búsqueda](docs/busqueda.md) se realiza en tu navegador. Al pasar de la portada al listado, la consulta viaja después de `#` en la dirección. El servidor recibe la solicitud del listado sin ese texto. El sitio no registra ni guarda la consulta, pero puede quedar en el historial del navegador, los marcadores o un enlace compartido. No ingreses datos personales.
-
-En `/datos/` puedes descargar [metadatos en JSON y CSV](docs/contrato-datos.md), consultar las [estadísticas del registro](docs/estadisticas.md) y suscribirte por [RSS o Atom](docs/suscripciones.md). Las descargas se regeneran con las fichas autorizadas. Consulta la [política de datos abiertos](docs/datos-abiertos.md) antes de reutilizarlas.
-
-En `/transparencia/` puedes consultar la [política de cambios y retiros](docs/transparencia.md) y el estado del historial. El [registro público](https://github.com/brechas-cl/registro) está separado del software. Su primer contrato admite solo un registro vacío. La ausencia de una ficha no confirma un retiro.
+Puedes [buscar](docs/busqueda.md) incidentes y organizaciones sin enviar tu consulta al servidor y seguir las publicaciones mediante [RSS o Atom](docs/suscripciones.md).
 
 ## Visión
 
@@ -46,13 +43,19 @@ La [metodología editorial](docs/metodologia.md) explica cómo verificamos una b
 
 ## Identidad visual
 
-**Huella de alerta** combina una huella digital en azul, blanco y rojo con una estrella. La [guía de identidad visual](docs/identidad/README.md) reúne los archivos de la marca y explica cómo usar el logotipo, el color y la tipografía. Consulta el [sistema de diseño](docs/diseno.md) para usar los componentes de Astro y revisar la muestra local.
+**Huella de alerta** es el símbolo de brechas.cl. La huella digital representa la identidad de las personas, mientras que la estrella y los colores azul, blanco y rojo evocan la bandera de Chile.
+
+La [guía de identidad visual](docs/identidad/README.md) reúne los recursos de la marca y establece los criterios de uso del logotipo, la paleta de colores y la tipografía.
 
 ## Colaborar
 
-Aceptamos correcciones y mejoras al código, la documentación y la accesibilidad del sitio. Consulta la [hoja de ruta](docs/roadmap.md) y las [tareas disponibles](https://github.com/brechas-cl/brechas.cl/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22help%20wanted%22%20no%3Aassignee).
+Aceptamos correcciones y mejoras al código, la documentación, el sistema de diseño y la accesibilidad del sitio. Consulta la [hoja de ruta](docs/roadmap.md) y las [tareas disponibles](https://github.com/brechas-cl/brechas.cl/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22help%20wanted%22%20no%3Aassignee).
 
 La [guía de contribución](CONTRIBUTING.md) explica cómo instalar el proyecto, ejecutar las pruebas y enviar una propuesta de cambio.
+
+## Agradecimientos
+
+Este proyecto nace inspirado en [brechas.es](https://github.com/midudev/brechas.es), iniciativa de Miguel Ángel Durán (midudev).
 
 ## Licencias
 
