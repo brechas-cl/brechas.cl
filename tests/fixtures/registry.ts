@@ -1,7 +1,7 @@
 import type { Incident } from "../../src/domain/schemas/incident";
 import type { Organization } from "../../src/domain/schemas/organization";
 import type { Source } from "../../src/domain/schemas/source";
-import { verifyIncident } from "../../src/domain/verification";
+import { verifyIncident } from "../../src/domain/verification.ts";
 
 export const organization: Organization = {
 	id: "synthetic-organization",
