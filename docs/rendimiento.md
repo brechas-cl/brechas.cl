@@ -1,6 +1,6 @@
 # Presupuesto de carga móvil y búsqueda local
 
-Esta es la línea base local de [#114](https://github.com/brechas-cl/brechas.cl/issues/114). Usa las guías y dos fichas ficticias de la demo de [#144](https://github.com/brechas-cl/brechas.cl/issues/144). La búsqueda usa el filtro real de `/brechas/`: no descarga un índice aparte, sino que filtra las fichas incluidas en el HTML.
+La prueba mide la carga de las tres guías y las dos fichas ficticias de la [demo local](vista-previa.md), con y sin JavaScript. Para evaluar cómo cambia el tiempo de búsqueda al crecer el registro, genera lotes de hasta 3.000 fichas. El buscador de `/brechas/` filtra las fichas incluidas en el HTML sin descargar un índice aparte.
 
 ## Repetir la medición
 
@@ -41,7 +41,7 @@ La prueba genera los lotes en una carpeta temporal y reutiliza la compilación e
 | Búsqueda, lote de 300 | 100.000 | 8 | 8.000 | 800.000 | 3.500 | 500 | 0 |
 | Búsqueda, lote de 3.000 | 200.000 | 8 | 8.000 | 7.500.000 | 12.000 | 2.000 | 0 |
 
-La ayuda inmediata tiene el límite más bajo: 80.000 B permiten un margen sobre los cerca de 70.000 B observados sin normalizar un salto de peso. Se mantienen los mismos topes de solicitudes y JS para todos los tamaños porque más fichas no requieren agregar scripts ni servicios. Se permite que crezcan el HTML, su transferencia y el tiempo de procesarlo, con topes separados para que la compresión no oculte un crecimiento del DOM. En lotes pequeños el filtro debe responder en una fracción de segundo. Dos segundos para los resultados del lote de 3.000 es un máximo de aceptación, no un objetivo de fluidez ni un valor ajustado al atraso observado. Ninguna consulta necesita enviar datos por red.
+En la red emulada, transferir 80.000 B requiere unos 400 ms. El resto de los dos segundos de carga de la ayuda queda disponible para la latencia y el procesamiento de la página. Los topes de solicitudes y JS son iguales para todos los tamaños porque más fichas no requieren agregar scripts ni servicios. Se permite que crezcan el HTML, su transferencia y el tiempo de procesarlo, con topes separados para que la compresión no oculte un crecimiento del DOM. En lotes pequeños el filtro debe responder en una fracción de segundo. Para 3.000 fichas se admite como máximo el mismo tiempo que para cargar una guía. Ninguna consulta necesita enviar datos por red.
 
 ### Comprobar que detecta un exceso
 
@@ -49,47 +49,15 @@ La ayuda inmediata tiene el límite más bajo: 80.000 B permiten un margen sobre
 pnpm test:performance --demonstrate-excess
 ```
 
-El control negativo mide una carga real de portada y compara contra un límite temporal de cero solicitudes. En esta corrida detectó `portada (control negativo): requests 5.00 > 0` y salió con código `1`. La comprobación habitual sale con `0` si todos los escenarios cumplen, `1` si se excede un presupuesto y `2` si no logra completar la medición o falla una comprobación funcional. El control negativo no cambia los límites guardados.
+El control negativo mide una carga real de portada con un límite temporal de cero solicitudes. Comprueba que informe el exceso de `requests` y termine con código `1`. El control no cambia los límites guardados. La comprobación habitual termina con `0` si todos los escenarios cumplen, `1` si se excede un presupuesto y `2` si no logra completar la medición o falla una comprobación funcional.
 
 Para comprobar la generación, el retiro, las reglas de red, que la vista previa no intente enviar telemetría de Astro y el cálculo del presupuesto sin depender de tiempos de Chrome, ejecuta `pnpm exec vitest run tests/performance.test.ts`.
 
-## Línea base medida
+## Comparar versiones
 
-Mediciones locales del 30 de diciembre de 2026. Sitio `0.6.0`, revisión de [la demo integrada](https://github.com/brechas-cl/brechas.cl/commit/34ab27901f4e01eb27d071caf55c9be356adfca5d1ec717af9b65152e2077548), con la instrumentación local de este cambio y sin cambios de producción. Google Chrome `159.0.8154.58`, Node `24.24.0`, pnpm `11.25.0`; Linux `7.0.0-48-generic` x64, VM KVM con Intel Broadwell y 24 CPU lógicas, con el perfil anterior. Los ensayos se ejecutaron en serie.
+Registra en el PR la revisión exacta, las versiones del navegador y las herramientas, el equipo y el perfil de medición. Si cambia el equipo, el despliegue o el perfil, vuelve a medir la versión de referencia en las mismas condiciones que la candidata.
 
-La lectura, la búsqueda de dos fichas y el control negativo de presupuesto se repitieron con la telemetría desactivada también en el proceso de vista previa. Los resultados de 300 y 3.000 fichas corresponden a la primera corrida: la compilación tenía la telemetría desactivada, pero el proceso de vista previa aún podía intentar enviarla. Los contadores de esas corridas corresponden a Chrome, no al proceso de vista previa. El perfil, los presupuestos y el método de medición de búsqueda no cambiaron.
+- **Lectura:** compara por ruta y modo la transferencia, las solicitudes, el tamaño del JS y la carga. Comprueba que no haya solicitudes externas.
+- **Búsqueda:** compara lotes del mismo tamaño y en el mismo estado de retiro. Revisa también el HTML del índice, las solicitudes de las consultas y el tiempo hasta el resultado. El conteo inicial indica cuántas filas carecen del atributo `hidden`, no cuántas se ven en pantalla. Una consulta sin coincidencias y otra con resultados requieren mostrar contenido distinto.
 
-### Lectura desde la portada
-
-Bytes y solicitudes: máximos. Tiempo: mediana y rango, redondeados al milisegundo. Las dos fichas son las de acceso a cuentas y de pagos, en ese orden.
-
-| Página | Con JS: B / solicitudes / B JS | Con JS: carga ms [mín.–máx.] | Sin JS: B / solicitudes / B JS | Sin JS: carga ms [mín.–máx.] |
-| --- | ---: | ---: | ---: | ---: |
-| Portada | 66.264 / 5 / 3.306 | 642 [602–958] | 66.264 / 5 / 3.306 | 488 [431–650] |
-| Guía: filtración | 68.833 / 4 / 2.632 | 473 [458–490] | 68.833 / 4 / 2.632 | 493 [467–578] |
-| Guía: cuentas | 67.260 / 4 / 2.632 | 467 [463–481] | 67.260 / 4 / 2.632 | 490 [480–501] |
-| Guía: fraude | 64.531 / 4 / 2.632 | 463 [462–638] | 64.531 / 4 / 2.632 | 493 [467–499] |
-| Registro de dos fichas | 66.873 / 6 / 5.321 | 961 [717–1.116] | 64.803 / 4 / 3.045 | 470 [464–507] |
-| Ficha 1 | 69.541 / 5 / 2.632 | 484 [479–657] | 69.541 / 5 / 2.632 | 501 [471–528] |
-| Ficha 2 | 66.506 / 5 / 2.632 | 498 [496–676] | 66.506 / 5 / 2.632 | 475 [472–516] |
-
-Todos los recorridos cumplieron el presupuesto y en ambos modos se pudo consultar la primera acción y abrir la fuente de las tres guías. Sin JS, el registro quedó legible y se ahorraron dos solicitudes y 2.276 B de JS de archivos externos. Como control de lectura, se ocultó con CSS primero el listado y luego un solo enlace, en la página temporal abierta en Chrome. En ambos modos la comprobación rechazó los dos casos, aunque el HTML seguía teniendo las dos filas.
-
-### Búsqueda con JS y retiro
-
-El conteo indica cuántas filas del registro no tienen el atributo `hidden` antes de consultar; no comprueba si cada fila del lote se ve en pantalla. Bytes y solicitudes: máximos. Tiempos: medianas y rangos redondeados al milisegundo.
-
-| Lote inicial → fichas sin `hidden` | Transferencia (B) | Solicitudes carga + consultas | JS (B) | HTML decodificado (B) | Carga ms [mín.–máx.] | Resultado ms [mín.–máx.] |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 2 → 2 | 66.873 | 6 + 0 | 5.321 | 31.812 | 603 [589–930] | 27 [18–34] |
-| 2 → 1 | 67.947 | 7 + 0 | 5.321 | 29.327 | 1.030 [1.028–1.114] | 51 [36–57] |
-| 300 → 300 | 79.805 | 7 + 0 | 5.321 | 689.759 | 2.062 [1.867–3.197] | 270 [226–309] |
-| 300 → 299 | 78.216 | 6 + 0 | 5.321 | 687.347 | 2.119 [1.411–2.178] | 63 [58–81] |
-| 3.000 → 3.000 | 151.430 | 6 + 0 | 5.321 | 6.650.460 | 10.620 [8.331–15.447] | **14.463 [11.863–22.829]** |
-| 3.000 → 2.999 | 151.176 | 6 + 0 | 5.321 | 6.648.048 | 8.607 [8.050–10.929] | 680 [668–1.202] |
-
-En los tres tamaños se verificó el paso de una coincidencia a ninguna para la ficha retirada y el resultado de control se mantuvo en una coincidencia. Las consultas no agregaron solicitudes. Los lotes de 2 y 300 cumplieron. En 3.000, el caso con coincidencia excedió el límite de resultado: `resultMs 14462.70 > 2000`, con salida `1`. La respuesta sin coincidencias después del retiro no demuestra que la búsqueda con resultados se haya acelerado: son estados visuales distintos. El HTML de 6,65 MB pese a una transferencia de hasta 151.430 B y la demora observada justifican revisar el costo de filtrar y renderizar el DOM antes de contar con ese volumen.
-
-## Qué comparar en #34
-
-En la [evaluación de la versión candidata](https://github.com/brechas-cl/brechas.cl/issues/34), repite el ensayo con la revisión exacta y compara por ruta y modo los máximos de bytes transferidos, solicitudes y JS; comprueba además que no haya solicitudes externas. Para búsqueda compara los mismos tamaños, estado del retiro, HTML del índice, solicitudes de las consultas y medianas de carga y resultados. Si cambia el equipo, la configuración del despliegue o el perfil, registra una línea base en ese entorno antes de atribuir diferencias a la revisión. En el despliegue, comprueba además compresión, cachés y metadatos, el retiro y la recuperación de la ficha y los recorridos con personas, teclado y tecnologías de asistencia. La demo local no mide esas condiciones ni sustituye esa evaluación.
+En el despliegue, comprueba además la compresión, las cachés, los metadatos, el retiro y la recuperación de la ficha. Evalúa los recorridos con personas, teclado y tecnologías de asistencia.
