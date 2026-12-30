@@ -26,6 +26,12 @@ Quienes administran el repositorio aplican y comprueban estas reglas. La aprobac
 
 Los cuatro workflows declaran `permissions: {}` a nivel de flujo. Configura `verify` y `pr-title` como los checks requeridos de GitHub Actions y confirma los nombres que GitHub muestra en un PR hacia `main`. No uses Codecov, Labeler ni Release Please como checks requeridos: un fallo de Codecov puede impedir el lanzamiento al dejar sin éxito la CI de `main`, aunque no sea un requisito directo para integrar el PR. Mientras Codecov reciba un prefijo de 40 caracteres del SHA-256 local, su estado puede faltar en GitHub; para verificar el envío, revisa el trabajo `codecov` y su resumen.
 
+### Etiquetado de PR
+
+`Labeler` usa `workflow_run` con las reglas de `main` cuando GitHub solicita una ejecución de `CI`. Si no puede identificar un único PR o el commit ya cambió, no agrega etiquetas.
+
+Para comprobar un cambio del etiquetador, espera a que se integre en `main`. En un PR posterior, por ejemplo desde `fix/enlaces` con cambios en `docs/`, agrega una etiqueta manual y sube un nuevo commit. Revisa en **Actions** que se ejecute el trabajo `pull-requests` de `Labeler`. Confirma en el PR que aparezcan `bug` y `documentation` y se conserve la etiqueta manual.
+
 ### Lista permitida
 
 Los ocho primeros valores corresponden a `uses:` en los flujos del proyecto. El último es una dependencia de Codecov para OIDC: usa una revisión de `actions/github-script` distinta de la del proyecto.
@@ -60,7 +66,7 @@ En los PR de Release Please, `verify` ejecuta `pnpm audit` después de `pnpm ins
 
 Comprueba que el PR esté abierto hacia `main`, sin conflictos y al día con la base. Revisa el evento, el commit del PR y el primer paso que falló. Un PR actualizado requiere nuevos checks; editar el título para corregir `pr-title` dispara su validación. Si un pin fue rechazado, compara el `uses:` exacto del commit con la lista permitida. Si falta aprobación, corresponde a una persona autorizada revisar el cambio y usar el control de GitHub. Reejecuta solo una corrida existente si el fallo fue transitorio y la revisión sigue vigente. Si requiere una corrección, intégrala mediante PR. Para revertir un cambio ya integrado usa otro PR con squash y las mismas protecciones. Si el pin anterior es el objetivo de la reversión, verifícalo y coordina su autorización antes de validar ese PR.
 
-Para `Labeler`, comprueba una nueva solicitud de CI de un PR hacia `main`, conforme a la [guía de contribución](../CONTRIBUTING.md#issues-y-pull-requests). Reejecutar CI no emite un nuevo evento `requested`. No traslades la ejecución de código del PR a un workflow con permisos de escritura.
+Para `Labeler`, comprueba el [etiquetado de PR](#etiquetado-de-pr) con una nueva solicitud de CI hacia `main`. Reejecutar CI no emite un nuevo evento `requested`. No traslades la ejecución de código del PR a un workflow con permisos de escritura.
 
 ### Release Please no abre el PR o no crea la versión
 
