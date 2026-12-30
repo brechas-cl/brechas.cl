@@ -2,6 +2,7 @@ node_modules/
 dist/
 coverage/
 .astro/
+.wrangler/
 /.registry-*.pack
 .env*
 !.env.example

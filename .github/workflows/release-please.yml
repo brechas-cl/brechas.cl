@@ -11,10 +11,16 @@ jobs:
   release-please:
     if: >-
       github.repository == 'brechas-cl/brechas.cl' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.path == '.github/workflows/ci.yml' &&
       github.event.workflow_run.event == 'push' &&
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.head_sha == github.sha
     concurrency: release-please-main
+    outputs:
+      created: ${{ steps.release.outputs.release_created }}
+      tag: ${{ steps.release.outputs.tag_name }}
+      sha: ${{ steps.release.outputs.sha }}
     permissions:
       contents: write
       issues: write
@@ -22,7 +28,54 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc
+      - id: release
+        uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc
         with:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+
+  production:
+    needs: release-please
+    if: >-
+      vars.PRODUCTION_ENABLED == 'true' &&
+      needs.release-please.outputs.created == 'true' &&
+      needs.release-please.outputs.sha == github.sha &&
+      startsWith(needs.release-please.outputs.tag, 'v') &&
+      !startsWith(needs.release-please.outputs.tag, 'v0.') &&
+      !contains(needs.release-please.outputs.tag, '-')
+    environment: production
+    concurrency: production
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}
+          name: site
+          path: dist
+          digest-mismatch: error
+      - name: Verify release, CI and editorial state
+        run: node scripts/production.ts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.release-please.outputs.tag }}
+      - name: Publish static assets
+        run: pnpm exec wrangler deploy --config wrangler.json
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WRANGLER_SEND_METRICS: 'false'

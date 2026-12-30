@@ -121,7 +121,7 @@ test("the empty homepage offers useful destinations without search, figures or i
 	expect(text(main)).not.toMatch(/\d/);
 }, 60_000);
 
-test("the project page explains governance without implying that pending decisions are settled", () => {
+test("the project page discloses funding and editorial independence and explains how corrections work", () => {
 	const { dist, build } = createAstroSite();
 	build({ organizations: [], incidents: [], sources: [] });
 	const html = page(dist, "/proyecto/");
@@ -134,8 +134,12 @@ test("the project page explains governance without implying that pending decisio
 	expect(content).toContain(
 		"Ningún pago condiciona la inclusión, modificación o retiro de una ficha",
 	);
+	expect(content).toContain("actualmente autofinanciada");
 	expect(content).toContain(
-		"No hay declaraciones publicadas sobre financiamiento ni conflictos de interés",
+		"Actualmente no identificamos conflictos de interés",
+	);
+	expect(content).toContain(
+		"No aceptamos pagos ni otros beneficios a cambio de publicar, modificar o retirar una ficha",
 	);
 	expect(content).toContain(
 		"limita de inmediato cualquier exposición personal",

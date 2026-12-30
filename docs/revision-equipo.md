@@ -40,9 +40,9 @@ Prueba explícitamente ambos estados vacíos, que no quedan cubiertos por revisa
 ### Revisión editorial y de privacidad
 
 - **#12:** después de consultar una ficha, pide distinguir la verificación del hecho y el nivel de riesgo. Registra dónde se confunden, incluso si no hay problemas de lectura o navegación.
-- **#20:** revisa si el lenguaje de los oficios, las resoluciones, los recursos y los cierres distingue cada etapa y evita inferir responsabilidad. Usa el oficio de la demo y las actuaciones sintéticas de `tests/editorial-history.test.ts`.
 - **#21:** recorre con el equipo el [procedimiento de rectificación](registro.md). Simula una solicitud, un retiro preventivo y la corrección de una fuente compartida. Confirma responsabilidades, renovación de decisiones y verificación de las salidas, incluida la caché. No envíes solicitudes reales.
-- **#22:** contrasta la carta y las responsabilidades con `/proyecto/`. Solicita al equipo la validación de las declaraciones de financiamiento y conflictos antes de publicar cualquier afirmación. Una declaración pendiente no equivale a ausencia de financiamiento o conflictos.
+- **#22 · Transparencia:** contrasta la carta y las responsabilidades con `/proyecto/`. Comprueba que la declaración refleje cómo se financia el proyecto, los conflictos de interés informados por el equipo y la independencia frente a pagos por publicar, modificar o retirar fichas. Valida con el equipo cualquier cambio antes de publicarlo.
+- **#22 · Revisión editorial de #20:** revisa con Edición el oficio de `/brechas/demo-respaldo/` y los ejemplos de [cierre sin sanción y resolución impugnada](../tests/editorial-history.test.ts). Comprueba que el oficio solo acredite una solicitud, que el cierre indique que no hubo sanción y que la resolución impugnada no se presente como definitiva. Verifica que el texto omita identidades innecesarias y no atribuya negligencia o responsabilidad sin respaldo. Registra el resultado y corrige los textos si corresponde.
 
 ## Registro de hallazgos y evidencia
 
