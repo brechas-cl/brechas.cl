@@ -1,11 +1,8 @@
 # Identidad visual de brechas.cl
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="huella-de-alerta-negativo.svg">
-  <img src="huella-de-alerta.svg" width="320" alt="brechas.cl">
-</picture>
+<img src="logotipo-horizontal.svg" width="320" alt="brechas.cl">
 
-**Huella de alerta** une una huella digital, que representa la identidad de las personas, con un signo de exclamación que llama la atención sobre la exposición de sus datos. La alerta invita a informarse. La gravedad de cada caso depende de la [evaluación editorial](../metodologia.md).
+**Huella de alerta** reúne los trazos de una huella digital, que representa la identidad de las personas, con una estrella. Usa azul, blanco y rojo; en fondos claros el blanco pasa a gris para que los trazos se distingan.
 
 Escribe **brechas.cl** en minúsculas y con el dominio completo. Cuando haga falta explicar el propósito del proyecto, usa el descriptor **Registro público de brechas de seguridad en Chile**.
 
@@ -13,9 +10,7 @@ Escribe **brechas.cl** en minúsculas y con el dominio completo. Cuando haga fal
 
 | Recurso | Uso | Ancho mínimo |
 | --- | --- | ---: |
-| [Logotipo horizontal](huella-de-alerta.svg) | Símbolo rojo y nombre en tinta sobre blanco o marfil. Es la versión principal. | 160 px |
-| [Logotipo negativo](huella-de-alerta-negativo.svg) | Símbolo rojo y nombre en marfil sobre fondo oscuro. | 160 px |
-| [Símbolo rojo](huella-de-alerta-simbolo.svg) | Versión estática de la marca original para espacios reducidos donde el nombre ya se conoce. | 16 px |
+| [Logotipo horizontal](logotipo-horizontal.svg) | Versión estática de la huella con el nombre «brechas.cl», con colores para fondos claros y oscuros. Es la versión que se muestra en GitHub. | 160 px |
 | [Huella animada](huella-animada.svg) | Símbolo del logotipo en la cabecera y el pie del sitio. Sus originales son [el oscuro](huella.svg) y [el claro](huella_clara.svg). | 28 px |
 | [Favicon](../../public/favicon.svg) | Huella estática de la pestaña del navegador. Usa un gris más oscuro en modo claro para que los trazos se distingan a tamaño chico. | 16 px |
 
@@ -59,9 +54,9 @@ Alinea el texto a la izquierda y deja un interlineado de 1,5 en los párrafos. S
 
 ## Integración y mantenimiento
 
-- [SiteLayout](../../src/layouts/SiteLayout.astro) incluye [Wordmark](../../src/components/Wordmark.astro) en la cabecera y el pie de todas las páginas. El componente combina la huella animada con las letras del SVG horizontal, que aportan el nombre accesible «brechas.cl». En GitHub, usa `<picture>` como en el [README](../../README.md), con la versión negativa para `prefers-color-scheme: dark`.
+- [SiteLayout](../../src/layouts/SiteLayout.astro) incluye [Wordmark](../../src/components/Wordmark.astro) en la cabecera y el pie de todas las páginas. El componente combina la huella animada con las letras trazadas, que aportan el nombre accesible «brechas.cl». Para documentación en GitHub, usa el logotipo horizontal estático como en el [README](../../README.md), con `alt="brechas.cl"`.
 - La huella se dibuja por anillos una vez al cargar y se expande al pasar el cursor por el logotipo, inspirada en brechas.es. Con movimiento reducido queda quieta y completa. En modo claro muestra los trazos grises y la estrella de esa versión; en modo oscuro muestra los trazos blancos, la otra estrella y un azul más luminoso.
-- Si cambia la nueva huella, actualiza tanto `huella-animada.svg` como `public/favicon.svg`. El favicon usa el tema que informa el navegador y funciona sin CSS externo. La [versión PNG](huella.png) se conserva como original. Para regenerar el negativo del logotipo horizontal, copia el logotipo y cambia solo el relleno del grupo de letras de tinta a marfil.
+- Si cambia la huella, actualiza `huella-animada.svg`, `logotipo-horizontal.svg` y `public/favicon.svg`. El logotipo estático y el favicon se adaptan al tema del navegador y funcionan sin CSS externo. La [versión PNG](huella.png) se conserva como original.
 - Tras un cambio, revisa ambas variantes sobre sus fondos y el favicon a 16, 32 y 48 px. Con `pnpm build` y `pnpm preview`, comprueba el ajuste desde 320 px, la lectura con ampliación y el foco de cada enlace usando Tab. Repite la revisión con [fichas ficticias](../vista-previa.md) y la [muestra de componentes](../diseno.md).
 - Al actualizar `@fontsource-variable/dm-sans`, comprueba que el [aviso de autoría y la licencia](../../public/dm-sans-OFL.txt) coincidan con el archivo `LICENSE` del paquete.
 

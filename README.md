@@ -1,8 +1,5 @@
 <h1 align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/identidad/huella-de-alerta-negativo.svg">
-    <img src="docs/identidad/huella-de-alerta.svg" width="320" alt="brechas.cl">
-  </picture>
+  <img src="docs/identidad/logotipo-horizontal.svg" width="320" alt="brechas.cl">
 </h1>
 
 <p align="center"><strong>Registro público de brechas de seguridad en Chile</strong></p>
@@ -49,7 +46,7 @@ La [metodología editorial](docs/metodologia.md) explica cómo verificamos una b
 
 ## Identidad visual
 
-**Huella de alerta** combina una huella digital y un signo de exclamación. La [guía de identidad visual](docs/identidad/README.md) reúne los archivos de la marca y explica cómo usar el logotipo, el color y la tipografía. Consulta el [sistema de diseño](docs/diseno.md) para usar los componentes de Astro y revisar la muestra local.
+**Huella de alerta** combina una huella digital en azul, blanco y rojo con una estrella. La [guía de identidad visual](docs/identidad/README.md) reúne los archivos de la marca y explica cómo usar el logotipo, el color y la tipografía. Consulta el [sistema de diseño](docs/diseno.md) para usar los componentes de Astro y revisar la muestra local.
 
 ## Colaborar
 
