@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
@@ -46,6 +46,12 @@ const { errors } = checkLinks(join(root, "dist"));
 if (errors.length) {
 	for (const error of errors) console.error(error);
 	process.exit(1);
+}
+
+const output = process.env.BRECHAS_DEMO_DIR;
+if (output) {
+	mkdirSync(output);
+	cpSync(join(root, "dist"), output, { recursive: true });
 }
 
 const { preview } = await import("astro");

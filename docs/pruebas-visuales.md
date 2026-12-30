@@ -14,6 +14,8 @@ Después de `pnpm build`, el trabajo `verify` usa Chrome preinstalado en `ubuntu
 
 El script inicia la demo con `--port 0`, espera que anuncie la dirección en `127.0.0.1` con el puerto asignado por el sistema y ejecuta `pnpm test:visual` con esa URL. Si la demo se detiene antes de tiempo, falla la prueba o se superan cuatro minutos, el paso falla. Al terminar, el script cierra los procesos y elimina los archivos temporales.
 
+Solo en PR, CI define `BRECHAS_DEMO_DIR` con una ruta nueva fuera del proyecto. Allí se copia la misma compilación que se prueba en Chrome. Si las pruebas pasan, CI la conserva como `demo` para la revisión del PR. El `dist/` del proyecto sigue siendo la compilación habitual.
+
 En Linux, si la ruta temporal heredada no deja espacio para el socket Unix de Chrome, el script crea un directorio privado corto en `/tmp` y lo usa como `TMPDIR` para la demo y la prueba visual. Esto permite ejecutar el paso aunque `TMPDIR` apunte a una ruta absoluta larga.
 
 Si falla el navegador, CI muestra la última etapa reconocida y cuántas vistas comenzaron. El contador sigue el orden de anchos, temas y rutas de la prueba. No se reenvían mensajes de Chrome, rutas, consultas ni capturas. Para investigar un fallo, ejecuta la demo y la prueba por separado como se indica arriba.
