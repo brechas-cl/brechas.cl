@@ -3,6 +3,7 @@ import { cpSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
+import { checkLinks } from "./check-links.ts";
 import { prepareIsolatedSite } from "./isolated-site.ts";
 
 const { values } = parseArgs({
@@ -35,6 +36,12 @@ const build = spawnSync(process.execPath, ["src/registry/build-site.ts"], {
 	stdio: "inherit",
 });
 if (build.status !== 0) process.exit(1);
+
+const { errors } = checkLinks(join(root, "dist"));
+if (errors.length) {
+	for (const error of errors) console.error(error);
+	process.exit(1);
+}
 
 const { preview } = await import("astro");
 const server = await preview({
