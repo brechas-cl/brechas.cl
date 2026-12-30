@@ -1,6 +1,5 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { parse } from "yaml";
 import { registryFiles } from "../src/registry/contract.ts";
 import { checkLanding } from "./check-landing.ts";
 
@@ -30,20 +29,12 @@ type Delivery = {
 	attempt: number;
 };
 
-function uploadsLanding(source: string) {
-	return parse(source).jobs.verify.steps.some(
-		(step: { uses?: string; with?: { name?: string } }) =>
-			step.uses?.startsWith("actions/upload-artifact@") &&
-			step.with?.name === "landing",
-	);
-}
-
 export function verifyDelivery(delivery: Delivery, get = api) {
 	const { artifact, tag, version, sha, runId, attempt } = delivery;
 	if (
 		(artifact !== "site" && artifact !== "landing") ||
-		!(artifact === "site" ? stable : preLaunch).test(`v${version}`) ||
-		(tag !== `v${version}` && !(artifact === "landing" && tag === "")) ||
+		tag !== `v${version}` ||
+		!(artifact === "site" ? stable : preLaunch).test(tag) ||
 		!commit.test(sha) ||
 		!Number.isSafeInteger(runId) ||
 		runId < 1 ||
@@ -54,26 +45,14 @@ export function verifyDelivery(delivery: Delivery, get = api) {
 
 	const latest = get(`${repo}/releases/latest`);
 	if (
-		latest.tag_name !== `v${version}` ||
+		latest.tag_name !== tag ||
 		latest.prerelease !== false ||
 		latest.draft !== false
 	)
 		throw new Error("Expected the current stable release");
-	if (tag) {
-		const ref = get(`${repo}/git/ref/tags/${tag}`).object;
-		if (ref.type !== "commit" || ref.sha !== sha)
-			throw new Error("Tag does not match release commit");
-	} else {
-		const [parent] = get(`${repo}/commits/${sha}`).parents;
-		if (!commit.test(parent?.sha)) throw new Error("Invalid parent commit");
-		const prior = get(`${repo}/contents/${ci}?ref=${parent.sha}`);
-		if (
-			prior.encoding !== "base64" ||
-			uploadsLanding(Buffer.from(prior.content, "base64").toString()) ||
-			!uploadsLanding(readFileSync(ci, "utf8"))
-		)
-			throw new Error("Not the initial landing rollout");
-	}
+	const ref = get(`${repo}/git/ref/tags/${tag}`).object;
+	if (ref.type !== "commit" || ref.sha !== sha)
+		throw new Error("Tag does not match release commit");
 	const pulls = get(`${repo}/commits/${sha}/pulls`);
 	if (pulls.length !== 1) throw new Error("Ambiguous delivery PR");
 	const pr = get(`${repo}/pulls/${pulls[0].number}`);
@@ -82,10 +61,8 @@ export function verifyDelivery(delivery: Delivery, get = api) {
 		pr.merge_commit_sha !== sha ||
 		pr.base.ref !== "main" ||
 		pr.merged_by?.type !== "User" ||
-		(tag &&
-			(pr.head.ref !==
-				"release-please--branches--main--components--brechas-cl" ||
-				pr.user.login !== "github-actions[bot]"))
+		pr.head.ref !== "release-please--branches--main--components--brechas-cl" ||
+		pr.user.login !== "github-actions[bot]"
 	)
 		throw new Error("Expected a human merge of the delivery PR");
 
@@ -137,12 +114,7 @@ export function verifyCurrent(sha: string, get = api) {
 
 if (import.meta.main) {
 	const { GITHUB_EVENT_PATH, GITHUB_SHA, RELEASE_TAG, ARTIFACT } = process.env;
-	if (
-		!GITHUB_EVENT_PATH ||
-		!GITHUB_SHA ||
-		!ARTIFACT ||
-		RELEASE_TAG === undefined
-	)
+	if (!GITHUB_EVENT_PATH || !GITHUB_SHA || !ARTIFACT || !RELEASE_TAG)
 		throw new Error("Missing release context");
 	const { workflow_run: run } = JSON.parse(
 		readFileSync(GITHUB_EVENT_PATH, "utf8"),

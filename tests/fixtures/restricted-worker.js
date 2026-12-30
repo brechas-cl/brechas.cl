@@ -13,17 +13,27 @@ export default {
 		}
 		if (!env.ASSETS) return new Response(null, { status: 503, headers });
 		if (request.method === "PUT") {
-			const { body } = await env.ASSETS.fetch(request.url);
-			await cache.put(
-				request.url,
-				new Response(body, { headers: { "Cache-Control": "max-age=600" } }),
+			const asset = await env.ASSETS.fetch(request.url);
+			const entry = new Response(asset.body, asset);
+			entry.headers.set(
+				"X-Original-Cache-Control",
+				asset.headers.get("Cache-Control"),
 			);
+			entry.headers.set("Cache-Control", "max-age=600");
+			await cache.put(request.url, entry);
 			return new Response(null, { status: 204, headers });
 		}
-		const stale = await cache.match(request.url);
-		if (stale) return new Response(stale.body, { headers });
-		const asset = await env.ASSETS.fetch(request);
+		const cached = await cache.match(request.url);
+		const asset = cached ?? (await env.ASSETS.fetch(request));
 		const response = new Response(asset.body, asset);
+		if (cached) {
+			response.headers.set(
+				"Cache-Control",
+				cached.headers.get("X-Original-Cache-Control"),
+			);
+			response.headers.delete("X-Original-Cache-Control");
+			response.headers.set("X-Test-Cache", "HIT");
+		}
 		response.headers.set("X-Robots-Tag", headers["X-Robots-Tag"]);
 		return response;
 	},

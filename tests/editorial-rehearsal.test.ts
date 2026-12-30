@@ -14,23 +14,20 @@ import { createRenderer } from "../scripts/editorial/render";
 import { openRehearsal, startRehearsal } from "../scripts/editorial/session";
 import { discardStore } from "../scripts/editorial/storage";
 import type { DisclosureInput } from "../src/domain/disclosure";
-import type { Cycle, Release } from "../src/domain/editorial";
-import { type Registry, registrySchema } from "../src/domain/validation";
+import type { Registry } from "../src/domain/validation";
+import { syntheticAuthorization } from "./fixtures/registry";
 import {
-	incident,
-	publicCopy,
-	registry,
-	syntheticAuthorization,
-} from "./fixtures/registry";
-import { restrictedSite } from "./fixtures/restricted-site";
+	at,
+	authorize,
+	clock,
+	empty,
+	expires,
+	ids,
+	material,
+	retain,
+} from "./fixtures/rehearsal";
 
-const at = Date.UTC(2026, 2, 1);
-const clock = () => at;
-const expires = at + 86_400_000;
-const retain = expires + 86_400_000;
-const empty = { balance: null, events: [] };
 const roots: string[] = [];
-const ids = ["synthetic-first", "synthetic-second"];
 
 function start() {
 	const root = startRehearsal(retain, clock);
@@ -42,61 +39,6 @@ afterEach(() => {
 	for (const root of roots.splice(0))
 		rmSync(root, { recursive: true, force: true });
 });
-
-function material(version: number): Registry {
-	const data = registrySchema.parse({
-		...registry,
-		incidents: ids.map((id) => ({
-			...incident,
-			id,
-			publicCopy: { ...publicCopy, title: `Synthetic case ${id}` },
-			summary: `Synthetic description ${id} version ${version}`,
-			changes:
-				version === 1
-					? undefined
-					: [
-							{
-								kind: "correction",
-								reason: "Synthetic new evidence",
-								date: "2026-01-22",
-								scope: "Synthetic figures",
-							},
-						],
-		})),
-	});
-	data.sources[0].documentVersion = version;
-	data.incidents = data.incidents.map((item) =>
-		syntheticAuthorization(item, data),
-	);
-	return data;
-}
-
-function authorize(
-	root: string,
-	data: Registry,
-	id: string,
-	release: Release,
-	expiresAt = expires,
-): Cycle {
-	const session = openRehearsal(root, clock);
-	const target = session.begin("editor", data, id, release, expiresAt);
-	session.decide("editor", data, target, "confirm", `${release}-${id}-one`);
-	session.decide(
-		"privacy",
-		data,
-		target,
-		"approve_privacy",
-		`${release}-${id}-two`,
-	);
-	session.decide(
-		"publisher",
-		data,
-		target,
-		"authorize",
-		`${release}-${id}-three`,
-	);
-	return target;
-}
 
 function history(year: string) {
 	const notice = {
@@ -405,24 +347,9 @@ test("a preventive withdrawal and simultaneous expiry require a verified copy wi
 	const a = authorize(root, data, ids[0], "publication");
 	const b = authorize(root, data, ids[1], "publication", deadline);
 	const renderer = createRenderer();
-	const site = await restrictedSite();
-	const removed = [
-		...ids.map((id) => `/brechas/${id}/`),
-		`/organizaciones/${data.organizations[0].id}/`,
-	];
 	try {
-		await site.standby(removed);
 		const initial = openRehearsal(root, clock);
-		const published = await initial.publish(
-			data,
-			empty,
-			renderer,
-			async (copy) => {
-				await site.serve(copy);
-				await site.verify(copy);
-				await site.seed("/sitemap.xml");
-			},
-		);
+		const published = await initial.publish(data, empty, renderer);
 		expect(published.added).toEqual(ids);
 		const before = initial.confirmed();
 		expect(before.active).toEqual(ids);
@@ -430,7 +357,6 @@ test("a preventive withdrawal and simultaneous expiry require a verified copy wi
 
 		const session = openRehearsal(root, atExpiry);
 		session.stop("privacy", a, "preventive_withdrawal");
-		await site.standby(removed);
 		function inspect(path: string) {
 			for (const id of ids) {
 				expect(existsSync(join(path, "brechas", id))).toBe(false);
@@ -450,20 +376,6 @@ test("a preventive withdrawal and simultaneous expiry require a verified copy wi
 		expect(copied).toBe(true);
 		expect(injected).toBe(true);
 
-		let stale = false;
-		await expect(
-			session.publish(data, empty, renderer, async (copy) => {
-				inspect(copy);
-				await site.serve(copy);
-				const sitemap = await site.read("/sitemap.xml");
-				stale = removed.every((path) => sitemap.includes(path));
-				await site.verify(copy, removed);
-			}),
-		).rejects.toThrow();
-		expect(stale).toBe(true);
-		await site.standby(removed);
-		await site.purge("/sitemap.xml");
-
 		const retry = openRehearsal(root, atExpiry);
 		const pending = retry.confirmed();
 		expect(pending.receipt).toBe(before.receipt);
@@ -473,10 +385,8 @@ test("a preventive withdrawal and simultaneous expiry require a verified copy wi
 		).toEqual([]);
 
 		let inspected = false;
-		const diff = await retry.publish(data, empty, renderer, async (path) => {
+		const diff = await retry.publish(data, empty, renderer, (path) => {
 			inspect(path);
-			await site.serve(path);
-			await site.verify(path, removed);
 			inspected = true;
 		});
 		expect(inspected).toBe(true);
@@ -503,7 +413,6 @@ test("a preventive withdrawal and simultaneous expiry require a verified copy wi
 			role: "system",
 		});
 	} finally {
-		await site.close();
 		renderer.dispose();
 	}
 }, 180_000);

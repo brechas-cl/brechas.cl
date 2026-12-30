@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { expect, vi } from "vitest";
+import { expect, onTestFinished, vi } from "vitest";
 import type { TestHarnessOptions } from "wrangler";
 import { assets, compatibility_date } from "../../wrangler.json";
 
@@ -16,8 +16,12 @@ export async function restrictedSite() {
 	const routing = { html_handling, not_found_handling } as const;
 	vi.stubEnv("WRANGLER_SEND_METRICS", "false");
 	vi.stubEnv("CLOUDFLARE_CF_FETCH_ENABLED", "false");
+	onTestFinished(() => {
+		vi.unstubAllEnvs();
+	});
 	const { createTestHarness } = await import("wrangler");
 	const root = mkdtempSync(join(tmpdir(), "restricted-"));
+	onTestFinished(() => rmSync(root, { recursive: true, force: true }));
 	const pass = `Bearer ${randomUUID()}`;
 	function options(directory?: string): TestHarnessOptions {
 		const config = {
@@ -32,6 +36,7 @@ export async function restrictedSite() {
 		return { root, workers: [{ config }] };
 	}
 	const server = createTestHarness(options());
+	onTestFinished(() => server.close());
 	async function request(path: string, method = "GET", authorized = true) {
 		const { url } = await server.listen();
 		const target = new URL(path, url);
@@ -41,7 +46,7 @@ export async function restrictedSite() {
 			method,
 			headers: authorized ? { Authorization: pass } : {},
 			redirect: "error",
-			signal: AbortSignal.timeout(5000),
+			signal: AbortSignal.timeout(15_000),
 		});
 		expect(response.headers.get("X-Robots-Tag")).toBe(
 			"noindex, nofollow, noarchive, nosnippet, noimageindex",
@@ -69,14 +74,11 @@ export async function restrictedSite() {
 		async seed(path: string) {
 			expect((await request(path, "PUT")).status).toBe(204);
 		},
-		async read(path: string) {
-			return (await request(path)).text();
-		},
 		async purge(path: string) {
 			expect((await request(path, "DELETE")).status).toBe(204);
 		},
 		serve: (directory: string) => server.update(options(directory)),
-		async verify(directory: string, removed: string[] = []) {
+		async verify(directory: string, removed: string[] = [], cached?: string) {
 			const headers = readFileSync("public/_headers", "utf8")
 				.trim()
 				.split("\n")
@@ -85,14 +87,16 @@ export async function restrictedSite() {
 				await denied(path);
 				const response = await request(path);
 				expect(response.status, path).toBe(status);
-				expect(
-					readFileSync(file).equals(Buffer.from(await response.arrayBuffer())),
-					path,
-				).toBe(true);
+				expect(response.headers.get("X-Test-Cache"), path).toBe(
+					path === cached ? "HIT" : null,
+				);
 				for (const line of headers) {
 					const [name, value] = line.trim().split(": ");
 					expect(response.headers.get(name), path).toBe(value);
 				}
+				const served = Buffer.from(await response.arrayBuffer());
+				if (!readFileSync(file).equals(served))
+					throw new Error(`Unexpected bytes: ${path}`, { cause: served });
 			}
 			for (const entry of readdirSync(directory, {
 				recursive: true,
@@ -110,11 +114,6 @@ export async function restrictedSite() {
 			}
 			for (const path of removed)
 				await check(path, join(directory, "404.html"), 404);
-		},
-		async close() {
-			await server.close();
-			vi.unstubAllEnvs();
-			rmSync(root, { recursive: true, force: true });
 		},
 	};
 }

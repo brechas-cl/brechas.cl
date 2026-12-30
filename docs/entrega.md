@@ -16,16 +16,21 @@ En el entorno del [ensayo editorial](ensayo-editorial.md), instala las dependenc
 
 ```sh
 pnpm install --frozen-lockfile
+pnpm editorial:rehearse
 pnpm exec vitest run tests/delivery.test.ts
-pnpm exec vitest run tests/editorial-rehearsal.test.ts -t 'simultaneous expiry'
+pnpm exec vitest run tests/restricted-delivery.test.ts
 ```
 
-La primera suite verifica la selección de la versión, permisos declarados, separación de archivos y fallos de verificación con respuestas sintéticas de GitHub. La segunda también forma parte de `pnpm editorial:rehearse`. Usa Workers Static Assets de Wrangler en `127.0.0.1` con la configuración de rutas del sitio y un Worker **solo de prueba**. No lo instales en Cloudflare. La autorización temporal local y la caché de prueba no representan el servicio de acceso ni la red de distribución del proveedor.
+`pnpm editorial:rehearse` comprueba la custodia y las copias en disco sin servir un sitio. `tests/delivery.test.ts` verifica la selección de la versión, permisos declarados, separación de archivos y fallos de verificación con respuestas sintéticas de GitHub.
+
+El ensayo HTTP de `tests/restricted-delivery.test.ts` se ejecuta por separado y en `pnpm test:coverage` de CI. Usa Workers Static Assets de Wrangler en `127.0.0.1` con la configuración de rutas del sitio y un Worker **solo de prueba**. No lo instales en Cloudflare. La autorización temporal local y la caché de prueba no representan el servicio de acceso ni la red de distribución del proveedor.
 
 1. Sin archivos cargados, el ensayo exige 403 sin autorización y 503 sin contenido con autorización. Comprueba `noindex` y `no-store` en ambos casos.
-2. Sirve dos fichas ficticias. Contrasta por HTTP estado, cabeceras de `public/_headers` y bytes de cada recurso con la copia verificada por el ensayo editorial. Fuerza una entrada antigua de `/sitemap.xml` en la API local de caché para comprobar que un `no-store` por sí solo no demuestra que el cuerpo esté al día.
-3. Al suspender una ficha y vencer el permiso de la otra, vuelve a 503. Rechaza tanto una copia adulterada como una copia correcta que aún sirve el índice antiguo. Revierte al estado sin archivos, purga la entrada y reabre la custodia con el control vigente. El recibo anterior sigue intacto.
-4. Vuelve a preparar desde el mismo material con las decisiones actuales. Antes de confirmar, exige 404 para las dos fichas y la organización sin fichas, verifica otra vez los recursos, índices, descargas y canales y revalida los plazos. Tras reiniciar, una ficha sigue suspendida y la otra pendiente de revisión.
+2. Sirve dos fichas ficticias y guarda a propósito el mapa del sitio en la caché local. Contrasta por HTTP estado, cabeceras de `public/_headers` y bytes de cada recurso con la copia verificada. Comprueba que `/sitemap.xml` se sirve desde la caché y pasa la verificación.
+3. Al suspender una ficha y vencer el permiso de la otra, vuelve a 503. Prueba la nueva copia sin purgar. Con las cabeceras correctas, el mapa todavía entrega los bytes de la versión anterior. El ensayo exige ese fallo específico. Vuelve al bloqueo sin archivos, purga la entrada y reabre la custodia con el control vigente. El recibo anterior sigue intacto.
+4. Vuelve a preparar desde el mismo material con las decisiones actuales. Antes de confirmar, exige 404 para las dos fichas y la organización sin fichas, verifica otra vez los recursos, índices, descargas y canales y revalida los plazos. No se reactiva ninguna ficha.
+
+El ensayo local comprueba el retorno al bloqueo. La [reversión del cambio de software](#retiro-urgente) por PR y la verificación en el proveedor requieren intervención del equipo responsable.
 
 ## Antes de cargar ejemplos en el entorno restringido
 
@@ -39,7 +44,7 @@ GitHub conserva `demo`, `landing` y `site` por un día. Trátalos como públicos
 ## Entregar y comprobar disponibilidad
 
 1. **Mantenimiento** revisa el PR de Release Please, sus aprobaciones, checks del último cambio, versión, manifiesto e historial. Tras la integración humana, espera la CI del push y la [entrega de ese mismo commit](repositorio.md#entrega-del-sitio) antes de integrar otro cambio. Verifica que coincidan `main`, etiqueta estable, release, ejecución e intento exitoso. Exige el archivo único vigente de esa ejecución, `landing` antes de `v1.0.0` y `site` desde entonces. La descarga debe validar el SHA-256. No recompiles ni sustituyas el archivo por uno de un PR, otro push o un respaldo.
-2. **Administración** confirma que `production` solo admita `main`. El trabajo de despliegue necesita lectura de acciones, contenido y PR. Solo el paso final de Wrangler recibe el identificador de cuenta y el secreto [limitado al despliegue](repositorio.md#preparar-la-primera-entrega). No le des permisos de purga por comodidad. Ante denegación, fallo de API, archivo vencido, diferencias de integridad o referencias inválidas, detén la entrega. Comprueba el estado efectivamente servido si falló el último paso. No amplíes permisos ni omitas verificaciones para reintentar.
+2. **Administración** confirma que `production` solo admita `main`. El trabajo de despliegue necesita lectura de acciones, contenido y PR. Solo el paso final de Wrangler recibe el identificador de cuenta y el secreto [limitado al despliegue](repositorio.md#preparar-la-entrega). No le des permisos de purga por comodidad. Ante denegación, fallo de API, archivo vencido, diferencias de integridad o referencias inválidas, detén la entrega. Comprueba el estado efectivamente servido si falló el último paso. No amplíes permisos ni omitas verificaciones para reintentar.
 3. **Edición** contrasta la publicación con la custodia vigente. La CI y `scripts/production.ts` verifican el [contrato público](adquisicion.md) contra los archivos de una misma revisión de `registro/main` y vuelven a consultar las ramas. Un cambio de referencia durante la lectura o contenido desactualizado impide continuar. La comparación no acredita autorizaciones privadas. Si cambia el control después de la verificación, bloquea el acceso y vuelve a evaluar.
 4. **Administración** comprueba desde fuera con GET, primero sin seguir redirecciones y después siguiendo el destino. Repite tras cada cambio y en la revisión periódica acordada con el reemplazo. Si falla el certificado, hay errores persistentes, cambia el cuerpo esperado o aparecen solicitudes externas inesperadas, avisa a Mantenimiento. Ante posible exposición, aplica el retiro urgente.
 

@@ -22,7 +22,7 @@ Quienes administran el repositorio aplican y comprueban estas reglas. La aprobac
 | `CI` | En PR y en push a `main`. Con `contents: read`, `verify` instala las dependencias sin modificar `pnpm-lock.yaml`, ejecuta `pnpm check`, `pnpm test:coverage`, `pnpm build`, [`pnpm check:links`](validacion-enlaces.md), `pnpm build:landing`, la validación de la portada y las [pruebas en Chrome](pruebas-visuales.md). Conserva por un día `coverage/lcov.info` y, según el evento, `demo` (PR) o `site` y `landing` (push, después de comprobar la vigencia del registro). `codecov` depende de `verify` y usa `contents: read` e `id-token: write`. Usa OIDC para push a `main` y PR internos que no sean de Dependabot; para forks y Dependabot, la carga es sin token. |
 | `Conventional Commits` | En apertura, edición, reapertura o actualización del PR. `pr-title` valida el título sin checkout ni permisos para `GITHUB_TOKEN`. |
 | `Labeler` | En issues y, para preparar etiquetas, cuando cambia su workflow en `main` (`issues: write`). Para PR usa `workflow_run` de CI en estado `requested` (`pull-requests: write`): consulta metadatos del repositorio base y verifica que haya un solo PR hacia `main` con el mismo commit. No ejecuta código del PR ni descarga sus artefactos. Conserva las etiquetas existentes. |
-| `Release Please` | Al completar con éxito toda la CI de un push al `main` vigente del repositorio del software. Ejecuta un solo trabajo de versiones a la vez y usa `contents: write`, `issues: write` y `pull-requests: write` para mantener el PR, sus etiquetas y la versión de GitHub. El trabajo de [producción](#entrega-del-sitio) se ejecuta para la primera entrega de la portada y las versiones estables. Solo requiere lectura de Actions, contenido y PR en GitHub. No publica en npm. |
+| `Release Please` | Al completar con éxito toda la CI de un push al `main` vigente del repositorio del software. Ejecuta un solo trabajo de versiones a la vez y usa `contents: write`, `issues: write` y `pull-requests: write` para mantener el PR, sus etiquetas y la versión de GitHub. El trabajo de [producción](#entrega-del-sitio) solo se ejecuta al crear una versión estable. Requiere lectura de Actions, contenido y PR en GitHub. No publica en npm. |
 
 Los cuatro workflows declaran `permissions: {}` a nivel de flujo. Configura `verify` y `pr-title` como los checks requeridos de GitHub Actions y confirma los nombres que GitHub muestra en un PR hacia `main`. No uses Codecov, Labeler ni Release Please como checks requeridos: un fallo de Codecov puede impedir el lanzamiento al dejar sin éxito la CI de `main`, aunque no sea un requisito directo para integrar el PR. Mientras Codecov reciba un prefijo de 40 caracteres del SHA-256 local, su estado puede faltar en GitHub; para verificar el envío, revisa el trabajo `codecov` y su resumen.
 
@@ -66,22 +66,20 @@ El trabajo `production` de Release Please publica en `brechas.cl` uno de los [ar
 
 | Evento | Archivo |
 | --- | --- |
-| Una persona integra el PR que hace que CI guarde `landing` por primera vez durante `v0.x.y` | `landing` (`landing/dist/`) |
-| Release Please crea una versión estable `v0.x.y` | `landing` |
+| Release Please crea una versión estable `v0.x.y` | `landing` (`landing/dist/`) |
 | Release Please crea una versión estable desde `v1.0.0` | `site` (`dist/`) |
 
-El flujo reconoce la primera entrega al comparar la CI del commit integrado con la de su padre en `main`. Después, solo publica versiones estables cuyo PR de Release Please haya integrado una persona. Un push corriente, un PR abierto, una versión preliminar o una etiqueta manual no cambian `brechas.cl`.
+La [primera entrega de la portada](entrega.md#evidencia-disponible) fue excepcional. Ahora ambos archivos requieren una versión estable cuyo PR de Release Please haya integrado una persona. Un cambio en CI, un push corriente, un PR abierto, una versión preliminar o una etiqueta manual no cambian `brechas.cl`.
 
 **Integrar el PR de la primera versión estable desde `v1.0.0` autoriza la apertura del sitio completo.** Antes de hacerlo, verifica las [condiciones de apertura](roadmap.md#condiciones-de-apertura) y documenta la decisión. No hay un paso posterior de activación. Cada ficha y guía requiere su propia autorización antes de incorporarse a `main`, ya que su vista previa es pública.
 
-### Preparar la primera entrega
+### Preparar la entrega
 
-1. Integra la portada antes del PR de automatización. Comprueba la CI de `main`, la última versión estable y la coincidencia con `package.json`. Actualiza el PR de automatización sobre ese `main` y verifica de nuevo sus checks.
-2. Antes de integrar la automatización, restringe el entorno `production` a `main`. Define ahí `CLOUDFLARE_ACCOUNT_ID` como variable y `CLOUDFLARE_API_TOKEN` como secreto, limitado al Worker en la cuenta y a los permisos necesarios para el dominio personalizado en la zona `brechas.cl`. No expongas el secreto a CI. Cloudflare procesa metadatos de red y seguridad.
-3. Verifica el dominio personalizado `brechas.cl` de `wrangler.json`, el certificado y la compatibilidad de los registros DNS existentes. Exige HTTPS. Para `www`, crea un registro DNS con proxy y una regla **Single Redirect**: condición `http.host eq "www.brechas.cl"`, destino dinámico `concat("https://brechas.cl", http.request.uri.path)`, código `301` y conservación de la consulta. No apliques esta regla a otros hosts. Mantén desactivados `workers.dev` y las URL de vista previa del Worker.
-4. Integra el PR de automatización con **Squash and merge**. Espera la CI del push y `production` antes de integrar otro cambio. Comprueba la portada en el dominio principal.
+1. Restringe el entorno `production` a `main`. Define ahí `CLOUDFLARE_ACCOUNT_ID` como variable y `CLOUDFLARE_API_TOKEN` como secreto, limitado al Worker en la cuenta y a los permisos necesarios para el dominio personalizado en la zona `brechas.cl`. No expongas el secreto a CI. Cloudflare procesa metadatos de red y seguridad.
+2. Verifica el dominio personalizado `brechas.cl` de `wrangler.json`, el certificado y la compatibilidad de los registros DNS existentes. Exige HTTPS. Para `www`, verifica el registro DNS con proxy y la regla **Single Redirect**: condición `http.host eq "www.brechas.cl"`, destino dinámico `concat("https://brechas.cl", http.request.uri.path)`, código `301` y conservación de la consulta. No apliques esta regla a otros hosts. Mantén desactivados `workers.dev` y las URL de vista previa del Worker.
+3. Comprueba los checks y las autorizaciones del PR de versión antes de integrarlo con **Squash and merge**. Espera la CI del push y `production` antes de integrar otro cambio. Comprueba el resultado en el dominio principal.
 
-El flujo comprueba la versión, la etiqueta cuando corresponde, el PR, el commit, la ejecución de CI, la integridad del archivo y la vigencia del registro editorial. Si falla la entrega por un problema transitorio, reintenta solo el trabajo fallido mientras el commit siga vigente y el archivo no haya vencido. De lo contrario, espera una nueva versión estable. No recompiles ni uses el archivo de otro flujo.
+El flujo comprueba la versión, la etiqueta, el PR, el commit, la ejecución de CI, la integridad del archivo y la vigencia del registro editorial. Si falla la entrega por un problema transitorio, reintenta solo el trabajo fallido mientras el commit siga vigente y el archivo no haya vencido. De lo contrario, espera una nueva versión estable. No recompiles ni uses el archivo de otro flujo.
 
 ### Comprobar los dominios
 

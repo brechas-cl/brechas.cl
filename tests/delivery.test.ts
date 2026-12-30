@@ -85,7 +85,7 @@ it("limits production to a verified download and exposes Cloudflare only to depl
 	});
 });
 
-it("selects the initial upload and stable releases of the current SHA", ({
+it("selects only new stable releases of the current SHA", ({
 	onTestFinished,
 	skip,
 }) => {
@@ -99,7 +99,7 @@ it("selects the initial upload and stable releases of the current SHA", ({
 	);
 	function selection(tag: string, overrides: Record<string, string> = {}) {
 		writeFileSync(output, "");
-		execFileSync("bash", ["-ec", `gh() { echo "$PATCH"; }\n${run}`], {
+		execFileSync("bash", ["-ec", `gh() { echo '+  name: landing'; }\n${run}`], {
 			env: {
 				GITHUB_OUTPUT: output,
 				GITHUB_SHA: sha,
@@ -111,14 +111,12 @@ it("selects the initial upload and stable releases of the current SHA", ({
 		});
 		return readFileSync(output, "utf8").trim();
 	}
-	const added = "+          name: landing";
-	expect(selection("", { PATCH: added })).toBe("artifact=landing");
-	expect(selection("", { PATCH: `-  name: landing\n${added}` })).toBe("");
-	expect(selection("", { PATCH: "+          name: demo" })).toBe("");
 	expect(selection("")).toBe("");
+	expect(selection("", { CREATED: "true", RELEASE_SHA: sha })).toBe("");
 	expect(selection("v0.9.9")).toBe("artifact=landing");
-	expect(selection("v1.0.0-rc.1", { PATCH: added })).toBe("");
-	expect(selection("v1.0.0", { CREATED: "false", PATCH: added })).toBe("");
+	expect(selection("v0.9.9", { CREATED: "false" })).toBe("");
+	expect(selection("v1.0.0-rc.1")).toBe("");
+	expect(selection("v1.0.0", { CREATED: "false" })).toBe("");
 	expect(selection("v1.0.0", { RELEASE_SHA: "other" })).toBe("");
 	expect(selection("v1.0.0")).toBe("artifact=site");
 	expect(selection("v2.0.0")).toBe("artifact=site");
@@ -149,16 +147,9 @@ function candidate(artifact = "site") {
 		digest: `sha256:${"b".repeat(64)}`,
 	};
 	const ref = { type: "commit", sha };
-	const parent = "c".repeat(64);
-	const prior = {
-		encoding: "base64",
-		content: Buffer.from("jobs: {verify: {steps: []}}").toString("base64"),
-	};
 	const latest = { tag_name: "v1.0.0", draft: false, prerelease: false };
 	const responses: Record<string, unknown> = {
 		[`${repo}/releases/latest`]: latest,
-		[`${repo}/commits/${sha}`]: { parents: [{ sha: parent }] },
-		[`${repo}/contents/.github/workflows/ci.yml?ref=${parent}`]: prior,
 		[`${repo}/commits/${sha}/pulls`]: [{ number: 1 }],
 		[`${repo}/pulls/1`]: pr,
 		[`${repo}/actions/runs/42`]: run,
@@ -180,23 +171,21 @@ function candidate(artifact = "site") {
 			(path) => responses[path],
 		);
 	}
-	return { check, ref, pr, run, site, latest, prior };
+	return { check, ref, pr, run, site, latest };
 }
 
-it("requires the human merge that first archives the landing before v1", () => {
-	const { latest, pr, check, prior } = candidate("landing");
+it("requires a tag and human merge of the Release Please PR even for landing", () => {
+	const { latest, pr, check } = candidate("landing");
 	latest.tag_name = "v0.9.9";
-	pr.user.login = "maintainer";
-	pr.head.ref = "delivery";
-	check("");
+	expect(() => check("")).toThrow("Invalid release");
 	pr.merged_by.type = "Bot";
-	expect(() => check("")).toThrow("human merge");
-	pr.merged_by.type = "User";
 	expect(() => check("v0.9.9")).toThrow("human merge");
-	prior.content = readFileSync(".github/workflows/ci.yml", "base64");
-	expect(() => check("")).toThrow("rollout");
-	latest.tag_name = "v1.0.0";
-	expect(() => check("")).toThrow("stable release");
+	pr.merged_by.type = "User";
+	pr.head.ref = "delivery";
+	expect(() => check("v0.9.9")).toThrow("human merge");
+	pr.head.ref = "release-please--branches--main--components--brechas-cl";
+	pr.user.login = "maintainer";
+	expect(() => check("v0.9.9")).toThrow("human merge");
 });
 
 it("switches from landing to site at v1.0.0 and never deploys demos", () => {
