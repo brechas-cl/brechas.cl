@@ -16,6 +16,7 @@ import { discardStore } from "../scripts/editorial/storage";
 import type { DisclosureInput } from "../src/domain/disclosure";
 import type { Cycle, Release } from "../src/domain/editorial";
 import { type Registry, registrySchema } from "../src/domain/validation";
+import { citedSourceIds } from "../src/domain/verification";
 import {
 	incident,
 	publicCopy,
@@ -48,8 +49,16 @@ function material(version: number): Registry {
 		incidents: ids.map((id) => ({
 			...incident,
 			id,
-			publicCopy: { ...publicCopy, title: `Synthetic case ${id}` },
+			publicCopy: {
+				...publicCopy,
+				title: `Synthetic case ${id} version ${version}`,
+				publishedOn: version === 1 ? publicCopy.publishedOn : "2026-02-01",
+			},
 			summary: `Synthetic description ${id} version ${version}`,
+			figures: incident.figures?.map((figure) => ({
+				...figure,
+				value: version === 1 ? 100 : 137,
+			})),
 			changes:
 				version === 1
 					? undefined
@@ -64,6 +73,7 @@ function material(version: number): Registry {
 		})),
 	});
 	data.sources[0].documentVersion = version;
+	data.sources[0].title = `Synthetic source version ${version}`;
 	data.incidents = data.incidents.map((item) =>
 		syntheticAuthorization(item, data),
 	);
@@ -221,7 +231,14 @@ test("confirmed output survives restart, suppresses on withdrawal and cannot be 
 			indicator: null,
 		});
 		const changed = structuredClone(first);
-		changed.sources[0].documentVersion++;
+		const [source] = changed.sources;
+		source.documentVersion++;
+		expect(revised.sources[0].url).toBe(source.url);
+		expect(
+			changed.incidents
+				.filter((item) => citedSourceIds(item).has(source.id))
+				.map(({ id }) => id),
+		).toEqual(ids);
 		expect(
 			decodeExchange(prior.exchange(changed, empty)).registry.incidents,
 		).toHaveLength(0);
@@ -236,21 +253,66 @@ test("confirmed output survives restart, suppresses on withdrawal and cannot be 
 		).toThrow();
 		expect(copied).toBe(false);
 		expect(prior.confirmed()).toEqual(before);
-		const [target] = ids.map((id) =>
-			authorize(root, revised, id, "correction"),
-		);
-		expect(session.publish(revised, empty, renderer).changed).toEqual(ids);
+		const [target] = ids.map((id) => {
+			const cycle = authorize(root, revised, id, "correction");
+			expect(
+				session
+					.history("auditor", id)
+					.filter(({ cycle: current }) => current === cycle.cycle)
+					.map(({ role, kind }) => [role, kind]),
+			).toEqual([
+				["editor", "opened"],
+				["editor", "confirm"],
+				["privacy", "approve_privacy"],
+				["publisher", "authorize"],
+				["publisher", "correction"],
+			]);
+			return cycle;
+		});
+		let cachedRss = "";
+		expect(
+			session.publish(revised, empty, renderer, (path) => {
+				cachedRss = readFileSync(join(path, "rss.xml"), "utf8");
+				const atom = readFileSync(join(path, "atom.xml"), "utf8");
+				const sitemap = readFileSync(join(path, "sitemap.xml"), "utf8");
+				const listing = readFileSync(join(path, "brechas/index.html"), "utf8");
+				checkAbsent(path, first.sources[0].title);
+				for (const id of ids) {
+					checkAbsent(path, `Synthetic case ${id} version 1`);
+					const page = readFileSync(
+						join(path, `brechas/${id}/index.html`),
+						"utf8",
+					);
+					expect(page).toContain(revised.sources[0].title);
+					expect(page).toContain("Corrección");
+					expect(listing).toContain(`Synthetic description ${id} version 2`);
+					expect(sitemap).toContain(`/brechas/${id}/</loc><lastmod>2026-02-01`);
+					for (const feed of [cachedRss, atom])
+						expect(feed).toContain(`Synthetic case ${id} version 2`);
+				}
+				const rows = JSON.parse(
+					readFileSync(join(path, "data/v1/incidents.json"), "utf8"),
+				);
+				expect(rows).toMatchObject(
+					ids.map((id) => ({ id, figures: [{ value: 137 }] })),
+				);
+			}).changed,
+		).toEqual(ids);
 		const confirmed = session.confirmed();
 		expect(confirmed.receipt).not.toBe(before.receipt);
 		const file = join(root, "vault.json");
 		const old = readFileSync(file);
 		session.stop("privacy", target, "preventive_withdrawal");
 		restart(root, [ids[1]]);
+		expect(cachedRss).toContain(ids[0]);
+		let staleCopy = false;
 		expect(() =>
-			session.publish(revised, empty, renderer, (path) =>
-				appendFileSync(join(path, "index.html"), "altered"),
-			),
+			session.publish(revised, empty, renderer, (path) => {
+				writeFileSync(join(path, "rss.xml"), cachedRss);
+				staleCopy = true;
+			}),
 		).toThrow();
+		expect(staleCopy).toBe(true);
 		expect(session.confirmed()).toEqual({
 			active: [ids[1]],
 			receipt: confirmed.receipt,

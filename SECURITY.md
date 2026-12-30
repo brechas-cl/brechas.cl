@@ -2,6 +2,8 @@
 
 Esta política cubre vulnerabilidades del software de brechas.cl. No recibimos avisos de incidentes de terceros.
 
-Usa **Security → [Report a vulnerability](https://github.com/brechas-cl/brechas.cl/security/advisories/new)** para comunicar una vulnerabilidad del software en privado. Describe la versión, el impacto y los pasos con datos sintéticos. Si no puedes acceder, no publiques el hallazgo en un issue. Este canal tampoco recibe solicitudes de rectificación editorial.
+Usa **Security → [Report a vulnerability](https://github.com/brechas-cl/brechas.cl/security/advisories/new)** exclusivamente para comunicar una vulnerabilidad del software en privado. Indica la versión afectada, el impacto y cómo se observó el problema con un ejemplo sintético. Mantén el seguimiento en el reporte privado. Si no puedes acceder, no publiques el hallazgo en un issue, PR, discusión ni comentario.
 
-Nunca publiques secretos, datos personales, archivos filtrados ni enlaces a muestras. Si se exponen credenciales propias, revócalas de inmediato. Quienes mantienen el proyecto deben limitar la exposición, evaluar el alcance y revisar también el historial y los artefactos de CI.
+No incluyas secretos, datos personales, archivos filtrados ni enlaces a muestras, tampoco en un reporte privado de software. Si se exponen credenciales propias, revócalas de inmediato. Quienes mantienen el proyecto deben limitar la exposición, evaluar el alcance y revisar también el historial y los artefactos de CI.
+
+Las solicitudes sobre datos personales y las aclaraciones o rectificaciones de fichas tienen recorridos distintos. Esos canales aún no están habilitados; no envíes solicitudes por GitHub. Si mantienes el sitio y detectas una exposición personal, aplica de inmediato el [procedimiento de contención y retiro](docs/canales-privados.md#exposición-personal-retiro-inmediato).
