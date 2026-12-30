@@ -257,6 +257,10 @@ it("blocks stale or unavailable editorial snapshots and newer main commits", () 
 		throw new Error("Unexpected request");
 	};
 	verifyCurrent(sha, get);
+	verifyCurrent(sha, get, revision);
+	expect(() => verifyCurrent(sha, get, "b".repeat(40))).toThrow(
+		"Stale editorial revision",
+	);
 	editorial.type = "tag";
 	expect(() => verifyCurrent(sha, get)).toThrow("editorial revision");
 	editorial.type = "commit";

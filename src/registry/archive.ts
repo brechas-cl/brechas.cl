@@ -8,11 +8,14 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { PublicRegistry } from "../domain/publication.ts";
 import { type Registry, registrySchema } from "../domain/validation.ts";
-import { registryFiles } from "./contract.ts";
+import { productionRevision, registryFiles } from "./contract.ts";
+import { readProduction } from "./production.ts";
 
 const remote = "https://github.com/brechas-cl/registro.git";
 const pin = "c5c62daf5c519a67d75833697e0961b6d851a237";
+export type Archive = Registry & { production?: PublicRegistry };
 
 function repository(cwd: string) {
 	function git(args: string[], input?: string | Buffer) {
@@ -20,6 +23,7 @@ function repository(cwd: string) {
 			cwd,
 			input,
 			stdio: "pipe",
+			maxBuffer: 16 * 1024 * 1024,
 			timeout: 60000,
 			env: {
 				PATH: process.env.PATH,
@@ -34,7 +38,7 @@ function repository(cwd: string) {
 	return git;
 }
 
-function fetchPin(git: ReturnType<typeof repository>) {
+function fetchPin(git: ReturnType<typeof repository>, revision?: string) {
 	git([
 		"-c",
 		"http.followRedirects=false",
@@ -45,14 +49,31 @@ function fetchPin(git: ReturnType<typeof repository>) {
 		"--no-recurse-submodules",
 		"--depth=1",
 		remote,
-		pin,
+		revision ? "refs/heads/main" : pin,
 	]);
 	const head = git(["rev-parse", "--verify", "FETCH_HEAD^{commit}"]);
-	if (head.toString() !== `${pin}\n`) throw new Error();
+	if (head.toString() !== `${revision ?? pin}\n`) throw new Error();
 }
 
-function acquire(cwd: string, cache: URL): Registry {
+function acquire(cwd: string, cache: URL): Archive {
 	const git = repository(cwd);
+	const revision = productionRevision();
+	if (revision) {
+		fetchPin(git, revision);
+		const files = new Map<string, Buffer>();
+		for (const name of Object.keys(registryFiles())) {
+			const path = `v3/${name}`;
+			const entry = git(["ls-tree", revision, "--", path]).toString();
+			if (!entry.startsWith("100644 blob ")) throw new Error();
+			files.set(name, git(["cat-file", "blob", `${revision}:${path}`]));
+		}
+		return {
+			organizations: [],
+			sources: [],
+			incidents: [],
+			production: readProduction(files),
+		};
+	}
 	const cached = lstatSync(cache, { throwIfNoEntry: false });
 	if (cached) {
 		if (!cached.isFile() || cached.size > 1024 * 1024) throw new Error();
@@ -86,7 +107,7 @@ function acquire(cwd: string, cache: URL): Registry {
 	return registry;
 }
 
-export function loadArchive(root: URL): Registry {
+export function loadArchive(root: URL): Archive {
 	try {
 		if (root.protocol !== "file:" || !root.pathname.endsWith("/")) {
 			throw new Error();

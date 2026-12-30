@@ -11,7 +11,7 @@ type Missing =
 	| "unresolved_conflict"
 	| "scenario_selection";
 
-const matrix = {
+export const riskMatrix = {
 	limited: { contained: "low", possible: "medium", confirmed: "medium" },
 	substantial: { contained: "medium", possible: "medium", confirmed: "high" },
 	severe: { contained: "medium", possible: "high", confirmed: "critical" },
@@ -55,7 +55,7 @@ export function assessRisk(factors: RiskFactors): RiskAssessment {
 	if (!severity || !exposure || reasons.length) {
 		return { level: "undetermined", reasons };
 	}
-	const level = matrix[severity][exposure];
+	const level = riskMatrix[severity][exposure];
 	if (level === "low" && classifyExposure(factors.exposure) !== "contained") {
 		return { level: "undetermined", reasons: ["scenario_selection"] };
 	}

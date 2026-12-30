@@ -12,7 +12,7 @@ Withdrawing a page cannot erase Git history or downloaded copies. A record suita
 
 ## Consequences
 
-[ADR 0011](0011-open-editorial-research.md) distinguishes public documentary discussions from private editorial records and the versioned Git projection.
+[ADR 0011](0011-open-editorial-research.md) distinguishes public documentary discussions from private editorial records and the versioned Git projection. [ADR 0012](0012-production-cards.md) allows public card proposals in registry PRs before admission and defines the v3 collection on main.
 
 Version 0.5 simulates the boundary in memory with synthetic data. The external registry is limited to contracts and a manifest describing an empty snapshot. Nonempty data and export of real editorial history each require additional explicit human authorization.
 

@@ -1,5 +1,13 @@
 import { createHash } from "node:crypto";
 
+export function productionRevision() {
+	const revision = process.env.BRECHAS_REGISTRY_REVISION;
+	if (!revision) return undefined;
+	if (!/^[a-f0-9]{40}$/.test(revision))
+		throw new Error("Invalid editorial revision");
+	return revision;
+}
+
 const serialize = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
 export const digest = (bytes: string | Uint8Array) =>
 	createHash("sha256").update(bytes).digest("hex");

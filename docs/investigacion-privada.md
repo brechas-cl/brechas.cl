@@ -1,6 +1,6 @@
 # Custodia y validación editorial de una brecha
 
-**Borrador operativo para revisión del equipo. Solo para ensayos con datos ficticios.** El contrato público v1 solo admite un registro vacío.
+**Borrador operativo para revisión del equipo. Solo para ensayos con datos ficticios.** Estas condiciones se aplican a los expedientes y a la admisión oficial. La [propuesta documental pública](roadmap.md#registro-público) puede presentarse antes.
 
 ## Antes de abrir un expediente real
 

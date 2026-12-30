@@ -26,7 +26,9 @@ Según el [ADR 0011](architecture/decisions/0011-open-editorial-research.md), la
 
 ### Registro público
 
-El contrato v1 del [registro público](https://github.com/brechas-cl/registro) solo admite el estado vacío. El intercambio v2 se limita al ensayo con datos ficticios. El contrato de producción debe distinguir los datos privados, los que se pueden mostrar en el sitio y los que cuentan con permiso expreso de conservación permanente en Git.
+El [contrato de producción v3](architecture/decisions/0012-production-cards.md) permite [proponer fichas por PR](https://github.com/brechas-cl/registro/blob/main/CONTRIBUTING.md#enviar-una-ficha-por-pr) sin una conversación previa. El primer envío ya es público: exige revisar que los campos, enlaces e historial puedan conservarse permanentemente. Las propuestas pueden tener verificaciones pendientes. La versión histórica v1 sigue vacía y el intercambio v2 se limita al ensayo con datos ficticios.
+
+Una vez habilitada la validación privada, se puede integrar cada ficha autorizada a `main` de registro desde el primer incidente, independientemente del lanzamiento. La [selección para el sitio](adquisicion.md) requiere autorización para todas las salidas públicas, incluida la vista previa de `main`.
 
 La validación incluye probar la migración en copias aisladas, comprobar fechas y cifras en todas las salidas y ensayar en un entorno restringido la apertura con dos incidentes ficticios y el retiro hasta dejar una ficha o ninguna. Las comprobaciones por HTTP deben repetirse después de restaurar un respaldo anterior.
 
@@ -55,7 +57,7 @@ La validación incluye probar la migración en copias aisladas, comprobar fechas
 
 Cada versión de una ficha requiere, en orden, confirmación de Edición, aprobación de Privacidad y autorización de Publicación. Si cambia una fuente o una autorización, volver a comprobar la colección completa y sus salidas antes de abrir. Si falta una guía vigente o hay menos de dos incidentes distintos autorizados, se aplaza la apertura.
 
-La decisión de apertura debe preceder al primer envío de la colección oficial, incluso a una rama del registro. **La versión 1.0 se lanza sin buzón privado de sugerencias de terceros**, con la decisión sobre su futuro documentada. No se exigen desgloses estadísticos que puedan identificar a personas.
+La decisión de apertura se aplica al sitio completo. **La versión 1.0 se lanza sin buzón privado de sugerencias de terceros**, con la decisión sobre su futuro documentada. No se exigen desgloses estadísticos que puedan identificar a personas.
 
 ## Mantenimiento y continuidad
 

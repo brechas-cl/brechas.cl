@@ -1,7 +1,8 @@
 import { spawnSync } from "node:child_process";
+import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import type { Registry } from "../domain/validation.ts";
-import { loadArchive } from "./archive.ts";
+import { type Archive, loadArchive } from "./archive.ts";
+import { productionRevision } from "./contract.ts";
 import { generationTime } from "./feeds.ts";
 import { getPublicGuides } from "./guides.ts";
 import { assertPublicOutput } from "./output.ts";
@@ -9,7 +10,7 @@ import { assertPublicOutput } from "./output.ts";
 const root = new URL("../../", import.meta.url);
 
 function build() {
-	let registry: Registry;
+	let registry: Archive;
 	try {
 		registry = loadArchive(root);
 	} catch (error) {
@@ -33,6 +34,12 @@ function build() {
 			generatedAt,
 			guides: getPublicGuides(generatedAt),
 		});
+		if (registry.production)
+			writeFileSync(
+				new URL("dist/registro.txt", root),
+				`${productionRevision()}\n`,
+				{ flag: "wx" },
+			);
 	} catch {
 		return "Unsafe static output";
 	}

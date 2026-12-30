@@ -1,6 +1,22 @@
 # Adquisición del registro público
 
-Desde la raíz del proyecto, con Node.js 24, las dependencias instaladas y Git en `PATH`, ejecuta:
+## Producción · v3
+
+Las fichas se revisan en [registro](https://github.com/brechas-cl/registro/blob/main/CONTRIBUTING.md#enviar-una-ficha-por-pr). Para compilar una edición autorizada, define `BRECHAS_REGISTRY_REVISION` con el identificador completo del commit de `main` de registro (40 caracteres hexadecimales en minúsculas) y ejecuta `pnpm build`. La compilación comprueba que la revisión siga siendo la punta de `main` y lee `v3/manifest.json`, `v3/schema.json` y `v3/registry.json` desde Git sin ejecutar código externo. Requiere red durante la compilación, sin caché local v3. Si una comprobación falla, se detiene sin volver a v1.
+
+Se comprueban el esquema conocido, el manifiesto SHA-256, las referencias y los originales de ambos hechos. La proyección pública alimenta las páginas, la búsqueda, las estadísticas, los canales y las descargas. Los cambios de cada versión se muestran en la ficha. El contrato no transporta expedientes, constancias de autorización, cronologías estructuradas ni actuaciones institucionales. Las aprobaciones y el permiso vigente se comprueban por separado.
+
+Antes de configurar la variable del repositorio para el push a `main`, confirma la autorización para todas las salidas, incluida la vista previa pública. La CI comprueba la vigencia de la revisión antes de ofrecer el archivo. La entrega del sitio completo exige además que `dist/registro.txt` coincida con la revisión seleccionada y con `main` de registro. La selección no despliega el sitio por sí sola. Tras una corrección o un retiro selecciona la nueva revisión, recompila, comprueba las salidas y sigue el [procedimiento de entrega y retiro urgente](entrega.md). No reutilices una copia anterior.
+
+Para probar ambos repositorios sin publicar, usa una copia local revisada y de confianza del código de registro. La prueba ejecuta su verificador en una carpeta temporal con datos sintéticos, comprueba la propuesta, la generación, el historial y tres compilaciones (alta, corrección y retiro):
+
+```sh
+BRECHAS_REGISTRY_TEST_DIR=/ruta/al/registro pnpm test tests/production-cards.test.ts
+```
+
+## Compatibilidad · v1
+
+Sin la variable, el desarrollo y las pruebas usan el contrato histórico vacío. Desde la raíz del proyecto, con Node.js 24, las dependencias instaladas y Git en `PATH`, ejecuta:
 
 ```sh
 node --input-type=module -e "import { loadArchive } from './src/registry/archive.ts'; console.log(loadArchive(new URL('./', import.meta.url)))"

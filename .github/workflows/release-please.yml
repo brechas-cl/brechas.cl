@@ -81,6 +81,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           ARTIFACT: ${{ needs.release-please.outputs.artifact }}
+          BRECHAS_REGISTRY_REVISION: ${{ vars.BRECHAS_REGISTRY_REVISION }}
           RELEASE_TAG: ${{ needs.release-please.outputs.tag }}
       - name: Publish static assets
         run: pnpm exec wrangler deploy --config wrangler.json

@@ -1,12 +1,12 @@
 # Cómo incorporar una ficha y vincular sus fuentes
 
-**El registro oficial aún no contiene fichas.** Antes de publicar la primera hay que cumplir las [condiciones de apertura](roadmap.md#condiciones-de-apertura). Para probar cambios técnicos, usa solo datos sintéticos en `tests/fixtures/`. Las pruebas los cargan en copias temporales del sitio.
+**Las fichas se proponen y revisan en [registro](https://github.com/brechas-cl/registro/blob/main/CONTRIBUTING.md#enviar-una-ficha-por-pr).** La colección puede crecer antes de la [apertura del sitio](roadmap.md#condiciones-de-apertura). Para probar cambios técnicos, usa solo datos sintéticos en `tests/fixtures/`. Las pruebas los cargan en copias temporales del sitio.
 
 ## Antes de editar
 
-Revisa la [carta fundacional](fundamentos.md) y la [metodología](metodologia.md). Esta guía describe la preparación de la ficha oficial, fuera del repositorio. La [investigación comunitaria](roadmap.md#investigación-abierta) tiene un alcance distinto. No subas borradores a Git ni a solicitudes de cambio. No compartas reportes privados, datos personales, muestras ni enlaces a filtraciones, tampoco en mensajes de error. Consulta la [política de seguridad](../SECURITY.md).
+Revisa la [carta fundacional](fundamentos.md) y la [metodología](metodologia.md). Esta guía describe la validación oficial. La [investigación comunitaria](roadmap.md#investigación-abierta) tiene un alcance distinto. No subas fichas al repositorio del software. No compartas reportes privados, datos personales, muestras ni enlaces a filtraciones, tampoco en mensajes de error. Consulta la [política de seguridad](../SECURITY.md).
 
-El expediente editorial y las decisiones sobre cada versión se mantienen fuera de Git. El equipo editorial debe comprobar las fuentes y revisar si alguien podría identificar a una persona al combinar los datos. Para el [registro público](https://github.com/brechas-cl/registro) se necesita además autorización de conservación permanente. Su contrato v1 solo permite el estado inicial vacío. Se genera en un directorio nuevo con `node scripts/export-contract.ts <directorio>` y se revisa antes de transferirlo. Consulta la [política de transparencia](transparencia.md).
+El expediente editorial y las decisiones sobre cada versión se mantienen fuera de Git. El equipo editorial debe comprobar las fuentes y revisar si alguien podría identificar a una persona al combinar los datos. El [contrato v3](architecture/decisions/0012-production-cards.md) solo admite contenido apto para conservación permanente. `node scripts/export-contract.ts <directorio>` reproduce únicamente la versión histórica vacía v1. Consulta la [política de transparencia](transparencia.md).
 
 Revisa también los nombres de archivo, los enlaces completos y los archivos que se copiarán desde `public/`. Hazlo antes de `git add`. Borrar el contenido en otro commit o retirar la autorización no lo elimina del historial público.
 
@@ -26,7 +26,7 @@ Esta tabla relaciona la [plantilla de ficha del registro](https://github.com/bre
 
 ## Cómo completar el registro
 
-El sitio toma una [revisión exacta del registro externo](adquisicion.md). Las instrucciones siguientes describen el modelo editorial que se ensaya con [ejemplos sintéticos](vista-previa.md) en copias desechables. No agregues expedientes a ninguno de los dos repositorios. La incorporación de fichas al registro oficial requiere [custodia privada](architecture/decisions/0008-registry-boundaries.md) y un contrato público posterior a v1.
+El sitio toma una [revisión exacta del registro externo](adquisicion.md). Las instrucciones siguientes describen el modelo editorial que se ensaya con [ejemplos sintéticos](vista-previa.md) en copias desechables. No agregues expedientes a ninguno de los dos repositorios. Para proponer una ficha usa los [campos públicos de v3](https://github.com/brechas-cl/registro/blob/main/CONTRIBUTING.md#campos-de-la-propuesta).
 
 Actualiza las tres colecciones juntas. Cada entrada lleva un `id` estable y único dentro de su colección. Usa letras minúsculas sin tildes, números y guiones entre palabras. El `id` de la ficha también sirve para su dirección web.
 
@@ -108,7 +108,7 @@ Comprueba el orden: publicación de cada fuente citada → confirmación editori
 
 Para cada publicación, modificación, retiro o republicación, registra en la custodia privada quién autorizó la decisión, la fecha, la versión afectada, qué cambió, el motivo y las fuentes públicas que la respaldan, si las hay. Distingue a quien autorizó el cambio de quien hizo el commit.
 
-El futuro contrato de producción deberá distinguir el usuario de GitHub de quien autorizó la acción, su alias editorial y la autoría del commit. Mantén en privado la correspondencia con la identidad de la persona. La constancia pública debe indicar quién autorizó qué acción, en qué fecha y sobre qué versión, su alcance, el motivo y las fuentes públicas pertinentes. La atribución a una cuenta de GitHub está sujeta a revisión jurídica y de privacidad. Cada campo, incluida esa atribución, requiere [permiso expreso para su conservación permanente](transparencia.md#qué-se-puede-divulgar) en Git. Si falta ese permiso, no exportes el campo ni retrases un retiro urgente. El contrato vigente solo admite un historial vacío.
+El contrato v3 incluye los cambios de cada ficha, con fecha, motivo y alcance. No exporta el expediente ni las constancias de autorización. Distingue el usuario de GitHub de quien autorizó la acción, su alias editorial y la autoría del commit. Mantén en privado la correspondencia con la identidad de la persona. Publicar esa atribución requerirá revisión jurídica y de privacidad y una ampliación del contrato. Cada campo requiere [permiso expreso para su conservación permanente](transparencia.md#qué-se-puede-divulgar) en Git. Si falta ese permiso, no exportes el campo ni retrases un retiro urgente.
 
 El canal privado de rectificación aún no está habilitado. No solicites antecedentes privados por GitHub. Cuando esté disponible, el equipo editorial seguirá estos pasos:
 
@@ -127,8 +127,8 @@ Consulta las decisiones en la custodia privada, con acceso y retención limitado
 
 ## Cómo retirar la autorización
 
-1. Reemplaza **todo** `publicationDecision` por `decision: "withdrawn"`, `withdrawnBy`, `withdrawnOn`, `rationale` y la `revision` de la versión retirada. Registra también el retiro si se revierte una revisión favorable. No esperes una nueva evaluación para retirar la ficha.
-2. Ejecuta `pnpm build`. Revisa los nombres y el contenido de los archivos de `dist/`. Comprueba que ya no aparezcan la ruta, el título ni referencias a la ficha en la portada, los historiales, los índices, los metadatos, las descargas en `/data/v1/`, RSS ni Atom. Revisa también las estadísticas y sus umbrales. Las fuentes y organizaciones compartidas solo pueden seguir si otra ficha autorizada las cita. Si quedan rastros, detén el despliegue e investiga las salidas y cachés anteriores.
+1. Aplica el [retiro urgente](entrega.md#retiro-urgente) sin esperar una nueva evaluación. Registra la decisión en la custodia privada, incluso si se revierte una revisión favorable. En el ensayo, reemplaza **todo** `publicationDecision` por `decision: "withdrawn"`, `withdrawnBy`, `withdrawnOn`, `rationale` y la `revision` retirada. Esos campos no pertenecen al contrato v3.
+2. Tras [retirar la ficha de registro](https://github.com/brechas-cl/registro/blob/main/CONTRIBUTING.md#correcciones-actualizaciones-y-retiros), selecciona la nueva revisión con `BRECHAS_REGISTRY_REVISION` y ejecuta `pnpm build`. Una compilación sin esa variable usa v1 y no comprueba el retiro. Revisa los nombres y el contenido de los archivos de `dist/`. Comprueba que ya no aparezcan la ruta, el título ni referencias a la ficha en la portada, los historiales, los índices, los metadatos, las descargas en `/data/v1/`, RSS ni Atom. Revisa también las estadísticas y sus umbrales. Las fuentes y organizaciones compartidas solo pueden seguir si otra ficha autorizada las cita. Si quedan rastros, detén el despliegue e investiga las salidas y cachés anteriores.
 3. La compilación local no retira copias ya distribuidas. Al reemplazar el sitio, elimina los archivos obsoletos, invalida las cachés y vuelve a comprobar la dirección anterior y los índices. Si hubo exposición de información sensible, sigue la [política de seguridad](../SECURITY.md).
 4. Para volver a publicar, repite las tres decisiones en orden, incluso si el material no cambió. Registra el motivo del cambio de criterio y la fecha de la nueva publicación. No restaures decisiones ni compilaciones antiguas: la huella no distingue dos decisiones sobre material idéntico.
 

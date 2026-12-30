@@ -1,6 +1,6 @@
 # Intercambio v2 para el ensayo local
 
-Usa solo datos ficticios en un espacio privado y temporal fuera de Git. El intercambio incluye textos y enlaces de la proyección pública. No subas el archivo a Git ni lo guardes en registros de ejecución o artefactos permanentes. Descártalo al terminar. El ensayo no exige retención indefinida ni habilita la difusión. El sitio de producción sigue usando el registro vacío v1.
+Usa solo datos ficticios en un espacio privado y temporal fuera de Git. El intercambio incluye textos y enlaces de la proyección pública. No subas el archivo a Git ni lo guardes en registros de ejecución o artefactos permanentes. Descártalo al terminar. El ensayo no exige retención indefinida ni habilita la difusión. La [adquisición del registro](adquisicion.md) usa un contrato separado.
 
 En `scripts/editorial/exchange.ts`, `encodeExchange(registry, transparency, generatedAt?)` recibe las dos proyecciones públicas y devuelve un texto JSON compacto. Usa UTF-8 sin marca inicial ni salto de línea final. El esquema fija el orden de las claves y conserva el orden de las listas. `decodeExchange(text, generatedAt?)` valida la versión, la estructura y las relaciones, y exige que la nueva serialización coincida exactamente con el texto recibido. Rechaza incluso claves repetidas, espacios adicionales y escapes equivalentes.
 

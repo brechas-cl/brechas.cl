@@ -8,6 +8,7 @@ import {
 	projectPublicRegistry,
 } from "../domain/publication.ts";
 import type { Registry } from "../domain/validation.ts";
+import type { Archive } from "./archive.ts";
 import { downloadFiles } from "./downloads.ts";
 import { feedFiles } from "./feeds.ts";
 import { situationId, suggestedGuides } from "./guides.ts";
@@ -456,9 +457,9 @@ function withoutOwnIndexing(html: string, dist: string, path: string) {
 	return html.replace(tag, "");
 }
 
-function inspect(registry: Registry, dist: string, options: OutputOptions) {
+function inspect(registry: Archive, dist: string, options: OutputOptions) {
 	const { requireOpenData } = options;
-	const projected = projectPublicRegistry(registry);
+	const projected = registry.production ?? projectPublicRegistry(registry);
 	const guideRoot = join(dist, "guias");
 	const guides = guidePages(
 		dist,

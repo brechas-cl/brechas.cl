@@ -16,6 +16,6 @@ Maintainers publish the [privacy rules and removal procedure](https://github.com
 
 ## Consequences
 
-The discussion is neither a source of evidence nor a publication queue for automation. Never ingest it into Git, builds, feeds or statistics. The public v1 dataset remains empty. The software repository continues to use synthetic fixtures only.
+The discussion is neither a source of evidence nor a publication queue for automation. Never ingest it into Git, builds, feeds or statistics. [ADR 0012](0012-production-cards.md) allows contributors to separately propose a public v3 card by PR. The public v1 dataset remains empty. The software repository continues to use synthetic fixtures only.
 
 For admission, authorized maintainers independently verify primary evidence of both a personal data breach and its impact on people in Chile. Private case files, internal deliberations and decisions remain subject to [restricted custody](../../investigacion-privada.md). The [three decisions per revision](0007-editorial-accountability.md), separate permission for permanent disclosure, withdrawal controls and [launch criteria](../../roadmap.md#condiciones-de-apertura) still apply. Public contributions grant neither private access nor authority to publish.

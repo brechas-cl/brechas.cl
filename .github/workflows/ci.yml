@@ -31,6 +31,8 @@ jobs:
       - run: pnpm test:coverage
       - name: Build the static site and check dist for unapproved content
         run: pnpm build
+        env:
+          BRECHAS_REGISTRY_REVISION: ${{ github.event_name == 'push' && vars.BRECHAS_REGISTRY_REVISION || '' }}
       - run: pnpm check:links
       - run: pnpm build:landing
       - run: node scripts/check-landing.ts
@@ -51,6 +53,7 @@ jobs:
         run: node --input-type=module -e 'import { verifyCurrent } from "./scripts/production.ts"; verifyCurrent(process.env.GITHUB_SHA)'
         env:
           GH_TOKEN: ${{ github.token }}
+          BRECHAS_REGISTRY_REVISION: ${{ vars.BRECHAS_REGISTRY_REVISION }}
       - name: Keep the verified static site
         if: github.repository == 'brechas-cl/brechas.cl' && github.event_name == 'push'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

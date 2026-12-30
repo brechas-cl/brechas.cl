@@ -1,3 +1,4 @@
+import { getEntry } from "astro:content";
 import type { PublicTransparency } from "../domain/disclosure";
 import {
 	type PublicRegistry,
@@ -14,6 +15,9 @@ export type {
 } from "../domain/publication";
 
 export async function getPublicRegistry(): Promise<PublicRegistry> {
+	const current = await getEntry("edition", "current");
+	if (!current) throw new Error("Missing edition");
+	if (current.data.snapshot) return current.data.snapshot;
 	return projectPublicRegistry(await getRegistry());
 }
 

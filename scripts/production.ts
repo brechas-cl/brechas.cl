@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { registryFiles } from "../src/registry/contract.ts";
+import { productionRevision, registryFiles } from "../src/registry/contract.ts";
 import { checkLanding } from "./check-landing.ts";
 
 const repo = "repos/brechas-cl/brechas.cl";
@@ -91,7 +91,11 @@ export function verifyDelivery(delivery: Delivery, get = api) {
 		throw new Error("Invalid CI artifact");
 }
 
-export function verifyCurrent(sha: string, get = api) {
+export function verifyCurrent(
+	sha: string,
+	get = api,
+	selected = productionRevision(),
+) {
 	function head(repository: string) {
 		const ref = get(`${repository}/git/ref/heads/main`).object;
 		if (ref?.type !== "commit" || !commit.test(ref.sha))
@@ -99,15 +103,18 @@ export function verifyCurrent(sha: string, get = api) {
 		return ref.sha;
 	}
 	const revision = head(registry);
-	for (const [name, expected] of Object.entries(registryFiles())) {
-		const file = get(`${registry}/contents/${name}?ref=${revision}`);
-		if (
-			file.type !== "file" ||
-			file.encoding !== "base64" ||
-			!Buffer.from(file.content, "base64").equals(Buffer.from(expected))
-		)
-			throw new Error("Editorial snapshot is not current");
-	}
+	if (selected && selected !== revision)
+		throw new Error("Stale editorial revision");
+	if (!selected)
+		for (const [name, expected] of Object.entries(registryFiles())) {
+			const file = get(`${registry}/contents/${name}?ref=${revision}`);
+			if (
+				file.type !== "file" ||
+				file.encoding !== "base64" ||
+				!Buffer.from(file.content, "base64").equals(Buffer.from(expected))
+			)
+				throw new Error("Editorial snapshot is not current");
+		}
 	if (head(registry) !== revision || head(repo) !== sha)
 		throw new Error("Main changed during verification");
 }
@@ -130,10 +137,16 @@ if (import.meta.main) {
 	});
 	if (ARTIFACT === "landing") checkLanding("dist");
 	else if (
+		!productionRevision() ||
+		readFileSync("dist/registro.txt", "utf8") !== `${productionRevision()}\n` ||
 		!readFileSync("dist/_headers").equals(readFileSync("public/_headers")) ||
 		!readFileSync("dist/index.html").length ||
 		!readFileSync("dist/brechas/index.html").length
 	)
 		throw new Error("Missing static site or invalid headers");
-	verifyCurrent(GITHUB_SHA);
+	verifyCurrent(
+		GITHUB_SHA,
+		api,
+		ARTIFACT === "landing" ? "" : productionRevision(),
+	);
 }
