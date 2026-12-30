@@ -12,6 +12,6 @@ For pushes to `main`, verify the editorial snapshot and archive `site` (`dist/`)
 
 Both previews keep production canonical URLs and return 404 for `/robots.txt` and `/sitemap.xml`. Allow crawlers to read the public preview's `X-Robots-Tag` header. These directives are not access control.
 
-Only the release workflow can promote an artifact from the current `main` push. Verify its origin, GitHub digest and editorial currency, then deploy without rebuilding. During `v0.x.y`, deploy the landing page when a human merges the change that first archives `landing` in CI, comparing the workflow with its parent on `main`.
+Only the release workflow can promote an artifact from the current `main` push. Require a stable Release Please release whose tag points to the commit from a human-merged release PR. Verify the artifact's origin, GitHub digest and editorial currency, then deploy without rebuilding.
 
-After that, only stable Release Please releases from human-merged PRs deploy: `landing` before `v1.0.0` and `site` thereafter, on the same domain. Merging the first stable release PR at or above `v1.0.0` authorizes the switch. No deployment toggle is required. Individual records and guides must already be approved for public distribution before reaching `main`.
+Deploy `landing` before `v1.0.0` and `site` thereafter, on the same domain. Merging the first stable release PR at or above `v1.0.0` authorizes the switch. No deployment toggle is required. Individual records and guides must already be approved for public distribution before reaching `main`.
