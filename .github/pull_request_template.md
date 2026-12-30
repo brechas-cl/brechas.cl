@@ -28,7 +28,7 @@
 ## Revisión independiente
 
 <!-- Para cambios coordinados, enlaza el diff exacto entre la base y el candidato con un texto como «Revisar los cambios en la búsqueda». Resume los hallazgos, las correcciones y los límites de la revisión. Actualiza esta sección si cambia cualquiera de los dos commits. -->
-<!-- Para cambios editoriales, enlaza las fuentes públicas y señala qué revisión humana falta. -->
+<!-- Para cambios editoriales, enlaza las fuentes públicas. Si queda algo por revisar, indica qué falta comprobar y a quién le corresponde. -->
 
 ## Verificación de la versión
 
