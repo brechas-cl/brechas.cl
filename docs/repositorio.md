@@ -69,7 +69,7 @@ El trabajo `production` de Release Please publica en `brechas.cl` uno de los [ar
 | Release Please crea una versión estable `v0.x.y` | `landing` (`landing/dist/`) |
 | Release Please crea una versión estable desde `v1.0.0` | `site` (`dist/`) |
 
-La [primera entrega de la portada](entrega.md#evidencia-disponible) fue excepcional. Ahora ambos archivos requieren una versión estable cuyo PR de Release Please haya integrado una persona. Un cambio en CI, un push corriente, un PR abierto, una versión preliminar o una etiqueta manual no cambian `brechas.cl`.
+Ambos archivos requieren una versión estable cuyo PR de Release Please haya integrado una persona. Un cambio en CI, un push corriente, un PR abierto, una versión preliminar o una etiqueta manual no cambian `brechas.cl`.
 
 **Integrar el PR de la primera versión estable desde `v1.0.0` autoriza la apertura del sitio completo.** Antes de hacerlo, verifica las [condiciones de apertura](roadmap.md#condiciones-de-apertura) y documenta la decisión. No hay un paso posterior de activación. Cada ficha y guía requiere su propia autorización antes de incorporarse a `main`, ya que su vista previa es pública.
 
