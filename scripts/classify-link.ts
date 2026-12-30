@@ -5,6 +5,6 @@ export function classifyLink(
 		if (outcome === 200) return "available";
 		return outcome === 429 || outcome >= 500 ? "retry" : "review";
 	}
-	const cause = outcome.cause as NodeJS.ErrnoException | undefined;
-	return cause?.code === "ERR_INVALID_URL" ? "review" : "retry";
+	const { code } = (outcome.cause ?? outcome) as NodeJS.ErrnoException;
+	return code === "ERR_INVALID_URL" ? "review" : "retry";
 }

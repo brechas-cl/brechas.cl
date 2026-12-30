@@ -39,3 +39,10 @@ test("retries after a timeout", () => {
 test("sends an invalid URL to review because retrying cannot fix it", () => {
 	expect(classifyLink(fetchError("ERR_INVALID_URL"))).toBe("review");
 });
+
+test("sends a direct URL parsing error to review", () => {
+	const error = Object.assign(new TypeError("Invalid URL"), {
+		code: "ERR_INVALID_URL",
+	});
+	expect(classifyLink(error)).toBe("review");
+});
