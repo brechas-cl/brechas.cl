@@ -53,12 +53,17 @@ Usa **DM Sans Variable** con `system-ui, sans-serif` como alternativa. Los tama�
 | Estado y nivel de riesgo | 13 px | 650 |
 | Rótulo de portada, con la fuente monoespaciada del sistema | 13 px | 600 |
 
-Alinea el texto a la izquierda y deja un interlineado de 1,5 en los párrafos. Separa las secciones con espacio y líneas finas. Usa [íconos de Lucide](../../public/lucide-LICENSE.txt) junto a títulos visibles. En pantallas pequeñas, organiza el contenido en una columna y conserva los rótulos necesarios para entender cada fila.
+Alinea el texto a la izquierda y deja un interlineado de 1,5 en los párrafos. Separa las secciones con espacio y líneas finas. Usa íconos de Lucide junto a títulos visibles. En pantallas pequeñas, organiza el contenido en una columna y conserva los rótulos necesarios para entender cada fila.
 
 ## Integración y mantenimiento
 
 - [SiteLayout](../../src/layouts/SiteLayout.astro) incluye [Wordmark](../../src/components/Wordmark.astro) en la cabecera y el pie. El componente incorpora el logotipo principal con el nombre accesible «brechas.cl». En GitHub, usa `<picture>` como en el [README](../../README.md), con la versión negativa para `prefers-color-scheme: dark`.
 - El logotipo horizontal y el símbolo son los originales. Si cambia la geometría del símbolo, actualiza el primer trazado del logotipo y copia el SVG del símbolo completo a `public/favicon.svg`. Para regenerar el negativo, copia el logotipo y cambia solo el relleno del grupo de letras de tinta a marfil. Los SVG deben funcionar sin CSS externo.
 - Tras un cambio, revisa ambas variantes sobre sus fondos y el favicon a 16, 32 y 48 px. Con `pnpm build` y `pnpm preview`, comprueba el ajuste desde 320 px, la lectura con ampliación y el foco de cada enlace usando Tab. Repite la revisión con [fichas ficticias](../vista-previa.md) y la [muestra de componentes](../diseno.md).
+- Al actualizar `@fontsource-variable/dm-sans`, comprueba que el [aviso de autoría y la licencia](../../public/dm-sans-OFL.txt) coincidan con el archivo `LICENSE` del paquete.
 
-Los SVG de la identidad forman parte del proyecto bajo [licencia MIT](../../LICENSE). DM Sans se sirve localmente desde `@fontsource-variable/dm-sans`. Al actualizar el paquete, revisa que [el aviso de autoría y la licencia SIL Open Font License 1.1](../../public/dm-sans-OFL.txt) coincidan con su archivo `LICENSE`.
+## Licencias
+
+- Los SVG de la identidad forman parte del proyecto bajo [licencia MIT](../../LICENSE).
+- La tipografía [DM Sans](https://github.com/googlefonts/dm-fonts), de The DM Sans Project Authors, se sirve localmente bajo la [SIL Open Font License 1.1](../../public/dm-sans-OFL.txt).
+- Los íconos de [Lucide](https://lucide.dev/) se integran como SVG estáticos bajo las [licencias ISC y MIT](../../public/lucide-LICENSE.txt).
