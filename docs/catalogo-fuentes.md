@@ -21,7 +21,11 @@ La [especificación de la API de ANCI](https://anci.gob.cl/api/v1/openapi.json) 
 
 **Consejo para la Transparencia · Acceso a información pública.** Su catálogo de datos abiertos permite reutilizar datos sin registro. Comprueba la periodicidad de cada conjunto y cita al organismo productor. Usa solo agregados sin riesgo de identificación. Quedan pendientes las condiciones específicas de expedientes y portales enlazados.
 
-## Decisión antes de citar
+## Frecuencia de revisión
+
+La comunidad puede señalar cambios en las fuentes mediante la [investigación abierta](roadmap.md#investigación-abierta). Para el seguimiento de la colección, revisa cada semana las novedades de la ANCI, el CSIRT, la CMF y el SERNAC. Consulta al Consejo para la Transparencia cada dos semanas y los informes institucionales cada trimestre. Ante una novedad, comprueba los documentos de la organización involucrada. Las rectificaciones tienen prioridad sobre el calendario.
+
+## Decisión antes de citar en una ficha oficial
 
 1. Aplica la [metodología](metodologia.md). Comprueba por separado la brecha de datos personales y el impacto en personas en Chile. Redacta con palabras propias y vincula cada afirmación con su fuente original, título, emisor, fecha de publicación y URL pública estable. Registra aparte la fecha de consulta.
 2. Revisa el título, la dirección y el destino. Descarta enlaces con seguimiento, sesión o firma temporal. No reproduzcas ni enlaces documentos con identificadores personales, credenciales, muestras o material filtrado. Si falta una fuente segura, deja la afirmación sin publicar.

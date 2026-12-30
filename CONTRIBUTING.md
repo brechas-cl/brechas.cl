@@ -1,13 +1,13 @@
 # Cómo contribuir
 
-Aceptamos aportes de documentación, accesibilidad, pruebas y código. Lee la [carta fundacional](docs/fundamentos.md) y el [código de conducta](CODE_OF_CONDUCT.md).
+Para colaborar con documentación, diseño, accesibilidad, pruebas o código, lee la [carta fundacional](docs/fundamentos.md) y el [código de conducta](CODE_OF_CONDUCT.md). Para los aportes editoriales, consulta la [guía de contribución del registro](https://github.com/brechas-cl/registro/blob/main/CONTRIBUTING.md).
 
-El registro aún no recibe casos. Usa datos ficticios en los ejemplos y las pruebas. Deja fuera datos personales, credenciales, expedientes y enlaces a filtraciones.
+Usa solo datos ficticios en los ejemplos y las pruebas. Este repositorio no recibe propuestas sobre incidentes reales. No compartas datos personales, credenciales ni enlaces a filtraciones.
 
 ## Tu primer aporte
 
-1. Elige una [primera tarea](https://github.com/brechas-cl/brechas.cl/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22%20no%3Aassignee) o busca [dónde necesitamos ayuda](https://github.com/brechas-cl/brechas.cl/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22help%20wanted%22%20no%3Aassignee). Revisa los comentarios y avisa en el issue si quieres tomarlo.
-2. Comprueba qué se pide entregar. Si la tarea consiste en informar el resultado de una prueba, basta con describir los pasos y lo observado en el issue.
+1. Busca una primera tarea con la etiqueta [good first issue](https://github.com/brechas-cl/brechas.cl/labels/good%20first%20issue) o revisa dónde se solicita ayuda con [help wanted](https://github.com/brechas-cl/brechas.cl/labels/help%20wanted). Comprueba que esté disponible: revisa el estado, la asignación, los comentarios y las solicitudes de cambio abiertas. Indica qué parte te interesa antes de empezar.
+2. Comprueba qué se pide entregar. Si la tarea consiste en informar el resultado de una prueba, basta con describir los pasos y lo observado en la conversación de la tarea.
 3. Para cambiar archivos, crea una rama desde `main` y prepara el [entorno local](#entorno-local). Usa español de Chile en contenido público e inglés en código, commits y títulos de pull requests (PR).
 4. Ejecuta `pnpm format`, `pnpm check`, `pnpm test:coverage` y `pnpm build`. Revisa los cambios antes de abrir el PR. Describe el motivo, las pruebas y el impacto en privacidad y accesibilidad.
 
@@ -42,7 +42,7 @@ Valida el conjunto con `registrySchema.parse` antes de usar `verifyIncident(fich
 
 ## Issues y pull requests
 
-Elige el formulario que corresponda y conserva el prefijo del título: `[Task]` para tareas, `[Bug]` para errores, `[Enhancement]` para mejoras y `[Question]` para preguntas. Los formularios de tareas, errores y mejoras asignan además el tipo de issue de GitHub correspondiente (`Task`, `Bug` o `Feature`). Usa los mismos prefijos desde la línea de comandos. El etiquetador también reconoce `[Tarea]`, `[Error]`, `[Mejora]` y `[Pregunta]`. GitHub no recibe denuncias de incidentes, expedientes reales ni solicitudes de rectificación editorial; consulta la [política de transparencia](docs/transparencia.md). Para informar una vulnerabilidad del proyecto, sigue la [política de seguridad](SECURITY.md).
+Elige el formulario que corresponda y conserva el prefijo del título: `[Task]` para tareas, `[Bug]` para errores, `[Enhancement]` para mejoras y `[Question]` para preguntas. Los formularios de tareas, errores y mejoras asignan además el tipo de issue de GitHub correspondiente (`Task`, `Bug` o `Feature`). Usa los mismos prefijos desde la línea de comandos. El etiquetador también reconoce `[Tarea]`, `[Error]`, `[Mejora]` y `[Pregunta]`. No uses GitHub para denuncias, expedientes privados ni solicitudes personales de rectificación; consulta la [política de transparencia](docs/transparencia.md). Para informar una vulnerabilidad del proyecto, sigue la [política de seguridad](SECURITY.md).
 
 En la descripción del PR, escribe `Closes` seguido de `#` y el número de la tarea si el cambio cumple todos sus criterios. Para un avance parcial usa `Refs`. Si completas una subtarea, vincula el cierre solo a esa subtarea.
 

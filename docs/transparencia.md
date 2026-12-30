@@ -1,10 +1,12 @@
 # Política de transparencia editorial
 
-**Vigente en la versión 0.5.** El registro está vacío. No recibimos denuncias ni solicitudes de rectificación y no publicamos casos reales. Esta política no amplía la difusión vigente. Tanto la activación del registro y sus canales de recepción como cualquier ampliación de la difusión requieren validación humana previa.
+**Vigente en la versión 0.5.** El registro oficial está vacío. No recibimos denuncias ni solicitudes personales de rectificación. La publicación de fichas oficiales y la activación de canales privados requieren autorización humana previa.
+
+Una [propuesta comunitaria](roadmap.md#investigación-abierta) es pública desde el primer mensaje. Puede partir de una noticia pendiente de verificación. Queda fuera del registro oficial y de los recuentos. La [moderación de registro](https://github.com/brechas-cl/registro/blob/main/SECURITY.md#moderación) debe limitar de inmediato cualquier exposición en la conversación aunque nunca se publique la ficha.
 
 ## Cómo distinguimos los cambios
 
-- **Publicación:** primera difusión de una ficha. La misma versión debe contar, en orden, con confirmación editorial de los hechos, aprobación de privacidad y autorización de publicación.
+- **Publicación:** primera difusión de una ficha oficial. La misma versión debe contar, en orden, con confirmación editorial de los hechos, aprobación de privacidad y autorización de publicación.
 - **Revisión requerida:** si cambia la ficha, una fuente o una organización vinculada, revisamos cada ficha afectada. Sin las tres decisiones vigentes, la versión queda fuera de la difusión.
 - **Corrección:** enmendamos un error. **Actualización:** incorporamos nuevos antecedentes. En ambos casos registramos fecha, motivo y alcance sin reproducir datos suprimidos y renovamos las tres decisiones antes de difundir la nueva versión.
 - **Retiro preventivo:** suspendemos la difusión mientras evaluamos una solicitud de corrección o un riesgo. Si hay exposición personal, retiramos la ficha de inmediato, sin esperar el cierre de la revisión ni la preparación de un aviso.

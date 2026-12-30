@@ -21,7 +21,7 @@ Documentar, verificar y divulgar brechas de seguridad que comprometan datos pers
 - **Imparcialidad.** Evaluamos entidades públicas y privadas con las mismas reglas. Un incidente por sí solo no demuestra negligencia.
 - **Responsabilidad.** Damos espacio a las aclaraciones y documentamos las correcciones con fecha y motivo.
 - **Accesibilidad.** Explicamos consecuencias y medidas en lenguaje claro. Apuntamos a WCAG 2.2 AA.
-- **Colaboración.** Aceptamos mejoras al código y la metodología. La publicación de casos requiere revisión humana.
+- **Colaboración.** La comunidad propone e investiga incidentes a partir de fuentes públicas y contribuye al código y la metodología. La publicación de fichas oficiales requiere revisión humana.
 
 ## Decisión editorial
 
