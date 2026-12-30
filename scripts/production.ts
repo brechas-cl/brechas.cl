@@ -115,9 +115,13 @@ export function verifyDelivery(delivery: Delivery, get = api) {
 }
 
 export function verifyCurrent(sha: string, get = api) {
-	const head = () => get(`${registry}/git/ref/heads/main`).object.sha;
-	const revision = head();
-	if (!commit.test(revision)) throw new Error("Missing editorial revision");
+	function head(repository: string) {
+		const ref = get(`${repository}/git/ref/heads/main`).object;
+		if (ref?.type !== "commit" || !commit.test(ref.sha))
+			throw new Error("Invalid software or editorial revision");
+		return ref.sha;
+	}
+	const revision = head(registry);
 	for (const [name, expected] of Object.entries(registryFiles())) {
 		const file = get(`${registry}/contents/${name}?ref=${revision}`);
 		if (
@@ -127,10 +131,7 @@ export function verifyCurrent(sha: string, get = api) {
 		)
 			throw new Error("Editorial snapshot is not current");
 	}
-	if (
-		head() !== revision ||
-		get(`${repo}/git/ref/heads/main`).object.sha !== sha
-	)
+	if (head(registry) !== revision || head(repo) !== sha)
 		throw new Error("Main changed during verification");
 }
 

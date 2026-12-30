@@ -12,7 +12,7 @@ import {
 
 test("early publication leaves the authorization available on publication day", {
 	timeout: 60_000,
-}, () => {
+}, async () => {
 	const data = registrySchema.parse({
 		...registry,
 		incidents: [
@@ -40,12 +40,12 @@ test("early publication leaves the authorization available on publication day", 
 	session.decide("publisher", data, target, "authorize", "three");
 	const reviews = { events: [], balance: null };
 	expect(() => session.exchange(data, reviews)).toThrow();
-	expect(() => session.publish(data, reviews, renderer)).toThrow();
+	await expect(session.publish(data, reviews, renderer)).rejects.toThrow();
 	expect(render).not.toHaveBeenCalled();
 	expect(session.confirmed()).toEqual({ active: [], receipt: null });
 
 	const reopened = openRehearsal(root, () => april);
-	reopened.publish(data, reviews, renderer);
+	await reopened.publish(data, reviews, renderer);
 	expect(reopened.confirmed()).toEqual({
 		active: [incident.id],
 		receipt: expect.stringMatching(/^[0-9a-f]{64}$/),

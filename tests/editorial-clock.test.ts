@@ -51,7 +51,7 @@ function setup() {
 
 test("a single fractional February reading cannot disclose or consume the balance in January", {
 	timeout: 120_000,
-}, () => {
+}, async () => {
 	const { open, renderer } = setup();
 	let reads = 0;
 	const clock = () => (++reads === 2 ? february + 0.5 : january);
@@ -62,7 +62,7 @@ test("a single fractional February reading cannot disclose or consume the balanc
 	).toBeNull();
 	expect(reads).toBe(1);
 	reads = 0;
-	expect(() => session.publish(registry, reviews, renderer)).toThrow();
+	await expect(session.publish(registry, reviews, renderer)).rejects.toThrow();
 	expect(reads).toBe(2);
 	const reopened = open(() => february);
 	expect(reopened.confirmed().receipt).toBeNull();
@@ -72,21 +72,22 @@ test("a single fractional February reading cannot disclose or consume the balanc
 	).toEqual({ period: "2025", total: 5 });
 });
 
-test("a month change that alters disclosure requires a fresh build", {
+test("a month change during observation that alters disclosure requires a fresh build", {
 	timeout: 120_000,
-}, () => {
+}, async () => {
 	const { open, renderer } = setup();
 	let now = january;
 	const session = open(() => now);
-	expect(() =>
-		session.publish(registry, reviews, renderer, () => {
+	await expect(
+		session.publish(registry, reviews, renderer, async () => {
+			await Promise.resolve();
 			now = february;
 		}),
-	).toThrow();
+	).rejects.toThrow();
 	expect(now).toBe(february);
 	expect(session.confirmed().receipt).toBeNull();
 	const reopened = open(() => february);
-	reopened.publish(registry, reviews, renderer, (copy) => {
+	await reopened.publish(registry, reviews, renderer, (copy) => {
 		expect(
 			readFileSync(join(copy, "transparencia/index.html"), "utf8"),
 		).toContain("Balance de 2025");
@@ -96,7 +97,7 @@ test("a month change that alters disclosure requires a fresh build", {
 
 test("elapsed time preserves feed dates but rollback and expiry prevent confirmation", {
 	timeout: 180_000,
-}, () => {
+}, async () => {
 	const { open, renderer } = setup();
 	const data = registrySchema.parse({
 		...registry,
@@ -119,25 +120,30 @@ test("elapsed time preserves feed dates but rollback and expiry prevent confirma
 		now += 1000;
 		return now;
 	});
-	ticking.publish(data, { events: [], balance: null }, renderer, (copy) => {
-		expect(readFileSync(join(copy, "atom.xml"), "utf8")).toContain(
-			"<updated>2026-02-01T00:00:01Z</updated>",
-		);
-		expect(readFileSync(join(copy, "rss.xml"), "utf8")).toContain(
-			"<lastBuildDate>Sun, 01 Feb 2026 00:00:01 GMT</lastBuildDate>",
-		);
-	});
+	await ticking.publish(
+		data,
+		{ events: [], balance: null },
+		renderer,
+		(copy) => {
+			expect(readFileSync(join(copy, "atom.xml"), "utf8")).toContain(
+				"<updated>2026-02-01T00:00:01Z</updated>",
+			);
+			expect(readFileSync(join(copy, "rss.xml"), "utf8")).toContain(
+				"<lastBuildDate>Sun, 01 Feb 2026 00:00:01 GMT</lastBuildDate>",
+			);
+		},
+	);
 	expect(now).toBe(february + 3000);
 	const confirmed = session.confirmed();
 	expect(confirmed.active).toEqual([incident.id]);
 	for (const invalid of [now - 1, now + 0.5, expires]) {
 		let copied = false;
-		expect(() =>
+		await expect(
 			session.publish(data, reviews, renderer, () => {
 				copied = true;
 				now = invalid;
 			}),
-		).toThrow();
+		).rejects.toThrow();
 		expect(copied).toBe(true);
 		now = invalid === expires ? expires : february + 3000;
 		expect(session.confirmed()).toEqual(confirmed);

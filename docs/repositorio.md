@@ -89,7 +89,7 @@ El flujo comprueba la versión, la etiqueta cuando corresponde, el PR, el commit
 - En las [vistas previas](vista-previa.md#vistas-previas-de-ci), comprueba `Cache-Control: private, no-store, no-transform` y `X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex` en páginas, recursos, descargas y errores. Verifica que `/robots.txt` y `/sitemap.xml` respondan 404, que las URL canónicas apunten a `https://brechas.cl/` y que los buscadores puedan leer `noindex` en la vista pública. Aplica estas restricciones al servir las vistas, sin cambiar los archivos de CI ni las cabeceras del sitio principal.
 - Sin sesión, comprueba que `preview.brechas.cl` sirva `site` del último push verificado sin ejemplos y que los enlaces de PR pidan autenticación. Con sesión, verifica la demo y su retiro al cerrar el PR. El [ensayo editorial](ensayo-editorial.md) se mantiene aislado.
 
-Ante un retiro urgente, quienes administran el sitio deben bloquear el acceso, detener las entregas, purgar la caché y verificar el bloqueo sin esperar otra versión. Revisa también las vistas previas y los archivos de CI. Corrige por PR sin restaurar contenido retirado. Antes de reabrir, verifica con el equipo editorial las rutas, índices y descargas.
+Ante un [retiro urgente](entrega.md#retiro-urgente), bloquea el acceso y detén las entregas sin esperar otra versión. La [guía de ensayo y recuperación](entrega.md) detalla cómo comprobar la disponibilidad, purgar la caché y verificar con el equipo editorial las rutas, índices y descargas antes de reabrir.
 
 ## Recuperación
 

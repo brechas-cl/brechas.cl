@@ -47,6 +47,44 @@ it("separates push builds from the PR demo with read-only permissions", () => {
 const sha = "a".repeat(64);
 const repo = "repos/brechas-cl/brechas.cl";
 
+it("limits production to a verified download and exposes Cloudflare only to deployment", () => {
+	const release = workflow("release-please");
+	const { production } = release.jobs;
+	expect(release.permissions).toEqual({});
+	expect(production.needs).toBe("release-please");
+	expect(production.environment).toBe("production");
+	expect(production.permissions).toEqual({
+		actions: "read",
+		contents: "read",
+		"pull-requests": "read",
+	});
+	const [download, verify, publish] = production.steps.slice(-3);
+	expect(download).toMatchObject({
+		uses: expect.stringMatching(/^actions\/download-artifact@[a-f0-9]{40}$/),
+		with: {
+			"run-id": `\${{ github.event.workflow_run.id }}`,
+			name: `\${{ needs.release-please.outputs.artifact }}`,
+			path: "dist",
+			"digest-mismatch": "error",
+		},
+	});
+	expect(verify.run).toBe("node scripts/production.ts");
+	expect(publish).toMatchObject({
+		run: "pnpm exec wrangler deploy --config wrangler.json",
+		env: { CLOUDFLARE_API_TOKEN: `\${{ secrets.CLOUDFLARE_API_TOKEN }}` },
+	});
+	production.steps.pop();
+	expect(JSON.stringify([release, workflow("ci")])).not.toContain(
+		"CLOUDFLARE_API_TOKEN",
+	);
+	expect(JSON.stringify(production)).not.toContain("pnpm build");
+	expect(JSON.parse(readFileSync("wrangler.json", "utf8"))).toMatchObject({
+		workers_dev: false,
+		preview_urls: false,
+		observability: { enabled: false },
+	});
+});
+
 it("selects the initial upload and stable releases of the current SHA", ({
 	onTestFinished,
 	skip,
@@ -192,12 +230,21 @@ it("rejects a moved tag, bot merge, PR run, rerun or mismatched archive", () => 
 	run.event = "pull_request";
 	expect(check).toThrow("CI run");
 	run.event = "push";
+	run.conclusion = "failure";
+	expect(check).toThrow("CI run");
+	run.conclusion = "success";
+	run.head_sha = "b".repeat(64);
+	expect(check).toThrow("CI run");
+	run.head_sha = sha;
 	run.run_attempt++;
 	expect(check).toThrow("CI run");
 	run.run_attempt--;
 	site.workflow_run.id++;
 	expect(check).toThrow("CI artifact");
 	site.workflow_run.id--;
+	site.expired = true;
+	expect(check).toThrow("CI artifact");
+	site.expired = false;
 	site.digest = "";
 	expect(check).toThrow("CI artifact");
 });
@@ -205,11 +252,11 @@ it("rejects a moved tag, bot merge, PR run, rerun or mismatched archive", () => 
 it("blocks stale or unavailable editorial snapshots and newer main commits", () => {
 	const files = registryFiles();
 	const revision = "c".repeat(40);
-	let main = sha;
+	const main = { type: "commit", sha };
+	const editorial = { type: "commit", sha: revision };
 	const get = (path: string) => {
-		if (path === `${repo}/git/ref/heads/main`) return { object: { sha: main } };
-		if (path.endsWith("/git/ref/heads/main"))
-			return { object: { sha: revision } };
+		if (path === `${repo}/git/ref/heads/main`) return { object: main };
+		if (path.endsWith("/git/ref/heads/main")) return { object: editorial };
 		for (const [name, value] of Object.entries(files)) {
 			if (path.endsWith(`/contents/${name}?ref=${revision}`))
 				return {
@@ -221,9 +268,25 @@ it("blocks stale or unavailable editorial snapshots and newer main commits", () 
 		throw new Error("Unexpected request");
 	};
 	verifyCurrent(sha, get);
-	main = "d".repeat(64);
+	editorial.type = "tag";
+	expect(() => verifyCurrent(sha, get)).toThrow("editorial revision");
+	editorial.type = "commit";
+	expect(() =>
+		verifyCurrent(sha, (path) => {
+			if (path.includes("/contents/")) editorial.sha = "d".repeat(40);
+			return get(path);
+		}),
+	).toThrow("Main changed");
+	editorial.sha = revision;
+	main.sha = "d".repeat(64);
 	expect(() => verifyCurrent(sha, get)).toThrow("Main changed");
-	main = sha;
+	main.sha = sha;
+	expect(() =>
+		verifyCurrent(sha, (path) => {
+			if (path.includes("/contents/")) throw new Error("Forbidden");
+			return get(path);
+		}),
+	).toThrow("Forbidden");
 	files["registry.json"] = "{}";
 	expect(() => verifyCurrent(sha, get)).toThrow("Editorial snapshot");
 	expect(() =>

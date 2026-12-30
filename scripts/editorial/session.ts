@@ -146,11 +146,11 @@ export function openRehearsal(root: string, clock: () => number) {
 		};
 	}
 
-	function publish(
+	async function publish(
 		data: Registry,
 		reviews: Reviews,
 		renderer: ReturnType<typeof createRenderer>,
-		inspectCopy?: (path: string) => void,
+		inspectCopy?: (path: string) => void | Promise<void>,
 	) {
 		const { generatedAt, candidate: expected } = run((vault, ledger, control) =>
 			project(vault, ledger, control, data, reviews),
@@ -175,7 +175,7 @@ export function openRehearsal(root: string, clock: () => number) {
 		try {
 			const copy = join(temporary, "site");
 			cpSync(dist, copy, { recursive: true });
-			inspectCopy?.(copy);
+			await inspectCopy?.(copy);
 			return run((vault, ledger, control) => {
 				const observed = inspect(copy);
 				const { attempt, diff } = prepare(vault, ledger, control);
