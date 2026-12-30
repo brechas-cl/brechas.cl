@@ -6,7 +6,7 @@
 
 Revisa la [carta fundacional](fundamentos.md) y la [metodología](metodologia.md). Esta guía describe la validación oficial. La [investigación comunitaria](roadmap.md#investigación-abierta) tiene un alcance distinto. No subas fichas al repositorio del software. No compartas reportes privados, datos personales, muestras ni enlaces a filtraciones, tampoco en mensajes de error. Consulta la [política de seguridad](../SECURITY.md).
 
-El expediente editorial y las decisiones sobre cada versión se mantienen fuera de Git. El equipo editorial debe comprobar las fuentes y revisar si alguien podría identificar a una persona al combinar los datos. El [contrato v3](architecture/decisions/0012-production-cards.md) solo admite contenido apto para conservación permanente. `node scripts/export-contract.ts <directorio>` reproduce únicamente la versión histórica vacía v1. Consulta la [política de transparencia](transparencia.md).
+El expediente editorial y las decisiones sobre cada versión se mantienen fuera de Git. El equipo editorial debe comprobar las fuentes y revisar si alguien podría identificar a una persona al combinar los datos. El [contrato v3](architecture/decisions/0012-production-cards.md) solo admite contenido apto para conservación permanente. Consulta la [matriz de campos y destinos](campos-registro.md) y la [política de transparencia](transparencia.md). `node scripts/export-contract.ts <directorio>` reproduce únicamente la versión histórica vacía v1.
 
 Revisa también los nombres de archivo, los enlaces completos y los archivos que se copiarán desde `public/`. Hazlo antes de `git add`. Borrar el contenido en otro commit o retirar la autorización no lo elimina del historial público.
 

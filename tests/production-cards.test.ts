@@ -19,6 +19,12 @@ import { projectCards, readProduction } from "../src/registry/production";
 import { organization, original } from "./fixtures/registry";
 
 const { documentVersion, ...source } = original;
+const draft = {
+	summary: "Exposición de datos de contacto.",
+	impactInChile: "El aviso incluye a personas en Chile.",
+	organizations: [{ name: organization.name }],
+	sources: [{ url: source.url }],
+};
 const proposal = {
 	id: "synthetic-card",
 	title: "Aviso de prueba",
@@ -40,6 +46,7 @@ const card = {
 const assessed = {
 	...card,
 	id: "synthetic-second",
+	title: "Segundo aviso de prueba",
 	figures: [
 		{
 			scope: "chile",
@@ -121,6 +128,8 @@ test("refuses partial proposals, unsupported claims, unsafe fields and ambiguous
 		[card, card],
 		[assessed, card],
 		[{ ...card, editorialReview: {} }],
+		[{ ...card, webOnlyNote: "Solo para la web" }],
+		[{ ...assessed, figures: [{ ...assessed.figures[0], unit: "accounts" }] }],
 		[{ ...card, facts: card.facts.slice(1) }],
 		[{ ...card, sources: [{ ...source, kind: "secondary" }] }],
 		[{ ...card, publishedOn: "2025-01-01" }],
@@ -169,9 +178,6 @@ test.runIf(checkout)(
 			".github/CODEOWNERS",
 			".github/pull_request_template.md",
 			".github/workflows/validate.yml",
-			".github/editorial/actualizacion.yml",
-			".github/editorial/correccion.yml",
-			".github/editorial/propuesta.yml",
 		]) {
 			mkdirSync(join(repo, path, ".."), { recursive: true });
 			copyFileSync(join(checkout, path), join(repo, path));
@@ -210,23 +216,47 @@ test.runIf(checkout)(
 		const base = commit();
 		mkdirSync(join(repo, "fichas"));
 		const path = join(repo, `fichas/${card.id}.json`);
-		writeFileSync(path, JSON.stringify(proposal));
+		writeFileSync(path, JSON.stringify(draft));
 		commit();
 		expect(check("--proposal", "--history", base)).toBe(0);
 		expect(check("--generate")).not.toBe(0);
+		writeFileSync(path, `{"summary":"Otra",${JSON.stringify(draft).slice(1)}`);
+		expect(check("--proposal")).not.toBe(0);
+		for (const field of Object.keys(draft)) {
+			writeFileSync(path, JSON.stringify({ ...draft, [field]: undefined }));
+			expect(check("--proposal")).not.toBe(0);
+		}
 		writeFileSync(path, JSON.stringify({ ...proposal, private: true }));
 		expect(check("--proposal")).not.toBe(0);
+		writeFileSync(
+			path,
+			JSON.stringify({ ...card, webOnlyNote: "Solo para la web" }),
+		);
+		expect(check("--proposal")).not.toBe(0);
+		writeFileSync(
+			path,
+			JSON.stringify({ ...card, facts: card.facts.slice(1) }),
+		);
+		expect(check("--generate")).not.toBe(0);
 		writeFileSync(path, JSON.stringify(card));
 		expect(check("--generate")).toBe(0);
 		const first = commit();
 		expect(check("--history", base)).toBe(0);
-		const files = new Map(
-			["manifest.json", "registry.json", "schema.json"].map((name) => [
-				name,
-				readFileSync(join(repo, "v3", name)),
-			]),
-		);
+		const generated = () =>
+			new Map(
+				["manifest.json", "registry.json", "schema.json"].map((name) => [
+					name,
+					readFileSync(join(repo, "v3", name)),
+				]),
+			);
+		const files = generated();
 		expect(readProduction(files).incidents).toHaveLength(1);
+		rmSync(join(repo, "v3"), { recursive: true });
+		expect(check("--generate")).toBe(0);
+		expect(generated()).toEqual(files);
+		writeFileSync(join(repo, "v3/manifest.json"), "{}");
+		expect(check()).not.toBe(0);
+		expect(check("--generate")).toBe(0);
 		files.set("registry.json", Buffer.from("{}"));
 		expect(() => readProduction(files)).toThrow();
 		prepareIsolatedSite(site);
@@ -246,26 +276,131 @@ test.runIf(checkout)(
 			}).status;
 		}
 		const page = join(site, "dist/brechas", card.id, "index.html");
-		expect(build(first)).toBe(0);
+		const read = (path: string) =>
+			readFileSync(join(site, "dist", path), "utf8");
+		const json = (name: string) => JSON.parse(read(`data/v1/${name}.json`));
+		function publish(revision: string, expected: (typeof card)[]) {
+			expect(build(revision)).toBe(0);
+			const ids = expected.map(({ id }) => id);
+			const incidents = json("incidents");
+			expect(incidents.map(({ id }: { id: string }) => id)).toEqual(ids);
+			expect(json("metadata").counts.incidents).toBe(ids.length);
+			const rows = read("data/v1/incidents.csv")
+				.trimEnd()
+				.split("\r\n")
+				.slice(1);
+			expect(rows.map((row) => row.split(",")[0])).toEqual(ids);
+			const stats = read("estadisticas/index.html");
+			expect(stats).toContain(
+				`${ids.length} ${ids.length === 1 ? "ficha publicada" : "fichas publicadas"}`,
+			);
+			expect(stats).not.toContain("<table");
+			const rss = read("rss.xml");
+			const atom = read("atom.xml");
+			expect(rss.split("<item>")).toHaveLength(ids.length + 1);
+			expect(atom.split("<entry>")).toHaveLength(ids.length + 1);
+			for (const [index, { id, title, publishedOn }] of expected.entries()) {
+				expect(incidents[index].publishedOn).toBe(publishedOn);
+				expect(rows[index]).toContain(`${id},${publishedOn},`);
+				expect(read(`brechas/${id}/index.html`)).toContain(title);
+				expect(read("brechas/index.html")).toContain(title);
+				expect(rss).toContain(`/brechas/${id}/`);
+				expect(atom).toContain(`/brechas/${id}/`);
+			}
+			return incidents;
+		}
+		publish(first, [card]);
 		expect(readFileSync(page, "utf8")).toContain(card.title);
 		expect(readFileSync(page, "utf8")).toContain(card.uncertainty);
 		expect(readFileSync(page, "utf8")).not.toContain(
 			"Qué grado de exposición hubo",
 		);
-		const correction = {
-			...card,
-			title: "Aviso corregido",
+		const other = join(repo, `fichas/${assessed.id}.json`);
+		writeFileSync(other, JSON.stringify(assessed));
+		expect(check("--generate")).toBe(0);
+		const pair = commit();
+		expect(check("--history", base)).not.toBe(0);
+		expect(check("--history", first)).toBe(0);
+		const initial = publish(pair, [card, assessed]);
+		expect(initial[0].figures).toEqual([]);
+		expect(initial[1].figures).toEqual(assessed.figures);
+		expect(json("sources")).toHaveLength(1);
+		const revised = { ...source, title: "Aviso ampliado" };
+		const request = {
+			...source,
+			id: "request",
+			url: "https://synthetic.test/request",
+			publisher: "Autoridad de prueba",
+			title: "Oficio de solicitud de información",
 			publishedOn: "2026-01-16",
+		};
+		const changes = [
+			{
+				date: "2026-01-16",
+				kind: "update",
+				reason: "Ampliación del aviso",
+				scope: "Fuente compartida",
+			},
+		];
+		const updated = {
+			...card,
+			summary:
+				"El 16 de enero la autoridad de prueba solicitó información. El oficio no es una sanción.",
+			publishedOn: request.publishedOn,
+			organizations: [
+				organization,
+				{ ...organization, id: "additional", name: "Segunda entidad" },
+			],
+			sources: [revised, request],
+			figures: [
+				{
+					scope: "global",
+					value: 1500,
+					precision: "estimated",
+					unit: "records",
+					sourceId: revised.id,
+				},
+			],
+			changes,
+		};
+		writeFileSync(path, JSON.stringify(updated));
+		expect(check("--generate")).not.toBe(0);
+		const dependent = {
+			...assessed,
+			sources: [revised],
+			publishedOn: request.publishedOn,
+			changes,
+		};
+		writeFileSync(other, JSON.stringify(dependent));
+		expect(check("--generate")).toBe(0);
+		const update = commit();
+		expect(check("--history", pair)).toBe(0);
+		const current = publish(update, [updated, dependent]);
+		expect(current[0].figures).toEqual(updated.figures);
+		expect(current[1].figures).toEqual(assessed.figures);
+		expect(json("metadata").counts).toEqual({
+			incidents: 2,
+			organizations: 2,
+			sources: 2,
+		});
+		expect(readFileSync(page, "utf8")).toContain(updated.summary);
+		expect(read("rss.xml")).toContain("<category>update</category>");
+		expect(read("atom.xml")).toContain('term="update"');
+		const correction = {
+			...updated,
+			title: "Aviso corregido",
+			publishedOn: "2026-01-17",
 		};
 		writeFileSync(path, JSON.stringify(correction));
 		expect(check("--generate")).toBe(0);
 		commit();
-		expect(check("--history", first)).not.toBe(0);
+		expect(check("--history", update)).not.toBe(0);
 		writeFileSync(
 			path,
 			JSON.stringify({
 				...correction,
 				changes: [
+					...changes,
 					{
 						kind: "correction",
 						reason: "Error de transcripción",
@@ -277,16 +412,28 @@ test.runIf(checkout)(
 		);
 		expect(check("--generate")).toBe(0);
 		const second = commit();
-		expect(check("--history", first)).toBe(0);
+		expect(check("--history", update)).toBe(0);
 		expect(build(first)).not.toBe(0);
-		expect(build(second)).toBe(0);
-		expect(readFileSync(page, "utf8")).toContain(correction.title);
+		publish(second, [correction, dependent]);
+		expect(read("rss.xml")).toContain("<category>correction</category>");
+		expect(read("atom.xml")).toContain('term="correction"');
+		expect(readFileSync(page, "utf8")).toContain("Error de transcripción");
 		rmSync(path);
 		expect(check("--generate")).toBe(0);
-		const last = commit();
+		const single = commit();
 		expect(check("--history", second)).toBe(0);
-		expect(build(last)).toBe(0);
+		publish(single, [dependent]);
 		expect(existsSync(page)).toBe(false);
+		expect(read("brechas/index.html")).not.toContain(correction.title);
+		expect(json("sources")).toHaveLength(1);
+		expect(json("organizations")).toHaveLength(1);
+		rmSync(other);
+		expect(check("--generate")).toBe(0);
+		const last = commit();
+		expect(check("--history", single)).toBe(0);
+		publish(last, []);
+		expect(json("sources")).toEqual([]);
+		expect(build(single)).not.toBe(0);
 		expect(readFileSync(join(site, "dist/registro.txt"), "utf8").trim()).toBe(
 			last,
 		);

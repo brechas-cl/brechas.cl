@@ -42,9 +42,11 @@ Valida el conjunto con `registrySchema.parse` antes de usar `verifyIncident(fich
 
 ## Issues y pull requests
 
+Puedes enviar un PR sin abrir una tarea ni esperar asignación. Reserva cada tarea para una entrega que se pueda comprobar por separado. Incluye los pasos internos en una lista y marca un bloqueo solo si impide avanzar. Para investigar un incidente, usa las [conversaciones del registro](https://github.com/brechas-cl/registro/discussions).
+
 Elige el formulario que corresponda y conserva el prefijo del título: `[Task]` para tareas, `[Bug]` para errores, `[Enhancement]` para mejoras y `[Question]` para preguntas. Los formularios de tareas, errores y mejoras asignan además el tipo de issue de GitHub correspondiente (`Task`, `Bug` o `Feature`). Usa los mismos prefijos desde la línea de comandos. El etiquetador también reconoce `[Tarea]`, `[Error]`, `[Mejora]` y `[Pregunta]`. No uses GitHub para denuncias, expedientes privados ni solicitudes personales de rectificación; consulta la [política de transparencia](docs/transparencia.md). Para informar una vulnerabilidad del proyecto, sigue la [política de seguridad](SECURITY.md).
 
-En la descripción del PR, escribe `Closes` seguido de `#` y el número de la tarea si el cambio cumple todos sus criterios. Para un avance parcial usa `Refs`. Si completas una subtarea, vincula el cierre solo a esa subtarea.
+En la descripción del PR, escribe `Closes` seguido de `#` y el número de cada tarea cuyos criterios se cumplan. Para un avance parcial usa `Refs`. Completar una subtarea no implica que se haya resuelto la tarea principal.
 
 El [etiquetador](docs/repositorio.md#etiquetado-de-pr) agrega etiquetas según la rama de origen y los archivos modificados, sin quitar las que asigne el equipo.
 
