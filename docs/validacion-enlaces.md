@@ -25,4 +25,4 @@ Abre `dist/guias/index.html` en la línea 4, columna 12. Comprueba el `href` y b
 
 `Missing local destination` indica que falta el archivo o índice de destino. `Invalid URL` e `Invalid URL encoding` indican problemas de formato o codificación. Si falta la compilación, no contiene HTML o hay errores, el proceso termina con código 1.
 
-Las pruebas usan archivos ficticios y se ejecutan con `pnpm exec vitest run tests/check-links.test.ts`. Esta parte de [#129](https://github.com/brechas-cl/brechas.cl/issues/129) no comprueba destinos externos, redirecciones del servidor, fechas de revisión ni avisos de mantenimiento.
+Las pruebas usan archivos ficticios y se ejecutan con `pnpm exec vitest run tests/check-links.test.ts`. La validación de enlaces internos no comprueba destinos externos, redirecciones del servidor, fechas de revisión ni avisos de mantenimiento.

@@ -2,15 +2,15 @@
 
 **Borrador para revisión de Edición.** Cuenta incidentes distintos, no documentos ni organizaciones. La selección depende de la evidencia pública disponible y del período elegido. No mide la incidencia nacional ni permite comparar la seguridad de distintos sectores.
 
-## Antes de trabajar con antecedentes reales
+## De la propuesta a la selección
 
-Comprueba la normativa chilena vigente, la asignación de responsables y suplentes, la custodia privada y la aprobación del contrato de producción. Verifica por separado los canales de seguridad del software, privacidad y rectificación, incluidos el acceso restringido, el escalamiento y la eliminación. Si falta una condición, detente. El contrato v1 solo admite un registro vacío. Usa únicamente datos sintéticos en los ensayos.
+Los criterios de esta guía rigen la selección de fichas oficiales. En la [investigación abierta](roadmap.md#investigación-abierta) se pueden discutir antecedentes históricos y noticias aunque falte confirmar el alcance de la brecha. Para incorporar una ficha, los mantenedores comprueban los originales y aplican los criterios de admisión.
 
-Mantén la selección preliminar, los expedientes y las deliberaciones en custodia privada, fuera de Git y GitHub. Para este trabajo, comparte en GitHub solo procedimientos y resultados generales.
+La validación oficial requiere [habilitación para abrir expedientes](investigacion-privada.md#antes-de-abrir-un-expediente-real). Mantén los expedientes y deliberaciones internas fuera de Git y GitHub. El contrato v1 solo admite un registro vacío. Usa únicamente datos sintéticos en los ensayos del software.
 
 ### Qué normativa contrastar
 
-Verifica la versión de cada norma aplicable al momento de los hechos y la que rige al tratar y publicar información. Revisa las modificaciones, las disposiciones transitorias y las reglas sectoriales. Estas referencias, comprobadas al 29 de diciembre de 2026, orientan la [revisión jurídica](https://github.com/brechas-cl/brechas.cl/issues/31):
+Verifica la versión de cada norma aplicable al momento de los hechos y la que rige al tratar y publicar información. Revisa las modificaciones, las disposiciones transitorias y las reglas sectoriales. Estas referencias, comprobadas al 29 de diciembre de 2026, orientan la revisión jurídica:
 
 - **Datos personales.** La [Ley 19.628](https://www.bcn.cl/leychile/navegar?idNorma=141599), publicada el 28 de agosto de 1999, sigue vigente con sus modificaciones. Su artículo primero transitorio estableció un plazo general de 60 días y uno de un año para el artículo 22.
 - **Reforma de protección de datos.** El artículo único, número 2, de la [Ley 21.855](https://www.diariooficial.interior.gob.cl/publicaciones/2026/11/23/44606/01/2907953.pdf) fijó para el **15 de octubre de 2027** la entrada en vigencia de las modificaciones de los artículos primero, segundo y tercero permanentes de la [Ley 21.719](https://www.bcn.cl/leychile/navegar?idNorma=1209272). Comprueba por separado las disposiciones de implementación institucional.
@@ -29,6 +29,12 @@ Identifica al menos una organización y comprueba **dos hechos por separado**: o
 - **Verificación.** Registra también las refutaciones. Aplica en orden la [metodología de verificación](metodologia.md#verificación-y-revisión-humana). No cuentes una ficha sin verificar, en revisión o excluida. Separa las hipótesis de los hechos. Sustenta las categorías de datos, el daño y la exposición con fuentes originales. Si el riesgo es indeterminado, explica por qué; eso por sí solo no excluye la ficha.
 - **Actuaciones.** Distingue anuncios, medidas ejecutadas y resultados acreditados. Un oficio de solicitud solo acredita que se pidieron antecedentes. Una demanda o investigación no establece responsabilidad. Cita la fuente original de cada resolución, recurso o sanción y comprueba su estado antes de atribuir responsabilidad o afirmar que una sanción está firme.
 - **Cifras.** Cita el original e indica unidad, territorio y grado de certeza. Distingue personas de registros y estimaciones de cifras confirmadas. No sumes grupos superpuestos ni extrapoles un total para Chile. Omite cantidades desconocidas; no equivalen a cero. Si hay discrepancias, coteja población, período y territorio antes de decidir.
+
+## Cómo ensayar la selección
+
+Aplica los criterios a los [ejemplos ficticios](../tests/fixtures/demo.json). En `demo-acceso`, comprueba si la discrepancia sobre la detección impide determinar el año de ocurrencia. En `demo-respaldo`, comprueba si se conoce ese año sin recurrir a la fecha del oficio ni a la de la ficha. Una brecha puede estar verificada y seguir pendiente de admisión.
+
+Edición debe acordar los criterios de admisión. Para preparar el texto, consulta la [pauta de redacción del registro](https://github.com/brechas-cl/registro/blob/main/CONTRIBUTING.md#pauta-de-redacción).
 
 ## Cuándo contar una ficha para abrir
 

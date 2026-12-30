@@ -1,0 +1,19 @@
+# 0011. Open documentary research before formal review
+
+## Context
+
+Requiring primary evidence before a discussion starts leaves each volunteer to verify an incident alone. Finding that evidence is part of the collaborative work. A public discussion also discloses information immediately, even if no official record is ever published. Closing the thread cannot recall notifications or third-party copies.
+
+## Decision
+
+Use the existing GitHub Issues in `brechas-cl/registro` for public documentary research, separate from the Git tree described in [ADR 0008](0008-registry-boundaries.md). The [contribution guide](https://github.com/brechas-cl/registro/blob/main/CONTRIBUTING.md) defines the workflow.
+
+Anyone can start a thread with the organization and a safe public link, including a news report. An explanation is optional. Contributors can ask questions, find originals, check local impact, discuss risk and draft or correct text without assignment. Treat claims as attributed and unverified until checked.
+
+Maintainers publish the [privacy rules and removal procedure](https://github.com/brechas-cl/registro/blob/main/SECURITY.md) and designate a moderator. Exclude personal data, private reports, samples and links to leaked material. Limit exposure immediately and pause intake if moderation is unavailable. Legal review runs in parallel with this work. The discussion does not depend on formal issue forms, a production contract, private case files or a private inbox.
+
+## Consequences
+
+The discussion is neither a source of evidence nor a publication queue for automation. Never ingest it into Git, builds, feeds or statistics. The public v1 dataset remains empty. The software repository continues to use synthetic fixtures only.
+
+For admission, authorized maintainers independently verify primary evidence of both a personal data breach and its impact on people in Chile. Private case files, internal deliberations and decisions remain subject to [restricted custody](../../investigacion-privada.md). The [three decisions per revision](0007-editorial-accountability.md), separate permission for permanent disclosure, withdrawal controls and [launch criteria](../../roadmap.md#condiciones-de-apertura) still apply. Public contributions grant neither private access nor authority to publish.

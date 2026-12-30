@@ -1,23 +1,25 @@
-# Investigación privada de una brecha
+# Custodia y validación editorial de una brecha
 
-**Borrador operativo para revisión del equipo (#134). Solo para ensayos con datos ficticios.** La integración y validación de #102 y #103 siguen pendientes. El contrato público v1 solo admite un registro vacío.
+**Borrador operativo para revisión del equipo. Solo para ensayos con datos ficticios.** El contrato público v1 solo admite un registro vacío.
 
 ## Antes de abrir un expediente real
 
-Comprueba en privado las [condiciones de operación](roadmap.md#condiciones-de-apertura). Registra quién comprobó cada punto, cuándo, con qué prueba y qué falta resolver:
+Este procedimiento rige el acceso a antecedentes reservados y la validación oficial de cada versión. La [investigación abierta](roadmap.md#investigación-abierta) puede comenzar antes. Participar en ella no exige acceso a expedientes ni lo concede.
+
+Antes de autorizar la operación privada conforme a las [condiciones de apertura](roadmap.md#condiciones-de-apertura), registra en privado quién comprobó cada punto, cuándo, con qué prueba y qué falta resolver:
 
 - Revisión jurídica de la normativa chilena vigente, la finalidad, las condiciones de uso de las fuentes y los plazos de conservación. Contrato de producción posterior a v1 aprobado.
 - Responsables y suplentes disponibles para investigar, revisar, rectificar, retirar de inmediato y comprobar la eliminación. Prueba el relevo y el escalamiento ante una ausencia.
 - Entorno privado persistente con acceso restringido, cifrado en tránsito y en reposo, respaldos protegidos y recuperación ensayada. Comprueba que un reinicio o una restauración no reviertan retiros ni eliminaciones.
 - Canales separados de seguridad del software, privacidad y rectificación. Prueba en cada uno el acceso, la derivación al responsable y la eliminación con solicitudes ficticias.
 
-**Si falta una comprobación o el equipo pierde capacidad para responder, suspende la investigación y avisa a Privacidad.** Mantén disponibles el retiro y la eliminación. El ensayo no habilita canales ni autoriza la apertura.
+**Si falta una comprobación o el equipo pierde capacidad para responder, suspende la tramitación de expedientes y avisa a Privacidad.** Mantén disponibles el retiro y la eliminación. El ensayo no habilita canales ni autoriza la apertura.
 
-No recibimos denuncias. No solicites ni tramites antecedentes por GitHub, automatizaciones ni por el canal de vulnerabilidades del software. Ante material no solicitado, evita copiarlo o reenviarlo, limita el acceso y pide a Privacidad que gestione su eliminación en origen.
+No recibimos denuncias. No solicites ni tramites antecedentes privados por GitHub, automatizaciones ni por el canal de vulnerabilidades del software. Ante material no solicitado, evita copiarlo o reenviarlo, limita el acceso y pide a Privacidad que gestione su eliminación en origen.
 
 ## Quién puede acceder
 
-Mantén la selección preliminar, los expedientes y las decisiones fuera de Git, GitHub, integración continua y compilaciones. No envíes contenido a asistentes, servicios de análisis ni registros de ejecución. En GitHub comparte solo procedimientos y resultados generales.
+Mantén los expedientes, las deliberaciones internas y las decisiones completas fuera de Git, GitHub, integración continua y compilaciones. No envíes contenido a asistentes, servicios de análisis ni registros de ejecución. Comparte solo resultados generales de este proceso. Si la propuesta viene de la comunidad, vuelve a consultar los originales sin importar la conversación ni los datos de sus participantes.
 
 - **Custodia** administra cuentas individuales con segundo factor, permisos por expediente, respaldos y eliminación. No necesita leer el contenido para administrar el almacenamiento.
 - **Edición** consulta fuentes públicas y escribe solo en los expedientes asignados. Quien revisa contrasta los originales y registra su decisión sobre la versión exacta.
@@ -31,8 +33,7 @@ Deniega el acceso por defecto. Registra en privado la cuenta, el rol, la finalid
 1. **Delimita el incidente.** Asigna un código interno sin significado, responsable, fecha de apertura, próxima revisión y vencimiento. Aplica la [selección de la colección inicial](coleccion-inicial.md): coteja origen, sistemas y período para evitar duplicados. Distingue ocurrencia, detección y comunicaciones. Conserva la precisión de cada fecha; si la discrepancia afecta la admisión, déjala pendiente.
 2. **Identifica cada documento.** Sigue el [catálogo de fuentes](catalogo-fuentes.md). Consulta manualmente el original público, sin iniciar sesión ni extraer datos en forma automática. Comprueba disponibilidad, condiciones de uso y rectificaciones. Anota identificador único, tipo, emisor, título, URL pública estable, fecha de publicación y fecha de consulta por separado. No guardes copias, capturas ni adjuntos.
 3. **Controla la versión.** Compara el contenido, no solo la URL. Parte con `documentVersion` en 1 y auméntala sin reutilizar números cuando cambie el documento, aunque conserve título y fecha. Registra qué cambió. Revisa todas las fichas que lo citan antes de volver a usarlas. Si no puedes cotejar la versión, suspende el uso de esa fuente y reevalúa los hechos que dependían de ella.
-4. **Registra una fila por afirmación y versión de fuente.** Indica el hecho, la sección consultada, qué respalda o refuta de primera mano, qué queda sin resolver y la razón. Resume con palabras propias. Separa la brecha de datos personales del impacto en personas en Chile. Cada hecho exige respaldo original explícito, aunque sea del mismo documento. La sede no prueba el impacto. Una fuente secundaria puede advertir una contradicción; un oficio solo acredita la solicitud.
-5. **Contrasta las diferencias.** Busca rectificaciones y refutaciones antes de decidir. Conserva las versiones incompatibles como referencias atribuidas, sin mezclar versiones del documento en la ficha vigente. Coteja período, población, territorio, unidad y certeza de cada cifra. No sumes grupos superpuestos ni conviertas registros en personas. Distingue anuncios, ejecución y resultados. Exige evidencia propia de la sanción y de su firmeza. Anota cómo se resolvió cada diferencia o qué falta comprobar.
+4. **Documenta el contraste** en el expediente privado con la [plantilla de contraste de fuentes](https://github.com/brechas-cl/registro/blob/main/CONTRIBUTING.md#plantilla-de-contraste-de-fuentes). Aplica los [requisitos de evidencia](coleccion-inicial.md#qué-debe-acreditar-la-evidencia) y registra cómo se resolvió cada diferencia o qué falta comprobar. No mezcles versiones del documento en la ficha vigente.
 
 Aplica en orden la [verificación y revisión humana](metodologia.md#verificación-y-revisión-humana): descarte editorial, contradicciones, refutación original, falta de respaldo original y confirmación humana. Antes de excluir por una negación de la brecha, contrástala con la exposición confirmada de cualquier escenario y el respaldo al impacto local. Revisa también las cifras confirmadas de personas en Chile que contradigan ese impacto o su negación. Una contradicción queda **en revisión**; no se resuelve por mayoría de fuentes. Sin originales suficientes queda **sin verificar** si no corresponde una regla anterior.
 
@@ -57,6 +58,8 @@ Separa del expediente el control mínimo de decisiones, última publicación con
 **Para restaurar**, aísla el respaldo sin habilitar consultas ni salidas. Contrasta su estado con el control vigente independiente, aplica primero supresiones, caducidades, revocaciones de acceso y retiros posteriores. Si falta el control, no puedes acreditar su vigencia o hay diferencias sin resolver, mantén el bloqueo. Comprueba la ausencia de lo eliminado y que solo queden habilitadas versiones vigentes. Una reposición exige tres decisiones nuevas posteriores al retiro, incluso para la misma huella.
 
 ## Ensayo del equipo con datos ficticios
+
+En el entorno de ensayo, usa copias de las plantillas vacías de [contraste de fuentes](https://github.com/brechas-cl/registro/blob/main/CONTRIBUTING.md#plantilla-de-contraste-de-fuentes) y [ficha](https://github.com/brechas-cl/registro/blob/main/CONTRIBUTING.md#plantilla-de-ficha). Comprueba que otra persona pueda reconstruir el respaldo de cada afirmación sin acceder a material ajeno al ejercicio.
 
 Usa copias desechables de los [ejemplos de dominio](../tests/fixtures/registry.ts) en un entorno aislado, fuera de Git y sin consultar enlaces. Trabaja solo con casos y fuentes ficticios. Para cada paso anota en privado el resultado esperado, lo observado, la fecha, el rol y cualquier bloqueo. Deja sin completar lo no ejecutado.
 
