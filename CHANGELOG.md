@@ -1,5 +1,19 @@
 # Historial de cambios
 
+## [0.7.0](https://github.com/brechas-cl/brechas.cl/compare/v0.6.0...v0.7.0) (2026-12-30)
+
+
+### Features
+
+* **ci:** deliver the landing until v1 and build separate PR demos ([#172](https://github.com/brechas-cl/brechas.cl/issues/172)) ([34ab279](https://github.com/brechas-cl/brechas.cl/commit/34ab27901f4e01eb27d071caf55c9be356adfca5d1ec717af9b65152e2077548))
+* **landing:** add a standalone pre-launch page for brechas.cl ([#170](https://github.com/brechas-cl/brechas.cl/issues/170)) ([cef1e53](https://github.com/brechas-cl/brechas.cl/commit/cef1e530aeb50024d2956e477cc889813225bdcdd491385ccf4f9daa9c054d0a))
+* **seo:** add sitemap, canonical URLs and robots directives ([#168](https://github.com/brechas-cl/brechas.cl/issues/168)) ([b9efcba](https://github.com/brechas-cl/brechas.cl/commit/b9efcba4eff96a672190c17e66ae14dfc119faa99ad966c313fe86c50fbaef8f))
+
+
+### Bug Fixes
+
+* **delivery:** require stable releases and rehearse restricted recovery ([#173](https://github.com/brechas-cl/brechas.cl/issues/173)) ([3451587](https://github.com/brechas-cl/brechas.cl/commit/3451587aff117e591453413a3cded20a48f3d8929601493155afd68593bb9a35))
+
 ## [0.6.0](https://github.com/brechas-cl/brechas.cl/compare/v0.5.0...v0.6.0) (2026-12-30)
 
 
