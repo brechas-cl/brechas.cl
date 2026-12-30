@@ -10,6 +10,13 @@ Abre `http://127.0.0.1:4322/` en el mismo equipo. Para usar otro puerto, ejecuta
 
 **Las brechas, organizaciones, cifras y decisiones de la demo son ficticias.** Los enlaces de las fichas usan el dominio reservado `demo.example`. Las guías, en cambio, citan fuentes oficiales reales. Son borradores con fechas de revisión y publicación simuladas. La demo no representa una autorización editorial.
 
+## Vistas previas de CI
+
+- `preview.brechas.cl` muestra el sitio habitual de `main` después de una CI exitosa. Usa el mismo archivo `site` que se puede promover desde `v1.0.0`, incluso cuando el registro y las guías están vacíos. Cualquier persona puede leerlo y descargar los datos. Solo incorpora a `main` material autorizado para difusión pública.
+- El enlace del comentario de cada PR lleva al equipo autenticado a su propia copia de la demo, con los ejemplos y borradores de esta guía. Comprueba ahí la revisión que se sirve. Si la CI falla puede seguir visible la última demo válida. Al cerrar el PR se retira el enlace y al reabrirlo cambia la dirección. El archivo de CI y el comentario son públicos.
+
+Las vistas previas piden a los buscadores que no las indexen y a las cachés que no las guarden. Esas indicaciones no impiden que terceros guarden copias. No uses estas vistas para ensayos editoriales ni para compartir antecedentes privados.
+
 ## Probar las guías
 
 En la portada hay tres accesos directos. También puedes entrar a `/guias/` y elegir una situación:

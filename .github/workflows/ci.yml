@@ -32,13 +32,40 @@ jobs:
       - name: Build the static site and check dist for unapproved content
         run: pnpm build
       - run: pnpm check:links
+      - run: pnpm build:landing
+      - run: node scripts/check-landing.ts
       - run: node scripts/browser-ci.ts
+        env:
+          BRECHAS_DEMO_DIR: ${{ github.event_name == 'pull_request' && format('{0}/demo', runner.temp) || '' }}
+      - name: Keep the verified demo for PR review
+        if: github.repository == 'brechas-cl/brechas.cl' && github.event_name == 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: demo
+          path: ${{ runner.temp }}/demo/
+          retention-days: 1
+          if-no-files-found: error
+          overwrite: true
+      - name: Check the current editorial snapshot before sharing main
+        if: github.repository == 'brechas-cl/brechas.cl' && github.event_name == 'push'
+        run: node --input-type=module -e 'import { verifyCurrent } from "./scripts/production.ts"; verifyCurrent(process.env.GITHUB_SHA)'
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: Keep the verified static site
-        if: github.repository == 'brechas-cl/brechas.cl'
+        if: github.repository == 'brechas-cl/brechas.cl' && github.event_name == 'push'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: site
           path: dist/
+          retention-days: 1
+          if-no-files-found: error
+          overwrite: true
+      - name: Keep the verified pre-launch page
+        if: github.repository == 'brechas-cl/brechas.cl' && github.event_name == 'push'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: landing
+          path: landing/dist/
           retention-days: 1
           if-no-files-found: error
           overwrite: true
