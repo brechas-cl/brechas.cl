@@ -2,10 +2,10 @@
 
 ## Context
 
-Reviewers need to inspect the regular build before release. A contribution can change both CI and the resulting browser code. Access control on a review site does not make an artifact from a public repository confidential.
+Reviewers need to inspect the regular build. A pull request can change both the workflow and the browser code. A second build at release time could differ from the files CI verified.
 
 ## Decision
 
-Keep one short-lived `site` archive per CI run, after the ordinary checks. Use GitHub's archive digest and the run identity, not a checksum supplied by a contributor. Treat review archives as untrusted static files. CI needs no deployment credentials. Keep the review service outside the public repository.
+Archive `dist/` after verification. Treat PR artifacts as public, untrusted static files. CI receives no deployment credentials.
 
-Only the release workflow can promote the successful current `main` push. Gate it on a stable version starting at `v1.0.0`, an explicit opening decision and a current independent editorial reference. Serve the same files without a second build. A software release alone grants no authority to publish records.
+Only the release workflow can promote the artifact from the current `main` push. Verify its origin and GitHub digest, then deploy without rebuilding. Require a stable release, explicit authorization and a current editorial snapshot. A software release alone cannot authorize publication of records.
