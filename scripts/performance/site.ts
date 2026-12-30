@@ -1,7 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { preview } from "astro";
 import { demoGuides } from "../../tests/fixtures/demo-guides.ts";
 import { prepareIsolatedSite } from "../isolated-site.ts";
 import { type BatchSize, performanceRegistry } from "./fixtures.ts";
@@ -12,6 +11,7 @@ export async function withSite(
 	withdrawn: boolean,
 	measure: (origin: string) => Promise<void>,
 ) {
+	process.env.ASTRO_TELEMETRY_DISABLED = "1";
 	const root = mkdtempSync(join(temp, "site-"));
 	try {
 		prepareIsolatedSite(root);
@@ -34,6 +34,7 @@ export async function withSite(
 			timeout: 480_000,
 		});
 		if (build.status !== 0) throw new Error("Synthetic build failed");
+		const { preview } = await import("astro");
 		const server = await preview({
 			root,
 			logLevel: "silent",

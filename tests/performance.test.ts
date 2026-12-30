@@ -1,4 +1,8 @@
-import { describe, expect, test } from "vitest";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, onTestFinished, test } from "vitest";
 import {
 	readingBudget,
 	summarize,
@@ -15,6 +19,36 @@ import {
 	networkSample,
 } from "../scripts/performance/network.ts";
 import { projectPublicRegistry } from "../src/domain/publication.ts";
+
+test("the isolated preview does not attempt telemetry with a clean Astro config", () => {
+	const root = mkdtempSync(join(tmpdir(), "brechas-perf-test-"));
+	onTestFinished(() => rmSync(root, { recursive: true, force: true }));
+	const result = spawnSync(
+		process.execPath,
+		[
+			"--input-type=module",
+			"--eval",
+			`import assert from 'node:assert/strict';
+			delete process.env.ASTRO_TELEMETRY_DISABLED;
+			let requests = 0;
+			globalThis.fetch = async () => {
+				requests++;
+				return new Response(null, { status: 204 });
+			};
+			const { withSite } = await import('./scripts/performance/site.ts');
+			await withSite(process.env.XDG_CONFIG_HOME, 2, false, async (origin) => {
+				assert.match(origin, /^http:\\/\\/127\\.0\\.0\\.1:\\d+$/);
+			});
+			assert.equal(requests, 0, 'Unexpected fetch attempts during preview');`,
+		],
+		{
+			env: { ...process.env, XDG_CONFIG_HOME: root },
+			encoding: "utf8",
+			timeout: 45_000,
+		},
+	);
+	expect(result.status, result.stderr).toBe(0);
+}, 60_000);
 
 test("the budgets reject one excessive transfer and use the median for time", () => {
 	const under = {

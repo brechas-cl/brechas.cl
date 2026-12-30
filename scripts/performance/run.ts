@@ -15,6 +15,7 @@ import {
 } from "./budget.ts";
 import { type Browser, profile, withChrome } from "./chrome.ts";
 import { type BatchSize, control, sizes, target } from "./fixtures.ts";
+import { assertReadableRegistry } from "./reading.ts";
 import { withSite } from "./site.ts";
 
 const repetitions = 3;
@@ -61,14 +62,7 @@ async function readings(browser: Browser) {
 				byDestination[position].samples.push(
 					readingSample(await browser.navigate(path, true), scripts),
 				);
-				if (path === index) {
-					assert(
-						await browser.evaluate<boolean>(
-							`document.querySelectorAll('#results li[data-sectors]').length === 2 && document.getElementById('filters').hidden === ${!scripts}`,
-						),
-						"Expected two readable registry entries",
-					);
-				}
+				if (path === index) await assertReadableRegistry(browser, scripts);
 				if (guide) {
 					assert(
 						await browser.evaluate<boolean>(`(() => {
