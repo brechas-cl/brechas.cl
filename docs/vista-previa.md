@@ -29,7 +29,7 @@ Prueba `claveunica` sin tilde en el índice y borra la consulta. Sin JavaScript,
 
 ## Comparar con el sitio habitual
 
-En otra terminal, ejecuta `pnpm dev` y abre la dirección que indique Astro. Compara la misma ruta en ambas ventanas. `pnpm dev` y `pnpm build` usan el registro del proyecto, actualmente vacío. Las páginas que todavía no consultan el registro se verán iguales. La vista previa solo incluye las páginas que ya existen en tu copia del sitio.
+En otra terminal, sin definir `BRECHAS_REGISTRY_REVISION`, ejecuta `pnpm dev` y abre la dirección que indique Astro. Compara la misma ruta en ambas ventanas. Sin esa variable, `pnpm dev` y `pnpm build` usan la [copia histórica vacía](adquisicion.md#compatibilidad-con-v1), aunque el registro oficial ya tenga fichas. Las páginas que no consultan el registro se verán iguales. La vista previa solo incluye las páginas que ya existen en tu copia del sitio.
 
 El comando compila el sitio en una carpeta temporal con su propio registro, caché y salida. Antes de iniciar el servidor, aplica los [mismos controles del registro y de los archivos generados](registro.md#qué-comprueba-la-compilación) que `pnpm build`. Si la revisión falla, el servidor no se inicia. Si pasa, sirve únicamente los archivos estáticos generados, en `127.0.0.1`. Al detenerlo se elimina la carpeta temporal. El `dist/` del proyecto queda disponible para comprobar la compilación habitual con `pnpm build` y `pnpm preview`.
 

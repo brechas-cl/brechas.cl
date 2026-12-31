@@ -1,12 +1,14 @@
 # Cómo contribuir
 
-Para colaborar con documentación, diseño, accesibilidad, pruebas o código, lee la [carta fundacional](docs/fundamentos.md) y el [código de conducta](CODE_OF_CONDUCT.md). Para los aportes editoriales, consulta la [guía de contribución del registro](https://github.com/brechas-cl/registro/blob/main/CONTRIBUTING.md).
+Para compartir una noticia o investigar un incidente, usa [Discussions del registro](https://github.com/brechas-cl/registro/discussions). Si ya tienes un resumen, consulta [cómo proponer una ficha](docs/roadmap.md#registro-público).
+
+Esta guía cubre la documentación, el diseño, la accesibilidad, las pruebas y el código del sitio. Lee la [carta fundacional](docs/fundamentos.md) y el [código de conducta](CODE_OF_CONDUCT.md).
 
 Usa solo datos ficticios en los ejemplos y las pruebas. Este repositorio no recibe propuestas sobre incidentes reales. No compartas datos personales, credenciales ni enlaces a filtraciones.
 
 ## Tu primer aporte
 
-1. Busca una primera tarea con la etiqueta [good first issue](https://github.com/brechas-cl/brechas.cl/labels/good%20first%20issue) o revisa dónde se solicita ayuda con [help wanted](https://github.com/brechas-cl/brechas.cl/labels/help%20wanted). Comprueba que esté disponible: revisa el estado, la asignación, los comentarios y las solicitudes de cambio abiertas. Indica qué parte te interesa antes de empezar.
+1. Puedes proponer un cambio directamente o buscar una tarea con la etiqueta [good first issue](https://github.com/brechas-cl/brechas.cl/labels/good%20first%20issue) o [help wanted](https://github.com/brechas-cl/brechas.cl/labels/help%20wanted). Si eliges una tarea, revisa el estado, la asignación, los comentarios y las solicitudes de cambio abiertas. Indica qué parte te interesa para evitar duplicar el trabajo.
 2. Comprueba qué se pide entregar. Si la tarea consiste en informar el resultado de una prueba, basta con describir los pasos y lo observado en la conversación de la tarea.
 3. Para cambiar archivos, crea una rama desde `main` y prepara el [entorno local](#entorno-local). Usa español de Chile en contenido público e inglés en código, commits y títulos de pull requests (PR).
 4. Ejecuta `pnpm format`, `pnpm check`, `pnpm test:coverage` y `pnpm build`. Revisa los cambios antes de abrir el PR. Describe el motivo, las pruebas y el impacto en privacidad y accesibilidad.
@@ -22,7 +24,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Abre la dirección que indica Astro. La primera lectura del [registro público](https://github.com/brechas-cl/registro) requiere acceso HTTPS a GitHub. El sitio [verifica la revisión exacta](docs/adquisicion.md) incluso al usar la caché local.
+Abre la dirección que indica Astro. Sin `BRECHAS_REGISTRY_REVISION`, el sitio usa una [versión histórica vacía del registro](docs/adquisicion.md#compatibilidad-con-v1). La primera lectura requiere acceso HTTPS a GitHub. Las siguientes verifican la misma revisión en la caché local.
 
 Para explorar fichas de ejemplo, usa `pnpm dev:demo`. La [vista previa con datos ficticios](docs/vista-previa.md) se genera en una carpeta temporal. Puedes seguir el [recorrido de revisión](docs/revision-equipo.md) para probar la navegación y la accesibilidad.
 
@@ -38,11 +40,11 @@ Para explorar fichas de ejemplo, usa `pnpm dev:demo`. La [vista previa con datos
 
 Si cambias una regla, actualiza la [metodología](docs/metodologia.md), su implementación en `src/domain/` y las pruebas del caso que motiva el cambio. Mantén los ejemplos en `tests/fixtures/`, fuera del sitio generado.
 
-Valida el conjunto con `registrySchema.parse` antes de usar `verifyIncident(ficha, registro)` y `assessRisk`. El esquema comprueba las referencias. Usa `verification.review.decision` para consultar la decisión vigente y sigue las [instrucciones de revisión editorial](docs/registro.md#cómo-registrar-o-renovar-la-revisión-editorial) para renovarla. Un editor debe comprobar qué dicen las fuentes, justificar los dos ejes del riesgo y revisar la privacidad antes de autorizar una publicación.
+En el modelo de ensayo, valida el conjunto con `registrySchema.parse` antes de usar `verifyIncident(ficha, registro)` y `assessRisk`. El esquema comprueba las referencias. Usa `verification.review.decision` para consultar la decisión vigente y sigue las [instrucciones de revisión editorial](docs/registro.md#cómo-registrar-o-renovar-la-revisión-editorial) para renovarla. Las [fichas públicas de producción](docs/campos-registro.md) no contienen decisiones internas.
 
 ## Issues y pull requests
 
-Puedes enviar un PR sin abrir una tarea ni esperar asignación. Reserva cada tarea para una entrega que se pueda comprobar por separado. Incluye los pasos internos en una lista y marca un bloqueo solo si impide avanzar. Para investigar un incidente, usa las [conversaciones del registro](https://github.com/brechas-cl/registro/discussions).
+Puedes enviar un PR sin abrir una tarea ni esperar asignación. Reserva cada tarea para una entrega que se pueda comprobar por separado. Incluye los pasos internos en una lista y marca un bloqueo solo si impide avanzar.
 
 Elige el formulario que corresponda y conserva el prefijo del título: `[Task]` para tareas, `[Bug]` para errores, `[Enhancement]` para mejoras y `[Question]` para preguntas. Los formularios de tareas, errores y mejoras asignan además el tipo de issue de GitHub correspondiente (`Task`, `Bug` o `Feature`). Usa los mismos prefijos desde la línea de comandos. El etiquetador también reconoce `[Tarea]`, `[Error]`, `[Mejora]` y `[Pregunta]`. No uses GitHub para denuncias, expedientes privados ni solicitudes personales de rectificación; consulta la [política de transparencia](docs/transparencia.md). Para informar una vulnerabilidad del proyecto, sigue la [política de seguridad](SECURITY.md).
 

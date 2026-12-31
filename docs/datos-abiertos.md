@@ -1,6 +1,6 @@
 # Política de datos abiertos · v1
 
-Política y licencia aprobadas por la persona responsable del proyecto para la versión 0.4.0. La aprobación abarca descargas, estadísticas y suscripciones. No autoriza ningún caso ni reemplaza la revisión jurídica previa a incorporar casos. El registro de producción sigue vacío.
+Política y licencia aprobadas por la persona responsable del proyecto para la versión 0.4.0. La aprobación abarca descargas, estadísticas y suscripciones. No autoriza ningún caso ni reemplaza la revisión jurídica previa a incorporar casos. Las conversaciones y propuestas abiertas quedan fuera de estas salidas.
 
 ## Qué se puede difundir
 

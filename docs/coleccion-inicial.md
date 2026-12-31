@@ -6,7 +6,7 @@
 
 Para iniciar una [investigación abierta](roadmap.md#investigación-abierta), basta con que una noticia o un antecedente histórico aporte indicios de un posible impacto en personas en Chile. Para incorporar una ficha a la colección, los mantenedores deben comprobar ese impacto en fuentes públicas originales y aplicar los criterios de esta guía.
 
-La [propuesta pública de una ficha](https://github.com/brechas-cl/registro/blob/main/CONTRIBUTING.md#enviar-una-ficha-por-pr) puede preceder a la validación oficial. Para integrar cada versión en registro se requiere [habilitación para abrir expedientes](investigacion-privada.md#antes-de-abrir-un-expediente-real) y cumplir el [contrato v3](architecture/decisions/0012-production-cards.md). Mantén los expedientes y deliberaciones internas fuera de Git y GitHub. Usa únicamente datos sintéticos en los ensayos del software.
+La [propuesta pública de una ficha](roadmap.md#registro-público) puede preceder a la validación oficial. Para integrar cada versión en registro se requiere [habilitación para abrir expedientes](investigacion-privada.md#antes-de-abrir-un-expediente-real) y cumplir el [contrato v3](architecture/decisions/0012-production-cards.md). Mantén los expedientes y deliberaciones internas fuera de Git y GitHub. Usa únicamente datos sintéticos en los ensayos del software.
 
 ### Qué normativa contrastar
 

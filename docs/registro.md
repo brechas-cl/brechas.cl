@@ -1,10 +1,10 @@
-# Cómo incorporar una ficha y vincular sus fuentes
+# Cómo validar una ficha y vincular sus fuentes
 
-**Las fichas se proponen y revisan en [registro](https://github.com/brechas-cl/registro/blob/main/CONTRIBUTING.md#enviar-una-ficha-por-pr).** La colección puede crecer antes de la [apertura del sitio](roadmap.md#condiciones-de-apertura). Para probar cambios técnicos, usa solo datos sintéticos en `tests/fixtures/`. Las pruebas los cargan en copias temporales del sitio.
+**Para compartir una noticia, usa [Discussions del registro](https://github.com/brechas-cl/registro/discussions).** Para redactar una ficha, consulta [cómo proponerla en registro](roadmap.md#registro-público). La colección puede crecer antes de la [apertura del sitio](roadmap.md#condiciones-de-apertura).
 
 ## Antes de editar
 
-Revisa la [carta fundacional](fundamentos.md) y la [metodología](metodologia.md). Esta guía describe la validación oficial. La [investigación comunitaria](roadmap.md#investigación-abierta) tiene un alcance distinto. No subas fichas al repositorio del software. No compartas reportes privados, datos personales, muestras ni enlaces a filtraciones, tampoco en mensajes de error. Consulta la [política de seguridad](../SECURITY.md).
+Esta guía describe cómo ensayar la revisión editorial y comprobar la salida del sitio. Revisa la [carta fundacional](fundamentos.md) y la [metodología](metodologia.md). Para probar cambios técnicos, usa solo datos sintéticos de `tests/fixtures/` en copias temporales. No subas fichas reales al repositorio del software. No compartas reportes privados, datos personales, muestras ni enlaces a filtraciones, tampoco en mensajes de error. Consulta la [política de seguridad](../SECURITY.md).
 
 El expediente editorial y las decisiones sobre cada versión se mantienen fuera de Git. El equipo editorial debe comprobar las fuentes y revisar si alguien podría identificar a una persona al combinar los datos. El [contrato v3](architecture/decisions/0012-production-cards.md) solo admite contenido apto para conservación permanente. Consulta la [matriz de campos y destinos](campos-registro.md) y la [política de transparencia](transparencia.md). `node scripts/export-contract.ts <directorio>` reproduce únicamente la versión histórica vacía v1.
 
@@ -26,7 +26,9 @@ Esta tabla relaciona la [plantilla de ficha del registro](https://github.com/bre
 
 ## Cómo completar el registro
 
-El sitio toma una [revisión exacta del registro externo](adquisicion.md). Las instrucciones siguientes describen el modelo editorial que se ensaya con [ejemplos sintéticos](vista-previa.md) en copias desechables. No agregues expedientes a ninguno de los dos repositorios. Para proponer una ficha usa los [campos públicos de v3](https://github.com/brechas-cl/registro/blob/main/CONTRIBUTING.md#campos-de-la-propuesta).
+En producción, el sitio lee una [revisión exacta del registro externo](adquisicion.md). Cada ficha es un archivo con los [campos públicos de v3](campos-registro.md).
+
+**Solo para el ensayo:** las instrucciones siguientes usan tres colecciones y campos de revisión interna en una [copia con ejemplos sintéticos](vista-previa.md). No añadas esos campos a una propuesta pública ni guardes expedientes en ninguno de los dos repositorios.
 
 Actualiza las tres colecciones juntas. Cada entrada lleva un `id` estable y único dentro de su colección. Usa letras minúsculas sin tildes, números y guiones entre palabras. El `id` de la ficha también sirve para su dirección web.
 
@@ -71,13 +73,13 @@ Prepara `publicCopy` antes de pedir las revisiones. Sin este contenido la ficha 
 
 ## Cómo registrar o renovar la revisión editorial
 
-Primero confirma los hechos. Para publicar la ficha se necesitan dos decisiones más sobre la misma versión: la aprobación de privacidad y la autorización de publicación.
+Primero confirma los hechos. Para publicar la ficha se necesitan dos decisiones más sobre la misma versión: la aprobación de privacidad y la autorización de publicación. En producción se registran en la [custodia privada](investigacion-privada.md). Los objetos y comandos que siguen sirven para ensayar el procedimiento.
 
 Cada decisión es humana y se registra por separado. Usa un rol o alias público estable, con el formato de un `id`, fechas reales en formato `AAAA-MM-DD` y un motivo breve (`rationale`) que se pueda hacer público. La huella (`revision`) identifica el material revisado. No acredita la identidad de quien decidió, la fecha real ni la veracidad del motivo. Tampoco lo hacen la autoría de un commit, una aprobación en GitHub o una prueba automática.
 
 ### 1. Confirmar los hechos
 
-1. En una copia aislada de prueba con ejemplos sintéticos, ejecuta `node src/registry/revisions.ts`. El comando valida el registro sin modificarlo. Por cada ficha ficticia muestra su posición en el archivo (desde `registry.incidents[0]`), la huella de la versión actual (`revision`), la decisión vigente y el estado de verificación. En el proyecto consulta el registro externo vacío y no muestra filas. No uses esta herramienta para procesar material privado.
+1. En una copia aislada de prueba con ejemplos sintéticos, ejecuta `node src/registry/revisions.ts`. El comando valida el registro sin modificarlo. Por cada ficha ficticia muestra su posición en el archivo (desde `registry.incidents[0]`), la huella de la versión actual (`revision`), la decisión vigente y el estado de verificación. Fuera del ensayo no muestra filas: ni la copia histórica vacía ni las fichas públicas de v3 contienen esos expedientes. No uses esta herramienta para procesar material privado.
 2. Coteja el resumen, las conclusiones, ambos hechos, el alcance territorial, las cifras y el riesgo con las fuentes. Revisa también cada fecha, respuesta, actuación y cambio editorial. Si cambió una organización o una fuente compartida, revisa **cada ficha que la cite**, aunque solo se cite en la cronología. Una decisión sobre otra versión queda pendiente, aun si el archivo conserva la decisión anterior. Las contradicciones, refutaciones y faltas de respaldo se siguen evaluando según la metodología.
 3. Si aún no hay decisión, conserva `pending` sin otros campos. Para confirmar o descartar el caso, reemplaza el objeto `editorialReview` completo:
 
@@ -114,7 +116,7 @@ El canal privado de rectificación aún no está habilitado. No solicites antece
 
 1. Recibir y evaluar la solicitud en privado. Mantener fuera de Git la solicitud, las identidades y los documentos privados. Si hay riesgo para una persona, [retirar la ficha de inmediato](#cómo-retirar-la-autorización) y limitar la exposición sin esperar a resolver la solicitud.
 2. Contrastar los antecedentes públicos y corregir la versión completa. Eliminar el dato que se deba suprimir también de las explicaciones previas, referencias y dependencias compartidas. Revisar las demás fichas afectadas.
-3. En `changes`, distinguir una corrección de un error (`kind: "correction"`) de una actualización por nuevos antecedentes (`kind: "update"`). Indicar el día del cambio (`date`, `AAAA-MM-DD`, a más tardar el día de publicación de esta versión), el motivo (`reason`) y qué parte cambió (`scope`). Explicar el alcance sin copiar el valor retirado, ni siquiera para comparar versiones. Actualizar `publicCopy.publishedOn`.
+3. En `changes`, distinguir una corrección de un error (`kind: "correction"`) de una actualización por nuevos antecedentes (`kind: "update"`). Indicar fecha, motivo (`reason`) y alcance (`scope`) sin copiar el valor retirado, ni siquiera para comparar versiones. En v3, cada entrada nueva lleva como `date` el `publishedOn` de esa versión. En el ensayo, la fecha del cambio no puede ser posterior a `publicCopy.publishedOn`.
 4. Renovar las tres decisiones y recompilar. Comprobar la supresión en el contenido y los nombres de todo `dist/`, incluidas la ficha, las explicaciones anteriores, el listado que usa el buscador, la portada y los metadatos. Reemplazar las salidas anteriores y comprobar las cachés como en el procedimiento de retiro. La [prueba de supresión](../tests/editorial-history.test.ts) usa un marcador ficticio en dos compilaciones sucesivas; no reemplaza esta comprobación.
 
 Corregir una tilde en el resumen cambia la huella y deja la revisión pendiente. Compara ambas versiones en contexto. Si compruebas que la corrección no cambia el sentido, puedes mantener el criterio editorial sin repetir la revisión completa. Registra la decisión con la nueva huella y explica la comprobación en `rationale`. Si cambia una negación, una cifra, el territorio o el grado de certeza, o si tienes dudas, repite la revisión completa.
@@ -130,11 +132,13 @@ Consulta las decisiones en la custodia privada, con acceso y retención limitado
 1. Aplica el [retiro urgente](entrega.md#retiro-urgente) sin esperar una nueva evaluación. Registra la decisión en la custodia privada, incluso si se revierte una revisión favorable. En el ensayo, reemplaza **todo** `publicationDecision` por `decision: "withdrawn"`, `withdrawnBy`, `withdrawnOn`, `rationale` y la `revision` retirada. Esos campos no pertenecen al contrato v3.
 2. Tras [retirar la ficha de registro](https://github.com/brechas-cl/registro/blob/main/CONTRIBUTING.md#correcciones-actualizaciones-y-retiros), selecciona la nueva revisión con `BRECHAS_REGISTRY_REVISION` y ejecuta `pnpm build`. Una compilación sin esa variable usa v1 y no comprueba el retiro. Revisa los nombres y el contenido de los archivos de `dist/`. Comprueba que ya no aparezcan la ruta, el título ni referencias a la ficha en la portada, los historiales, los índices, los metadatos, las descargas en `/data/v1/`, RSS ni Atom. Revisa también las estadísticas y sus umbrales. Las fuentes y organizaciones compartidas solo pueden seguir si otra ficha autorizada las cita. Si quedan rastros, detén el despliegue e investiga las salidas y cachés anteriores.
 3. La compilación local no retira copias ya distribuidas. Al reemplazar el sitio, elimina los archivos obsoletos, invalida las cachés y vuelve a comprobar la dirección anterior y los índices. Si hubo exposición de información sensible, sigue la [política de seguridad](../SECURITY.md).
-4. Para volver a publicar, repite las tres decisiones en orden, incluso si el material no cambió. Registra el motivo del cambio de criterio y la fecha de la nueva publicación. No restaures decisiones ni compilaciones antiguas: la huella no distingue dos decisiones sobre material idéntico.
+4. Para volver a publicar, repite las tres decisiones en orden, incluso si el material no cambió. En v3 usa la misma ruta y una fecha posterior a la última versión publicada. Registra el motivo de la reincorporación en el commit, sin recuperar el texto retirado. No restaures decisiones ni compilaciones antiguas: la huella no distingue dos decisiones sobre material idéntico.
 
 ## Cómo revisar el cambio
 
-Ejecuta `pnpm format`, `pnpm check`, `pnpm test:coverage` y `pnpm build`. La compilación valida el registro completo, incluso si ninguna página muestra fichas. Si un campo se repite, la compilación se detiene e indica la línea y la columna de la segunda aparición, sin mostrar el nombre ni los valores. Revisa ambas apariciones para decidir qué información corresponde conservar.
+Ejecuta `pnpm format`, `pnpm check`, `pnpm test:coverage` y `pnpm build`. La compilación valida el registro seleccionado, incluso si ninguna página muestra fichas. Para comprobar la lectura de v3 en una copia temporal, sigue el [ensayo de compatibilidad](adquisicion.md#ensayo-de-compatibilidad).
+
+En el modelo de ensayo, si un campo se repite, la compilación se detiene e indica la línea y la columna de la segunda aparición, sin mostrar el nombre ni los valores. Revisa ambas apariciones para decidir qué información corresponde conservar.
 
 Si el error indica que se esperaba un entero, revisa la cantidad o la versión del documento en la línea y la columna indicadas. Para otros errores de validación, una ruta como `registry.incidents[0].evidence[1].sourceId` señala la segunda referencia de la primera ficha. Corrige el campo en el archivo local y vuelve a compilar. Si hay un error de lectura o de sintaxis, revisa la codificación y el formato del archivo JSON localmente. No compartas su contenido para diagnosticar el error.
 
@@ -168,4 +172,4 @@ Si un identificador como `dark` coincide con una opción de tema, el control rec
 
 Puede haber coincidencias fortuitas. El control tampoco detecta por sí solo cifras o fechas aisladas, textos recortados, archivos comprimidos, imágenes ni material ausente del registro actual. No consulta los sitios enlazados ni evalúa el riesgo de identificar a alguien.
 
-Al revisar el código, comprueba que las rutas, los metadatos, las páginas y los índices obtengan las fichas solo de `getPublicRegistry()` durante la compilación. El portal consulta las constancias y los balances por separado mediante `getPublicTransparency()`. El contrato vigente solo admite un historial vacío. Revisa también los archivos que se copian sin pasar por estas funciones. Contrasta la salida con las autorizaciones vigentes, incluidas las fichas corregidas o retiradas. Antes de agregar campos o cambiar el formato de un índice, actualiza el control y prueba en una copia temporal que detecte una inclusión indebida.
+Al revisar el código, comprueba que las rutas, los metadatos, las páginas y los índices obtengan las fichas solo de `getPublicRegistry()` durante la compilación. En v3, cada ficha puede incluir su historial de correcciones y actualizaciones. El portal consulta las constancias y los balances por separado mediante `getPublicTransparency()`, que devuelve una lista vacía de avisos y ningún indicador. Revisa también los archivos que se copian sin pasar por estas funciones. Contrasta la salida con las autorizaciones vigentes, incluidas las fichas corregidas o retiradas. Antes de agregar campos o cambiar el formato de un índice, actualiza el control y prueba en una copia temporal que detecte una inclusión indebida.

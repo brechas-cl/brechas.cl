@@ -12,8 +12,8 @@ Withdrawing a page cannot erase Git history or downloaded copies. A record suita
 
 ## Consequences
 
-[ADR 0011](0011-open-editorial-research.md) distinguishes public documentary discussions from private editorial records and the versioned Git projection. [ADR 0012](0012-production-cards.md) allows public card proposals in registry PRs before admission and defines the v3 collection on main.
+[ADR 0011](0011-open-editorial-research.md) distinguishes public documentary discussions from private editorial records and the versioned Git projection. [ADR 0012](0012-production-cards.md) allows public card proposals in registry PRs before admission. For v3, the Git tree and the pinned schema digest replace the v1 manifest. Only cards merged into the registry's `main` branch form the official collection.
 
-Version 0.5 simulates the boundary in memory with synthetic data. The external registry is limited to contracts and a manifest describing an empty snapshot. Nonempty data and export of real editorial history each require additional explicit human authorization.
+Version 0.5 simulated the boundary in memory with synthetic data. The external v1 contract describes an empty snapshot. Nonempty data and export of real editorial history each require additional explicit human authorization.
 
 A pinned commit reproduces public bytes, not private evidence or current permission. Follow ADR 0007 (Editorial accountability): reconcile restores with the last confirmed publication and subsequent withdrawals. Never redeploy an old snapshot to republish a record. Urgent withdrawals must not wait for reconciliation.

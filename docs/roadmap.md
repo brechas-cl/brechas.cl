@@ -20,13 +20,17 @@ La [colección inicial](coleccion-inicial.md) prioriza incidentes ocurridos en 2
 
 ### Investigación abierta
 
-La comunidad puede [proponer y discutir incidentes en registro](https://github.com/brechas-cl/registro/blob/main/CONTRIBUTING.md#tu-primer-aporte). Una noticia pública con un enlace seguro puede bastar si aporta indicios de que el incidente pudo afectar a personas en Chile. Buscar los originales, comprobar el impacto local y redactar una ficha son tareas compartidas.
+Busca la organización en [Discussions del registro](https://github.com/brechas-cl/registro/discussions). Si ya se investiga el mismo hecho, comenta con tu fuente. Si es nuevo, [abre una conversación en General](https://github.com/brechas-cl/registro/discussions/new?category=general) con la organización, un enlace público seguro y el indicio de que pudo afectar a personas en Chile. Una noticia puede bastar. No incluyas datos personales, archivos ni enlaces a filtraciones.
+
+Buscar los originales, comprobar el impacto local y redactar una ficha son tareas compartidas. Para aportar una fuente basta con el comentario. Reserva las Issues para errores concretos o mejoras.
 
 Según el [ADR 0011](architecture/decisions/0011-open-editorial-research.md), la discusión requiere reglas públicas, moderación y un procedimiento de retiro. La revisión jurídica acompaña ese trabajo en paralelo. La validación oficial y la apertura del sitio tienen sus propias [condiciones](#condiciones-de-apertura).
 
 ### Registro público
 
-El [contrato de producción v3](architecture/decisions/0012-production-cards.md) permite [proponer fichas por PR](https://github.com/brechas-cl/registro/blob/main/CONTRIBUTING.md#enviar-una-ficha-por-pr) sin una conversación previa. El primer envío ya es público: exige revisar que los campos, enlaces e historial puedan conservarse permanentemente. Las propuestas pueden tener verificaciones pendientes. La versión histórica v1 sigue vacía y el intercambio v2 se limita al ensayo con datos ficticios.
+Para proponer una ficha, busca **Crear una ficha desde GitHub** en la [portada de la rama principal de registro](https://github.com/brechas-cl/registro/tree/main). Mientras no aparezca esa opción, comparte la fuente en [Discussions](https://github.com/brechas-cl/registro/discussions).
+
+El [contrato de producción v3](architecture/decisions/0012-production-cards.md) permite proponer un archivo por incidente mediante una solicitud de cambio (PR), sin conversación ni tarea previa. El primer envío ya es público, incluso como borrador: revisa que los campos, enlaces e historial puedan conservarse permanentemente. La versión histórica v1 sigue vacía y el intercambio v2 se limita al ensayo con datos ficticios.
 
 Una vez habilitada la validación privada, se puede integrar cada ficha autorizada a `main` de registro desde el primer incidente, independientemente del lanzamiento. La [selección para el sitio](adquisicion.md) requiere autorización para todas las salidas públicas, incluida la vista previa de `main`.
 

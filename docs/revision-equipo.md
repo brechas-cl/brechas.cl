@@ -35,7 +35,15 @@ En `/brechas/demo-acceso/`, sigue las referencias de las fechas discrepantes y d
 Prueba explícitamente ambos estados vacíos, que no quedan cubiertos por revisar solo fichas con resultados:
 
 1. En la demo, visita `/brechas/`, busca un texto que no coincida (por ejemplo `sin-coincidencias`) y confirma que el aviso explica que no hay resultados para esa búsqueda, ofrece una acción útil para recuperarlos y no sugiere que no haya ocurrido un incidente.
-2. Comprueba el estado de registro sin fichas en una compilación local habitual, que usa el registro vacío: ejecuta `pnpm build` y sirve temporalmente `dist/` en loopback con `pnpm preview --host 127.0.0.1`. En `/brechas/` debe explicarse que no hay fichas publicadas y que esa ausencia no demuestra que no hayan ocurrido incidentes; no deben aparecer búsqueda ni filtros. En `/organizaciones/` debe explicarse la falta de fichas y no generarse perfiles. Detén el servidor al terminar. No uses datos reales para fabricar un caso vacío.
+2. Comprueba el estado sin fichas con la copia histórica vacía. Sin definir `BRECHAS_REGISTRY_REVISION`, ejecuta `pnpm build` y sirve temporalmente `dist/` en loopback con `pnpm preview --host 127.0.0.1`. En `/brechas/` debe explicarse que no hay fichas publicadas y que esa ausencia no demuestra que no hayan ocurrido incidentes; no deben aparecer búsqueda ni filtros. En `/organizaciones/` debe explicarse la falta de fichas y no generarse perfiles. Detén el servidor al terminar. No uses datos reales para fabricar un caso vacío.
+
+### Recorrido público de colaboración
+
+Antes de integrar cambios en las guías, abre las portadas públicas de [brechas.cl](https://github.com/brechas-cl/brechas.cl/tree/main) y [registro](https://github.com/brechas-cl/registro/tree/main). Compáralas con las ramas propuestas. Sigue los enlaces como alguien que quiere compartir una noticia, sin publicar nada.
+
+- Comprueba que se pueda llegar a Discussions, buscar una conversación y distinguir cuándo comentar y cuándo abrir una nueva en General.
+- Verifica que los enlaces entre repositorios funcionen con la otra rama `main` tal como está publicada. Una sección que solo existe en la otra PR todavía no es un destino disponible.
+- Comprueba que quede claro [cuándo se puede proponer una ficha](roadmap.md#registro-público), cómo pedir ayuda y quién decide su incorporación. Repite el recorrido en las portadas públicas después de integrar.
 
 ### Revisión editorial y de privacidad
 
@@ -50,7 +58,7 @@ Por cada observación, registra el recorrido, la ruta, el entorno, los pasos mí
 
 Se puede conservar una descripción sintética o una captura recortada de la demo ficticia que permita reproducir el problema. Antes de compartirla, elimina identificadores personales, nombres de usuario, rutas del sistema, pestañas, direcciones, tokens y metadatos. No adjuntes grabaciones, árboles de accesibilidad sin revisar, perfiles de navegador, almacenamiento local, consultas de búsqueda, registros, informes automáticos completos ni evidencia real o privada.
 
-Para vulnerabilidades del software, sigue la [política de seguridad](../SECURITY.md). Las propuestas documentales sobre incidentes se discuten en [registro](https://github.com/brechas-cl/registro). No envíes antecedentes privados ni solicitudes personales de rectificación por GitHub.
+Para vulnerabilidades del software, sigue la [política de seguridad](../SECURITY.md). Las propuestas documentales sobre incidentes se discuten en [Discussions del registro](https://github.com/brechas-cl/registro/discussions). No envíes antecedentes privados ni solicitudes personales de rectificación por GitHub.
 
 ## Cierre
 

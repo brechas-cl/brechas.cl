@@ -6,7 +6,7 @@ Para preparar el contenido, consulta la [pauta de redacción del registro](https
 
 ## Cómo leerla
 
-Al inicio puedes ver el resumen, las dudas pendientes, las recomendaciones y los antecedentes sobre el alcance. Despliega las secciones siguientes para consultar el fundamento del riesgo, la cronología, las actuaciones, el historial o las fuentes. Estos controles funcionan también sin JavaScript.
+Al inicio puedes ver el resumen, las dudas pendientes, las recomendaciones y los antecedentes sobre el alcance. Despliega las secciones siguientes para consultar el fundamento del riesgo, el historial o las fuentes. Estos controles funcionan también sin JavaScript.
 
 - La fecha del encabezado corresponde a la versión de la ficha, no al incidente. En la portada, los listados y la ficha se indica si ese día se publicó, se corrigió, se actualizó o se hicieron ambos cambios. Cada fuente lleva su propia fecha.
 - Los enlaces numerados junto a los hechos, las categorías de datos y las cifras llevan a las fuentes originales que respaldan cada afirmación. Una solicitud de antecedentes solo acredita que se pidió información.
@@ -15,7 +15,7 @@ Al inicio puedes ver el resumen, las dudas pendientes, las recomendaciones y los
 
 ### Fechas y cambios
 
-La cronología muestra solo actos documentados. Cada fecha lleva su referencia. Si distintos documentos discrepan, puedes comparar las versiones. Para ordenar los actos se usan solo las fechas conocidas; los actos sin fecha conocida, con fechas en disputa o sin un período común se agrupan aparte. Dos actos en un mismo día no tienen un orden conocido por el solo hecho de aparecer uno antes que otro en la lista.
+La [demo](vista-previa.md) también permite explorar la cronología, las respuestas y las actuaciones oficiales. El [contrato v3](campos-registro.md) no incluye esas secciones estructuradas. La cronología de la demo muestra solo actos documentados. Cada fecha lleva su referencia. Si distintos documentos discrepan, puedes comparar las versiones. Para ordenar los actos se usan solo las fechas conocidas; los actos sin fecha conocida, con fechas en disputa o sin un período común se agrupan aparte. Dos actos en un mismo día no tienen un orden conocido por el solo hecho de aparecer uno antes que otro en la lista.
 
 En las respuestas, identifica a la organización y distingue lo que anunció, lo que ejecutó y los resultados acreditados. Las actuaciones oficiales llevan su propio estado y respaldo. Desde un recurso puedes volver a la resolución impugnada en la misma ficha.
 

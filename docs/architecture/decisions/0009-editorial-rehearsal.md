@@ -2,7 +2,7 @@
 
 ## Context
 
-The in-memory checks in [ADR 0007](0007-editorial-accountability.md) cannot detect a restored authorization after a restart. We need a repeatable local exercise that includes the rendered site and a failed confirmation. Production consumes the pinned empty v1 contract under [ADR 0008](0008-registry-boundaries.md).
+The in-memory checks in [ADR 0007](0007-editorial-accountability.md) cannot detect a restored authorization after a restart. We need a repeatable local exercise that includes the rendered site and a failed confirmation. The rehearsal is independent of both the pinned empty v1 snapshot in [ADR 0008](0008-registry-boundaries.md) and the production cards in [ADR 0012](0012-production-cards.md).
 
 ## Decision
 

@@ -1,6 +1,6 @@
 # Qué puede recibir el sitio desde registro
 
-El sitio solo lee la colección v3 vigente de `main`. Para [conversar o enviar una ficha](https://github.com/brechas-cl/registro/blob/main/CONTRIBUTING.md#tu-primer-aporte) no se necesita una tarea previa. Una noticia con la organización y un indicio de posible impacto en personas en Chile basta para conversar. El PR agrega un resumen. Las preguntas pendientes se discuten en GitHub; no se importan al sitio.
+Esta matriz describe la información que el sitio puede leer de la colección v3 en `main` de registro. Para [compartir una noticia](https://github.com/brechas-cl/registro/discussions) o [proponer una ficha](roadmap.md#registro-público) no se necesita una tarea previa. Las conversaciones, los borradores y las decisiones privadas quedan fuera de la compilación.
 
 ## Cómo leer la matriz
 
