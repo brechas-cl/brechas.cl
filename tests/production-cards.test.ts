@@ -274,19 +274,60 @@ test.runIf(checkout)(
 		}
 		expect(accepts({ ...card, facts: card.facts.slice(1) })).toBe(false);
 		const base = commit();
-		mkdirSync(join(repo, "fichas"));
 		const path = join(repo, `fichas/${card.id}.json`);
+		for (const [branch, entry] of [
+			["restricted-text", { ...draft, summary: "private@synthetic.test" }],
+			[
+				"restricted-choice",
+				{ ...draft, sources: [{ kind: "private@synthetic.test" }] },
+			],
+			[
+				"restricted-link",
+				{ ...draft, sources: [{ url: `${source.url}?query=1` }] },
+			],
+			["unknown-field", { ...draft, organizations: [{ private: true }] }],
+			["invalid-utf8", Buffer.from('{"summary":"\u00ff"}', "latin1")],
+			["unexpected-file", null],
+		] as const) {
+			git("switch", "-q", "-c", branch, base);
+			mkdirSync(join(repo, "fichas"), { recursive: true });
+			const extra = join(repo, "notes.txt");
+			if (Buffer.isBuffer(entry)) writeFileSync(path, entry);
+			else if (entry) writeFileSync(path, JSON.stringify(entry));
+			else writeFileSync(extra, "");
+			commit();
+			if (!entry) rmSync(extra);
+			writeFileSync(path, JSON.stringify(card));
+			commit();
+			expect(check(), branch).toBe(0);
+			expect(check("--proposal", "--history", base), branch).toBe(1);
+			expect(check("--history", base), branch).toBe(1);
+		}
+		git("switch", "-q", "main");
+		mkdirSync(join(repo, "fichas"), { recursive: true });
 		writeFileSync(path, JSON.stringify(draft));
 		commit();
 		expect(check("--proposal", "--history", base)).toBe(0);
 		expect(check()).not.toBe(0);
 		writeFileSync(
 			path,
+			JSON.stringify({ ...card, sources: [{ ...source, kind: "orginal" }] }),
+		);
+		commit();
+		expect(check("--proposal", "--history", base)).not.toBe(0);
+		expect(check("--history", base)).not.toBe(0);
+		writeFileSync(path, JSON.stringify(card));
+		commit();
+		expect(check("--proposal", "--history", base)).toBe(0);
+		expect(check("--history", base)).toBe(0);
+		writeFileSync(
+			path,
 			JSON.stringify({
 				...draft,
 				summary: `${draft.summary} `,
+				organizations: { name: organization.name },
 				sources: [{ url: "https://Synthetic.test/aviso" }],
-				impactInChile: "",
+				impactInChile: undefined,
 				publishedOn: "2026-02-30",
 			}),
 		);
