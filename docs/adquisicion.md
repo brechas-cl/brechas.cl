@@ -8,7 +8,7 @@ Para compilar una edición autorizada, define `BRECHAS_REGISTRY_REVISION` con el
 
 El árbol de Git identifica los archivos de la edición. Se comprueban la huella SHA-256 del esquema, el formato de cada ficha y las referencias a originales para ambos hechos. La colección se ordena en memoria y alimenta las páginas, la búsqueda, las estadísticas, los canales y las descargas. La ficha muestra las correcciones y actualizaciones. Los retiros y las reincorporaciones quedan en el historial de Git. El contrato no transporta expedientes, constancias de autorización, cronologías estructuradas ni actuaciones institucionales. Las aprobaciones y el permiso vigente se comprueban por separado.
 
-Antes de configurar la variable del repositorio para el push a `main`, confirma la autorización para todas las salidas, incluida la vista previa pública. La CI comprueba la vigencia de la revisión antes de ofrecer el archivo. La entrega del sitio completo exige además que `dist/registro.txt` coincida con la revisión seleccionada y con `main` de registro. La selección no despliega el sitio por sí sola. Tras una corrección o un retiro selecciona la nueva revisión, recompila, comprueba las salidas y sigue el [procedimiento de entrega y retiro urgente](entrega.md). No reutilices una copia anterior.
+Cuando registro [solicita la compilación de ambos sitios](repositorio.md#entrega-del-sitio), la CI recibe el SHA del commit. Cuando cambia el código en `main` del sitio, la CI consulta el último commit de `main` de registro. En ambos casos comprueba que la revisión esté vigente y haya pasado `validate`. Durante la compilación, `BRECHAS_REGISTRY_REVISION` contiene ese SHA y `dist/registro.txt` identifica la revisión usada.
 
 ## Ensayo de compatibilidad
 

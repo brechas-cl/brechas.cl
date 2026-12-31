@@ -1,6 +1,6 @@
 # Hoja de ruta
 
-La primera apertura pública reunirá **tres guías prácticas y al menos dos fichas de incidentes distintos**. Una persona afectada debe poder entender qué ocurrió, qué se sabe en Chile y qué hacer a continuación.
+La meta para 1.0 es reunir **tres guías prácticas y al menos dos fichas de incidentes distintos**. La [apertura anticipada](#condiciones-de-apertura) permite mostrar el sitio con menos contenido, incluso si el registro está vacío. Una persona afectada debe poder entender qué ocurrió, qué se sabe en Chile y qué hacer a continuación.
 
 ## Prioridades actuales
 
@@ -42,7 +42,7 @@ La validación incluye probar la migración en copias aisladas, comprobar fechas
 | --- | --- |
 | 0.0.1 · Fundación | Establecer la [carta fundacional](fundamentos.md), la portada, la integración continua y las reglas de colaboración. |
 | 0.1 · Metodología | Definir el modelo de datos y probar las [reglas de verificación y riesgo](metodologia.md). |
-| 0.2 · Registro | Implementar [fichas](ficha.md), búsqueda y filtros con revisión humana de cada versión. |
+| 0.2 · Registro | Implementar [fichas](ficha.md), búsqueda y filtros con revisión de cada versión. |
 | 0.3 · Transparencia | Incorporar cronología, respuestas, actuaciones oficiales e historial editorial. Explicar las responsabilidades del proyecto y el procedimiento de rectificación. |
 | 0.4 · Datos abiertos | Publicar [estadísticas](estadisticas.md), [JSON y CSV](contrato-datos.md) y [RSS y Atom](suscripciones.md) con sus [límites de cobertura y reutilización](datos-abiertos.md). |
 | 0.5 · Transparencia y confianza | Separar el software, el registro público y el expediente privado. Validar los [cambios y retiros](transparencia.md) respecto de la última publicación confirmada. |
@@ -51,7 +51,7 @@ La validación incluye probar la migración en copias aisladas, comprobar fechas
 | 0.7 · Infraestructura y producción | Probar [despliegue y recuperación](repositorio.md#entrega-del-sitio) en Cloudflare Workers Static Assets sin costo mensual adicional. Exigir autenticación para las demos de PR y mantener aislados los ensayos editoriales. Solo la vista previa de `main` puede ser pública, con material autorizado y exclusión de buscadores. Verificar cabeceras, metadatos, rendimiento y purga de cachés. Completar el ensayo editorial antes del despliegue del sitio completo. |
 | 0.8 · Comunidad | Orientar la participación y documentar si conviene ofrecer un buzón privado después de 1.0. La decisión requiere revisión jurídica, editorial y de privacidad. Antes de activarlo, comprobar el acceso restringido y la eliminación automática de los antecedentes. |
 | 0.9 · Candidata | Acordar con el equipo cómo atender en privado los avisos de exposición de datos y las solicitudes de rectificación. [Ensayar la respuesta](revision-equipo.md#revisión-editorial-y-de-privacidad) con ejemplos ficticios. Validar el procedimiento antes de recibir solicitudes y completar la revisión jurídica, que avanza en paralelo. [Evaluar con personas](revision-equipo.md) la utilidad y accesibilidad del sitio con casos ficticios. Verificar privacidad, seguridad y rendimiento, corregir los problemas y repetir las pruebas. |
-| 1.0 · Lanzamiento | Documentar la decisión humana de apertura y confirmar qué versión recibe el público. |
+| 1.0 · Lanzamiento | Verificar la colección inicial, la vigencia de las tres guías y la versión que recibe el público. |
 
 ## Condiciones de apertura
 
@@ -59,18 +59,14 @@ La validación incluye probar la migración en copias aisladas, comprobar fechas
 
 **Antes de abrir**, completar la revisión jurídica y el ensayo de publicación y retiro, y poner en marcha el [seguimiento de fuentes](catalogo-fuentes.md#frecuencia-de-revisión). Validar en privado la colección, la vigencia de las guías y los canales, las salidas públicas y los resultados de la evaluación con personas.
 
-Cada versión de una ficha requiere, en orden, confirmación de Edición, aprobación de Privacidad y autorización de Publicación. Si cambia una fuente o una autorización, volver a comprobar la colección completa y sus salidas antes de abrir. Si falta una guía vigente o hay menos de dos incidentes distintos autorizados, se aplaza la apertura.
+Cada versión de una ficha requiere, en orden, confirmación de Edición, aprobación de Privacidad y autorización de Publicación. Si cambia una fuente o una autorización, volver a comprobar la colección completa y sus salidas antes de integrar el cambio en registro. La [apertura anticipada](architecture/decisions/0013-registry-refresh.md) solo adelanta la entrega del sitio: si falta una guía vigente o hay menos de dos incidentes distintos autorizados, se aplaza el lanzamiento de 1.0.
 
 La decisión de apertura se aplica al sitio completo. **La versión 1.0 se lanza sin buzón privado de sugerencias de terceros**, con la decisión sobre su futuro documentada. No se exigen desgloses estadísticos que puedan identificar a personas.
 
 ## Mantenimiento y continuidad
 
-Hasta la apertura, `brechas.cl` solo muestra la portada «En preparación». Tras su [primera entrega](repositorio.md#entrega-del-sitio), las versiones estables `v0.x.y` actualizan esa portada.
+La primera versión estable compatible reemplaza la portada «En preparación» por el [sitio completo](repositorio.md#entrega-del-sitio). Desde entonces, cada integración validada en `main` de registro actualiza la vista previa y producción sin esperar una nueva versión del software.
 
-La decisión de apertura debe quedar documentada antes de integrar el PR de Release Please de la primera versión estable a partir de `v1.0.0`. Quien integre ese PR autoriza el cambio automático al sitio completo que verificó la integración continua para el commit etiquetado.
-
-Antes de cada despliegue se comprueba la vigencia del registro y después se verifica la versión servida.
-
-Las [guías se revisan cada trimestre](politica-guias.md#publicar-corregir-o-retirar). Los avisos automáticos de enlaces rotos y revisiones vencidas no sustituyen la comprobación humana. Si una fuente cambia, se revisan todas las fichas que dependen de ella.
+Las [guías se revisan cada trimestre](politica-guias.md#publicar-corregir-o-retirar). Si una fuente cambia, se revisan todas las fichas que dependen de ella.
 
 Un [retiro urgente](registro.md#cómo-retirar-la-autorización) se ejecuta de inmediato, aunque el registro quede vacío. No requiere esperar una nueva versión del software. Una reposición exige tres decisiones nuevas.
