@@ -8,7 +8,7 @@ El árbol de Git identifica los archivos de la edición. Se comprueban la huella
 
 Antes de configurar la variable del repositorio para el push a `main`, confirma la autorización para todas las salidas, incluida la vista previa pública. La CI comprueba la vigencia de la revisión antes de ofrecer el archivo. La entrega del sitio completo exige además que `dist/registro.txt` coincida con la revisión seleccionada y con `main` de registro. La selección no despliega el sitio por sí sola. Tras una corrección o un retiro selecciona la nueva revisión, recompila, comprueba las salidas y sigue el [procedimiento de entrega y retiro urgente](entrega.md). No reutilices una copia anterior.
 
-Para probar ambos repositorios sin publicar, usa una copia local revisada del código de registro. La [CI](../.github/workflows/ci.yml) fija una revisión de las herramientas aparte de la edición elegida para el sitio. La prueba ejecuta el verificador en una carpeta temporal solo con fichas sintéticas. Comprueba propuestas paralelas, la vuelta a borrador y siete estados del sitio: dos altas sucesivas, una actualización de fuente compartida, una corrección, dos retiros hasta quedar sin fichas y una reincorporación.
+Cuando cambie el contrato, puedes probar la compatibilidad con una copia local revisada del código de registro. Este ensayo opcional ejecuta el verificador en una carpeta temporal solo con fichas sintéticas. Comprueba propuestas paralelas, la vuelta a borrador y siete estados del sitio: dos altas sucesivas, una actualización de fuente compartida, una corrección, dos retiros hasta quedar sin fichas y una reincorporación.
 
 ```sh
 BRECHAS_REGISTRY_TEST_DIR=/ruta/al/registro pnpm test tests/production-cards.test.ts

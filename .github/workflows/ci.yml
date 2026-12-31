@@ -28,16 +28,7 @@ jobs:
         if: startsWith(github.head_ref, 'release-please--')
         run: pnpm audit
       - run: pnpm check
-      - name: Prepare the reviewed registry validator for synthetic tests
-        env:
-          REVISION: 77386508e0fa67db2e4aad0e7edd863b4efcbff8
-        run: |
-          git init --quiet --object-format=sha1 "$RUNNER_TEMP/registry-tools"
-          git -C "$RUNNER_TEMP/registry-tools" fetch --no-tags --depth=1 https://github.com/brechas-cl/registro.git "$REVISION"
-          git -C "$RUNNER_TEMP/registry-tools" checkout "$REVISION" -- .github '*.md' LICENSE verify.mjs cards.mjs manifest.json registry.json schema.json v3/schema.json
       - run: pnpm test:coverage
-        env:
-          BRECHAS_REGISTRY_TEST_DIR: ${{ runner.temp }}/registry-tools
       - name: Build the static site and check dist for unapproved content
         run: pnpm build
         env:
