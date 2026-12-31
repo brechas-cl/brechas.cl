@@ -545,17 +545,19 @@ function inspect(registry: Archive, dist: string, options: OutputOptions) {
 		pageDirectory?: string,
 		context?: PortalContext,
 	) {
+		if (pageDirectory && publicLabels.size) {
+			text = text.replace(
+				/<data value="([a-z_]+(?::[a-z_]+)?)"( data-astro-cid-\w+)?>([^<]+)<\/data>/g,
+				(match, value, scope, label) =>
+					publicLabels.get(value) === label
+						? `<data${scope ?? ""}>\uFFFC</data>`
+						: match,
+			);
+		}
 		let links = text;
 		for (const citation of citations) links = links.replaceAll(citation, '""');
 		if (internalField.test(links) || internalKey.test(text)) {
 			throw new Error("Unsafe static output");
-		}
-		if (pageDirectory && publicLabels.size) {
-			text = text.replace(
-				/<data value="([a-z_]+(?::[a-z_]+)?)"(?: data-astro-cid-[\w]+)?>([^<]+)<\/data>/g,
-				(match, value, label) =>
-					publicLabels.get(value) === label ? "<data>\uFFFC</data>" : match,
-			);
 		}
 		if (
 			omittedRoutes.some(

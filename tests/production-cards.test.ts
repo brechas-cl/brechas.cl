@@ -93,10 +93,24 @@ test("treats a root URL with or without its slash as the same source", () => {
 	expect(registry.sources).toEqual([{ ...source, url: `${root}/` }]);
 });
 
-test("accepts organizations without secondary details and sorts references by id", () => {
+const shared = { id: "a", name: "Entidad" };
+
+test.each(["country", "sector"])(
+	"rejects an omitted %s paired with an explicit display default",
+	(field) => {
+		const explicit = { ...shared, [field]: "Sin información" };
+		const entries = [
+			{ ...card, organizations: [shared] },
+			{ ...assessed, organizations: [explicit] },
+		];
+		expect(() => projectCards({ version: 3, entries })).toThrow();
+	},
+);
+
+test("defaults missing details on shared organizations and sorts references by id", () => {
 	const entry = {
 		...card,
-		organizations: [organization, { id: "a", name: "Entidad" }],
+		organizations: [organization, shared],
 		sources: [
 			source,
 			{
@@ -106,12 +120,14 @@ test("accepts organizations without secondary details and sorts references by id
 			},
 		],
 	};
-	const result = projectCards({ version: 3, entries: [entry] });
-	expect(result.organizations.map(({ id }) => id)).toEqual([
-		"a",
-		organization.id,
+	const result = projectCards({
+		version: 3,
+		entries: [entry, { ...assessed, organizations: [shared] }],
+	});
+	expect(result.organizations).toStrictEqual([
+		{ ...shared, sector: "Sin información", country: "Sin información" },
+		organization,
 	]);
-	expect(result.organizations[0].ownership).toBeUndefined();
 	expect(result.sources.map(({ id }) => id)).toEqual(["a", source.id]);
 });
 

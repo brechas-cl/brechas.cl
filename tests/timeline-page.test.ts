@@ -92,8 +92,12 @@ test("responses retain earlier statements, distinguish namesakes and cite update
 		sourceId: "notice",
 		date: "2026-01-04",
 	};
+	const url = "https://synthetic.test/first-announcement";
 	const data = registrySchema.parse({
 		...registry,
+		sources: registry.sources.map((source) =>
+			source.id === first.sourceId ? { ...source, url } : source,
+		),
 		organizations: [
 			organization,
 			other,
@@ -143,6 +147,7 @@ test("responses retain earlier statements, distinguish namesakes and cite update
 	const path = join(site.dist, "brechas", incident.id, "index.html");
 	const page = readFileSync(path, "utf8");
 	const html = page.split("Respuestas de las organizaciones")[1] ?? "";
+	expect(page).toContain(`href="${url}"`);
 	expect(html).toMatch(/<data value="announcement"[^>]*>Anuncio<\/data>/);
 	const text = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
 	expect(text).toContain(
@@ -157,6 +162,7 @@ test("responses retain earlier statements, distinguish namesakes and cite update
 	for (const leak of [
 		"<p>Respondió Anuncio.</p>",
 		'<data value="update">Anuncio</data>',
+		'<data value="announcement" data-astro-cid-editorialReview>Anuncio</data>',
 		'<span data-id="announcement"></span>',
 	]) {
 		writeFileSync(path, page.replace("</body>", `${leak}</body>`));

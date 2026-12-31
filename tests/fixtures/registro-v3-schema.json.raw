@@ -1,0 +1,393 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "title",
+    "summary",
+    "impactInChile",
+    "organizations",
+    "sources",
+    "facts",
+    "publishedOn",
+    "recommendedActions"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "maxLength": 100
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "impactInChile": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "organizations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "maxLength": 100
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "sector": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "ownership": {
+            "enum": [
+              "public",
+              "private"
+            ]
+          },
+          "country": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        }
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "publisher",
+          "url",
+          "publishedOn",
+          "kind"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "maxLength": 100
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "publisher": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "format": "uri",
+            "pattern": "^https://"
+          },
+          "publishedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "kind": {
+            "enum": [
+              "original",
+              "secondary",
+              "information_request"
+            ]
+          }
+        }
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "facts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "fact",
+          "sourceId"
+        ],
+        "properties": {
+          "fact": {
+            "enum": [
+              "personal_data_breach",
+              "impact_in_chile"
+            ]
+          },
+          "sourceId": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "maxLength": 100
+          }
+        }
+      },
+      "minItems": 0,
+      "uniqueItems": true,
+      "allOf": [
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "fact": {
+                "const": "personal_data_breach"
+              }
+            },
+            "required": [
+              "fact"
+            ]
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "fact": {
+                "const": "impact_in_chile"
+              }
+            },
+            "required": [
+              "fact"
+            ]
+          }
+        }
+      ]
+    },
+    "uncertainty": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "recommendedActions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "publishedOn": {
+      "type": "string",
+      "format": "date"
+    },
+    "dataCategories": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "category",
+          "sourceId"
+        ],
+        "properties": {
+          "category": {
+            "enum": [
+              "identity",
+              "contact",
+              "account",
+              "financial",
+              "health",
+              "biometric",
+              "location",
+              "other"
+            ]
+          },
+          "sourceId": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "maxLength": 100
+          }
+        }
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "figures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "unit",
+          "value",
+          "precision",
+          "scope",
+          "sourceId"
+        ],
+        "properties": {
+          "unit": {
+            "enum": [
+              "people",
+              "records"
+            ]
+          },
+          "value": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "precision": {
+            "enum": [
+              "confirmed",
+              "estimated"
+            ]
+          },
+          "scope": {
+            "enum": [
+              "chile",
+              "global",
+              "unknown"
+            ]
+          },
+          "sourceId": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "maxLength": 100
+          }
+        }
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "risk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "severity",
+        "exposure",
+        "explanation",
+        "harmSourceId",
+        "exposureSourceIds"
+      ],
+      "properties": {
+        "severity": {
+          "enum": [
+            "limited",
+            "substantial",
+            "severe"
+          ]
+        },
+        "exposure": {
+          "enum": [
+            "contained",
+            "possible",
+            "confirmed"
+          ]
+        },
+        "explanation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "harmSourceId": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "maxLength": 100
+        },
+        "exposureSourceIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "maxLength": 100
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      }
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "date",
+          "kind",
+          "reason",
+          "scope"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "kind": {
+            "enum": [
+              "correction",
+              "update"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "scope": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        }
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    }
+  },
+  "anyOf": [
+    {
+      "required": [
+        "risk"
+      ]
+    },
+    {
+      "required": [
+        "uncertainty"
+      ]
+    }
+  ],
+  "if": {
+    "required": [
+      "risk"
+    ]
+  },
+  "then": {
+    "required": [
+      "dataCategories"
+    ],
+    "properties": {
+      "dataCategories": {
+        "type": "array",
+        "minItems": 1
+      }
+    }
+  }
+}

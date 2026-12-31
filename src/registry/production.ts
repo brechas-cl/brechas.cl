@@ -116,7 +116,7 @@ export function projectCards(input: unknown): PublicRegistry {
 	ensure(isDeepStrictEqual(input, snapshot));
 	const organizations = new Map<
 		string,
-		PublicRegistry["organizations"][number]
+		z.infer<typeof card>["organizations"][number]
 	>();
 	const sources = new Map<string, PublicRegistry["sources"][number]>();
 	const incidents: PublicRegistry["incidents"] = [];
@@ -181,14 +181,7 @@ export function projectCards(input: unknown): PublicRegistry {
 			summary: `${entry.summary} ${entry.impactInChile}`,
 			uncertainty: entry.uncertainty,
 			recommendedActions: entry.recommendedActions,
-			organizationIds: references(
-				entry.organizations.map((item) => ({
-					sector: "Sin información",
-					country: "Sin información",
-					...item,
-				})),
-				organizations,
-			),
+			organizationIds: references(entry.organizations, organizations),
 			sourceIds: references(
 				entry.sources.map((item) => ({ ...item, url: new URL(item.url).href })),
 				sources,
@@ -211,7 +204,13 @@ export function projectCards(input: unknown): PublicRegistry {
 		new Set([...sources.values()].map((s) => s.url)).size === sources.size,
 	);
 	return {
-		organizations: [...organizations.values()].sort(byId),
+		organizations: [...organizations.values()]
+			.map((item) => ({
+				...item,
+				sector: item.sector ?? "Sin información",
+				country: item.country ?? "Sin información",
+			}))
+			.sort(byId),
 		sources: [...sources.values()].sort(byId),
 		incidents: incidents.sort(newestFirst),
 	};

@@ -12,6 +12,10 @@ Antes de configurar la variable del repositorio para el push a `main`, confirma 
 
 ## Ensayo de compatibilidad
 
+Ejecuta `pnpm test tests/production-reader.test.ts tests/production-cards.test.ts` para probar la lectura de fichas sintéticas sin conexión. La [prueba del lector](../tests/production-reader.test.ts) usa una copia exacta del [esquema v3 de registro](https://github.com/brechas-cl/registro/blob/1acfc9d7734a0f313e883833946af9db178d9fc3/v3/schema.json). Si cambia la versión admitida, actualiza la copia y la huella en `src/registry/production.ts`.
+
+Si dos fichas comparten una organización, ambas deben incluir los mismos campos y valores para esa organización. Omitir el sector en una y escribir «Sin información» en la otra genera un error. El sitio agrega ese texto solo después de comparar las fichas.
+
 Cuando cambie el contrato, puedes probar la compatibilidad con una copia local revisada del código de registro. Este ensayo opcional ejecuta el verificador en una carpeta temporal solo con fichas sintéticas. Comprueba propuestas paralelas, la vuelta a borrador y siete estados del sitio: dos altas sucesivas, una actualización de fuente compartida, una corrección, dos retiros hasta quedar sin fichas y una reincorporación. Sin `BRECHAS_REGISTRY_TEST_DIR` se omite el ensayo entre repositorios, también en la CI del sitio.
 
 ```sh
