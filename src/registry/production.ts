@@ -24,7 +24,7 @@ const source = sourceSchema.omit({ documentVersion: true }).extend({
 			value.startsWith("https://") &&
 			URL.parse(value)?.href === value &&
 			!URL.parse(value)?.port &&
-			!/[?#;%]/.test(value),
+			!/[?#;%&]/.test(value),
 	),
 });
 const card = z.strictObject({

@@ -284,6 +284,7 @@ test.runIf(checkout)(
 			path,
 			JSON.stringify({
 				...draft,
+				summary: `${draft.summary} `,
 				impactInChile: "",
 				publishedOn: "2026-02-30",
 			}),
@@ -304,6 +305,13 @@ test.runIf(checkout)(
 		}
 		writeFileSync(path, JSON.stringify({ ...proposal, private: true }));
 		expect(check("--proposal")).not.toBe(0);
+		const ambiguous = {
+			...card,
+			sources: [{ ...source, url: "https://synthetic.test/terms&signature" }],
+		};
+		writeFileSync(path, JSON.stringify(ambiguous));
+		expect(() => projectCards({ version: 3, entries: [ambiguous] })).toThrow();
+		expect(check()).not.toBe(0);
 		writeFileSync(
 			path,
 			JSON.stringify({ ...card, webOnlyNote: "Solo para la web" }),
@@ -507,6 +515,7 @@ test.runIf(checkout)(
 				],
 			}),
 		);
+		writeFileSync(path, `\uFEFF${readFileSync(path, "utf8")}`);
 		expect(check()).toBe(0);
 		const second = commit();
 		expect(check("--history", update)).toBe(0);

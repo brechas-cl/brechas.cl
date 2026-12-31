@@ -30,7 +30,7 @@ jobs:
       - run: pnpm check
       - name: Prepare the reviewed registry validator for synthetic tests
         env:
-          REVISION: b4cc453fbe977654b8a91776c907c30227611223
+          REVISION: de40b9a4db97e2b26d775f4cd109e0fdfef6b142
         run: |
           git init --quiet --object-format=sha1 "$RUNNER_TEMP/registry-tools"
           git -C "$RUNNER_TEMP/registry-tools" fetch --no-tags --depth=1 https://github.com/brechas-cl/registro.git "$REVISION"
