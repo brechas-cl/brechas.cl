@@ -9,6 +9,19 @@ export function formatDate(iso: string) {
 	return date.format(new Date(iso));
 }
 
+export function editionLabel({
+	publishedOn,
+	changes,
+}: Pick<PublicIncident, "publishedOn" | "changes">) {
+	const edition = changes.filter(({ date }) => date === publishedOn);
+	const corrected = edition.some(({ kind }) => kind === "correction");
+	const updated = edition.some(({ kind }) => kind === "update");
+	if (corrected && updated) return "Ficha corregida y actualizada el";
+	if (corrected) return "Ficha corregida el";
+	if (updated) return "Ficha actualizada el";
+	return "Ficha publicada el";
+}
+
 export type OrganizationPresentation = PublicOrganization & {
 	displayName?: string;
 };

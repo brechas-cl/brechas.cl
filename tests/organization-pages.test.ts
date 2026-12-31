@@ -288,7 +288,7 @@ test("each organization has a unique history by publication date, with the risk 
 		"Sector Tecnología Tipo de entidad Privada País de la sede Argentina",
 	);
 	expect(orbit.text).toContain("Núbula Ficticia y Órbita Ficticia");
-	expect(orbit.text).toContain("Ficha publicada el 10 de febrero de 2026");
+	expect(orbit.text).toContain("Ficha actualizada el 10 de febrero de 2026");
 	expect(orbit.text).toContain("Riesgo alto");
 	const libraries = page(dist, "organizaciones/demo-red");
 	expect(libraries.text).toMatch(

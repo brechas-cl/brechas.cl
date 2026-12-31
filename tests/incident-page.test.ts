@@ -52,7 +52,7 @@ test("the published version identifies all linked organizations and distinguishe
 	expect(html).toMatch(
 		/<h1\b[^>]*>\s*Caso ficticio: acceso a cuentas de Núbula en Órbita\s*<\/h1>/,
 	);
-	expect(text).toContain("Ficha publicada el 10 de febrero de 2026");
+	expect(text).toContain("Ficha actualizada el 10 de febrero de 2026");
 	expect(text).toContain("Esta fecha no indica cuándo ocurrió la brecha");
 	expect(text).toContain(
 		"terceros entraron sin autorización a cuentas de estudiantes",
@@ -76,6 +76,26 @@ test("the published version identifies all linked organizations and distinguishe
 	);
 	expect(text).toContain(
 		"Si no puedes acceder a tu cuenta, busca ahí un canal de atención que no requiera iniciar sesión",
+	);
+});
+
+test("the heading identifies both kinds of change on the same publication day", async () => {
+	const data = projectPublicRegistry(loadRegistry(demo));
+	const item = data.incidents.find(({ id }) => id === "demo-acceso");
+	assert(item);
+	const changes = item.changes.map((change) => ({
+		...change,
+		date: item.publishedOn,
+	}));
+	const html = await container.renderToString(IncidentPage, {
+		props: {
+			incident: { ...item, changes },
+			organizations: data.organizations,
+			sources: data.sources,
+		},
+	});
+	expect(html.split("Resumen")[0]).toContain(
+		"Ficha corregida y actualizada el",
 	);
 });
 

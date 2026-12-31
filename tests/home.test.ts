@@ -193,7 +193,7 @@ test("the homepage offers local search and links the three latest public inciden
 		expect(text(card)).toMatch(/Verificado Riesgo /);
 	}
 	expect(cards.map(text)).toEqual([
-		expect.stringContaining("Ficha publicada el 10 de febrero de 2026"),
+		expect.stringContaining("Ficha actualizada el 10 de febrero de 2026"),
 		expect.stringContaining("Ficha publicada el 8 de febrero de 2026"),
 		expect.stringContaining("Ficha publicada el 6 de febrero de 2026"),
 	]);

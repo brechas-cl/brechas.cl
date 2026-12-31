@@ -4,7 +4,11 @@ import SearchControls from "../../components/search/SearchControls.astro";
 import EditorialList from "../../components/ui/EditorialList.astro";
 import EmptyState from "../../components/ui/EmptyState.astro";
 import PageLayout from "../../layouts/PageLayout.astro";
-import { labelKey, labelOrganizations } from "../../registry/presentation";
+import {
+  editionLabel,
+  labelKey,
+  labelOrganizations,
+} from "../../registry/presentation";
 import { getPublicRegistry } from "../../registry/public";
 
 const { incidents, organizations } = await getPublicRegistry();
@@ -29,7 +33,7 @@ const categories = new Set(
   ),
 );
 const description =
-  "Revisa los incidentes con impacto documentado en personas en Chile. Las fichas más recientes aparecen primero.";
+  "Revisa los incidentes con impacto documentado en personas en Chile. Las fichas se ordenan por fecha de última edición, de la más reciente a la más antigua.";
 ---
 
 <PageLayout
@@ -50,6 +54,7 @@ const description =
               summary,
               dataCategories,
               organizationIds,
+              changes,
               publishedOn,
               verification,
               risk,
@@ -75,6 +80,7 @@ const description =
                       linked.map(({ displayName }) => displayName),
                     )}
                     {publishedOn}
+                    dateLabel={editionLabel({ changes, publishedOn })}
                     {verification}
                     risk={risk.level}
                     heading="h2"

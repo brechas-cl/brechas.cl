@@ -11,7 +11,11 @@ import RiskBadge from "../components/ui/RiskBadge.astro";
 import VerificationStatus from "../components/ui/VerificationStatus.astro";
 import PageLayout from "../layouts/PageLayout.astro";
 import { getPublicGuides } from "../registry/guides";
-import { formatDate, labelOrganizations } from "../registry/presentation";
+import {
+  editionLabel,
+  formatDate,
+  labelOrganizations,
+} from "../registry/presentation";
 import { getPublicRegistry } from "../registry/public";
 
 const { incidents, organizations, sources } = await getPublicRegistry();
@@ -82,7 +86,7 @@ const repo = "https://github.com/brechas-cl/brechas.cl";
       <HomeSearch />
       <section aria-labelledby="recent-title">
         <div class="recent-heading">
-          <h2 id="recent-title">Últimas fichas publicadas</h2>
+          <h2 id="recent-title">Fichas recientes</h2>
           <a href="/brechas/">
             Ver todas las brechas <ArrowRight size={16} aria-hidden="true" />
           </a>
@@ -90,7 +94,7 @@ const repo = "https://github.com/brechas-cl/brechas.cl";
         <div class="panel rows">
           <div class="columns" aria-hidden="true">
             <span>Brecha y organización</span>
-            <span>Publicación</span>
+            <span>Última edición</span>
             <span>Verificación</span>
             <span>Riesgo para las personas</span>
           </div>
@@ -103,7 +107,7 @@ const repo = "https://github.com/brechas-cl/brechas.cl";
                 {item.names}
               </div>
               <time datetime={item.publishedOn}>
-                <span>Ficha publicada el </span>
+                <span>{editionLabel(item)} </span>
                 {formatDate(item.publishedOn)}
               </time>
               <VerificationStatus status={item.verification} />
@@ -274,8 +278,7 @@ const repo = "https://github.com/brechas-cl/brechas.cl";
       display: block;
     }
     time span {
-      position: absolute;
-      clip-path: inset(50%);
+      display: block;
     }
   }
 </style>

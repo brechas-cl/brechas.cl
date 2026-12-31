@@ -1,5 +1,6 @@
 ---
 import {
+  editionLabel,
   formatDate,
   type OrganizationPresentation,
 } from "../registry/presentation";
@@ -29,7 +30,7 @@ const names = new Intl.ListFormat("es-CL").format(
   <p>{incident.summary}</p>
   <Fragment slot="meta">
     <span>
-      Ficha publicada el{" "}
+      {editionLabel(incident)}{" "}
       <time datetime={incident.publishedOn}>
         {formatDate(incident.publishedOn)}
       </time>

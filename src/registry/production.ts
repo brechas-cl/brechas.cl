@@ -19,13 +19,16 @@ const schemaDigest =
 const date = z.iso.date().refine((value) => !value.startsWith("0"));
 const source = sourceSchema.omit({ documentVersion: true }).extend({
 	publishedOn: date,
-	url: sourceSchema.shape.url.refine(
-		(value) =>
+	url: sourceSchema.shape.url.refine((value) => {
+		const url = URL.parse(value);
+		return (
+			url !== null &&
 			value.startsWith("https://") &&
-			URL.parse(value)?.href === value &&
-			!URL.parse(value)?.port &&
-			!/[?#;%&]/.test(value),
-	),
+			(url.href === value || url.origin === value) &&
+			!url.port &&
+			!/[?#;%&]/.test(value)
+		);
+	}),
 });
 const card = z.strictObject({
 	id,
@@ -186,7 +189,10 @@ export function projectCards(input: unknown): PublicRegistry {
 				})),
 				organizations,
 			),
-			sourceIds: references(entry.sources, sources),
+			sourceIds: references(
+				entry.sources.map((item) => ({ ...item, url: new URL(item.url).href })),
+				sources,
+			),
 			verification: "verified",
 			facts,
 			dataCategories,
@@ -222,8 +228,9 @@ export function readProduction(files: Map<string, Buffer>): PublicRegistry {
 		ensure(match && bytes && bytes.length <= 65536);
 		const raw = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
 		const entry = JSON.parse(raw);
-		const compact = raw.replace(/"(?:[^"\\]|\\.)*"|\s+/g, (part) =>
-			part.startsWith('"') ? part : "",
+		const compact = raw.replace(
+			/"(?:[^"\\]|\\.)*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|\s+/g,
+			(part) => part.trim().replace(/\.0+$/, ""),
 		);
 		ensure(compact === JSON.stringify(entry));
 		ensure(entry && (!Object.hasOwn(entry, "id") || entry.id === match[1]));

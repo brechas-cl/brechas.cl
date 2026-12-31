@@ -10,6 +10,7 @@ interface Props {
   title: string;
   summary: string;
   names?: string;
+  dateLabel: string;
   publishedOn: string;
   verification: PublicIncident["verification"];
   risk: PublicIncident["risk"]["level"];
@@ -21,6 +22,7 @@ const {
   title,
   summary,
   names,
+  dateLabel,
   publishedOn,
   verification,
   risk,
@@ -40,8 +42,7 @@ const {
     <p class="summary searchText">{summary}</p>
   </div>
   <div class="publication">
-    Ficha publicada el{" "}
-    <time datetime={publishedOn}>{formatDate(publishedOn)}</time>
+    {dateLabel} <time datetime={publishedOn}>{formatDate(publishedOn)}</time>
   </div>
   <VerificationStatus status={verification} />
   <RiskBadge level={risk} />

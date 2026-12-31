@@ -81,6 +81,18 @@ test("reuses shared references and classifies only documented risks", () => {
 	expect(result.incidents[0].summary).toContain(proposal.impactInChile);
 });
 
+test("treats a root URL with or without its slash as the same source", () => {
+	const root = "https://synthetic.test";
+	const registry = projectCards({
+		version: 3,
+		entries: [
+			{ ...card, sources: [{ ...source, url: root }] },
+			{ ...assessed, sources: [{ ...source, url: `${root}/` }] },
+		],
+	});
+	expect(registry.sources).toEqual([{ ...source, url: `${root}/` }]);
+});
+
 test("accepts organizations without secondary details and sorts references by id", () => {
 	const entry = {
 		...card,
@@ -270,14 +282,14 @@ test.runIf(checkout)(
 				env,
 			}).status;
 		}
-		function review() {
+		function review(against = base) {
 			const output = join(root, "output");
 			const summary = join(root, "summary");
 			writeFileSync(output, "");
 			writeFileSync(summary, "");
 			const { status } = spawnSync(
 				process.execPath,
-				["verify.mjs", "--proposal", "--history", base],
+				["verify.mjs", "--proposal", "--history", against],
 				{
 					cwd: repo,
 					env: { ...env, GITHUB_OUTPUT: output, GITHUB_STEP_SUMMARY: summary },
@@ -315,6 +327,24 @@ test.runIf(checkout)(
 		for (const [branch, entry] of [
 			["duplicate-key", Buffer.from(`{"summary":"Otra",${rawDraft.slice(1)}`)],
 			["ambiguous", Buffer.from(rawDraft.replace(draft.summary, 'Uno" "dos'))],
+			[
+				"comma-quote-private",
+				Buffer.from(
+					rawDraft.replace(
+						draft.summary,
+						'Dice "prueba", private@synthetic.test',
+					),
+				),
+			],
+			[
+				"comma-quote-unknown",
+				Buffer.from(
+					rawDraft.replace(
+						draft.summary,
+						'Dice "prueba", luego.","private":"texto',
+					),
+				),
+			],
 			[
 				"redundant-escape",
 				Buffer.from(rawDraft.replace("Exposición", "\\u0045xposición")),
@@ -380,6 +410,11 @@ test.runIf(checkout)(
 			trailingComma(rawDraft),
 			withQuote("datos de contacto"),
 			rawDraft.replace(draft.summary, 'El aviso dice: "datos de contacto".'),
+			rawDraft.replace(
+				draft.summary,
+				'El aviso dice "contacto", según la fuente.',
+			),
+			rawDraft.replace(draft.summary, 'El aviso, según "la fuente".'),
 		]) {
 			writeFileSync(path, broken);
 			commit();
@@ -406,6 +441,55 @@ test.runIf(checkout)(
 		expect(pending.summary).not.toContain(organization.name);
 		expect(pending.summary).not.toContain(source.url);
 		expect(check()).not.toBe(0);
+		writeFileSync(
+			path,
+			JSON.stringify({
+				...draft,
+				recommendedActions: [],
+				sources: [{ url: "https://synthetic.test" }],
+			}),
+		);
+		commit();
+		const emptyActions = review();
+		expect(emptyActions).toMatchObject({ status: 0, output: "ready=false" });
+		expect(emptyActions.summary).toContain("recommendedActions");
+		expect(emptyActions.summary).toContain("sources.kind");
+		writeFileSync(
+			path,
+			JSON.stringify({
+				...card,
+				facts: [],
+				sources: [{ ...source, kind: "secondary" }],
+			}),
+		);
+		commit();
+		const secondary = review();
+		expect(secondary).toMatchObject({ status: 0, output: "ready=false" });
+		expect(secondary.summary).toContain("fuente original");
+		expect(secondary.summary).not.toContain("sources.kind");
+		const decimal = JSON.stringify({
+			...card,
+			figures: assessed.figures,
+			summary: "Valor 12.0 sin redondeo.",
+		}).replace('"value":12', '"value":12.0');
+		writeFileSync(path, decimal);
+		commit();
+		expect(check("--history", base)).toBe(0);
+		const edition = (raw: string) =>
+			readProduction(
+				new Map([
+					["v3/schema.json", schema],
+					[`fichas/${card.id}.json`, Buffer.from(raw)],
+				]),
+			);
+		expect(edition(decimal).incidents[0].summary).toContain("Valor 12.0");
+		expect(edition(decimal).incidents[0].figures[0].value).toBe(12);
+		for (const invalid of ["12.1", "12.0000000000000001", '12.0,"value":12']) {
+			const raw = decimal.replace('"value":12.0', `"value":${invalid}`);
+			writeFileSync(path, raw);
+			expect(check("--proposal")).toBe(1);
+			expect(() => edition(raw)).toThrow();
+		}
 		writeFileSync(
 			path,
 			JSON.stringify({ ...card, sources: [{ ...source, kind: "orginal" }] }),
@@ -603,6 +687,11 @@ test.runIf(checkout)(
 		expect(check()).not.toBe(0);
 		writeFileSync(path, JSON.stringify(updated));
 		expect(check()).not.toBe(0);
+		commit();
+		const conflict = review(pair);
+		expect(conflict).toMatchObject({ status: 0, output: "ready=false" });
+		expect(conflict.summary).toContain("fuente compartida");
+		expect(conflict.summary).not.toContain(revised.title);
 		const dependent = {
 			...assessed,
 			sources: [revised],
@@ -637,6 +726,7 @@ test.runIf(checkout)(
 		);
 		expect(read("rss.xml")).toContain("<category>update</category>");
 		expect(read("atom.xml")).toContain('term="update"');
+		expect(readFileSync(page, "utf8")).toContain("Ficha actualizada el");
 		const correction = {
 			...updated,
 			title: "Aviso corregido",
@@ -668,10 +758,13 @@ test.runIf(checkout)(
 		expect(build(first)).not.toBe(0);
 		publish(second, [correction, dependent]);
 		const history = `organizaciones/${organization.id}/index.html`;
-		for (const route of ["index.html", history]) {
+		for (const route of ["index.html", "brechas/index.html", history]) {
 			expect(read(route)).toContain(correction.title);
 			expect(read(route)).toContain(dependent.title);
+			expect(read(route)).toContain("Ficha corregida el");
+			expect(read(route)).toContain("Ficha actualizada el");
 		}
+		expect(readFileSync(page, "utf8")).toContain("Ficha corregida el");
 		expect(read("rss.xml")).toContain("<category>correction</category>");
 		expect(read("atom.xml")).toContain('term="correction"');
 		expect(readFileSync(page, "utf8")).toContain("Error de transcripción");
@@ -709,6 +802,7 @@ test.runIf(checkout)(
 		const reinstated = commit();
 		expect(check("--history", last)).toBe(0);
 		publish(reinstated, [restored]);
+		expect(readFileSync(page, "utf8")).toContain("Ficha publicada el");
 		expect(readFileSync(page, "utf8")).not.toContain("Error de transcripción");
 		git("switch", "-q", "-c", "parallel-proposal", base);
 		mkdirSync(join(repo, "fichas"), { recursive: true });

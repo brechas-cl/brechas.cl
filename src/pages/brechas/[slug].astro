@@ -15,6 +15,7 @@ import VerificationStatus from "../../components/ui/VerificationStatus.astro";
 import PageLayout from "../../layouts/PageLayout.astro";
 import { getPublicGuides, suggestedGuides } from "../../registry/guides";
 import {
+  editionLabel,
   formatDate,
   labelOrganizations,
   type OrganizationPresentation,
@@ -62,7 +63,7 @@ const latest = changes.filter(({ date }) => date === changes[0].date);
       <span aria-current="page">Ficha</span>
     </nav>
     <span>
-      Ficha publicada el{" "}
+      {editionLabel(incident)}{" "}
       <time datetime={incident.publishedOn}>
         {formatDate(incident.publishedOn)}
       </time>
