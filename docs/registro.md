@@ -53,6 +53,8 @@ Distingue personas de registros, estimaciones de cifras confirmadas y el alcance
 
 ### Fechas, respuestas y actuaciones
 
+Estas listas son exclusivas del ensayo. En una [ficha de producción v3](campos-registro.md), explica en el resumen las fechas y actuaciones pertinentes con la precisión que permite la fuente. No agregues `timeline`, `responses` ni `proceedings` al archivo.
+
 Agrega solo las listas para las que haya antecedentes. No uses listas vacías. Cada acto lleva una referencia (`sourceId`) y su propia fecha (`date`). Conserva la precisión de la fuente: `AAAA-MM-DD`, `AAAA-MM` o `AAAA`. Si la fecha es aproximada, agrega `approximate: true`. Usa `unknown` sin `approximate` solo si la fuente acredita el acto, pero se desconoce cuándo ocurrió. El acto no puede ser posterior al documento que lo acredita. Para una medida futura, registra el anuncio y su fecha.
 
 - **Cronología (`timeline`).** Distingue ocurrencia (`occurrence`), detección (`detection`), notificación a la autoridad (`authority_notification`), comunicación a las personas (`affected_people_communication`) y divulgación pública (`public_disclosure`) en `kind`. Reúne en `claims` las fechas y fuentes del mismo acto. Conserva las discrepancias: marca `disputed: true` si y solo si dos fuentes distintas indican fechas incompatibles, sin contar aproximaciones o fechas desconocidas. Un mes y un día de ese mismo mes son compatibles. No agregues la publicación editorial: la ficha la toma de `publicCopy`.

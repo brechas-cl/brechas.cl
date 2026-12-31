@@ -22,7 +22,7 @@ La [colección inicial](coleccion-inicial.md) prioriza incidentes ocurridos en 2
 
 Busca la organización en [Discussions del registro](https://github.com/brechas-cl/registro/discussions). Si ya se investiga el mismo hecho, comenta con tu fuente. Si es nuevo, [abre una conversación en General](https://github.com/brechas-cl/registro/discussions/new?category=general) con la organización, un enlace público seguro y el indicio de que pudo afectar a personas en Chile. Una noticia puede bastar. No incluyas datos personales, archivos ni enlaces a filtraciones.
 
-Buscar los originales, comprobar el impacto local y redactar una ficha son tareas compartidas. Para aportar una fuente basta con el comentario. Reserva las Issues para errores concretos o mejoras.
+Buscar los originales, comprobar el impacto local y redactar una ficha son tareas compartidas. Para aportar una fuente basta con el comentario. Aunque una guía anterior mencione las Issues para iniciar una investigación, usa Discussions. Reserva las Issues para errores concretos o mejoras.
 
 Según el [ADR 0011](architecture/decisions/0011-open-editorial-research.md), la discusión requiere reglas públicas, moderación y un procedimiento de retiro. La revisión jurídica acompaña ese trabajo en paralelo. La validación oficial y la apertura del sitio tienen sus propias [condiciones](#condiciones-de-apertura).
 

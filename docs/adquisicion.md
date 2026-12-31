@@ -20,7 +20,7 @@ BRECHAS_REGISTRY_TEST_DIR=/ruta/al/registro pnpm test tests/production-cards.tes
 
 ## Compatibilidad con v1
 
-Sin la variable, el desarrollo y las pruebas usan el contrato histórico vacío. Desde la raíz del proyecto, con Node.js 24, las dependencias instaladas y Git en `PATH`, ejecuta:
+Sin `BRECHAS_REGISTRY_REVISION`, el desarrollo y las pruebas usan el contrato histórico vacío. Desde la raíz del proyecto, con Node.js 24, las dependencias instaladas y Git en `PATH`, ejecuta:
 
 ```sh
 node --input-type=module -e "import { loadArchive } from './src/registry/archive.ts'; console.log(loadArchive(new URL('./', import.meta.url)))"

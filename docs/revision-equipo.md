@@ -1,6 +1,6 @@
 # Recorrido de revisión del equipo
 
-Estos recorridos permiten comprobar la accesibilidad y la comprensión del sitio, revisar el tratamiento de las actuaciones oficiales y ensayar una rectificación. Usa exclusivamente la [vista previa con datos ficticios](vista-previa.md) y toma [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/) como referencia.
+Para comprobar la accesibilidad y la comprensión del sitio, revisar actuaciones oficiales y ensayar una rectificación, usa la [vista previa con datos ficticios](vista-previa.md) y la compilación local vacía. Toma [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/) como referencia. El [recorrido público de colaboración](#recorrido-público-de-colaboración) se hace por separado en GitHub y no requiere instalar el sitio.
 
 ## Preparación
 
@@ -62,4 +62,4 @@ Para vulnerabilidades del software, sigue la [política de seguridad](../SECURIT
 
 ## Cierre
 
-Antes de dar por terminado un recorrido, confirma que las rutas visitadas eran locales y sintéticas, que los pasos permiten repetir el hallazgo y que la evidencia no expone información. Completar el recorrido no sustituye la revisión humana ni acredita conformidad.
+Confirma que las pruebas del sitio usaron solo rutas locales y datos ficticios, y que la revisión de GitHub se limitó a consultar las guías y los canales públicos sin enviar contenido. Comprueba que los pasos permitan repetir el hallazgo y que la evidencia no exponga información. Completar el recorrido no sustituye la revisión humana ni acredita conformidad.
