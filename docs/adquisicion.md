@@ -8,9 +8,7 @@ Para compilar una edición autorizada, define `BRECHAS_REGISTRY_REVISION` con el
 
 El árbol de Git identifica los archivos de la edición. Se comprueban la huella SHA-256 del esquema, el formato de cada ficha y las referencias a originales para ambos hechos. La colección se ordena en memoria y alimenta las páginas, la búsqueda, las estadísticas, los canales y las descargas. La ficha muestra las correcciones y actualizaciones. Los retiros y las reincorporaciones quedan en el historial de Git. El contrato no transporta expedientes, constancias de autorización, cronologías estructuradas ni actuaciones institucionales. Las aprobaciones y el permiso vigente se comprueban por separado.
 
-Antes de integrar en registro, confirma la autorización para todas las salidas, incluida la vista previa pública. Tras validar el push a `main`, registro [solicita la compilación de ambos sitios](repositorio.md#entrega-del-sitio) con el SHA del commit. En los push del sitio a `main`, la CI consulta directamente la punta de registro. En ambos casos comprueba la validación de esa revisión y la asigna a `BRECHAS_REGISTRY_REVISION` durante la compilación. Ya no se configura como variable del repositorio.
-
-La entrega exige que `dist/registro.txt` coincida con la revisión seleccionada y con `main` de registro. Tras una corrección o un retiro, comprueba las salidas de ambos dominios y sigue el [procedimiento de entrega y retiro urgente](entrega.md). Si falla la actualización, [reintenta con la revisión vigente](repositorio.md#reintentar-una-actualización-editorial). No reutilices una copia anterior.
+Cuando registro [solicita la compilación de ambos sitios](repositorio.md#entrega-del-sitio), la CI recibe el SHA del commit. Cuando cambia el código en `main` del sitio, la CI consulta el último commit de `main` de registro. En ambos casos comprueba que la revisión esté vigente y haya pasado `validate`. Durante la compilación, `BRECHAS_REGISTRY_REVISION` contiene ese SHA y `dist/registro.txt` identifica la revisión usada.
 
 ## Ensayo de compatibilidad
 

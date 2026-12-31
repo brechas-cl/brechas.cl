@@ -62,38 +62,23 @@ En los PR de Release Please, `verify` ejecuta `pnpm audit` después de `pnpm ins
 
 ## Entrega del sitio
 
-Cada integración validada en `brechas-cl/registro:main` [actualiza ambos dominios](architecture/decisions/0013-registry-refresh.md). La vista previa sigue el código de `main` del sitio. Producción usa la última versión estable compatible. Ambos leen la misma [revisión pública de registro](adquisicion.md).
+Cuando un cambio integrado en `main` de registro pasa `validate`, `refresh` envía el SHA del commit a la CI del sitio. Así se [actualizan ambos dominios](architecture/decisions/0013-registry-refresh.md) con la misma [revisión del registro](adquisicion.md), sin publicar una nueva versión del software.
 
 | Evento | `preview.brechas.cl` | `brechas.cl` |
 | --- | --- | --- |
 | Push del sitio a `main` | `site` de CI | Solo si Release Please crea una versión estable compatible para ese commit: el mismo `site` |
 | Aviso de registro o reintento por `workflow_dispatch` | `site` de CI | `stable-site-<intento>` generado por `refresh` desde el commit etiquetado, con sus dependencias y sin credenciales de Cloudflare |
 
-La CI exige que la revisión sea la punta de `registro/main` y que `validate` haya terminado con éxito en el push de esa revisión. No espera el término del trabajo que envía el aviso. GitHub guarda los archivos por un día. `production` procesa una entrega a la vez, comprueba la integridad de la descarga, la versión estable, el PR integrado por una persona y la vigencia de `registro.txt` antes de desplegar. Si llegan dos cambios seguidos, la entrega superada puede fallar. Comprueba siempre la más reciente.
-
-**La primera versión estable compatible abre el sitio completo antes de 1.0.** Antes de integrar su PR, verifica las [condiciones de apertura](roadmap.md#condiciones-de-apertura) y documenta la decisión. Cada ficha y guía requiere autorización antes de integrarse a la rama pública correspondiente.
+La vista previa usa el código de `main` del sitio y producción usa la última versión estable compatible. El trabajo `production` procesa una entrega a la vez. Verifica la versión y su PR de Release Please, comprueba la integridad del archivo y compara `registro.txt` con el último commit de `main` de registro. Si ya se integró otro cambio, descarta la compilación anterior.
 
 ### Preparar la entrega
 
 1. Restringe el entorno `production` a `main`. Define ahí `CLOUDFLARE_ACCOUNT_ID` como variable y `CLOUDFLARE_API_TOKEN` como secreto, limitado al Worker en la cuenta y a los permisos necesarios para el dominio personalizado en la zona `brechas.cl`. No expongas el secreto a CI. Cloudflare procesa metadatos de red y seguridad.
 2. Verifica el dominio personalizado `brechas.cl` de `wrangler.json`, el certificado y la compatibilidad de los registros DNS existentes. Exige HTTPS. Para `www`, verifica el registro DNS con proxy y la regla **Single Redirect**: condición `http.host eq "www.brechas.cl"`, destino dinámico `concat("https://brechas.cl", http.request.uri.path)`, código `301` y conservación de la consulta. No apliques esta regla a otros hosts. Mantén desactivados `workers.dev` y las URL de vista previa del Worker.
-3. Integra primero los cambios de CI del sitio y actualiza el servicio de vista previa para aceptar `workflow_dispatch` en `main` y comprobar `registro.txt`. Comprueba que el PR de Release Please incluya el lector v3 y este flujo (`v0.8.0` o posterior). `v0.7.0` no sirve. Revisa los checks y autorizaciones antes de integrarlo con **Squash and merge**. Espera la CI del push y `production` antes de integrar otro cambio.
-4. En registro, sigue las [instrucciones de configuración](https://github.com/brechas-cl/registro/blob/main/CONTRIBUTING.md) antes de integrar el aviso de `validate.yml`. Usa una GitHub App exclusiva instalada solo en `brechas-cl/brechas.cl` con **Actions: write**. En el entorno `site-refresh` de registro, restringido a `main`, define la variable `SITE_APP_CLIENT_ID` y el secreto `SITE_APP_PRIVATE_KEY`. Permite el pin exacto de `actions/create-github-app-token` en registro. El primer push con el aviso ya debe activar ambos dominios.
-
-### Reintentar una actualización editorial
-
-Revisa en orden `validate` y `refresh` de registro, `CI` del sitio y los trabajos `refresh` y `production` de Release Please. Si la validación está vigente y la entrega falló o el archivo venció, solicita otra compilación desde **Actions → CI → Run workflow** en `main` con el SHA vigente de registro. También puedes usar GitHub CLI con una cuenta autorizada:
-
-```sh
-revision=$(gh api repos/brechas-cl/registro/git/ref/heads/main --jq .object.sha)
-gh workflow run ci.yml --repo brechas-cl/brechas.cl --ref main -f registry_revision="$revision"
-```
-
-Este comando inicia una entrega real. No requiere un commit ni crea una versión. Si la última versión estable no es compatible, corrige el software por PR y publica una nueva versión. No selecciones manualmente una versión o revisión anterior.
 
 ### Comprobar los dominios
 
-- Compara `/registro.txt` en ambos dominios con el SHA vigente de `registro/main`. En `brechas.cl`, contrasta el contenido con el archivo elegido, comprueba HTTPS, cabeceras, CSP, rutas y errores 404. Revisa fichas, índices, descargas, `/robots.txt` y `/sitemap.xml`. Verifica que el sitio no cargue recursos de terceros. Prueba la redirección de `www` con una ruta y una consulta de prueba.
+- En `brechas.cl`, contrasta el contenido con el archivo elegido, comprueba HTTPS, cabeceras, CSP, rutas y errores 404. Revisa fichas, índices, descargas, `/robots.txt` y `/sitemap.xml`. Verifica que el sitio no cargue recursos de terceros. Prueba la redirección de `www` con una ruta y una consulta de prueba.
 - En las [vistas previas](vista-previa.md#vistas-previas-de-ci), comprueba `Cache-Control: private, no-store, no-transform` y `X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex` en páginas, recursos, descargas y errores. Verifica que `/robots.txt` y `/sitemap.xml` respondan 404, que las URL canónicas apunten a `https://brechas.cl/` y que los buscadores puedan leer `noindex` en la vista pública. Aplica estas restricciones al servir las vistas, sin cambiar los archivos de CI ni las cabeceras del sitio principal.
 - Sin sesión, comprueba que `preview.brechas.cl` sirva `site` de la última CI exitosa de `main` sin ejemplos y que los enlaces de PR pidan autenticación. Con sesión, verifica la demo y su retiro al cerrar el PR. El [ensayo editorial](ensayo-editorial.md) se mantiene aislado.
 

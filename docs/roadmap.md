@@ -65,9 +65,7 @@ La decisión de apertura se aplica al sitio completo. **La versión 1.0 se lanza
 
 ## Mantenimiento y continuidad
 
-Hasta la apertura, `brechas.cl` solo muestra la portada «En preparación». La decisión de apertura debe quedar documentada antes de integrar el PR de Release Please de la primera versión estable compatible desde `v0.8.0`. Quien integre ese PR autoriza la [entrega automática del sitio completo](repositorio.md#entrega-del-sitio).
-
-Cada integración validada en `main` de registro actualiza la vista previa con el código de `main` del sitio y producción con la última versión estable compatible. Antes de cada despliegue se comprueba la vigencia del registro y después se verifica la versión servida.
+La primera versión estable compatible reemplaza la portada «En preparación» por el [sitio completo](repositorio.md#entrega-del-sitio). Desde entonces, cada integración validada en `main` de registro actualiza la vista previa y producción sin esperar una nueva versión del software.
 
 Las [guías se revisan cada trimestre](politica-guias.md#publicar-corregir-o-retirar). Si una fuente cambia, se revisan todas las fichas que dependen de ella.
 

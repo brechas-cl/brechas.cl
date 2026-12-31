@@ -12,7 +12,7 @@ Abre `http://127.0.0.1:4322/` en el mismo equipo. Para usar otro puerto, ejecuta
 
 ## Vistas previas de CI
 
-- `preview.brechas.cl` muestra el archivo `site` de la CI de `main` del sitio. Se actualiza tras los cambios del sitio y las integraciones validadas de registro, incluso si no quedan fichas. Comprueba la revisión en `/registro.txt`. [Producción](repositorio.md#entrega-del-sitio) puede usar otra versión del software. Cualquier persona puede leer la vista previa y descargar los datos. Solo incorpora a `main` material autorizado para difusión pública.
+- `preview.brechas.cl` muestra el archivo `site` de la CI de `main` del sitio. Se actualiza tras los cambios del sitio y las integraciones validadas de registro, incluso si no quedan fichas. `/registro.txt` identifica la revisión publicada. [Producción](repositorio.md#entrega-del-sitio) puede usar otra versión del software. Cualquier persona puede leer la vista previa y descargar los datos.
 - El enlace del comentario de cada PR lleva al equipo autenticado a su propia copia de la demo, con los ejemplos y borradores de esta guía. Comprueba ahí la revisión que se sirve. Si la CI falla puede seguir visible la última demo válida. Al cerrar el PR se retira el enlace y al reabrirlo cambia la dirección. El archivo de CI y el comentario son públicos.
 
 Las vistas previas piden a los buscadores que no las indexen y a las cachés que no las guarden. Esas indicaciones no impiden que terceros guarden copias. No uses estas vistas para ensayos editoriales ni para compartir antecedentes privados.
