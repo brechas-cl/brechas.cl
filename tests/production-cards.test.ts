@@ -177,6 +177,20 @@ test("refuses partial proposals, unsupported claims, unsafe fields and ambiguous
 		[{ ...card, facts: card.facts.slice(1) }],
 		[{ ...card, sources: [{ ...source, kind: "secondary" }] }],
 		[{ ...card, publishedOn: "2025-01-01" }],
+		[{ ...card, sources: [{ ...source, publishedOn: "0999-12-31" }] }],
+		[
+			{
+				...card,
+				changes: [
+					{
+						date: "0999-12-31",
+						kind: "update",
+						reason: "Aviso",
+						scope: "Cifra",
+					},
+				],
+			},
+		],
 		[{ ...card, summary: "private@synthetic.test" }],
 		[{ ...card, sources: [{ ...source, url: `${source.url}?query=1` }] }],
 		[card, { ...assessed, sources: [{ ...source, title: "Otra versión" }] }],
@@ -365,6 +379,7 @@ test.runIf(checkout)(
 		for (const broken of [
 			trailingComma(rawDraft),
 			withQuote("datos de contacto"),
+			rawDraft.replace(draft.summary, 'El aviso dice: "datos de contacto".'),
 		]) {
 			writeFileSync(path, broken);
 			commit();

@@ -16,7 +16,7 @@ import { digest } from "./contract.ts";
 
 const schemaDigest =
 	"8896e946fd4dd36dde093127c46d7cc69365dacd1ee3122296bb574df3edf3f1";
-const date = z.iso.date().refine((value) => !value.startsWith("0000"));
+const date = z.iso.date().refine((value) => !value.startsWith("0"));
 const source = sourceSchema.omit({ documentVersion: true }).extend({
 	publishedOn: date,
 	url: sourceSchema.shape.url.refine(
@@ -63,7 +63,7 @@ const card = z.strictObject({
 			exposureSourceIds: z.array(id).min(1),
 		})
 		.optional(),
-	changes: z.array(changeSchema).optional(),
+	changes: z.array(changeSchema.extend({ date })).optional(),
 });
 
 function ensure(ok: unknown): asserts ok {
