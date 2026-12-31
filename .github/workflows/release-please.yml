@@ -19,7 +19,7 @@ jobs:
     concurrency: release-please-main
     outputs:
       tag: ${{ steps.release.outputs.tag_name }}
-      artifact: ${{ steps.delivery.outputs.artifact }}
+      deliver: ${{ steps.delivery.outputs.deliver }}
     permissions:
       contents: write
       issues: write
@@ -41,18 +41,93 @@ jobs:
         run: |
           [[ "$CREATED" == true && "$RELEASE_SHA" == "$GITHUB_SHA" ]] || exit 0
           [[ "$TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || exit 0
-          if [[ "$TAG" == v0.* ]]; then
-            artifact=landing
-          else
-            artifact=site
-          fi
-          echo "artifact=$artifact" >> "$GITHUB_OUTPUT"
+          echo "deliver=true" >> "$GITHUB_OUTPUT"
+
+  refresh:
+    if: >-
+      github.repository == 'brechas-cl/brechas.cl' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.path == '.github/workflows/ci.yml' &&
+      github.event.workflow_run.event == 'workflow_dispatch' &&
+      github.event.workflow_run.conclusion == 'success'
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+      sha: ${{ steps.release.outputs.sha }}
+      revision: ${{ steps.release.outputs.revision }}
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ASTRO_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with: &site
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}
+          name: site
+          path: dist
+          digest-mismatch: error
+      - name: Verify dispatch and select the current stable release
+        id: release
+        run: node scripts/production.ts refresh
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ steps.release.outputs.sha }}
+          persist-credentials: false
+          path: stable
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: stable/.nvmrc
+          package-manager-cache: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+        with:
+          package_json_file: stable/package.json
+      - run: pnpm install --frozen-lockfile
+        working-directory: stable
+      - run: pnpm build
+        working-directory: stable
+        env:
+          BRECHAS_REGISTRY_REVISION: ${{ steps.release.outputs.revision }}
+      - run: pnpm check:links
+        working-directory: stable
+      - name: Recheck the release and registry before upload
+        run: node scripts/production.ts deploy
+        working-directory: stable
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
+          BRECHAS_REGISTRY_REVISION: ${{ steps.release.outputs.revision }}
+      - id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: stable-site-${{ github.run_attempt }}
+          path: stable/dist/
+          retention-days: 1
+          if-no-files-found: error
 
   production:
-    needs: release-please
-    if: needs.release-please.outputs.artifact == 'landing' || needs.release-please.outputs.artifact == 'site'
+    needs: [release-please, refresh]
+    if: >-
+      !cancelled() &&
+      ((needs.release-please.result == 'success' && needs.release-please.outputs.deliver == 'true') ||
+       (needs.refresh.result == 'success' && needs.refresh.outputs.artifact != ''))
     environment: production
-    concurrency: production
+    concurrency:
+      group: production
+      queue: max
     permissions:
       actions: read
       contents: read
@@ -62,6 +137,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          ref: ${{ needs.refresh.outputs.sha || github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
@@ -69,20 +145,22 @@ jobs:
           package-manager-cache: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
       - run: pnpm install --frozen-lockfile --ignore-scripts
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+      - if: github.event.workflow_run.event == 'push'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with: *site
+      - if: github.event.workflow_run.event == 'workflow_dispatch'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
-          github-token: ${{ github.token }}
-          run-id: ${{ github.event.workflow_run.id }}
-          name: ${{ needs.release-please.outputs.artifact }}
+          artifact-ids: ${{ needs.refresh.outputs.artifact }}
+          merge-multiple: true
           path: dist
           digest-mismatch: error
       - name: Verify release, CI and editorial state
-        run: node scripts/production.ts
+        run: node scripts/production.ts deploy
         env:
           GH_TOKEN: ${{ github.token }}
-          ARTIFACT: ${{ needs.release-please.outputs.artifact }}
-          BRECHAS_REGISTRY_REVISION: ${{ vars.BRECHAS_REGISTRY_REVISION }}
-          RELEASE_TAG: ${{ needs.release-please.outputs.tag }}
+          BRECHAS_REGISTRY_REVISION: ${{ needs.refresh.outputs.revision }}
+          RELEASE_TAG: ${{ needs.refresh.outputs.tag || needs.release-please.outputs.tag }}
       - name: Publish static assets
         run: pnpm exec wrangler deploy --config wrangler.json
         env:

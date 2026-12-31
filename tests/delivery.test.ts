@@ -5,29 +5,66 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 import { parse } from "yaml";
-import { verifyCurrent, verifyDelivery } from "../scripts/production.ts";
+import {
+	currentRelease,
+	selectRevision,
+	verifyBuild,
+	verifyCheckout,
+	verifyCurrent,
+} from "../scripts/production.ts";
 import { themeScript } from "../src/components/theme-script.ts";
-import { registryFiles } from "../src/registry/contract.ts";
 
 function workflow(name: string) {
 	return parse(readFileSync(`.github/workflows/${name}.yml`, "utf8"));
 }
 
-it("separates push builds from the PR demo with read-only permissions", () => {
+it("pins a validated revision for main pushes and dispatches, never PR demos", () => {
 	const ci = workflow("ci");
 	const { verify } = ci.jobs;
 	expect(ci.permissions).toEqual({});
 	expect(verify.permissions).toEqual({ contents: "read" });
+	expect(ci.on.workflow_dispatch.inputs.registry_revision).toMatchObject({
+		type: "string",
+		required: true,
+	});
+	expect(verify.if).toContain("github.ref == 'refs/heads/main'");
+	const main =
+		"github.repository == 'brechas-cl/brechas.cl' && github.event_name != 'pull_request'";
+	expect(verify.steps).toEqual(
+		expect.arrayContaining([
+			expect.objectContaining({
+				id: "registry",
+				if: main,
+				run: "node scripts/production.ts select",
+				env: expect.objectContaining({
+					BRECHAS_REGISTRY_REVISION: `\${{ inputs.registry_revision }}`,
+				}),
+			}),
+			expect.objectContaining({
+				run: "pnpm build",
+				env: {
+					BRECHAS_REGISTRY_REVISION: `\${{ steps.registry.outputs.revision }}`,
+				},
+			}),
+			expect.objectContaining({
+				run: "node scripts/production.ts check",
+				if: main,
+			}),
+		]),
+	);
 	for (const [name, event, path] of [
-		["site", "push", "dist/"],
-		["landing", "push", "landing/dist/"],
-		["demo", "pull_request", `\${{ runner.temp }}/demo/`],
+		["site", main, "dist/"],
+		[
+			"demo",
+			"github.repository == 'brechas-cl/brechas.cl' && github.event_name == 'pull_request'",
+			`\${{ runner.temp }}/demo/`,
+		],
 	]) {
 		const upload = verify.steps.find(
 			(step: { with?: { name?: string } }) => step.with?.name === name,
 		);
 		expect(upload).toMatchObject({
-			if: `github.repository == 'brechas-cl/brechas.cl' && github.event_name == '${event}'`,
+			if: event,
 			uses: expect.stringMatching(/^actions\/upload-artifact@[a-f0-9]{40}$/),
 			with: { path, "retention-days": 1, "if-no-files-found": "error" },
 		});
@@ -49,26 +86,70 @@ const repo = "repos/brechas-cl/brechas.cl";
 
 it("limits production to a verified download and exposes Cloudflare only to deployment", () => {
 	const release = workflow("release-please");
-	const { production } = release.jobs;
+	const { production, refresh } = release.jobs;
 	expect(release.permissions).toEqual({});
-	expect(production.needs).toBe("release-please");
+	expect(release.jobs["release-please"].if).toContain(
+		"workflow_run.event == 'push'",
+	);
+	expect(refresh.if).toContain("workflow_run.event == 'workflow_dispatch'");
+	expect(refresh.if).toContain("workflow_run.conclusion == 'success'");
+	expect(refresh.environment).toBeUndefined();
+	expect(refresh.permissions).toEqual(production.permissions);
+	expect(refresh.steps).toEqual(
+		expect.arrayContaining([
+			expect.objectContaining({
+				with: expect.objectContaining({
+					path: "stable",
+					ref: `\${{ steps.release.outputs.sha }}`,
+				}),
+			}),
+			{ run: "pnpm install --frozen-lockfile", "working-directory": "stable" },
+			{
+				run: "pnpm build",
+				"working-directory": "stable",
+				env: {
+					BRECHAS_REGISTRY_REVISION: `\${{ steps.release.outputs.revision }}`,
+				},
+			},
+			{ run: "pnpm check:links", "working-directory": "stable" },
+			expect.objectContaining({
+				id: "upload",
+				with: expect.objectContaining({
+					path: "stable/dist/",
+					"retention-days": 1,
+				}),
+			}),
+		]),
+	);
+	expect(production.needs).toEqual(["release-please", "refresh"]);
+	expect(production.concurrency).toEqual({ group: "production", queue: "max" });
 	expect(production.environment).toBe("production");
 	expect(production.permissions).toEqual({
 		actions: "read",
 		contents: "read",
 		"pull-requests": "read",
 	});
-	const [download, verify, publish] = production.steps.slice(-3);
+	const [download, stable, verify, publish] = production.steps.slice(-4);
 	expect(download).toMatchObject({
+		if: "github.event.workflow_run.event == 'push'",
 		uses: expect.stringMatching(/^actions\/download-artifact@[a-f0-9]{40}$/),
 		with: {
 			"run-id": `\${{ github.event.workflow_run.id }}`,
-			name: `\${{ needs.release-please.outputs.artifact }}`,
+			name: "site",
 			path: "dist",
 			"digest-mismatch": "error",
 		},
 	});
-	expect(verify.run).toBe("node scripts/production.ts");
+	expect(stable).toMatchObject({
+		if: "github.event.workflow_run.event == 'workflow_dispatch'",
+		uses: download.uses,
+		with: {
+			"artifact-ids": `\${{ needs.refresh.outputs.artifact }}`,
+			path: "dist",
+			"digest-mismatch": "error",
+		},
+	});
+	expect(verify.run).toBe("node scripts/production.ts deploy");
 	expect(publish).toMatchObject({
 		run: "pnpm exec wrangler deploy --config wrangler.json",
 		env: { CLOUDFLARE_API_TOKEN: `\${{ secrets.CLOUDFLARE_API_TOKEN }}` },
@@ -99,7 +180,7 @@ it("selects only new stable releases of the current SHA", ({
 	);
 	function selection(tag: string, overrides: Record<string, string> = {}) {
 		writeFileSync(output, "");
-		execFileSync("bash", ["-ec", `gh() { echo '+  name: landing'; }\n${run}`], {
+		execFileSync("bash", ["-ec", run], {
 			env: {
 				GITHUB_OUTPUT: output,
 				GITHUB_SHA: sha,
@@ -113,16 +194,16 @@ it("selects only new stable releases of the current SHA", ({
 	}
 	expect(selection("")).toBe("");
 	expect(selection("", { CREATED: "true", RELEASE_SHA: sha })).toBe("");
-	expect(selection("v0.9.9")).toBe("artifact=landing");
+	expect(selection("v0.8.0")).toBe("deliver=true");
 	expect(selection("v0.9.9", { CREATED: "false" })).toBe("");
 	expect(selection("v1.0.0-rc.1")).toBe("");
 	expect(selection("v1.0.0", { CREATED: "false" })).toBe("");
 	expect(selection("v1.0.0", { RELEASE_SHA: "other" })).toBe("");
-	expect(selection("v1.0.0")).toBe("artifact=site");
-	expect(selection("v2.0.0")).toBe("artifact=site");
+	expect(selection("v1.0.0")).toBe("deliver=true");
+	expect(selection("v2.0.0")).toBe("deliver=true");
 });
 
-function candidate(artifact = "site") {
+function candidate(event = "push") {
 	const pr = {
 		merged: true,
 		merge_commit_sha: sha,
@@ -132,7 +213,7 @@ function candidate(artifact = "site") {
 		merged_by: { type: "User" },
 	};
 	const run = {
-		event: "push",
+		event,
 		path: ".github/workflows/ci.yml",
 		head_repository: { full_name: "brechas-cl/brechas.cl" },
 		head_branch: "main",
@@ -141,71 +222,84 @@ function candidate(artifact = "site") {
 		conclusion: "success",
 	};
 	const site = {
-		name: artifact,
+		name: "site",
 		workflow_run: { id: 42, head_sha: sha },
 		expired: false,
 		digest: `sha256:${"b".repeat(64)}`,
 	};
 	const ref = { type: "commit", sha };
-	const latest = { tag_name: "v1.0.0", draft: false, prerelease: false };
+	const latest = {
+		tag_name: "v0.8.0",
+		target_commitish: sha,
+		draft: false,
+		prerelease: false,
+	};
 	const responses: Record<string, unknown> = {
 		[`${repo}/releases/latest`]: latest,
 		[`${repo}/commits/${sha}/pulls`]: [{ number: 1 }],
 		[`${repo}/pulls/1`]: pr,
 		[`${repo}/actions/runs/42`]: run,
-		[`${repo}/actions/runs/42/artifacts?name=${artifact}`]: {
+		[`${repo}/actions/runs/42/artifacts?name=site`]: {
 			artifacts: [site],
 		},
 	};
-	function check(tag = "v1.0.0") {
-		responses[`${repo}/git/ref/tags/${tag}`] = { object: ref };
-		verifyDelivery(
-			{
-				artifact,
-				tag,
-				version: tag.slice(1) || "0.9.9",
-				sha,
-				runId: 42,
-				attempt: 1,
-			},
-			(path) => responses[path],
-		);
+	const build = { event, id: 42, run_attempt: 1, head_sha: sha };
+	function check() {
+		responses[`${repo}/git/ref/tags/${latest.tag_name}`] = { object: ref };
+		const get = (path: string) => responses[path];
+		verifyBuild(build, get);
+		return currentRelease(get);
 	}
-	return { check, ref, pr, run, site, latest };
+	return { check, ref, pr, run, site, latest, build };
 }
 
-it("requires a tag and human merge of the Release Please PR even for landing", () => {
-	const { latest, pr, check } = candidate("landing");
-	latest.tag_name = "v0.9.9";
-	expect(() => check("")).toThrow("Invalid release");
+it("requires a human-merged Release Please PR even on editorial refresh", () => {
+	const { pr, check } = candidate("workflow_dispatch");
 	pr.merged_by.type = "Bot";
-	expect(() => check("v0.9.9")).toThrow("human merge");
+	expect(check).toThrow("human merge");
 	pr.merged_by.type = "User";
 	pr.head.ref = "delivery";
-	expect(() => check("v0.9.9")).toThrow("human merge");
+	expect(check).toThrow("human merge");
 	pr.head.ref = "release-please--branches--main--components--brechas-cl";
 	pr.user.login = "maintainer";
-	expect(() => check("v0.9.9")).toThrow("human merge");
+	expect(check).toThrow("human merge");
 });
 
-it("switches from landing to site at v1.0.0 and never deploys demos", () => {
-	const landing = candidate("landing");
-	landing.latest.tag_name = "v0.9.9";
-	landing.check("v0.9.9");
-	expect(() => landing.check("v0.9.9-rc.1")).toThrow("Invalid release");
-	expect(() => landing.check("v1.0.0")).toThrow("Invalid release");
-	expect(() => candidate("demo").check()).toThrow("Invalid release");
+it("requires a compatible stable release and rejects demos and pre-reader software", () => {
 	const { check, latest, site } = candidate();
-	check();
+	expect(check()).toEqual({ tag: "v0.8.0", sha });
 	latest.prerelease = true;
 	expect(check).toThrow("stable release");
 	latest.prerelease = false;
 	latest.tag_name = "v10.2.1";
-	check("v10.2.1");
+	check();
+	for (const tag of ["v0.7.0", "v1.0.0-rc.1", "v2.01.1", "v1.1", "v1.0.0+x"]) {
+		latest.tag_name = tag;
+		expect(check).toThrow("stable release");
+	}
 	site.name = "demo";
-	expect(() => check("v10.2.1")).toThrow("CI artifact");
-	for (const tag of ["v0.9.9", "v1.0.0-rc.1", "v2.01.1", "v1.1", "v1.0.0+x"])
-		expect(() => check(tag)).toThrow("Invalid release");
+	expect(check).toThrow("CI artifact");
+});
+
+it("refreshes the stable checkout even when the site main has advanced", () => {
+	const { build, check } = candidate("workflow_dispatch");
+	const release = check();
+	const main = "d".repeat(64);
+	build.head_sha = main;
+	const checkout = { ...release, main, version: "0.8.0" };
+	verifyCheckout(build, release, checkout);
+	for (const changed of [
+		{ sha: main },
+		{ version: "0.9.0" },
+		{ tag: "v0.9.0" },
+	])
+		expect(() =>
+			verifyCheckout(build, release, { ...checkout, ...changed }),
+		).toThrow("checkout");
+	build.event = "push";
+	expect(() => verifyCheckout(build, release, checkout)).toThrow("checkout");
+	build.head_sha = sha;
+	verifyCheckout(build, release, { ...checkout, main: sha });
 });
 
 it("rejects a moved tag, bot merge, PR run, rerun or mismatched archive", () => {
@@ -238,52 +332,75 @@ it("rejects a moved tag, bot merge, PR run, rerun or mismatched archive", () => 
 	expect(check).toThrow("CI artifact");
 });
 
-it("blocks stale or unavailable editorial snapshots and newer main commits", () => {
-	const files = registryFiles();
-	const revision = "c".repeat(40);
+const revision = "c".repeat(40);
+
+it("requires the current registry push's successful validate job before building", () => {
+	const registry = "repos/brechas-cl/registro";
+	const run = {
+		id: 12,
+		head_repository: { full_name: "brechas-cl/registro" },
+		path: ".github/workflows/validate.yml",
+		event: "push",
+		head_branch: "main",
+		head_sha: revision,
+	};
+	const job = { name: "validate", conclusion: "success" };
+	const get = (path: string) => {
+		if (path === `${registry}/git/ref/heads/main`)
+			return { object: { type: "commit", sha: revision } };
+		if (
+			path ===
+			`${registry}/actions/workflows/validate.yml/runs?event=push&branch=main&head_sha=${revision}`
+		)
+			return { workflow_runs: [run] };
+		if (path === `${registry}/actions/runs/12/jobs`)
+			return { jobs: [job, { name: "refresh", conclusion: null }] };
+		throw new Error("Unexpected request");
+	};
+	const dispatch = (sha?: string) =>
+		selectRevision("workflow_dispatch", sha, get);
+	expect(selectRevision("push", undefined, get)).toBe(revision);
+	expect(dispatch(revision)).toBe(revision);
+	for (const input of [undefined, "main", sha, "b".repeat(40)])
+		expect(() => dispatch(input)).toThrow("current registry commit");
+	expect(() => selectRevision("pull_request", revision, get)).toThrow(
+		"current registry commit",
+	);
+	job.conclusion = "failure";
+	expect(() => dispatch(revision)).toThrow("not passed");
+	job.conclusion = "success";
+	job.name = "proposal";
+	expect(() => dispatch(revision)).toThrow("not passed");
+	job.name = "validate";
+	run.head_sha = "d".repeat(40);
+	expect(() => dispatch(revision)).toThrow("Missing registry validation");
+});
+
+it("blocks stale or unavailable editorial snapshots and newer software pushes", () => {
+	const marker = `${revision}\n`;
 	const main = { type: "commit", sha };
 	const editorial = { type: "commit", sha: revision };
 	const get = (path: string) => {
 		if (path === `${repo}/git/ref/heads/main`) return { object: main };
 		if (path.endsWith("/git/ref/heads/main")) return { object: editorial };
-		for (const [name, value] of Object.entries(files)) {
-			if (path.endsWith(`/contents/${name}?ref=${revision}`))
-				return {
-					type: "file",
-					encoding: "base64",
-					content: Buffer.from(value).toString("base64"),
-				};
-		}
 		throw new Error("Unexpected request");
 	};
-	verifyCurrent(sha, get);
-	verifyCurrent(sha, get, revision);
-	expect(() => verifyCurrent(sha, get, "b".repeat(40))).toThrow(
+	const check = () => verifyCurrent(marker, revision, sha, get);
+	check();
+	for (const bad of ["", revision, `${marker}\n`, `${"b".repeat(40)}\n`])
+		expect(() => verifyCurrent(bad, revision, sha, get)).toThrow("marker");
+	editorial.type = "tag";
+	expect(check).toThrow("Invalid main revision");
+	editorial.type = "commit";
+	main.sha = "d".repeat(64);
+	expect(check).toThrow("Main changed");
+	verifyCurrent(marker, revision, undefined, get);
+	editorial.sha = "d".repeat(40);
+	expect(() => verifyCurrent(marker, revision, undefined, get)).toThrow(
 		"Stale editorial revision",
 	);
-	editorial.type = "tag";
-	expect(() => verifyCurrent(sha, get)).toThrow("editorial revision");
-	editorial.type = "commit";
 	expect(() =>
-		verifyCurrent(sha, (path) => {
-			if (path.includes("/contents/")) editorial.sha = "d".repeat(40);
-			return get(path);
-		}),
-	).toThrow("Main changed");
-	editorial.sha = revision;
-	main.sha = "d".repeat(64);
-	expect(() => verifyCurrent(sha, get)).toThrow("Main changed");
-	main.sha = sha;
-	expect(() =>
-		verifyCurrent(sha, (path) => {
-			if (path.includes("/contents/")) throw new Error("Forbidden");
-			return get(path);
-		}),
-	).toThrow("Forbidden");
-	files["registry.json"] = "{}";
-	expect(() => verifyCurrent(sha, get)).toThrow("Editorial snapshot");
-	expect(() =>
-		verifyCurrent(sha, () => {
+		verifyCurrent(marker, revision, undefined, () => {
 			throw new Error("Forbidden");
 		}),
 	).toThrow("Forbidden");

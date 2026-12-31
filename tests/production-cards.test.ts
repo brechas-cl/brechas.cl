@@ -262,6 +262,7 @@ test.runIf(checkout)(
 			"CONTRIBUTING.md",
 			"README.md",
 			"SECURITY.md",
+			".agents/skills/brechas-editorial/SKILL.md",
 			".github/CODEOWNERS",
 			".github/pull_request_template.md",
 			".github/workflows/validate.yml",

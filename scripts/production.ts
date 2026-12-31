@@ -1,14 +1,12 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
-import { productionRevision, registryFiles } from "../src/registry/contract.ts";
-import { checkLanding } from "./check-landing.ts";
+import { appendFileSync, readFileSync } from "node:fs";
+import { productionRevision } from "../src/registry/contract.ts";
 
 const repo = "repos/brechas-cl/brechas.cl";
 const registry = "repos/brechas-cl/registro";
 const ci = ".github/workflows/ci.yml";
 const commit = /^[a-f0-9]{40}(?:[a-f0-9]{24})?$/;
-const preLaunch = /^v0\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
-const stable = /^v[1-9]\d*\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
+const stable = /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 
 function api(path: string) {
 	return JSON.parse(
@@ -20,38 +18,63 @@ function api(path: string) {
 	);
 }
 
-type Delivery = {
-	artifact: string;
-	tag: string;
-	version: string;
-	sha: string;
-	runId: number;
-	attempt: number;
-};
+function head(repository: string, get: typeof api) {
+	const ref = get(`${repository}/git/ref/heads/main`).object;
+	if (ref?.type !== "commit" || !commit.test(ref.sha))
+		throw new Error("Invalid main revision");
+	return ref.sha as string;
+}
 
-export function verifyDelivery(delivery: Delivery, get = api) {
-	const { artifact, tag, version, sha, runId, attempt } = delivery;
+export function selectRevision(event: string, requested?: string, get = api) {
+	const revision = head(registry, get);
 	if (
-		(artifact !== "site" && artifact !== "landing") ||
-		tag !== `v${version}` ||
-		!(artifact === "site" ? stable : preLaunch).test(tag) ||
-		!commit.test(sha) ||
-		!Number.isSafeInteger(runId) ||
-		runId < 1 ||
-		!Number.isSafeInteger(attempt) ||
-		attempt < 1
+		!/^[a-f0-9]{40}$/.test(revision) ||
+		!(
+			event === "push" ||
+			(event === "workflow_dispatch" && requested === revision)
+		)
 	)
-		throw new Error("Invalid release");
-
-	const latest = get(`${repo}/releases/latest`);
+		throw new Error("Expected the current registry commit");
+	const path = `${registry}/actions/workflows/validate.yml/runs?event=push&branch=main&head_sha=${revision}`;
+	const [run] = get(path).workflow_runs;
 	if (
-		latest.tag_name !== tag ||
+		run?.head_repository?.full_name !== "brechas-cl/registro" ||
+		run.path !== ".github/workflows/validate.yml" ||
+		run.event !== "push" ||
+		run.head_branch !== "main" ||
+		run.head_sha !== revision ||
+		!Number.isSafeInteger(run.id)
+	)
+		throw new Error("Missing registry validation");
+	const { jobs } = get(`${registry}/actions/runs/${run.id}/jobs`);
+	if (
+		!jobs.some(
+			(job: { name: string; conclusion: string }) =>
+				job.name === "validate" && job.conclusion === "success",
+		)
+	)
+		throw new Error("Registry validation has not passed");
+	return revision;
+}
+
+export function currentRelease(get = api) {
+	const latest = get(`${repo}/releases/latest`);
+	const tag: string = latest.tag_name;
+	const match = stable.exec(tag);
+	if (
+		!match ||
+		(match[1] === "0" && Number(match[2]) < 8) ||
 		latest.prerelease !== false ||
 		latest.draft !== false
 	)
-		throw new Error("Expected the current stable release");
+		throw new Error("Expected a compatible stable release");
 	const ref = get(`${repo}/git/ref/tags/${tag}`).object;
-	if (ref.type !== "commit" || ref.sha !== sha)
+	const sha: string = ref.sha;
+	if (
+		ref.type !== "commit" ||
+		!commit.test(sha) ||
+		latest.target_commitish !== sha
+	)
 		throw new Error("Tag does not match release commit");
 	const pulls = get(`${repo}/commits/${sha}/pulls`);
 	if (pulls.length !== 1) throw new Error("Ambiguous delivery PR");
@@ -65,11 +88,31 @@ export function verifyDelivery(delivery: Delivery, get = api) {
 		pr.user.login !== "github-actions[bot]"
 	)
 		throw new Error("Expected a human merge of the delivery PR");
+	return { tag, sha };
+}
 
+type Build = {
+	event: string;
+	head_sha: string;
+	id: number;
+	run_attempt: number;
+};
+
+export function verifyBuild(build: Build, get = api) {
+	const { event, head_sha: sha, id: runId, run_attempt: attempt } = build;
+	if (
+		(event !== "push" && event !== "workflow_dispatch") ||
+		!commit.test(sha) ||
+		!Number.isSafeInteger(runId) ||
+		runId < 1 ||
+		!Number.isSafeInteger(attempt) ||
+		attempt < 1
+	)
+		throw new Error("Invalid CI context");
 	const path = `${repo}/actions/runs/${runId}`;
 	const run = get(path);
 	if (
-		run.event !== "push" ||
+		run.event !== event ||
 		run.path !== ci ||
 		run.head_repository.full_name !== "brechas-cl/brechas.cl" ||
 		run.head_branch !== "main" ||
@@ -78,11 +121,11 @@ export function verifyDelivery(delivery: Delivery, get = api) {
 		run.conclusion !== "success"
 	)
 		throw new Error("Stale or invalid CI run");
-	const { artifacts } = get(`${path}/artifacts?name=${artifact}`);
+	const { artifacts } = get(`${path}/artifacts?name=site`);
 	const [site] = artifacts;
 	if (
 		artifacts.length !== 1 ||
-		site.name !== artifact ||
+		site.name !== "site" ||
 		site.expired !== false ||
 		site.workflow_run.id !== runId ||
 		site.workflow_run.head_sha !== sha ||
@@ -92,61 +135,101 @@ export function verifyDelivery(delivery: Delivery, get = api) {
 }
 
 export function verifyCurrent(
-	sha: string,
+	marker: string,
+	selected: string,
+	main?: string,
 	get = api,
-	selected = productionRevision(),
 ) {
-	function head(repository: string) {
-		const ref = get(`${repository}/git/ref/heads/main`).object;
-		if (ref?.type !== "commit" || !commit.test(ref.sha))
-			throw new Error("Invalid software or editorial revision");
-		return ref.sha;
-	}
-	const revision = head(registry);
-	if (selected && selected !== revision)
-		throw new Error("Stale editorial revision");
-	if (!selected)
-		for (const [name, expected] of Object.entries(registryFiles())) {
-			const file = get(`${registry}/contents/${name}?ref=${revision}`);
-			if (
-				file.type !== "file" ||
-				file.encoding !== "base64" ||
-				!Buffer.from(file.content, "base64").equals(Buffer.from(expected))
-			)
-				throw new Error("Editorial snapshot is not current");
-		}
-	if (head(registry) !== revision || head(repo) !== sha)
+	if (!/^[a-f0-9]{40}$/.test(selected) || marker !== `${selected}\n`)
+		throw new Error("Invalid registry marker");
+	if (main && head(repo, get) !== main)
 		throw new Error("Main changed during verification");
+	if (head(registry, get) !== selected)
+		throw new Error("Stale editorial revision");
 }
 
-if (import.meta.main) {
-	const { GITHUB_EVENT_PATH, GITHUB_SHA, RELEASE_TAG, ARTIFACT } = process.env;
-	if (!GITHUB_EVENT_PATH || !GITHUB_SHA || !ARTIFACT || !RELEASE_TAG)
-		throw new Error("Missing release context");
-	const { workflow_run: run } = JSON.parse(
+export function verifyCheckout(
+	build: Build,
+	release: { tag: string; sha: string },
+	checkout: { tag?: string; version: string; sha: string; main: string },
+) {
+	if (
+		release.tag !== checkout.tag ||
+		release.tag !== `v${checkout.version}` ||
+		release.sha !== checkout.sha ||
+		(build.event === "push" &&
+			(release.sha !== build.head_sha || release.sha !== checkout.main))
+	)
+		throw new Error("Unexpected release checkout");
+}
+
+function run(command: string) {
+	const {
+		GITHUB_EVENT_PATH,
+		GITHUB_SHA,
+		GITHUB_EVENT_NAME,
+		GITHUB_OUTPUT,
+		RELEASE_TAG,
+	} = process.env;
+	if (
+		!GITHUB_EVENT_PATH ||
+		!GITHUB_SHA ||
+		!GITHUB_EVENT_NAME ||
+		!GITHUB_OUTPUT ||
+		process.env.GITHUB_REF !== "refs/heads/main"
+	)
+		throw new Error("Missing main context");
+	const selected = productionRevision();
+	if (command === "select") {
+		const revision = selectRevision(GITHUB_EVENT_NAME, selected);
+		appendFileSync(GITHUB_OUTPUT, `revision=${revision}\n`);
+		return;
+	}
+	const marker = readFileSync("dist/registro.txt", "utf8");
+	if (command === "check") {
+		if (!selected) throw new Error("Missing registry commit");
+		verifyCurrent(
+			marker,
+			selected,
+			GITHUB_EVENT_NAME === "push" ? GITHUB_SHA : undefined,
+		);
+		return;
+	}
+	const { workflow_run: build } = JSON.parse(
 		readFileSync(GITHUB_EVENT_PATH, "utf8"),
 	);
-	const { version } = JSON.parse(readFileSync("package.json", "utf8"));
-	verifyDelivery({
-		artifact: ARTIFACT,
-		tag: RELEASE_TAG,
-		version,
-		sha: GITHUB_SHA,
-		runId: run.id,
-		attempt: run.run_attempt,
-	});
-	if (ARTIFACT === "landing") checkLanding("dist");
-	else if (
-		!productionRevision() ||
-		readFileSync("dist/registro.txt", "utf8") !== `${productionRevision()}\n` ||
+	verifyBuild(build);
+	const { tag, sha } = currentRelease();
+	if (command === "refresh" && build.event === "workflow_dispatch") {
+		const revision = selectRevision(build.event, marker.trim());
+		verifyCurrent(marker, revision);
+		appendFileSync(
+			GITHUB_OUTPUT,
+			`tag=${tag}\nsha=${sha}\nrevision=${revision}\n`,
+		);
+		return;
+	}
+	if (command !== "deploy") throw new Error("Invalid delivery command");
+	verifyCheckout(
+		build,
+		{ tag, sha },
+		{
+			tag: RELEASE_TAG,
+			version: JSON.parse(readFileSync("package.json", "utf8")).version,
+			sha: execFileSync("git", ["rev-parse", "HEAD"], {
+				encoding: "utf8",
+			}).trim(),
+			main: GITHUB_SHA,
+		},
+	);
+	if (
 		!readFileSync("dist/_headers").equals(readFileSync("public/_headers")) ||
 		!readFileSync("dist/index.html").length ||
 		!readFileSync("dist/brechas/index.html").length
 	)
 		throw new Error("Missing static site or invalid headers");
-	verifyCurrent(
-		GITHUB_SHA,
-		api,
-		ARTIFACT === "landing" ? "" : productionRevision(),
-	);
+	const revision = selectRevision(build.event, selected);
+	verifyCurrent(marker, revision, build.event === "push" ? sha : undefined);
 }
+
+if (import.meta.main) run(process.argv[2]);

@@ -3,11 +3,18 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+    inputs:
+      registry_revision:
+        description: Commit validado de registro/main (40 caracteres hexadecimales)
+        type: string
+        required: true
 
 permissions: {}
 
 jobs:
   verify:
+    if: github.event_name != 'workflow_dispatch' || (github.repository == 'brechas-cl/brechas.cl' && github.ref == 'refs/heads/main')
     permissions:
       contents: read
     runs-on: ubuntu-latest
@@ -29,10 +36,17 @@ jobs:
         run: pnpm audit
       - run: pnpm check
       - run: pnpm test:coverage
+      - name: Pin the validated registry head
+        id: registry
+        if: github.repository == 'brechas-cl/brechas.cl' && github.event_name != 'pull_request'
+        run: node scripts/production.ts select
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRECHAS_REGISTRY_REVISION: ${{ inputs.registry_revision }}
       - name: Build the static site and check dist for unapproved content
         run: pnpm build
         env:
-          BRECHAS_REGISTRY_REVISION: ${{ github.event_name == 'push' && vars.BRECHAS_REGISTRY_REVISION || '' }}
+          BRECHAS_REGISTRY_REVISION: ${{ steps.registry.outputs.revision }}
       - run: pnpm check:links
       - run: pnpm build:landing
       - run: node scripts/check-landing.ts
@@ -49,13 +63,13 @@ jobs:
           if-no-files-found: error
           overwrite: true
       - name: Check the current editorial snapshot before sharing main
-        if: github.repository == 'brechas-cl/brechas.cl' && github.event_name == 'push'
-        run: node --input-type=module -e 'import { verifyCurrent } from "./scripts/production.ts"; verifyCurrent(process.env.GITHUB_SHA)'
+        if: github.repository == 'brechas-cl/brechas.cl' && github.event_name != 'pull_request'
+        run: node scripts/production.ts check
         env:
           GH_TOKEN: ${{ github.token }}
-          BRECHAS_REGISTRY_REVISION: ${{ vars.BRECHAS_REGISTRY_REVISION }}
+          BRECHAS_REGISTRY_REVISION: ${{ steps.registry.outputs.revision }}
       - name: Keep the verified static site
-        if: github.repository == 'brechas-cl/brechas.cl' && github.event_name == 'push'
+        if: github.repository == 'brechas-cl/brechas.cl' && github.event_name != 'pull_request'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: site
@@ -63,17 +77,8 @@ jobs:
           retention-days: 1
           if-no-files-found: error
           overwrite: true
-      - name: Keep the verified pre-launch page
-        if: github.repository == 'brechas-cl/brechas.cl' && github.event_name == 'push'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: landing
-          path: landing/dist/
-          retention-days: 1
-          if-no-files-found: error
-          overwrite: true
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: github.repository == 'brechas-cl/brechas.cl'
+        if: github.repository == 'brechas-cl/brechas.cl' && github.event_name != 'workflow_dispatch'
         with:
           path: coverage/lcov.info
           archive: false
@@ -82,7 +87,7 @@ jobs:
 
   codecov:
     needs: verify
-    if: github.repository == 'brechas-cl/brechas.cl'
+    if: github.repository == 'brechas-cl/brechas.cl' && github.event_name != 'workflow_dispatch'
     permissions:
       contents: read
       id-token: write

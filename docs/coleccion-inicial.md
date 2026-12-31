@@ -40,8 +40,6 @@ Edición debe acordar los criterios de admisión. Para preparar el texto, consul
 
 Revisa los enlaces completos y el riesgo de identificar a alguien al cruzar fichas, fuentes y descargas. Omite datos personales, muestras, credenciales y enlaces a filtraciones. Si persiste el riesgo, detén la publicación.
 
-Exige para la misma versión las [tres decisiones humanas](registro.md#cómo-registrar-o-renovar-la-revisión-editorial), en orden: confirmación editorial, aprobación de privacidad y autorización de publicación. La conservación permanente en el registro público requiere permiso adicional. Si cambia una fuente compartida, revisa todas las fichas que la citan. Renueva las tres decisiones por cada versión nueva.
-
-**Aplaza la apertura** si falta alguna de las [tres guías](politica-guias.md) vigentes y autorizadas o si hay menos de dos fichas autorizadas de incidentes distintos. Antes de decidir, vuelve a comprobar fuentes, permisos y salidas públicas. Cumplir el mínimo no sustituye la decisión humana de apertura.
+Exige para la misma versión las [tres decisiones](registro.md#cómo-registrar-o-renovar-la-revisión-editorial), en orden: confirmación editorial, aprobación de privacidad y autorización de publicación. La conservación permanente en el registro público requiere permiso adicional. Si cambia una fuente compartida, revisa todas las fichas que la citan. Renueva las tres decisiones por cada versión nueva.
 
 Después de abrir, [retira de inmediato](registro.md#cómo-retirar-la-autorización) ante una exposición personal o pérdida de autorización, aunque no quede ninguna ficha. No esperes reemplazos. Para reponer una ficha, exige tres decisiones nuevas, incluso si el contenido no cambió.
