@@ -279,14 +279,26 @@ test.runIf(checkout)(
 			["restricted-text", { ...draft, summary: "private@synthetic.test" }],
 			[
 				"restricted-choice",
-				{ ...draft, sources: [{ kind: "private@synthetic.test" }] },
+				{
+					...draft,
+					sources: [{ url: source.url, kind: "private@synthetic.test" }],
+				},
 			],
 			[
 				"restricted-link",
 				{ ...draft, sources: [{ url: `${source.url}?query=1` }] },
 			],
-			["unknown-field", { ...draft, organizations: [{ private: true }] }],
-			["invalid-utf8", Buffer.from('{"summary":"\u00ff"}', "latin1")],
+			[
+				"unknown-field",
+				{
+					...draft,
+					organizations: [{ name: organization.name, private: true }],
+				},
+			],
+			[
+				"invalid-utf8",
+				Buffer.from(JSON.stringify({ ...draft, summary: "\u00ff" }), "latin1"),
+			],
 			["unexpected-file", null],
 		] as const) {
 			git("switch", "-q", "-c", branch, base);
