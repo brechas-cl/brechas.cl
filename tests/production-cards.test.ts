@@ -256,6 +256,25 @@ test.runIf(checkout)(
 				env,
 			}).status;
 		}
+		function review() {
+			const output = join(root, "output");
+			const summary = join(root, "summary");
+			writeFileSync(output, "");
+			writeFileSync(summary, "");
+			const { status } = spawnSync(
+				process.execPath,
+				["verify.mjs", "--proposal", "--history", base],
+				{
+					cwd: repo,
+					env: { ...env, GITHUB_OUTPUT: output, GITHUB_STEP_SUMMARY: summary },
+				},
+			);
+			return {
+				status,
+				output: readFileSync(output, "utf8").trim(),
+				summary: readFileSync(summary, "utf8"),
+			};
+		}
 		git("init", "-q", "-b", "main", "--object-format=sha1");
 		expect(check()).toBe(0);
 		const ajv = new Ajv2020();
@@ -275,7 +294,33 @@ test.runIf(checkout)(
 		expect(accepts({ ...card, facts: card.facts.slice(1) })).toBe(false);
 		const base = commit();
 		const path = join(repo, `fichas/${card.id}.json`);
+		const rawDraft = JSON.stringify(draft);
+		const trailingComma = (json: string) => `${json.slice(0, -1)},}`;
+		const withQuote = (words: string) =>
+			rawDraft.replace(draft.summary, `El aviso dice "${words}".`);
 		for (const [branch, entry] of [
+			["duplicate-key", Buffer.from(`{"summary":"Otra",${rawDraft.slice(1)}`)],
+			["ambiguous", Buffer.from(rawDraft.replace(draft.summary, 'Uno" "dos'))],
+			[
+				"redundant-escape",
+				Buffer.from(rawDraft.replace("Exposición", "\\u0045xposición")),
+			],
+			[
+				"comma-with-private-text",
+				Buffer.from(
+					trailingComma(
+						rawDraft.replace(draft.summary, "private@synthetic.test"),
+					),
+				),
+			],
+			[
+				"quotes-with-private-text",
+				Buffer.from(withQuote("private@synthetic.test")),
+			],
+			[
+				"comma-with-unknown-field",
+				Buffer.from(trailingComma(JSON.stringify({ ...draft, private: true }))),
+			],
 			["restricted-text", { ...draft, summary: "private@synthetic.test" }],
 			[
 				"restricted-choice",
@@ -317,20 +362,52 @@ test.runIf(checkout)(
 		}
 		git("switch", "-q", "main");
 		mkdirSync(join(repo, "fichas"), { recursive: true });
-		writeFileSync(path, JSON.stringify(draft));
-		commit();
-		expect(check("--proposal", "--history", base)).toBe(0);
+		for (const broken of [
+			trailingComma(rawDraft),
+			withQuote("datos de contacto"),
+		]) {
+			writeFileSync(path, broken);
+			commit();
+			expect(check("--proposal", "--history", base)).toBe(1);
+			writeFileSync(path, rawDraft);
+			commit();
+			expect(check("--proposal", "--history", base)).toBe(0);
+		}
+		const pending = review();
+		expect(pending).toMatchObject({ status: 0, output: "ready=false" });
+		for (const field of [
+			"title",
+			"organizations",
+			"sources",
+			"facts",
+			"personal_data_breach",
+			"impact_in_chile",
+			"recommendedActions",
+			"uncertainty",
+			"publishedOn",
+			"Mantenimiento",
+		])
+			expect(pending.summary).toContain(field);
+		expect(pending.summary).not.toContain(organization.name);
+		expect(pending.summary).not.toContain(source.url);
 		expect(check()).not.toBe(0);
 		writeFileSync(
 			path,
 			JSON.stringify({ ...card, sources: [{ ...source, kind: "orginal" }] }),
 		);
 		commit();
-		expect(check("--proposal", "--history", base)).not.toBe(0);
+		expect(review()).toMatchObject({ status: 1, output: "", summary: "" });
 		expect(check("--history", base)).not.toBe(0);
+		writeFileSync(path, JSON.stringify({ ...card, publishedOn: undefined }));
+		commit();
+		const waiting = review();
+		expect(waiting).toMatchObject({ status: 0, output: "ready=false" });
+		expect(waiting.summary).toContain("publishedOn");
+		expect(waiting.summary).not.toContain("facts");
+		expect(check("--history", base)).toBe(1);
 		writeFileSync(path, JSON.stringify(card));
 		commit();
-		expect(check("--proposal", "--history", base)).toBe(0);
+		expect(review()).toMatchObject({ status: 0, output: "ready=true" });
 		expect(check("--history", base)).toBe(0);
 		writeFileSync(
 			path,
