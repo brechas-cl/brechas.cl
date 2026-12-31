@@ -457,6 +457,18 @@ test.runIf(checkout)(
 		writeFileSync(
 			path,
 			JSON.stringify({
+				...draft,
+				sources: [
+					{ url: "https://synthetic.test" },
+					{ url: "https://synthetic.test/" },
+				],
+			}),
+		);
+		commit();
+		expect(review().status).toBe(1);
+		writeFileSync(
+			path,
+			JSON.stringify({
 				...card,
 				facts: [],
 				sources: [{ ...source, kind: "secondary" }],
