@@ -4,7 +4,7 @@ Este contrato describe las descargas del sitio completo, no el formato para [pro
 
 Las descargas bajo `/data/v1/` contienen solo la versión vigente de las fichas autorizadas y sus referencias públicas. Cada compilación reemplaza el conjunto completo. Una corrección puede cambiar valores y una retirada puede eliminar filas y referencias. Actualiza todos los archivos juntos. Cita la ficha, la fecha de su versión y la fecha de consulta.
 
-La cobertura depende de la evidencia disponible. El conjunto no mide todas las brechas en Chile ni permite calcular cuántas personas distintas han sido afectadas. Consulta la [metodología, versión 1](metodologia.md) y las [condiciones de reutilización](datos-abiertos.md#condiciones-de-reutilización). La licencia MIT del código no se extiende a los datos.
+La cobertura depende de la evidencia disponible. El conjunto no mide todas las brechas en Chile ni permite calcular cuántas personas distintas han sido afectadas. Consulta la [metodología editorial](metodologia.md) y las [condiciones de reutilización](datos-abiertos.md#condiciones-de-reutilización). La licencia MIT del código no se extiende a los datos.
 
 ## Archivos y relaciones
 
