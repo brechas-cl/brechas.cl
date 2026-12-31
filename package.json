@@ -39,6 +39,7 @@
 		"build": "node src/registry/build-site.ts",
 		"build:landing": "astro build --root landing",
 		"check:links": "node scripts/check-links.ts",
+		"check:guide-reviews": "node scripts/check-guide-reviews.ts",
 		"preview": "astro preview",
 		"preview:landing": "astro preview --root landing",
 		"test": "vitest run",

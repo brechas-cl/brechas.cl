@@ -152,7 +152,7 @@ export const guidesSchema = z.array(guideSchema).superRefine((guides, ctx) => {
 
 export type Guide = z.infer<typeof guideSchema>;
 
-export function projectPublicGuides(input: unknown, asOf: string) {
+function publishedGuides(input: unknown, asOf: string) {
 	const guides = guidesSchema.safeParse(input);
 	if (!guides.success || !date.safeParse(asOf).success) {
 		throw new Error("Invalid guide collection or cutoff");
@@ -161,7 +161,28 @@ export function projectPublicGuides(input: unknown, asOf: string) {
 	if (published.some((guide) => guide.lastReviewedOn > asOf)) {
 		throw new Error("Guide review is later than the cutoff");
 	}
-	return published.map((guide) => ({
+	return published;
+}
+
+const reviewNoticeDays = 7;
+
+export function guideReviewDeadlines(input: unknown, asOf: string) {
+	const published = publishedGuides(input, asOf);
+	const today = Date.parse(asOf);
+	return published.map(({ path, review }) => {
+		const daysLeft = (Date.parse(review.nextReviewOn) - today) / 86_400_000;
+		const status =
+			daysLeft < 0
+				? "overdue"
+				: daysLeft <= reviewNoticeDays
+					? "upcoming"
+					: "current";
+		return { path, status, daysLeft } as const;
+	});
+}
+
+export function projectPublicGuides(input: unknown, asOf: string) {
+	return publishedGuides(input, asOf).map((guide) => ({
 		title: guide.title,
 		path: guide.path,
 		scope: guide.scope,

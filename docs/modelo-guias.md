@@ -11,6 +11,16 @@ El [modelo](../src/domain/guides.ts) aplica la [política editorial](politica-gu
 - `status` distingue `draft` (borrador), `published` (versión autorizada para difusión) y `withdrawn` (retirada). Solo las dos últimas tienen fecha inicial de publicación, última revisión e historial de cambios. Las fechas son días `AAAA-MM-DD`. Los cambios, del más antiguo al más reciente, incluyen fecha, motivo y alcance entre la publicación inicial y la última revisión. La lista puede estar vacía.
 - Cada fuente tiene una fecha interna de comprobación (`checkedOn`). La ficha de mantenimiento `review` contiene dos códigos de rol distintos y la próxima revisión. La asignación de personas se hace en privado. La comprobación debe preceder a la próxima revisión. Para una guía con historial, la comprobación tampoco puede ser posterior a la última revisión. La próxima revisión debe ocurrir después de la última y a más tardar tres meses después, ajustando al último día del mes si hace falta.
 
+## Plazos de revisión
+
+Ejecuta `pnpm check:guide-reviews` para consultar el estado de las revisiones de las guías publicadas en `src/registry/guide-data.json`. El informe usa el día actual en UTC. Si la colección está vacía o solo hay borradores y retiros, lo indica sin mostrar sus rutas.
+
+Se propone avisar con **siete días corridos** de anticipación para que Edición tenga una semana para coordinar la revisión trimestral con quien deba reemplazarla. Si faltan más de siete días, la revisión está vigente. Desde el séptimo día previo hasta la fecha límite se considera próxima. El informe distingue «Vence hoy» y marca el atraso desde el día siguiente.
+
+Si el plazo se acerca o ya pasó, la persona responsable o su suplente debe comprobar las recomendaciones y fuentes según la [pauta de revisión](politica-guias.md#publicar-corregir-o-retirar). El comando solo informa: no consulta enlaces, envía mensajes, modifica el historial ni renueva las fechas. Un plazo vencido no bloquea la compilación.
+
+Para reproducir los límites con fechas ficticias, ejecuta `pnpm exec vitest run tests/guide-review-deadlines.test.ts`.
+
 ## Qué se puede mostrar
 
 `projectPublicGuides(colección, díaDeCorte)` valida la colección completa y usa el día UTC de la compilación. Rechaza una guía publicada con una revisión o publicación futura. Una fecha de mantenimiento vencida requiere atención del equipo; no renueva fechas ni cambia el estado. El seguimiento de enlaces y vencimientos forma parte de la [revisión periódica de las guías](politica-guias.md#publicar-corregir-o-retirar).
