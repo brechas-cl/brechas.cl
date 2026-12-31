@@ -13,7 +13,7 @@ El sitio solo lee la colección v3 vigente de `main`. Para [conversar o enviar u
 
 | Campo y finalidad | Propuesta pública en `fichas/` | Integración a `main` | Destino propuesto | Justificación y riesgo al cruzar datos | Reducción o exclusión | Revisión y permiso necesarios | Vigencia, corrección y retiro |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `id` del incidente | Opc.; nombre de archivo obligatorio | Sí | Git | Une versiones y descargas | Sin nombres personales | Un hecho por ID | Conservar al corregir |
+| `id` del incidente | Nombre del archivo sin extensión | Igual que en la propuesta | Git | Une versiones y descargas | Sin nombres personales | Si figura en el JSON, debe coincidir | Conservar al corregir o reincorporar |
 | `title` para listados | Opc. | Sí | Git | Se replica en suscripciones | Hasta 120 caracteres | Contexto sin imputaciones | Sustituir en todas las salidas |
 | `summary` del hecho | Sí | Sí | Git | Texto libre, puede identificar | Solo hechos atribuidos | Contrastar con originales | Corregir y renovar revisión |
 | `impactInChile` para alcance local | Sí | Sí | Git | Un grupo pequeño puede ser reconocible | Sin detalles individuales | Indicio al proponer, evidencia al integrar | Revisar si cambia el grupo |
@@ -22,9 +22,9 @@ El sitio solo lee la colección v3 vigente de `main`. Para [conversar o enviar u
 | `recommendedActions` para orientar | Opc. | Sí | Git | Un consejo erróneo se replica | Acciones seguras | Comprobar respaldo y vigencia | Sustituir o retirar al caducar |
 | `organizations.id` para agrupar | Opc. | Sí | Git | Une fichas por entidad | ID estable y único | Distinguir entidades | Revisar dependientes |
 | `organizations.name` para identificar | Sí | Sí | Git | Confusión con homónimos | Nombre institucional | Contrastar denominación | Rectificar en todas las fichas |
-| `organizations.sector` para estadísticas | Opc. | Sí | Git | Combinaciones pequeñas | Sector general | Revisar cruces con descargas | Recalcular grupos |
-| `organizations.country` para sede | Opc. | Sí | Git | No acredita impacto local | País, sin dirección | Confirmar sede | Revisar al cambiar |
-| `organizations.ownership` para tipo | Opc. | Sí | Git | Riesgo de atribución errónea | Pública o privada | Verificar titularidad | Corregir dependientes |
+| `organizations.sector` para estadísticas | Opc. | Opc. | Git | Combinaciones pequeñas | Sector general | Revisar cruces con descargas | Recalcular grupos |
+| `organizations.country` para sede | Opc. | Opc. | Git | No acredita impacto local | País, sin dirección | Confirmar sede | Revisar al cambiar |
+| `organizations.ownership` para tipo | Opc. | Opc. | Git | Riesgo de atribución errónea | Pública o privada | Verificar titularidad | Corregir dependientes |
 | `sources.id` para citar | Opc. | Sí | Git | Vincula afirmaciones | Una identidad por URL | Comprobar reutilización | Revisar todas las citas |
 | `sources.url` para consultar | Sí | Sí | Git | Destino o redirección sensible | HTTPS canónica sin parámetros | Verificar enlace completo y destino | Retirar si deja de ser seguro |
 | `sources.title` para reconocer | Opc. | Sí | Git | Puede incluir nombres | Descripción segura | Revisar texto y derechos | Renovar si cambia el original |

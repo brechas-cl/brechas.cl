@@ -1,6 +1,6 @@
 # Directorio e historial de organizaciones
 
-En `/organizaciones/` puedes consultar las entidades públicas y privadas vinculadas a [brechas publicadas](ficha.md). El directorio se ordena por nombre y muestra el sector, el tipo de entidad y el país de la sede. Incluye organizaciones con sede en otros países cuando hay impacto documentado en personas en Chile.
+En `/organizaciones/` puedes consultar las entidades vinculadas a [brechas publicadas](ficha.md). El directorio se ordena por nombre y muestra el sector, el tipo de entidad y el país de la sede. Cuando se desconoce alguno de esos datos, se indica «Sin información». Incluye organizaciones con sede en otros países cuando hay impacto documentado en personas en Chile.
 
 Si dos o más organizaciones del directorio tienen el mismo nombre, junto al nombre verás el país de la sede. Si aún coinciden, verás también el sector y, de ser necesario, el identificador de la dirección pública del perfil. Si el nombre con esas aclaraciones coincide con el de otra organización del directorio, verás el identificador de cada una. Estas referencias aparecen en los enlaces, las fichas y los resúmenes, incluso si solo una de esas organizaciones está vinculada al incidente. Cada organización conserva su propia dirección y su historial.
 

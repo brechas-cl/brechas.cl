@@ -15,7 +15,13 @@ const { sector, ownership, country } = Astro.props.organization;
   </div>
   <div>
     <dt>Tipo de entidad</dt>
-    <dd>{ownership === "public" ? "Pública" : "Privada"}</dd>
+    <dd>
+      {ownership === "public"
+        ? "Pública"
+        : ownership === "private"
+          ? "Privada"
+          : "Sin información"}
+    </dd>
   </div>
   <div>
     <dt>País de la sede</dt>

@@ -505,7 +505,11 @@ function inspect(registry: Archive, dist: string, options: OutputOptions) {
 	const citations = new Set<string>();
 	for (const { url } of projected.sources) {
 		if (new URL(url).origin === "https://brechas.cl") continue;
-		if (!omittedRoutes.some(({ route }) => route.test(url))) continue;
+		if (
+			!internalField.test(url) &&
+			!omittedRoutes.some(({ route }) => route.test(url))
+		)
+			continue;
 		citations.add(JSON.stringify(url));
 		citations.add(
 			`"${url.replaceAll("&", "&amp;").replaceAll('"', "&quot;")}"`,
@@ -541,7 +545,9 @@ function inspect(registry: Archive, dist: string, options: OutputOptions) {
 		pageDirectory?: string,
 		context?: PortalContext,
 	) {
-		if (internalField.test(text) || internalKey.test(text)) {
+		let links = text;
+		for (const citation of citations) links = links.replaceAll(citation, '""');
+		if (internalField.test(links) || internalKey.test(text)) {
 			throw new Error("Unsafe static output");
 		}
 		if (pageDirectory && publicLabels.size) {
@@ -551,8 +557,6 @@ function inspect(registry: Archive, dist: string, options: OutputOptions) {
 					publicLabels.get(value) === label ? "<data>\uFFFC</data>" : match,
 			);
 		}
-		let links = text;
-		for (const citation of citations) links = links.replaceAll(citation, '""');
 		if (
 			omittedRoutes.some(
 				({ route, relative }) =>

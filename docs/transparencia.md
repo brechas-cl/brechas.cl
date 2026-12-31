@@ -11,7 +11,7 @@ Una [propuesta comunitaria](roadmap.md#investigación-abierta) es pública desde
 - **Corrección:** enmendamos un error. **Actualización:** incorporamos nuevos antecedentes. En ambos casos registramos fecha, motivo y alcance sin reproducir datos suprimidos y renovamos las tres decisiones antes de difundir la nueva versión.
 - **Retiro preventivo:** suspendemos la difusión mientras evaluamos una solicitud de corrección o un riesgo. Si hay exposición personal, retiramos la ficha de inmediato, sin esperar el cierre de la revisión ni la preparación de un aviso.
 - **Retiro definitivo:** tras evaluar los antecedentes, decidimos poner fin a la difusión de la ficha. En ambos tipos de retiro aplicamos el [procedimiento de retiro](registro.md#cómo-retirar-la-autorización) a todas las salidas y cachés bajo nuestro control.
-- **Republicación:** para volver a difundir una ficha retirada, incluso sin cambios, registramos el motivo y la nueva fecha de publicación y repetimos las tres decisiones. No basta con restaurar una versión anterior.
+- **Republicación:** para volver a difundir una ficha retirada, incluso sin cambios, registramos el motivo y la nueva fecha de publicación y repetimos las tres decisiones. El retiro y el regreso se documentan en los commits del registro. El sitio muestra la versión vigente en la misma dirección, sin recuperar el contenido retirado.
 
 ## Qué se puede divulgar
 

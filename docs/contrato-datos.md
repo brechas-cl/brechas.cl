@@ -9,7 +9,7 @@ La cobertura depende de la evidencia disponible. El conjunto no mide todas las b
 Todos los archivos usan UTF-8. Los tres listados JSON son arreglos, vacíos si no hay fichas. Cada `id` es una cadena estable dentro de su listado. Conserva incluso los ceros iniciales. Los vínculos se resuelven por identificador, no por posición ni nombre.
 
 - **`incidents.json`**: una entrada por ficha, de la publicación más reciente a la más antigua, con desempate por `id` ascendente. `publishedOn` es la fecha de publicación de esa versión, no la de ocurrencia ni necesariamente la de primera publicación. `organizationIds` y `sourceIds` enumeran las organizaciones vinculadas y las fuentes citadas. `risk` expresa la evaluación editorial: bajo (`low`), medio (`medium`), alto (`high`), crítico (`critical`) o indeterminado (`undetermined`). Este último no equivale a riesgo bajo.
-- **`organizations.json`**: por `id` ascendente, con nombre público (`name`) y sector (`sector`).
+- **`organizations.json`**: por `id` ascendente, con nombre público (`name`) y sector (`sector`). Si se desconoce el sector, el valor es `Sin información`.
 - **`sources.json`**: por `id` ascendente, con fecha de publicación de la fuente (`publishedOn`) y tipo (`kind`): original (`original`), secundaria (`secondary`) o solicitud de información (`information_request`). Todas las fechas se expresan como `AAAA-MM-DD`.
 - **`metadata.json`**: objeto con la versión del contrato (`contractVersion`), la de la metodología (`methodologyVersion`), enlaces (`links`) y cantidades de fichas, organizaciones y fuentes (`counts`).
 

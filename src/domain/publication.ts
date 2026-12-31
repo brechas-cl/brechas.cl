@@ -7,8 +7,9 @@ import { citedSourceIds, verifyIncident } from "./verification.ts";
 
 export type PublicOrganization = Pick<
 	Organization,
-	"id" | "name" | "sector" | "country" | "ownership"
->;
+	"id" | "name" | "sector" | "country"
+> &
+	Partial<Pick<Organization, "ownership">>;
 export type PublicSource = Pick<
 	Source,
 	"id" | "title" | "publisher" | "url" | "publishedOn" | "kind"
@@ -104,7 +105,7 @@ function authorizedCopy(incident: Incident, registry: Registry) {
 	};
 }
 
-function byId(a: { id: string }, b: { id: string }) {
+export function byId(a: { id: string }, b: { id: string }) {
 	return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
 }
 

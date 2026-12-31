@@ -61,11 +61,21 @@ function acquire(cwd: string, cache: URL): Archive {
 	if (revision) {
 		fetchPin(git, revision);
 		const files = new Map<string, Buffer>();
-		for (const name of Object.keys(registryFiles())) {
-			const path = `v3/${name}`;
-			const entry = git(["ls-tree", revision, "--", path]).toString();
-			if (!entry.startsWith("100644 blob ")) throw new Error();
-			files.set(name, git(["cat-file", "blob", `${revision}:${path}`]));
+		const tree = git([
+			"ls-tree",
+			"-rz",
+			revision,
+			"--",
+			"v3",
+			"fichas",
+		]).toString();
+		for (const entry of tree.split("\0").slice(0, -1)) {
+			const match =
+				/^100644 blob ([a-f0-9]{40})\t(v3\/schema\.json|fichas\/[a-z0-9-]+\.json)$/.exec(
+					entry,
+				);
+			if (!match) throw new Error();
+			files.set(match[2], git(["cat-file", "blob", match[1]]));
 		}
 		return {
 			organizations: [],

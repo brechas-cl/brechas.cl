@@ -15,9 +15,9 @@ const { changes } = Astro.props;
   <Disclosure title="Historial editorial">
     <History slot="icon" size={18} aria-hidden="true" />
     <p id="historial-editorial" tabindex="-1">
-      Las fechas indican cuándo editamos la ficha. Para conocer las fechas de
-      los hechos, revisa la cronología. Una corrección enmienda un error y una
-      actualización incorpora nuevos antecedentes.
+      Las fechas indican cuándo editamos la ficha, no cuándo ocurrieron los
+      hechos. Una corrección enmienda un error y una actualización incorpora
+      nuevos antecedentes.
     </p>
     <ol role="list">
       {changes.map(({ date, kind, reason, scope }) => (

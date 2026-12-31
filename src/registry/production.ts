@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import { z } from "astro/zod";
 import {
+	byId,
 	newestFirst,
 	type PublicRegistry,
 	type PublicRisk,
@@ -14,7 +15,7 @@ import { changeSchema } from "../domain/schemas/transparency.ts";
 import { digest } from "./contract.ts";
 
 const schemaDigest =
-	"09aab9f95c129f90b44e93b2bffc11bd85cca8497fdcf29c297da3aee33180f6";
+	"8896e946fd4dd36dde093127c46d7cc69365dacd1ee3122296bb574df3edf3f1";
 const date = z.iso.date().refine((value) => !value.startsWith("0000"));
 const source = sourceSchema.omit({ documentVersion: true }).extend({
 	publishedOn: date,
@@ -32,7 +33,15 @@ const card = z.strictObject({
 	summary: text,
 	impactInChile: text,
 	publishedOn: date,
-	organizations: z.array(organizationSchema).min(1),
+	organizations: z
+		.array(
+			organizationSchema.partial({
+				sector: true,
+				ownership: true,
+				country: true,
+			}),
+		)
+		.min(1),
 	sources: z.array(source).min(1),
 	facts: z.array(z.strictObject({ fact: factSchema, sourceId: id })),
 	uncertainty: text.optional(),
@@ -169,7 +178,14 @@ export function projectCards(input: unknown): PublicRegistry {
 			summary: `${entry.summary} ${entry.impactInChile}`,
 			uncertainty: entry.uncertainty,
 			recommendedActions: entry.recommendedActions,
-			organizationIds: references(entry.organizations, organizations),
+			organizationIds: references(
+				entry.organizations.map((item) => ({
+					sector: "Sin información",
+					country: "Sin información",
+					...item,
+				})),
+				organizations,
+			),
 			sourceIds: references(entry.sources, sources),
 			verification: "verified",
 			facts,
@@ -189,25 +205,29 @@ export function projectCards(input: unknown): PublicRegistry {
 		new Set([...sources.values()].map((s) => s.url)).size === sources.size,
 	);
 	return {
-		organizations: [...organizations.values()],
-		sources: [...sources.values()],
+		organizations: [...organizations.values()].sort(byId),
+		sources: [...sources.values()].sort(byId),
 		incidents: incidents.sort(newestFirst),
 	};
 }
 
 export function readProduction(files: Map<string, Buffer>): PublicRegistry {
-	const schema = files.get("schema.json");
-	const data = files.get("registry.json");
-	const manifest = files.get("manifest.json");
-	ensure(schema && data && manifest && digest(schema) === schemaDigest);
-	const expected = {
-		version: 3,
-		files: { "registry.json": digest(data), "schema.json": schemaDigest },
-	};
-	ensure(
-		manifest.equals(Buffer.from(`${JSON.stringify(expected, null, 2)}\n`)),
-	);
-	const snapshot = JSON.parse(data.toString());
-	ensure(data.equals(Buffer.from(`${JSON.stringify(snapshot, null, 2)}\n`)));
-	return projectCards(snapshot);
+	const schema = files.get("v3/schema.json");
+	ensure(schema && digest(schema) === schemaDigest);
+	const entries = [];
+	for (const path of [...files.keys()].sort()) {
+		if (path === "v3/schema.json") continue;
+		const match = /^fichas\/([a-z0-9-]+)\.json$/.exec(path);
+		const bytes = files.get(path);
+		ensure(match && bytes && bytes.length <= 65536);
+		const raw = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+		const entry = JSON.parse(raw);
+		const compact = raw.replace(/"(?:[^"\\]|\\.)*"|\s+/g, (part) =>
+			part.startsWith('"') ? part : "",
+		);
+		ensure(compact === JSON.stringify(entry));
+		ensure(entry && (!Object.hasOwn(entry, "id") || entry.id === match[1]));
+		entries.push({ ...entry, id: match[1] });
+	}
+	return projectCards({ version: 3, entries });
 }
