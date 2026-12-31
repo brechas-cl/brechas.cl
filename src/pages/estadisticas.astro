@@ -119,13 +119,14 @@ const title = "Estadísticas del registro";
     gap: var(--space-4);
   }
   .panel {
-    padding: var(--space-4);
+    padding: clamp(var(--space-4), 2.5vw, var(--space-5));
     overflow-wrap: anywhere;
   }
   .summary strong {
     display: block;
-    font-size: var(--text-section);
-    margin-bottom: var(--space-2);
+    color: var(--link);
+    font: bold var(--text-section) / var(--leading-tight) var(--font-label);
+    margin-block-end: var(--space-2);
   }
   h2 {
     font-size: var(--text-title);
@@ -138,7 +139,7 @@ const title = "Estadísticas del registro";
   th,
   td {
     text-align: start;
-    padding-block: var(--space-2);
+    padding-block: var(--space-3);
     font-size: var(--text-small);
   }
   thead {
@@ -149,6 +150,9 @@ const title = "Estadísticas del registro";
   }
   tbody th {
     font-weight: normal;
+  }
+  td {
+    font-family: var(--font-label);
   }
   th:last-child,
   td {

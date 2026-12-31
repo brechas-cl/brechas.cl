@@ -1,5 +1,6 @@
 ---
 import type { HTMLAttributes } from "astro/types";
+import Search from "@lucide/astro/icons/search";
 import Field from "./Field.astro";
 
 interface Props extends Omit<HTMLAttributes<"input">, "type"> {
@@ -11,5 +12,27 @@ const { label, id, ...attributes } = Astro.props;
 ---
 
 <Field {label} {id}>
-  <input type="search" {id} autocomplete="off" {...attributes} />
+  <Search class="searchIcon" size={17} aria-hidden="true" />
+  <input
+    type="search"
+    {id}
+    autocomplete="off"
+    autocapitalize="none"
+    spellcheck="false"
+    autocorrect="off"
+    {...attributes}
+  />
 </Field>
+
+<style>
+  .searchIcon {
+    position: absolute;
+    margin-block-start: calc((var(--control-height) - 17px) / 2);
+    color: var(--muted-foreground);
+    pointer-events: none;
+  }
+
+  input[type="search"] {
+    padding-inline-start: 1.625rem;
+  }
+</style>

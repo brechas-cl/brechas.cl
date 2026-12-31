@@ -1,56 +1,86 @@
 ---
 import type { RiskAssessment } from "../../domain/risk";
 import CircleHelp from "@lucide/astro/icons/circle-question-mark";
-import OctagonAlert from "@lucide/astro/icons/octagon-exclamation-point";
-import Shield from "@lucide/astro/icons/shield";
-import ShieldAlert from "@lucide/astro/icons/shield-exclamation-point";
-import TriangleAlert from "@lucide/astro/icons/triangle-exclamation-point";
 
 interface Props {
   level: RiskAssessment["level"];
+  compact?: boolean;
 }
 
-const { level } = Astro.props;
-const labels = {
-  low: "bajo",
-  medium: "medio",
-  high: "alto",
-  critical: "crítico",
-  undetermined: "indeterminado",
-} satisfies Record<Props["level"], string>;
-const Icon = {
-  low: Shield,
-  medium: ShieldAlert,
-  high: TriangleAlert,
-  critical: OctagonAlert,
-  undetermined: CircleHelp,
+const { level, compact = false } = Astro.props;
+const { label, bars } = {
+  low: { label: "bajo", bars: 1 },
+  medium: { label: "medio", bars: 2 },
+  high: { label: "alto", bars: 3 },
+  critical: { label: "crítico", bars: 4 },
+  undetermined: { label: "indeterminado", bars: null },
 }[level];
 ---
 
-<span class="badge" data-risk={level}>
-  <Icon size={15} aria-hidden="true" />
-  Riesgo {labels[level]}
+<span data-risk={level}>
+  {bars === null ? (
+    <CircleHelp size={15} color="var(--risk-undetermined)" aria-hidden="true" />
+  ) : (
+    <svg
+      class={level}
+      width="15"
+      height="14"
+      viewBox="0 0 15 14"
+      fill="currentColor"
+      aria-hidden="true"
+    >
+      {[5, 8, 11, 14].map((height, index) => (
+        <rect
+          x={index * 4}
+          y={14 - height}
+          width="3"
+          height={height}
+          fill-opacity={index < bars ? undefined : 0.25}
+        />
+      ))}
+    </svg>
+  )}
+  {compact ? (
+    <>
+      <span class="sr-only">Riesgo</span> <span class="level">{label}</span>
+    </>
+  ) : (
+    `Riesgo ${label}`
+  )}
 </span>
 
 <style>
-  [data-risk="low"] {
+  [data-risk] {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--foreground);
+    font-size: var(--text-small);
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  .level {
+    text-transform: capitalize;
+  }
+
+  svg {
+    flex: none;
+  }
+
+  .low {
     color: var(--risk-low);
   }
 
-  [data-risk="medium"] {
+  .medium {
     color: var(--risk-medium);
   }
 
-  [data-risk="high"] {
+  .high {
     color: var(--risk-high);
   }
 
-  [data-risk="critical"] {
+  .critical {
     color: var(--risk-critical);
-  }
-
-  [data-risk="undetermined"] {
-    color: var(--risk-undetermined);
-    border-style: dashed;
   }
 </style>

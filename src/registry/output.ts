@@ -243,7 +243,7 @@ function idContexts(
 						case "input:type":
 						case "button:type":
 							return "";
-						case "li:data-categories":
+						case "tr:data-categories":
 						case "option:value":
 						case "data:value":
 							return publicCategories.has(value) ? "" : attribute;

@@ -737,7 +737,7 @@ test.each([
 	[
 		"contact",
 		"listing.html",
-		'<li data-categories="contact" data-id="contact"></li>',
+		'<tr data-categories="contact" data-id="contact"></tr>',
 	],
 	[
 		"search",

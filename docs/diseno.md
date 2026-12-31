@@ -4,7 +4,9 @@ El **Registro público de brechas de seguridad en Chile** prioriza la consulta. 
 
 En los estados vacíos indica qué información falta y qué puede consultar la persona. Evita anuncios de desarrollo y promesas de disponibilidad. Explica en Proyecto los límites de los canales de contacto.
 
-La interfaz adapta el [preset Rhea de shadcn `b4iTpPxFg`](https://ui.shadcn.com/init?template=astro&preset=b4iTpPxFg) a componentes nativos de Astro. Usa neutros, acciones rojas, radio base de 0,45 rem e íconos de Lucide en SVG. Se conserva DM Sans. Los estilos y los controles HTML funcionan sin una biblioteca de componentes en el navegador.
+La interfaz toma de [brechas.es](https://github.com/midudev/brechas.es) el énfasis en la marca y las filas separadas por líneas finas. Usa DM Sans, superficies neutras, el azul de la huella para las acciones e íconos de Lucide en SVG. Los componentes de Astro generan controles HTML nativos.
+
+La [portada «En preparación»](../landing/src/pages/index.astro) centra la marca entre dos tramas de líneas. En el registro, la cabecera, los títulos y las filas comparten el margen izquierdo. Cuando hay espacio para dos columnas, la misma huella con estrella de la portada acompaña al título del inicio. Las guías disponibles se muestran incluso si no hay fichas.
 
 ## Ver la muestra
 
@@ -18,14 +20,14 @@ Consulta la [guía de Huella de alerta](identidad/README.md) para elegir los arc
 
 | Elemento | Decisión y ajuste |
 | --- | --- |
-| Marca | [Wordmark.astro](../src/components/Wordmark.astro) combina la huella animada con las letras del SVG horizontal y le da el nombre accesible «brechas.cl». Usa `compact` en el pie. `SiteLayout` declara el favicon para todas las páginas. |
+| Marca | [Wordmark.astro](../src/components/Wordmark.astro) combina la huella animada con las letras del SVG horizontal y le da el nombre accesible «brechas.cl». Usa `stacked` para situar la huella sobre el nombre en la portada «En preparación». `SiteLayout` declara el favicon del registro. |
 | Paleta | `--background` y `--foreground` definen fondo y texto. Las superficies usan `--card`, `--surface` o `--muted`, y el texto secundario, `--muted-foreground`. Reserva `--alert` para gráficos. |
 | Interacción | Usa `--primary-foreground` sobre `--primary`, `--primary-hover` al pasar el puntero y `--focus` al navegar con teclado. `--link` destaca enlaces, `--accent` resalta una superficie y `--input` delimita los campos. Reserva `--border` para separadores decorativos. |
-| Estados | `--risk-low`, `--risk-medium`, `--risk-high` y `--risk-critical` acompañan al nivel escrito y a su ícono. `--risk-undetermined` es neutro y lleva una línea discontinua. Indeterminado queda fuera de la escala. La verificación usa otros colores: `--verified` y `--in-review`. |
+| Estados | Junto al nivel escrito, destaca una de cuatro barras ascendentes para riesgo bajo, dos para medio, tres para alto y cuatro para crítico. Usa `--risk-low`, `--risk-medium`, `--risk-high` y `--risk-critical`, respectivamente. Indeterminado queda fuera de la escala: usa un signo de interrogación neutro (`--risk-undetermined`). La verificación usa `--verified` y `--in-review`. |
 | Tipografía | DM Sans Variable para cuerpo y títulos (`--font-body`, `--font-heading`) y rótulos monoespaciados del sistema (`--font-label`). La escala va de `--text-label` a `--text-display`. La fuente se sirve desde el sitio con su [licencia](../public/dm-sans-OFL.txt), sin servicios externos. |
-| Espacio | `--space-1` a `--space-7` equivalen a 4, 8, 12, 16, 24, 32 y 48 px con una base de 16 px. `--space-section` separa los bloques entre 24 y 32 px. `--gutter` regula los márgenes. `--page-width` limita el contenido a 70 rem y `--reading-width`, los párrafos a unos 65 caracteres. `--control-height` pasa de 40 a 44 px en pantallas táctiles. |
+| Espacio | `--space-1` a `--space-7` equivalen a 4, 8, 12, 16, 24, 32 y 48 px con una base de 16 px. `--space-section` separa los bloques entre 32 y 56 px. `--gutter` regula los márgenes. `--page-width` limita el contenido a 68 rem y `--reading-width`, los párrafos a unos 65 caracteres. `--control-height` pasa de 40 a 48 px en pantallas táctiles. |
 
-El rojo de la marca no comunica gravedad. En la muestra, el menor contraste medido entre el texto de una etiqueta de riesgo y su fondo es 5,99:1 en claro y 7,34:1 en oscuro. Si cambias la paleta, vuelve a medir los contrastes sobre los fondos de cada etiqueta y revisa los cinco estados con [datos ficticios](vista-previa.md).
+El rojo de la marca no comunica gravedad. Si cambias la paleta, comprueba el contraste de las barras activas (al menos 3:1) y del texto (4,5:1) sobre el fondo en ambos temas. Revisa los cinco estados con [datos ficticios](vista-previa.md). El filtro muestra los íconos junto al texto en navegadores compatibles con `base-select` y solo el texto en los demás.
 
 ## Apariencia
 
@@ -37,7 +39,7 @@ El sol o la luna en la cabecera indican el tema visible. Al activar el ícono, [
 
 `SiteLayout` precarga solo el archivo latino de DM Sans. Si demora, `font-display: optional` permite mantener la fuente del sistema durante esa visita para que no cambien los saltos de línea. Al actualizar Fontsource, revisa que los archivos, pesos y rangos Unicode de [fonts.css](../src/styles/fonts.css) coincidan con `@fontsource-variable/dm-sans/wght.css`.
 
-Con JavaScript, el buscador y los filtros ocupan su espacio desde el inicio, pero solo reciben foco cuando están listos. Si la dirección incluye una búsqueda, primero se aplica el filtro y luego se muestran el total y las fichas. Sin JavaScript, los controles no ocupan espacio y se puede recorrer la lista completa.
+Con JavaScript, el buscador y el botón «Filtros» ocupan su espacio desde el inicio, pero solo reciben foco cuando están listos. Los campos comparten una línea inferior y una etiqueta visible en el inicio, las guías y el registro. Al cerrar «Filtros», se conservan las selecciones y se muestran su cantidad y sus nombres. Si la dirección incluye una búsqueda, primero se aplica el filtro y luego se muestran el total y las fichas. Sin JavaScript, los controles no ocupan espacio y se puede recorrer la lista completa.
 
 ## Componer una página
 
@@ -52,7 +54,9 @@ La página entrega a los [componentes](../src/components/ui/) solo datos autoriz
 - [SiteNav](../src/components/SiteNav.astro) recibe enlaces `{ href, label }` con destinos únicos y habilitados. Por defecto, `active` es la ruta actual con barra final. Si coincide con el `href`, el enlace lleva `aria-current="page"`. En una ficha, el enlace a la sección que la contiene lleva `aria-current="location"`, por ejemplo, Brechas en `/brechas/demo-acceso/`.
 - `Link` requiere `href` y texto descriptivo. `variant="forward"` añade una flecha al enlace de texto predeterminado. Usa `Button` para acciones: `variant="primary"` o `"secondary"`, `type="button"` por defecto. Ambos aceptan atributos nativos.
 - `SearchField` y `FilterSelect` requieren `id` único y `label` visible. Aceptan atributos nativos del control, como `aria-describedby`; dentro de `FilterSelect` van los `option`. Para otro campo de texto, coloca el control dentro de `Field` con el mismo `id` que el componente y pasa `label` a `Field`. La página se encarga del comportamiento del formulario.
-- `EditorialList` recibe elementos `li`. Cada `EditorialCard` representa un artículo con `title`, `href?` y `heading?` (`h2`, `h3` por defecto o `h4`, según la jerarquía). Usa el contenido principal para la explicación y las fuentes, y `slot="meta"` para los estados.
+- `IncidentTable` muestra las tres últimas fichas en el inicio y todas en `/brechas/`. Las columnas son fecha de edición, organización, datos afectados y riesgo. Se puede ordenar por fecha, organización o riesgo. El riesgo indeterminado queda al final en ambos sentidos. Sin JavaScript se conserva el orden editorial, con la última edición primero.
+- Para mostrar el logo de una organización, agrega una imagen cuadrada en `src/assets/logos/<id>.webp` con el identificador público de la organización. Se muestra a 28 px. Si falta el archivo o la ficha reúne varias organizaciones, se usa un ícono de edificio. La demo usa ese ícono.
+- `EditorialList` recibe elementos `li`. Los perfiles de organizaciones usan `IncidentRow` con el título y el resumen de la ficha. Cada `EditorialCard` representa un artículo con `title`, `href?` y `heading?` (`h2`, `h3` por defecto o `h4`, según la jerarquía). Usa el contenido principal para la explicación y las fuentes, y `slot="meta"` para los estados.
 - `Disclosure` recibe `title`, `open?` e ícono opcional en `slot="icon"`. Usa `details` y `summary` para los antecedentes que se consultan a pedido. En las fichas deja a la vista el resumen, las dudas, las recomendaciones y los datos sobre el alcance.
 - `RiskBadge` recibe `level` (`low`, `medium`, `high`, `critical` o `undetermined`). `VerificationStatus` recibe `status` (`excluded`, `in_review`, `unverified` o `verified`). **Verificado no implica autorización para publicar.** Explica la incertidumbre con texto, distingue personas de registros e indica el alcance de cada cifra según la [metodología](metodologia.md).
 - `SourceCitation` recibe `title`, `publisher`, `url`, `kind` (`original`, `secondary` o `information_request`) y `publishedOn` (`AAAA-MM-DD`). La fecha se presenta en español de Chile sin cambiar el día.
@@ -61,13 +65,13 @@ La página entrega a los [componentes](../src/components/ui/) solo datos autoriz
 
 ## Comprobación del zoom
 
-En Chrome 159 para Linux se probaron las 14 páginas de `pnpm dev:demo` y `/dev/diseno/` con una ventana de 1280 px de ancho. Al aplicar el zoom nativo del navegador al 200 % y al 400 %, el ancho disponible pasó a 640 y 320 píxeles CSS, respectivamente. En las 30 comprobaciones automáticas no se detectó desplazamiento horizontal de la página. Las tablas pueden desplazarse dentro de su propia región.
+Abre la portada «En preparación», las páginas de `pnpm dev:demo` y `/dev/diseno/` en una ventana de 1280 px de ancho. Aplica el zoom nativo del navegador al 200 % y al 400 % para comprobar la lectura a 640 y 320 píxeles CSS, respectivamente. La página no debe desplazarse horizontalmente. Las tablas pueden desplazarse dentro de su propia región.
 
 ## Revisión con el equipo
 
 La propuesta queda pendiente de revisión visual humana con la muestra sintética. Usa [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/) como referencia:
 
-1. Con Tab y Enter, salta al contenido. Recorre la búsqueda y los filtros, cambia las opciones con las flechas y limpia el formulario. Revisa el orden, el foco visible y los destinos de las citas sin usar el mouse.
+1. Con Tab y Enter, salta al contenido. Abre «Filtros», cambia las opciones con las flechas y comprueba el resumen al cerrar el panel. Al volver a abrirlo, activa «Limpiar filtros» y verifica que el foco vuelva a la búsqueda. Revisa el orden, el foco visible y los destinos de las citas sin usar el mouse.
 2. Comprueba la lectura a 320 y 390 px de ancho y con zoom de 200 % y 400 %. Ningún texto o control debe quedar oculto. Revisa con un lector de pantalla los títulos, las etiquetas y la asociación de filas y columnas.
 3. Mide el contraste sobre cada fondo: al menos 4,5:1 para texto normal y 3:1 para texto grande, límites necesarios de controles e indicadores de foco. Comprueba también los estados al pasar el puntero.
 4. Lee las fichas sin depender del color. ¿Se entiende por qué un caso verificado puede tener riesgo indeterminado? ¿Queda claro que una cantidad desconocida no equivale a cero? Registra las observaciones del equipo antes de cerrar la propuesta.

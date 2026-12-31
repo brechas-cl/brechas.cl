@@ -18,7 +18,9 @@ const description = "No encontramos la página que buscas.";
     </p>
     <ul>
       <li>
-        <a href="/brechas/">Ir al listado de brechas</a>
+        <a class="action" href="/brechas/">
+          Ir al listado de brechas
+        </a>
       </li>
       <li>
         <a href="/transparencia/">Consultar el historial público de cambios</a>
@@ -26,3 +28,11 @@ const description = "No encontramos la página que buscas.";
     </ul>
   </div>
 </PageLayout>
+
+<style>
+  .prose ul {
+    list-style: none;
+    padding: 0;
+    margin-block-start: var(--space-5);
+  }
+</style>

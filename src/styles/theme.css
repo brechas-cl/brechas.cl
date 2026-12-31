@@ -2,39 +2,36 @@
 
 :root {
   color-scheme: light dark;
-  --background: light-dark(white, oklch(0.145 0 0));
-  --foreground: light-dark(oklch(0.145 0 0), oklch(0.985 0 0));
-  --card: light-dark(white, oklch(0.205 0 0));
+  --background: light-dark(#fafafa, #0d0d0f);
+  --foreground: light-dark(#171717, #fafafa);
+  --card: light-dark(white, #17171b);
   --card-foreground: var(--foreground);
   --surface: var(--card);
   --popover: var(--card);
   --popover-foreground: var(--foreground);
-  --primary: light-dark(oklch(0.505 0.213 27.518), oklch(0.444 0.177 26.899));
-  --primary-foreground: oklch(0.971 0.013 17.38);
-  --primary-hover: light-dark(#991b1b, #bb1b23);
-  --secondary: light-dark(
-    oklch(0.967 0.001 286.375),
-    oklch(0.274 0.006 286.033)
-  );
+  --primary: light-dark(#0039a6, #9bbcff);
+  --primary-foreground: light-dark(white, #091833);
+  --primary-hover: light-dark(#002e86, #bed2ff);
+  --secondary: light-dark(#edf2fc, #1b273e);
   --secondary-foreground: var(--foreground);
-  --muted: light-dark(oklch(0.97 0 0), oklch(0.269 0 0));
-  --muted-foreground: light-dark(#58585e, #bcbcc2);
+  --muted: light-dark(#f0f1f4, #222329);
+  --muted-foreground: light-dark(#545966, #b3b7c2);
   --accent: var(--muted);
   --accent-foreground: var(--foreground);
   --destructive: light-dark(#b91c1c, #fca5a5);
-  --border: light-dark(#dedee1, #38383c);
-  --input: light-dark(#828288, #84848d);
-  --ring: light-dark(#be1c24, #ff8d89);
+  --border: light-dark(#dcdfe5, #33353c);
+  --input: light-dark(#7c818d, #848998);
+  --ring: light-dark(#124ecc, #9bbcff);
   --focus: var(--ring);
-  --link: light-dark(#af171c, #ff9b96);
-  --alert: light-dark(#da291c, #ff746d);
-  --alert-soft: light-dark(#fee2e2, #471718);
-  --shadow: 0 1px 2px rgb(0 0 0 / 6%);
+  --link: var(--primary);
+  --alert: light-dark(#c9201f, #ff8178);
+  --alert-soft: light-dark(#fae3e3, #401f24);
+  --shadow: 0 1px 2px rgb(0 0 0 / 5%);
 
-  --risk-low: light-dark(#076346, #65e9af);
-  --risk-medium: light-dark(#805001, #fcd56a);
-  --risk-high: light-dark(#983802, #ffac74);
-  --risk-critical: light-dark(#991345, #ff91ba);
+  --risk-low: light-dark(#398150, #6abe83);
+  --risk-medium: light-dark(#a77800, #eec23b);
+  --risk-high: light-dark(#c3590f, #ff913f);
+  --risk-critical: light-dark(#d52a46, #ff6376);
   --risk-undetermined: var(--muted-foreground);
   --verified: light-dark(#184eac, #92c5ff);
   --in-review: light-dark(#632ab0, #cfabff);
@@ -46,10 +43,10 @@
   --text-small: 0.875rem;
   --text-action: 0.875rem;
   --text-body: 1rem;
-  --text-lead: 1rem;
-  --text-title: 1.0625rem;
-  --text-section: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
-  --text-display: clamp(1.875rem, 1.6rem + 0.8vw, 2.25rem);
+  --text-lead: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  --text-title: 1.125rem;
+  --text-section: clamp(1.375rem, 1.25rem + 0.5vw, 1.75rem);
+  --text-display: clamp(2rem, 1.5rem + 2vw, 3.25rem);
   --leading: 1.5;
   --leading-tight: 1.2;
 
@@ -60,13 +57,13 @@
   --space-5: 1.5rem;
   --space-6: 2rem;
   --space-7: 3rem;
-  --space-section: clamp(1.5rem, 2.5vw, 2rem);
+  --space-section: clamp(2rem, 1rem + 2.75vw, 3.5rem);
   --space-links: clamp(0.75rem, 1.8vw, 1.5rem);
   --gutter: clamp(1rem, 4vw, 3rem);
   --radius-small: 0.3rem;
-  --radius: 0.45rem;
+  --radius: 0.5625rem;
   --radius-card: calc(var(--radius) + 4px);
-  --page-width: 70rem;
+  --page-width: 68rem;
   --reading-width: 65ch;
   --control-height: 2.5rem;
 }
@@ -79,8 +76,8 @@
   color-scheme: dark;
 }
 
-@media (pointer: coarse) {
+@media (any-pointer: coarse) {
   :root {
-    --control-height: 2.75rem;
+    --control-height: 3rem;
   }
 }

@@ -1,35 +1,19 @@
 ---
 import ArrowRight from "@lucide/astro/icons/arrow-right";
 import Building from "@lucide/astro/icons/building";
-import ChevronRight from "@lucide/astro/icons/chevron-right";
 import Files from "@lucide/astro/icons/files";
 import Library from "@lucide/astro/icons/library";
+import Fingerprint from "../components/Fingerprint.astro";
 import GuideLinks from "../components/GuideLinks.astro";
 import HomeSearch from "../components/HomeSearch.astro";
-import Link from "../components/ui/Link.astro";
-import RiskBadge from "../components/ui/RiskBadge.astro";
-import VerificationStatus from "../components/ui/VerificationStatus.astro";
+import IncidentTable from "../components/search/IncidentTable.astro";
 import PageLayout from "../layouts/PageLayout.astro";
 import { getPublicGuides } from "../registry/guides";
-import {
-  editionLabel,
-  formatDate,
-  labelOrganizations,
-} from "../registry/presentation";
 import { getPublicRegistry } from "../registry/public";
 
 const { incidents, organizations, sources } = await getPublicRegistry();
 const guides = getPublicGuides();
-const directory = labelOrganizations(organizations);
-const list = new Intl.ListFormat("es-CL");
-const recent = incidents.slice(0, 3).map((incident) => ({
-  ...incident,
-  names: list.format(
-    directory
-      .filter(({ id }) => incident.organizationIds.includes(id))
-      .map(({ displayName }) => displayName),
-  ),
-}));
+const recent = incidents.slice(0, 3);
 const totals = [
   {
     Icon: Files,
@@ -66,66 +50,57 @@ const repo = "https://github.com/brechas-cl/brechas.cl";
         : "Conoce cómo verificamos las brechas de seguridad y evaluamos el riesgo para las personas."
   }
 >
-  <Fragment slot="aside">
-    {recent.length > 0 && (
-      <ul class="panel" role="list" aria-label="Totales del registro público">
-        {totals.map(({ Icon, count, label }) => (
-          <li>
-            <Icon size={17} aria-hidden="true" />
-            {count.toLocaleString("es-CL")} <span>{label}</span>
-          </li>
-        ))}
-      </ul>
+  <Fragment slot="meta">
+    {recent.length ? (
+      <>
+        <HomeSearch />
+        <ul
+          class="totals"
+          role="list"
+          aria-label="Totales del registro público"
+        >
+          {totals.map(({ Icon, count, label }) => (
+            <li>
+              <Icon size={17} aria-hidden="true" />
+              {count.toLocaleString("es-CL")} <span>{label}</span>
+            </li>
+          ))}
+        </ul>
+      </>
+    ) : (
+      <div class="actions">
+        <a class="action" href="/proyecto/">
+          Conoce el proyecto <ArrowRight size={16} aria-hidden="true" />
+        </a>
+        <a href="/metodologia/">Cómo evaluamos cada caso</a>
+      </div>
     )}
   </Fragment>
+  <div slot="aside" class="homeMark">
+    <Fingerprint />
+  </div>
 
-  {guides.length > 0 && <GuideLinks {guides} />}
-
-  {recent.length ? (
-    <>
-      <HomeSearch />
+  <div class="sectionStack">
+    {recent.length > 0 && (
       <section aria-labelledby="recent-title">
-        <div class="recent-heading">
+        <div class="section-heading">
           <h2 id="recent-title">Fichas recientes</h2>
           <a href="/brechas/">
             Ver todas las brechas <ArrowRight size={16} aria-hidden="true" />
           </a>
         </div>
-        <div class="panel rows">
-          <div class="columns" aria-hidden="true">
-            <span>Brecha y organización</span>
-            <span>Última edición</span>
-            <span>Verificación</span>
-            <span>Riesgo para las personas</span>
-          </div>
-          {recent.map((item) => (
-            <article>
-              <div class="case">
-                <h3>
-                  <a href={`/brechas/${item.id}/`}>{item.title}</a>
-                </h3>
-                {item.names}
-              </div>
-              <time datetime={item.publishedOn}>
-                <span>{editionLabel(item)} </span>
-                {formatDate(item.publishedOn)}
-              </time>
-              <VerificationStatus status={item.verification} />
-              <RiskBadge level={item.risk.level} />
-              <ChevronRight size={17} aria-hidden="true" />
-            </article>
-          ))}
-        </div>
+        <IncidentTable incidents={recent} {organizations} />
       </section>
-    </>
-  ) : (
-    <div class="actions">
-      <a class="action" href="/proyecto/">
-        Conoce el proyecto <ArrowRight size={16} aria-hidden="true" />
-      </a>
-      <Link href="/metodologia/">Cómo evaluamos cada caso</Link>
-    </div>
-  )}
+    )}
+    {guides.length > 0 && (
+      <section aria-labelledby="guides-title">
+        <div class="section-heading">
+          <h2 id="guides-title">¿Cómo proteger tus datos?</h2>
+        </div>
+        <GuideLinks {guides} />
+      </section>
+    )}
+  </div>
   <a slot="footer" href="/proyecto/">
     Sobre el proyecto
   </a>
@@ -138,147 +113,109 @@ const repo = "https://github.com/brechas-cl/brechas.cl";
 </PageLayout>
 
 <style>
-  .recent-heading,
+  .homeMark {
+    display: none;
+  }
+
+  @media (min-width: 53rem) {
+    .homeMark {
+      display: grid;
+      justify-self: center;
+      inline-size: 60%;
+    }
+  }
+
+  .section-heading,
   .actions,
-  article {
+  .totals {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--space-4);
+    gap: var(--space-2) var(--space-5);
+    font-size: var(--text-small);
+    font-weight: 600;
   }
 
-  h2,
-  h3 {
-    margin: 0;
+  .actions {
+    margin-block-start: var(--space-3);
   }
 
-  ul {
-    display: flex;
-    flex-wrap: wrap;
-    margin: 0;
-    padding: var(--space-3) 0;
+  .totals {
+    margin: var(--space-3) 0 0;
+    padding: 0;
     list-style: none;
+    column-gap: 0;
+    color: var(--muted-foreground);
+    font-weight: 500;
   }
 
-  li {
-    padding-inline: clamp(var(--space-2), 1.5vw, var(--space-5));
-    flex-wrap: wrap;
+  .totals li,
+  .section-heading a {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
   }
 
-  li + li {
+  .totals li + li {
+    padding-inline-start: var(--space-4);
+    margin-inline-start: var(--space-4);
     border-inline-start: 1px solid var(--border);
   }
-  li span {
-    flex-basis: 100%;
+
+  .totals li {
+    color: var(--foreground);
+    font: bold var(--text-title) var(--font-label);
   }
-  li span,
-  .columns {
+
+  .totals :global(svg),
+  .totals span {
     color: var(--muted-foreground);
-    font-size: var(--text-label);
-    font-weight: 550;
   }
-  li,
-  .recent-heading a {
-    display: flex;
-    align-items: center;
-    column-gap: var(--space-2);
+
+  .totals span {
+    font: 500 var(--text-small) / var(--leading) var(--font-body);
+  }
+
+  h2 {
     margin: 0;
-    font-size: var(--text-section);
-    font-weight: 700;
   }
-  li :global(svg) {
-    color: var(--muted-foreground);
+
+  .section-heading {
+    justify-content: space-between;
+    gap: 0 var(--space-3);
+    margin-block-end: var(--space-3);
   }
-  .actions {
-    justify-content: start;
-    font-size: var(--text-small);
-  }
-  .recent-heading {
-    margin-block: var(--space-5) var(--space-3);
-    gap: var(--space-1);
-  }
-  .recent-heading a {
-    color: var(--link);
-    font-size: var(--text-small);
+
+  .section-heading a {
     min-block-size: var(--control-height);
     text-decoration: none;
   }
-  .recent-heading a:hover,
-  article:hover a {
+
+  .section-heading a:hover {
     text-decoration: underline;
   }
-  .columns,
-  article > :global(svg) {
-    display: none;
-  }
-  article {
-    position: relative;
-    justify-content: start;
-    gap: var(--space-2);
-    padding: var(--space-4);
-    font-size: var(--text-small);
-    color: var(--muted-foreground);
-  }
-  article:last-child {
-    border-end-start-radius: inherit;
-    border-end-end-radius: inherit;
-  }
-  article + article {
-    border-block-start: 1px solid var(--border);
-  }
-  article:hover {
-    background: var(--accent);
-  }
-  article a {
-    text-decoration: none;
-  }
-  article a::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-  }
-  .case,
-  time {
-    flex-basis: 100%;
-  }
-  h3 {
-    font-size: var(--text-body);
-    margin-block-end: var(--space-1);
-  }
-  @media (max-width: 30rem) {
-    ul {
+
+  @media (max-width: 34rem) {
+    .totals {
       display: grid;
-      grid-template-columns: 1fr 1.65fr 1fr;
-      inline-size: 100%;
+      grid-template-columns: 1fr 1.7fr 1fr;
     }
-    li {
-      padding-inline: var(--space-1);
+
+    .totals li {
       justify-content: center;
+      flex-wrap: wrap;
+      gap: var(--space-1);
       text-align: center;
     }
-  }
-  @media (min-width: 62rem) {
-    .columns,
-    article {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 11rem 8rem 11.5rem 1.125rem;
-      gap: var(--space-3);
-      justify-items: start;
-      padding-inline: var(--space-5);
+
+    .totals li + li {
+      padding-inline-start: 0;
+      margin-inline-start: 0;
     }
-    .columns {
-      background: var(--muted);
-      border-start-start-radius: inherit;
-      border-start-end-radius: inherit;
-      padding-block: var(--space-3);
-      border-block-end: 1px solid var(--border);
-    }
-    article > :global(svg) {
-      display: block;
-    }
-    time span {
-      display: block;
+
+    .totals span {
+      flex-basis: 100%;
+      font-size: var(--text-label);
     }
   }
 </style>

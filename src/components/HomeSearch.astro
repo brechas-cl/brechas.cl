@@ -1,5 +1,4 @@
 ---
-import Search from "@lucide/astro/icons/search";
 import Lock from "@lucide/astro/icons/lock-keyhole";
 import SearchPlaceholder from "./search/SearchPlaceholder.astro";
 import Button from "./ui/Button.astro";
@@ -7,7 +6,6 @@ import SearchField from "./ui/SearchField.astro";
 ---
 
 <form
-  class="panel"
   hidden
   id="home-search"
   role="search"
@@ -20,14 +18,9 @@ import SearchField from "./ui/SearchField.astro";
       id="query"
       label="Organización o incidente"
       placeholder="Nombre o término"
-      spellcheck="false"
-      autocorrect="off"
       aria-describedby="privacy"
     />
-    <Button type="submit">
-      <Search aria-hidden="true" size={16} />
-      Buscar
-    </Button>
+    <Button type="submit">Buscar</Button>
   </div>
   <p id="privacy">
     <Lock aria-hidden="true" size={14} />
@@ -54,8 +47,7 @@ import SearchField from "./ui/SearchField.astro";
 <style>
   form {
     container-type: inline-size;
-    padding: var(--space-4);
-    background: var(--muted);
+    margin-block-start: var(--space-2);
   }
 
   form[inert] {
@@ -68,7 +60,7 @@ import SearchField from "./ui/SearchField.astro";
     align-items: end;
   }
 
-  @container (min-width: 19em) {
+  @container (min-width: 17rem) {
     .controls {
       grid-template-columns: minmax(0, 1fr) auto;
     }

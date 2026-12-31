@@ -1,3 +1,5 @@
+export const riskLevels = ["low", "medium", "high", "critical", "undetermined"];
+
 interface Filters {
 	query: string;
 	sector?: string;

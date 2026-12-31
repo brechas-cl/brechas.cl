@@ -112,7 +112,7 @@ test("the empty homepage offers useful destinations without search, figures or i
 	expectIntro(html);
 	expectOnlyThemeScript(html);
 	expect(html).not.toMatch(
-		/<(form|input|article)\b|Totales del registro público|demo-|mailto:/i,
+		/<(form|input|article|table)\b|Totales del registro público|demo-|mailto:/i,
 	);
 	const main = html.match(/<main\b[^>]*>(.*?)<\/main>/s)?.[1] ?? "";
 	expectPublicCopy(main);
@@ -168,6 +168,9 @@ test("the homepage offers local search and links the three latest public inciden
 	const html = page(dist);
 	expectIntro(html);
 	expectLocalSearch(html);
+	expect(html.indexOf('id="home-search"')).toBeLessThan(
+		html.indexOf('aria-label="Totales del registro público"'),
+	);
 	expect(
 		text(
 			html.match(
@@ -175,9 +178,11 @@ test("the homepage offers local search and links the three latest public inciden
 			)?.[0] ?? "",
 		),
 	).toBe("5 Fichas 4 Organizaciones 6 Fuentes");
-	const cards = [...html.matchAll(/<article\b[^>]*>(.*?)<\/article>/gs)].map(
-		([, card]) => card,
-	);
+	expect(text(html)).toContain("Fecha Organización Datos afectados Riesgo");
+	const cards =
+		html
+			.match(/<tbody\b[^>]*>(.*?)<\/tbody>/s)?.[1]
+			.match(/<tr\b.*?<\/tr>/gs) ?? [];
 	expect(cards.map((card) => card.match(/href="([^"]+)"/)?.[1])).toEqual([
 		"/brechas/demo-acceso/",
 		"/brechas/demo-respaldo/",
@@ -190,12 +195,14 @@ test("the homepage offers local search and links the three latest public inciden
 	]);
 	expect(cards[0]).not.toMatch(/Red Ficticia|Tómbola Ficticia/);
 	for (const card of cards) {
-		expect(text(card)).toMatch(/Verificado Riesgo /);
+		expect(text(card)).toMatch(/Verificado .+ Riesgo /);
+		expect(card).toContain('class="logo"');
+		expect(card).not.toContain("<img");
 	}
 	expect(cards.map(text)).toEqual([
-		expect.stringContaining("Ficha actualizada el 10 de febrero de 2026"),
-		expect.stringContaining("Ficha publicada el 8 de febrero de 2026"),
-		expect.stringContaining("Ficha publicada el 6 de febrero de 2026"),
+		expect.stringContaining("Ficha actualizada el 10 feb 2026"),
+		expect.stringContaining("Ficha publicada el 8 feb 2026"),
+		expect.stringContaining("Ficha publicada el 6 feb 2026"),
 	]);
 	expect(html).not.toMatch(
 		/en preparación|demo-pendiente|Red Ficticia Pendiente|demo-interno|publicationDecision|documentVersion/,
@@ -222,7 +229,7 @@ test("recent cards distinguish public namesakes even when each appears in a sepa
 		syntheticAuthorization(item, data),
 	);
 	build(data);
-	const cards = page(dist).match(/<article\b[^>]*>.*?<\/article>/gs);
+	const cards = page(dist).match(/<tr\b[^>]*>.*?<\/tr>/gs);
 	for (const [id, label] of [
 		["norte", "Red Ficticia (Chile)"],
 		["sur", "Red Ficticia (Uruguay)"],
@@ -256,9 +263,12 @@ function expectLocalSearch(html: string) {
 function expectIntro(html: string) {
 	expect(html).toContain('lang="es-CL"');
 	expect(text(html)).toContain("Registro público");
-	expect(html.match(/<main\b[^>]*>.*?<\/main>/s)?.[0]).not.toContain(
-		'class="fingerprint"',
-	);
+	const main = html.match(/<main\b[^>]*>.*?<\/main>/s)?.[0] ?? "";
+	expect(main).not.toContain("huella-digital.svg");
+	const fingerprint = /<svg\b[^>]*class="fingerprint"[^>]*>.*?<\/svg>/s;
+	const logo = html.split("</header>")[0].match(fingerprint)?.[0];
+	expect(logo).toBeDefined();
+	expect(main.match(fingerprint)?.[0]).toBe(logo);
 	expect(text(html.match(/<h1\b[^>]*>(.*?)<\/h1>/s)?.[1] ?? "")).toBe(
 		"Brechas de seguridad en Chile",
 	);

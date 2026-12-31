@@ -19,22 +19,23 @@ const { label, id } = Astro.props;
 
   label {
     display: block;
-    margin-block-end: var(--space-2);
-    font-size: var(--text-small);
-    font-weight: 650;
+    margin-block-end: var(--space-1);
+    color: var(--muted-foreground);
+    font-size: var(--text-label);
+    font-weight: 600;
   }
 
   div > :global(:is(input, select, textarea)) {
     inline-size: 100%;
     min-block-size: var(--control-height);
-    padding: var(--space-2) var(--space-3);
-    background: var(--surface);
-    border: 1px solid var(--input);
-    border-radius: var(--radius);
+    padding: var(--space-1) 0;
+    background: transparent;
+    border: 0;
+    border-block-end: 1px solid var(--input);
+    border-radius: 0;
     color: var(--foreground);
-    font: inherit;
+    font: var(--text-body) var(--font-body);
     line-height: 1.35;
-    box-shadow: var(--shadow);
   }
 
   div > :global(input::placeholder) {
@@ -47,6 +48,20 @@ const { label, id } = Astro.props;
   }
 
   div > :global(select) {
-    padding-inline: min(var(--space-3), 4%);
+    cursor: pointer;
+    appearance: base-select;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    column-gap: 0.25em;
+  }
+
+  div > :global(select)::picker(select) {
+    appearance: base-select;
+    max-inline-size: 90vw;
+  }
+
+  div :global(option) {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 </style>

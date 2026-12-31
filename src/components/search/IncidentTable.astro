@@ -1,0 +1,388 @@
+---
+import ArrowDown from "@lucide/astro/icons/arrow-down";
+import ArrowRight from "@lucide/astro/icons/arrow-right";
+import Building from "@lucide/astro/icons/building";
+import {
+  categoryLabels,
+  editionLabel,
+  labelKey,
+  labelOrganizations,
+} from "../../registry/presentation";
+import type { PublicRegistry } from "../../registry/public";
+import RiskBadge from "../ui/RiskBadge.astro";
+import VerificationStatus from "../ui/VerificationStatus.astro";
+
+interface Props extends Pick<PublicRegistry, "incidents" | "organizations"> {
+  sectorTokens?: Map<string, string>;
+}
+
+const { incidents, organizations, sectorTokens } = Astro.props;
+const directory = labelOrganizations(organizations);
+const list = new Intl.ListFormat("es-CL");
+const date = new Intl.DateTimeFormat("es-CL", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+const logos = import.meta.glob<ImageMetadata>("/src/assets/logos/*.webp", {
+  eager: true,
+  import: "default",
+});
+---
+
+<div class="incidents">
+  <table id="incidents">
+    <caption class="sr-only">
+      {sectorTokens ? "Brechas de seguridad" : "Fichas recientes"}
+    </caption>
+    <thead>
+      <tr>
+        {["Fecha", "Organización", "Datos afectados", "Riesgo"].map(
+          (label, index) => (
+            <th scope="col" aria-sort={index === 0 ? "descending" : undefined}>
+              {index === 2 ? (
+                label
+              ) : (
+                <button
+                  type="button"
+                  disabled
+                  commandfor="incidents"
+                  command="--sort"
+                  aria-description="Ordenar"
+                >
+                  {label} <ArrowDown size={14} aria-hidden="true" />
+                </button>
+              )}
+            </th>
+          ),
+        )}
+      </tr>
+    </thead>
+    <tbody>
+      {incidents.map((incident) => {
+        const {
+          id,
+          title,
+          summary,
+          publishedOn,
+          organizationIds,
+          dataCategories,
+          verification,
+          risk,
+        } = incident;
+        const linked = directory.filter((org) =>
+          organizationIds.includes(org.id),
+        );
+        const names = list.format(linked.map(({ displayName }) => displayName));
+        const logo =
+          linked.length === 1 &&
+          logos[`/src/assets/logos/${linked[0].id}.webp`];
+        const categories = [
+          ...new Set(dataCategories.map(({ category }) => category)),
+        ];
+        const labels = categories.map((category, index) =>
+          index
+            ? categoryLabels[category].toLowerCase()
+            : categoryLabels[category],
+        );
+        const sectors =
+          sectorTokens &&
+          new Set(
+            linked.map(({ sector }) => sectorTokens.get(labelKey(sector))),
+          );
+        return (
+          <tr
+            data-sectors={sectors && [...sectors].join(" ")}
+            data-categories={sectorTokens && categories.join(" ")}
+          >
+            <td class="date">
+              <span>{editionLabel(incident)}</span>{" "}
+              <time datetime={publishedOn}>
+                {date.format(new Date(publishedOn))}
+              </time>
+            </td>
+            <th scope="row">
+              <div class="organization">
+                <span class="logo" aria-hidden="true">
+                  {logo ? (
+                    <img
+                      src={logo.src}
+                      width="28"
+                      height="28"
+                      alt=""
+                      loading="lazy"
+                    />
+                  ) : (
+                    <Building size={17} />
+                  )}
+                </span>
+                <span class="name">
+                  <a href={`/brechas/${id}/`}>
+                    <span class="searchText">{names}</span>
+                    <span class="sr-only">
+                      : <span class="searchText">{title}</span>
+                    </span>
+                  </a>
+                  <VerificationStatus status={verification} compact />
+                </span>
+              </div>
+              {sectorTokens && (
+                <span class="searchText" hidden>
+                  {summary}
+                </span>
+              )}
+            </th>
+            <td class="categories">
+              {list.format(labels) || "Datos afectados sin confirmar"}
+            </td>
+            <td>
+              <div class="risk">
+                <RiskBadge level={risk.level} compact />
+                <ArrowRight size={17} aria-hidden="true" />
+              </div>
+            </td>
+          </tr>
+        );
+      })}
+    </tbody>
+  </table>
+  <span class="sr-only" role="status"></span>
+</div>
+
+<script>
+  import { riskLevels } from "./filters";
+
+  const table = document.querySelector<HTMLTableElement>("#incidents");
+  if (table) {
+    const body = table.tBodies[0];
+    const collator = new Intl.Collator("es-CL", {
+      numeric: true,
+      sensitivity: "base",
+    });
+    const rows = Array.from(body.rows, (row) => ({
+      row,
+      date: Date.parse(row.querySelector("time")!.dateTime),
+      name: row.querySelector(".searchText")!.textContent,
+      risk: riskLevels.indexOf(
+        row.querySelector<HTMLElement>("[data-risk]")!.dataset.risk!,
+      ),
+    }));
+    const unknown = riskLevels.indexOf("undetermined");
+    const sort = (button: Element) => {
+      const column = button.closest("th")!;
+      const ascending = column.ariaSort !== "ascending";
+      table.querySelector("[aria-sort]")?.removeAttribute("aria-sort");
+      column.ariaSort = ascending ? "ascending" : "descending";
+      const direction = ascending ? 1 : -1;
+      rows.sort((a, b) => {
+        if (column.cellIndex === 0) return direction * (a.date - b.date);
+        if (column.cellIndex === 1)
+          return direction * collator.compare(a.name, b.name);
+        if (a.risk === unknown || b.risk === unknown) return a.risk - b.risk;
+        return direction * (a.risk - b.risk);
+      });
+      for (const { row } of rows) {
+        if (body.moveBefore) body.moveBefore(row, null);
+        else body.append(row);
+      }
+      table.nextElementSibling!.textContent = `Orden por ${button.textContent.trim()}: ${ascending ? "ascendente" : "descendente"}.`;
+    };
+    table.addEventListener("command", (event) => {
+      const { command, source } = event as CommandEvent;
+      if (command === "--sort" && source) sort(source);
+    });
+    for (const button of table.querySelectorAll("button")) {
+      if (!("commandForElement" in HTMLButtonElement.prototype)) {
+        button.addEventListener("click", () => sort(button));
+      }
+      button.disabled = false;
+    }
+  }
+</script>
+
+<style>
+  .incidents {
+    container-type: inline-size;
+  }
+
+  table {
+    inline-size: 100%;
+    border-spacing: 0;
+    table-layout: fixed;
+    text-align: start;
+    font-size: var(--text-small);
+    border-block-start: 1px solid var(--border);
+  }
+
+  th,
+  td {
+    padding: var(--space-4) var(--space-2);
+    text-align: start;
+    border-block-end: 1px solid var(--border);
+  }
+
+  thead th {
+    padding-block: var(--space-1);
+    color: var(--muted-foreground);
+    font-size: var(--text-label);
+    font-weight: 550;
+  }
+
+  thead th:first-child {
+    width: 10rem;
+  }
+  thead th:last-child {
+    width: 11.5rem;
+  }
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-block-size: var(--control-height);
+    inline-size: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    color: inherit;
+  }
+
+  button:enabled {
+    cursor: pointer;
+  }
+  [aria-sort],
+  button:enabled:hover {
+    color: var(--foreground);
+  }
+  [aria-sort="ascending"] :global(svg) {
+    transform: rotate(180deg);
+  }
+  th:not([aria-sort]) button:disabled :global(svg) {
+    display: none;
+  }
+  th:not([aria-sort]) button:not(:hover) :global(svg) {
+    color: var(--input);
+  }
+
+  tbody tr {
+    position: relative;
+  }
+  tbody tr:is(:hover, :focus-within) {
+    background: var(--muted);
+  }
+
+  .date span {
+    display: block;
+    color: var(--muted-foreground);
+    font-size: var(--text-label);
+  }
+
+  time {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .organization,
+  .name,
+  .risk {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+  }
+
+  .name {
+    gap: var(--space-1);
+  }
+
+  .logo {
+    flex: none;
+    display: grid;
+    place-items: center;
+    inline-size: 1.75rem;
+    aspect-ratio: 1;
+    border-radius: var(--radius-small);
+    color: var(--muted-foreground);
+    background: var(--muted);
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+
+  img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+    border-radius: inherit;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+    font-size: var(--text-body);
+  }
+
+  a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  tr:is(:hover, :focus-within) a {
+    color: var(--link);
+  }
+  .risk {
+    justify-content: space-between;
+    color: var(--muted-foreground);
+  }
+
+  @container (width < 46rem) {
+    table,
+    thead,
+    tbody {
+      display: block;
+    }
+    tr:not([hidden]) {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2) var(--space-4);
+      padding: var(--space-4) 0;
+      border-block-end: 1px solid var(--border);
+    }
+    th,
+    td {
+      padding: 0;
+      border: 0;
+    }
+    thead tr:not([hidden]) {
+      padding-block: 0;
+    }
+    thead th:first-child,
+    thead th:last-child {
+      width: auto;
+    }
+    thead th:nth-child(3) {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      clip-path: inset(50%);
+      overflow: hidden;
+    }
+    .date,
+    tbody th {
+      flex-basis: 100%;
+    }
+    .date span {
+      display: inline;
+    }
+    .date {
+      color: var(--muted-foreground);
+      font-size: var(--text-label);
+    }
+    .categories {
+      flex: 1 1 14rem;
+    }
+    td:last-child {
+      flex: 1 0 auto;
+    }
+  }
+</style>

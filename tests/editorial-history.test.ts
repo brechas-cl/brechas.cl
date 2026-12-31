@@ -35,7 +35,7 @@ test("a reauthorized correction removes suppressed copy from the entire warm bui
 		readFileSync(join(dist, "brechas", "index.html"), "utf8");
 	const searchRow = () =>
 		listing()
-			.match(/<li\b[^>]*data-sectors=[^>]*>[\s\S]*?<\/li>/g)
+			.match(/<tr\b[^>]*data-sectors=[^>]*>[\s\S]*?<\/tr>/g)
 			?.find((row) => row.includes(`href="/brechas/${incident.id}/"`));
 	const history = (html: string) =>
 		html

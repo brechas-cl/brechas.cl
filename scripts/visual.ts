@@ -412,7 +412,7 @@ async function interactions(browser: Browser) {
 
 	async function results(count: number) {
 		await expect(
-			`document.querySelector('#count[role=status]').innerText.trim()==='${count} ${count === 1 ? "incidente" : "incidentes"}' && Array.from(document.querySelectorAll('#results li[data-sectors]')).filter(row=>row.checkVisibility()).length===${count} && document.querySelector('#no-matches').checkVisibility()===${!count}`,
+			`document.querySelector('#count[role=status]').innerText.trim()==='${count} ${count === 1 ? "incidente" : "incidentes"}' && Array.from(document.querySelectorAll('#results tbody tr')).filter(row=>row.checkVisibility()).length===${count} && document.querySelector('#no-matches').checkVisibility()===${!count}`,
 			`Resultados esperados: ${count}`,
 		);
 	}
@@ -427,6 +427,8 @@ async function interactions(browser: Browser) {
 		"Traspaso local de búsqueda",
 	);
 	await results(2);
+	await tabTo('#filters button[aria-expanded="false"]');
+	await press("Enter");
 	await tabTo("#sector");
 	await evaluate(
 		`(()=>{const sector=document.querySelector('#sector');sector.value=Array.from(sector.options).find(option=>option.text==='Tecnología').value;sector.dispatchEvent(new Event('change'))})()`,
@@ -440,7 +442,7 @@ async function interactions(browser: Browser) {
 		await tabTo(`#${filter}`);
 		await evaluate(`(()=>{
 			const select=document.activeElement;
-			const row=document.querySelector('#results li[data-sectors]:not([hidden])');
+			const row=document.querySelector('#results tbody tr:not([hidden])');
 			const values=select.id==='risk' ? [row.querySelector('[data-risk]').dataset.risk] : row.dataset.categories.split(' ');
 			select.value=Array.from(select.options).find(option=>option.value && !values.includes(option.value)).value;
 			select.dispatchEvent(new Event('change'));
@@ -451,7 +453,15 @@ async function interactions(browser: Browser) {
 		);
 		await results(1);
 	}
-	await tabTo("#filters button");
+	await tabTo('#filters button[aria-expanded="true"]');
+	await press("Enter");
+	await expect(
+		`document.querySelector('#options').hidden && document.querySelector('#active-filters').textContent==='1' && document.querySelector('#selection').innerText==='Tecnología'`,
+		"Filtros activos al cerrar el panel",
+	);
+	await results(1);
+	await press("Enter");
+	await tabTo("#clear");
 	await press("Enter");
 	await expect(
 		`!location.hash && document.activeElement.matches('#query') && !document.activeElement.value && Array.from(document.querySelectorAll('#filters select')).every(select=>!select.value)`,
@@ -460,9 +470,16 @@ async function interactions(browser: Browser) {
 	await results(5);
 	await send("Input.insertText", { text: "zzzzzzz" });
 	await results(0);
-	await tabTo("#filters button");
+	await tabTo("#clear");
 	await press("Enter");
 	await results(5);
+
+	await tabTo("#incidents thead button");
+	await press("Enter");
+	await expect(
+		`document.activeElement.closest('th').ariaSort==='ascending' && document.querySelector('#incidents tbody a').pathname==='/brechas/demo-envio/'`,
+		"Orden por fecha con teclado",
+	);
 
 	await tabTo('header a[href="/guias/"]');
 	await press("Enter");

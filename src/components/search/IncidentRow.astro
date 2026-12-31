@@ -8,7 +8,7 @@ import VerificationStatus from "../ui/VerificationStatus.astro";
 interface Props {
   id: string;
   title: string;
-  summary: string;
+  summary?: string;
   names?: string;
   dateLabel: string;
   publishedOn: string;
@@ -33,23 +33,23 @@ const {
 <article>
   <div class="case">
     <Heading class="searchText">
-      <a href={`/brechas/${id}/`}>
-        {title}
-        <ChevronRight size={16} aria-hidden="true" />
-      </a>
+      <a href={`/brechas/${id}/`}>{title}</a>
     </Heading>
     {names && <p class="names searchText">{names}</p>}
-    <p class="summary searchText">{summary}</p>
+    {summary && <p class="summary searchText">{summary}</p>}
   </div>
   <div class="publication">
-    {dateLabel} <time datetime={publishedOn}>{formatDate(publishedOn)}</time>
+    <span>{dateLabel}</span>{" "}
+    <time datetime={publishedOn}>{formatDate(publishedOn)}</time>
   </div>
   <VerificationStatus status={verification} />
-  <RiskBadge level={risk} />
+  <RiskBadge level={risk} compact />
+  <ChevronRight size={18} aria-hidden="true" />
 </article>
 
 <style>
   article {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -67,37 +67,61 @@ const {
   h2,
   h3 {
     margin-block: 0 var(--space-1);
-    font-size: var(--text-body);
+    font-size: var(--text-title);
+    line-height: 1.35;
     text-wrap: wrap;
   }
 
   a {
-    display: inline-block;
-    padding-block: var(--space-1);
+    color: var(--foreground);
+    text-decoration: none;
   }
 
-  a :global(svg) {
-    display: inline-block;
-    margin-inline-start: var(--space-1);
-    vertical-align: middle;
+  a::after {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--space-5)) 0;
+  }
+
+  article:is(:hover, :focus-within) a {
+    color: var(--link);
+    text-decoration: underline;
+  }
+
+  article > :global(svg) {
+    display: none;
   }
 
   .names {
-    margin-block: 0 var(--space-1);
-    font-weight: 600;
+    margin: 0;
+    font-weight: 500;
   }
 
   .summary {
     color: var(--card-foreground);
-    margin: 0;
+    margin-block: var(--space-2) 0;
   }
 
-  @media (min-width: 60rem) {
+  .publication {
+    font-size: var(--text-label);
+  }
+
+  time {
+    font-family: var(--font-label);
+    color: var(--foreground);
+  }
+
+  @container (min-width: 54rem) {
     article {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 10rem 7rem 11rem;
+      grid-template-columns: minmax(0, 1fr) 11.5rem 7rem 8.5rem auto;
       gap: var(--space-4);
       justify-items: start;
+    }
+
+    .publication span,
+    article > :global(svg) {
+      display: block;
     }
   }
 </style>

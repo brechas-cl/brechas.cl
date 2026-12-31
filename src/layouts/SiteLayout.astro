@@ -89,7 +89,7 @@ const path = Astro.url.pathname.replace(/\/?$/, "/");
       <slot />
     </main>
     <footer>
-      <Wordmark compact />
+      <Wordmark />
       {Astro.slots.has("footer") && (
         <div class="footer-links">
           <slot name="footer" />
@@ -147,13 +147,7 @@ const path = Astro.url.pathname.replace(/\/?$/, "/");
   }
 
   .bar {
-    padding-block: var(--space-3);
-    min-block-size: calc(var(--control-height) + 2px + 2 * var(--space-3));
-    justify-content: start;
-  }
-
-  .bar :global(#themeSwitcher) {
-    margin-inline-start: auto;
+    padding-block: var(--space-4);
   }
 
   .home {
@@ -168,7 +162,7 @@ const path = Astro.url.pathname.replace(/\/?$/, "/");
   }
 
   footer {
-    padding-block: var(--space-5);
+    padding-block: var(--space-6);
     border-block-start: 1px solid var(--border);
     font-size: var(--text-action);
     font-weight: 620;
@@ -178,9 +172,16 @@ const path = Astro.url.pathname.replace(/\/?$/, "/");
     display: inline-flex;
     align-items: center;
     min-block-size: var(--control-height);
+    color: var(--muted-foreground);
+    text-decoration: none;
   }
 
-  @media (max-width: 64rem) {
+  .footer-links > :global(a:hover) {
+    color: var(--link);
+    text-decoration: underline;
+  }
+
+  @media (max-width: 63rem) {
     .bar {
       gap: var(--space-1) var(--space-2);
       padding-block: var(--space-2);
