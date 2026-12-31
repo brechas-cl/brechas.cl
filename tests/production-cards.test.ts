@@ -285,6 +285,7 @@ test.runIf(checkout)(
 			JSON.stringify({
 				...draft,
 				summary: `${draft.summary} `,
+				sources: [{ url: "https://Synthetic.test/aviso" }],
 				impactInChile: "",
 				publishedOn: "2026-02-30",
 			}),
