@@ -143,8 +143,10 @@ test.each([
 	{ kind: "other", name: "CL\u0000" },
 	{ kind: "other", name: "\u200B" },
 	{ kind: "other", name: "República de Chile" },
+	{ kind: "other", name: "República-de-Chile" },
 	{ kind: "other", name: "Repu\u200B\u0301blica de Chile" },
 	{ kind: "other", name: "CL" },
+	{ kind: "other", name: "C.L." },
 	{ kind: "other", name: "CHL" },
 	{ kind: "global", name: "Chile" },
 ])("rejects missing or ambiguous geographic scope: %o", (scope) => {
