@@ -66,7 +66,7 @@ const sortedCategories = [...categories].sort((a, b) =>
         Limpiar filtros
       </button>
     </div>
-    <p id="selection" aria-hidden="true"></p>
+    <p id="selection"></p>
   </search>
   <p role="status" id="count">
     {resultCount(count)}
@@ -129,6 +129,14 @@ const sortedCategories = [...categories].sort((a, b) =>
       risk.add(option);
     }
 
+    function describeFilters() {
+      if (options.hidden && selection.textContent) {
+        toggle.setAttribute("aria-describedby", selection.id);
+      } else {
+        toggle.removeAttribute("aria-describedby");
+      }
+    }
+
     function filter() {
       const satisfies = matches({
         query: query.value,
@@ -150,6 +158,7 @@ const sortedCategories = [...categories].sort((a, b) =>
       selection.textContent = selected
         .map((select) => select.selectedOptions[0].text)
         .join(" · ");
+      describeFilters();
     }
 
     function clearFragment() {
@@ -178,6 +187,7 @@ const sortedCategories = [...categories].sort((a, b) =>
     toggle.addEventListener("click", () => {
       options.hidden = !options.hidden;
       toggle.setAttribute("aria-expanded", String(!options.hidden));
+      describeFilters();
     });
     document.getElementById("clear")!.addEventListener("click", () => {
       clearFragment();

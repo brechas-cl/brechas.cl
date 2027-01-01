@@ -277,15 +277,20 @@ const exposureGuide = "/guias/que-hacer-ante-una-filtracion/";
 const accountsGuide = "/guias/recuperar-proteger-cuentas/";
 const fraudGuide = "/guias/fraude-financiero/";
 
-async function checkNames({ send }: Browser, label: string) {
+async function accessibleNodes({ send }: Browser) {
 	const { nodes } = await send<{
 		nodes: {
 			ignored: boolean;
 			role: { value: string };
 			name?: { value: string };
+			description?: { value: string };
 		}[];
 	}>("Accessibility.getFullAXTree");
-	const exposed = nodes.filter((node) => !node.ignored);
+	return nodes.filter((node) => !node.ignored);
+}
+
+async function checkNames(browser: Browser, label: string) {
+	const exposed = await accessibleNodes(browser);
 	for (const role of ["main", "banner", "contentinfo"]) {
 		assert.equal(
 			exposed.filter((node) => node.role.value === role).length,
@@ -430,6 +435,18 @@ async function interactions(browser: Browser) {
 			`Resultados esperados: ${count}`,
 		);
 	}
+	async function checkFilterDescription(expected = "") {
+		const button = (await accessibleNodes(browser)).find(
+			(node) =>
+				node.role.value === "button" && node.name?.value.startsWith("Filtros"),
+		);
+		assert(button, "Botón Filtros en el árbol de accesibilidad");
+		assert.equal(
+			button.description?.value ?? "",
+			expected,
+			"Descripción de Filtros",
+		);
+	}
 	checkpoint("filters");
 	await visit("/");
 	await tabTo("#home-search #query");
@@ -442,6 +459,7 @@ async function interactions(browser: Browser) {
 	);
 	await results(2);
 	await tabTo('#filters button[aria-expanded="false"]');
+	await checkFilterDescription();
 	await press("Enter");
 	await tabTo("#sector");
 	await evaluate(
@@ -473,8 +491,10 @@ async function interactions(browser: Browser) {
 		`document.querySelector('#options').hidden && document.querySelector('#active-filters').textContent==='1' && document.querySelector('#selection').innerText==='Tecnología'`,
 		"Filtros activos al cerrar el panel",
 	);
+	await checkFilterDescription("Tecnología");
 	await results(1);
 	await press("Enter");
+	await checkFilterDescription();
 	await tabTo("#clear");
 	await press("Enter");
 	await expect(
