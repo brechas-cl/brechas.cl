@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## [0.8.1](https://github.com/brechas-cl/brechas.cl/compare/v0.8.0...v0.8.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* **delivery:** keep the production landing page until v1.0.0 ([#185](https://github.com/brechas-cl/brechas.cl/issues/185)) ([9122027](https://github.com/brechas-cl/brechas.cl/commit/91220270f1239c592edbafedcc5d24e9f1e1d89c727375c6809dca2c9ef66fb1))
+
 ## [0.8.0](https://github.com/brechas-cl/brechas.cl/compare/v0.7.0...v0.8.0) (2027-01-01)
 
 
