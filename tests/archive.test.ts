@@ -11,6 +11,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { digest, registryFiles } from "../src/registry/contract.ts";
+import { entity, marker } from "./fixtures/catalog";
 
 const pin = "c5c62daf5c519a67d75833697e0961b6d851a237";
 const remote = "https://github.com/brechas-cl/registro.git";
@@ -46,10 +47,22 @@ function revision(
 	message = "snapshot",
 	mode = "100644",
 ) {
-	const entries = Object.entries(files).map(([name, bytes]) => {
+	const entries: string[] = [];
+	const folders = new Map<string, string[]>();
+	for (const [name, bytes] of Object.entries(files)) {
 		const id = git(["hash-object", "-w", "--stdin"], bytes);
-		return `${name === "registry.json" ? mode : "100644"} blob ${id}\t${name}\n`;
-	});
+		const [folder, file] = name.split("/");
+		const line = `${name === "registry.json" ? mode : "100644"} blob ${id}\t${file ?? name}\n`;
+		if (file) {
+			const children = folders.get(folder) ?? [];
+			children.push(line);
+			folders.set(folder, children);
+		} else entries.push(line);
+	}
+	for (const [folder, children] of folders) {
+		const subtree = git(["mktree"], children.join(""));
+		entries.push(`040000 tree ${subtree}\t${folder}\n`);
+	}
 	const tree = git(["mktree"], entries.join(""));
 	const author = "Fixture <fixture@example.invalid> 1700000000 +0000";
 	const id = git(
@@ -60,7 +73,7 @@ function revision(
 	return id;
 }
 
-function load(id: string) {
+function load(id: string, editorial = false) {
 	const module = new URL("../src/registry/archive.ts", import.meta.url);
 	const source = readFileSync(module, "utf8")
 		.replace(remote, pathToFileURL(repo).href)
@@ -78,6 +91,10 @@ function load(id: string) {
 	return JSON.parse(
 		execFileSync(process.execPath, ["run.mts"], {
 			cwd: root,
+			env: {
+				...process.env,
+				BRECHAS_REGISTRY_REVISION: editorial ? id : undefined,
+			},
 			encoding: "utf8",
 		}),
 	);
@@ -88,6 +105,37 @@ test("projects only software fields from the exact revision", () => {
 });
 
 const failure = "Cannot load public registry";
+test("reads and validates even unreferenced catalog blobs from the selected main tree", () => {
+	git(["symbolic-ref", "HEAD", "refs/heads/main"]);
+	const files = {
+		...Object.fromEntries(
+			Array.from({ length: 129 }, (_, n) => {
+				const id = `entidad-${n}`;
+				return [
+					`organizaciones/${id}.json`,
+					JSON.stringify(
+						{ ...entity, id, name: "Organización de prueba" },
+						null,
+						2,
+					),
+				];
+			}),
+		),
+		"v1/schema.json": readFileSync(
+			"tests/fixtures/registro-v1-schema.json.raw",
+			"utf8",
+		),
+		"v1/organization.schema.json": marker.toString(),
+		"organizaciones/demo.json": JSON.stringify(entity),
+	};
+	expect(load(revision(files), true)).toMatchObject({ production: projection });
+	expect(
+		load(revision({ ...files, "organizaciones/demo.json": "{}" }), true),
+	).toBe(failure);
+	expect(
+		load(revision({ ...files, "v1/organization.schema.json": "{}" }), true),
+	).toBe(failure);
+});
 const cache = (id: string) => join(root, `.registry-${id}.pack`);
 
 test("rejects an unavailable pin even with a valid HEAD", () => {
