@@ -447,6 +447,32 @@ async function interactions(browser: Browser) {
 			"Descripción de Filtros",
 		);
 	}
+	async function checkSort(
+		column: number,
+		ascending: string[],
+		descending: string[],
+	) {
+		const header = `#incidents thead th:nth-child(${column})`;
+		await tabTo(`${header} button`);
+		for (const [direction, expected] of Object.entries({
+			ascending,
+			descending,
+		})) {
+			await press("Enter");
+			await expect(
+				`document.activeElement.matches('${header}[aria-sort="${direction}"] button') && document.querySelectorAll('#incidents [aria-sort]').length===1`,
+				`Foco y sentido de orden en columna ${column}: ${direction}`,
+			);
+			await results(expected.length);
+			assert.deepEqual(
+				await evaluate(
+					`Array.from(document.querySelectorAll('#incidents tbody a')).filter(link=>link.checkVisibility()).map(link=>link.pathname)`,
+				),
+				expected.map((id) => `/brechas/demo-${id}/`),
+				`Fichas visibles en columna ${column}: ${direction}`,
+			);
+		}
+	}
 	checkpoint("filters");
 	await visit("/");
 	await tabTo("#home-search #query");
@@ -508,12 +534,28 @@ async function interactions(browser: Browser) {
 	await press("Enter");
 	await results(5);
 
-	await tabTo("#incidents thead button");
-	await press("Enter");
-	await expect(
-		`document.activeElement.closest('th').ariaSort==='ascending' && document.querySelector('#incidents tbody a').pathname==='/brechas/demo-envio/'`,
-		"Orden por fecha con teclado",
+	await checkSort(
+		1,
+		["envio", "permisos", "pagos", "respaldo", "acceso"],
+		["acceso", "respaldo", "pagos", "permisos", "envio"],
 	);
+	await checkSort(
+		2,
+		["permisos", "acceso", "respaldo", "envio", "pagos"],
+		["pagos", "respaldo", "envio", "acceso", "permisos"],
+	);
+	await checkSort(
+		4,
+		["envio", "permisos", "acceso", "pagos", "respaldo"],
+		["pagos", "acceso", "permisos", "envio", "respaldo"],
+	);
+	await tabTo("#category");
+	await evaluate(
+		`document.activeElement.value='contact';document.activeElement.dispatchEvent(new Event('change'))`,
+	);
+	await results(2);
+	await checkSort(2, ["permisos", "acceso"], ["acceso", "permisos"]);
+	await checkSort(4, ["permisos", "acceso"], ["acceso", "permisos"]);
 
 	await tabTo('header a[href="/guias/"]');
 	await press("Enter");
