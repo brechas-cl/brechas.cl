@@ -6,11 +6,11 @@ Waiting for a software release delays corrections and withdrawals. Promoting a d
 
 ## Decision
 
-This decision supersedes the launch threshold and release-only delivery in [ADR 0010](0010-static-delivery.md). The first compatible stable release can publish the full site before 1.0. The decision to open the site is separate from the editorial, privacy, rectification and permanent disclosure decisions in [ADR 0012](0012-production-cards.md). An empty collection is valid, including after withdrawals.
+The launch threshold from [ADR 0010](0010-static-delivery.md) applies. The early opening in v0.8.0 was reversed: stable v0 releases deploy only the verified landing page. Registry changes update preview only until the first stable release at or above v1.0.0. From that point, registry changes also refresh production without a software release. The editorial, privacy, rectification and permanent disclosure decisions in [ADR 0012](0012-production-cards.md) still apply.
 
 After validation, a GitHub App dispatches CI on the site's `main`. The only input is the public registry commit ID. CI reads public validation metadata and the public Git tree. GitHub processes workflow, repository and installation metadata and retains public build artifacts for one day. The hosting providers stay the same.
 
-Both software pushes and dispatches pin the validated registry head. Preview follows verified site `main`. Only software pushes can create releases. On an editorial dispatch, a read-only job rebuilds the latest compatible stable release with its locked dependencies. Both delivery paths share a deployment queue and the same integrity and freshness checks.
+Both software pushes and dispatches pin the validated registry head. Preview follows verified site `main`. Only software pushes can create releases. On an editorial dispatch, a read-only job checks the latest stable tag and selects a release for rebuilding only after launch. Both delivery paths share a deployment queue and integrity checks.
 
 ## Consequences
 

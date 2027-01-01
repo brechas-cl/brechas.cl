@@ -98,7 +98,18 @@ type Build = {
 	run_attempt: number;
 };
 
-export function verifyBuild(build: Build, get = api) {
+export function deploymentArtifact(tag: string, event: string) {
+	if (!stable.test(tag)) throw new Error("Expected a stable release");
+	if (event === "push") return tag.startsWith("v0.") ? "landing" : "site";
+	if (event === "workflow_dispatch" && !tag.startsWith("v0.")) return "site";
+	return undefined;
+}
+
+export function verifyBuild(
+	build: Build,
+	get = api,
+	name: "site" | "landing" = "site",
+) {
 	const { event, head_sha: sha, id: runId, run_attempt: attempt } = build;
 	if (
 		(event !== "push" && event !== "workflow_dispatch") ||
@@ -121,15 +132,15 @@ export function verifyBuild(build: Build, get = api) {
 		run.conclusion !== "success"
 	)
 		throw new Error("Stale or invalid CI run");
-	const { artifacts } = get(`${path}/artifacts?name=site`);
-	const [site] = artifacts;
+	const { artifacts } = get(`${path}/artifacts?name=${name}`);
+	const [artifact] = artifacts;
 	if (
 		artifacts.length !== 1 ||
-		site.name !== "site" ||
-		site.expired !== false ||
-		site.workflow_run.id !== runId ||
-		site.workflow_run.head_sha !== sha ||
-		!/^sha256:[a-f0-9]{64}$/.test(site.digest)
+		artifact.name !== name ||
+		artifact.expired !== false ||
+		artifact.workflow_run.id !== runId ||
+		artifact.workflow_run.head_sha !== sha ||
+		!/^sha256:[a-f0-9]{64}$/.test(artifact.digest)
 	)
 		throw new Error("Invalid CI artifact");
 }
@@ -163,7 +174,7 @@ export function verifyCheckout(
 		throw new Error("Unexpected release checkout");
 }
 
-function run(command: string) {
+async function run(command: string) {
 	const {
 		GITHUB_EVENT_PATH,
 		GITHUB_SHA,
@@ -185,11 +196,11 @@ function run(command: string) {
 		appendFileSync(GITHUB_OUTPUT, `revision=${revision}\n`);
 		return;
 	}
-	const marker = readFileSync("dist/registro.txt", "utf8");
+	const marker = () => readFileSync("dist/registro.txt", "utf8");
 	if (command === "check") {
 		if (!selected) throw new Error("Missing registry commit");
 		verifyCurrent(
-			marker,
+			marker(),
 			selected,
 			GITHUB_EVENT_NAME === "push" ? GITHUB_SHA : undefined,
 		);
@@ -198,11 +209,16 @@ function run(command: string) {
 	const { workflow_run: build } = JSON.parse(
 		readFileSync(GITHUB_EVENT_PATH, "utf8"),
 	);
-	verifyBuild(build);
 	const { tag, sha } = currentRelease();
+	const artifact = deploymentArtifact(tag, build.event);
+	if (!artifact) {
+		if (command === "refresh" && build.event === "workflow_dispatch") return;
+		throw new Error("No production delivery for this event");
+	}
+	verifyBuild(build, api, artifact);
 	if (command === "refresh" && build.event === "workflow_dispatch") {
-		const revision = selectRevision(build.event, marker.trim());
-		verifyCurrent(marker, revision);
+		const revision = selectRevision(build.event, marker().trim());
+		verifyCurrent(marker(), revision);
 		appendFileSync(
 			GITHUB_OUTPUT,
 			`tag=${tag}\nsha=${sha}\nrevision=${revision}\n`,
@@ -222,6 +238,13 @@ function run(command: string) {
 			main: GITHUB_SHA,
 		},
 	);
+	if (artifact === "landing") {
+		const { checkLanding } = await import("./check-landing.ts");
+		checkLanding("dist");
+		if (head(repo, api) !== sha)
+			throw new Error("Main changed during verification");
+		return;
+	}
 	if (
 		!readFileSync("dist/_headers").equals(readFileSync("public/_headers")) ||
 		!readFileSync("dist/index.html").length ||
@@ -229,7 +252,7 @@ function run(command: string) {
 	)
 		throw new Error("Missing static site or invalid headers");
 	const revision = selectRevision(build.event, selected);
-	verifyCurrent(marker, revision, build.event === "push" ? sha : undefined);
+	verifyCurrent(marker(), revision, build.event === "push" ? sha : undefined);
 }
 
-if (import.meta.main) run(process.argv[2]);
+if (import.meta.main) await run(process.argv[2]);

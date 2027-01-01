@@ -7,6 +7,7 @@ import { expect, it } from "vitest";
 import { parse } from "yaml";
 import {
 	currentRelease,
+	deploymentArtifact,
 	selectRevision,
 	verifyBuild,
 	verifyCheckout,
@@ -55,6 +56,11 @@ it("pins a validated revision for main pushes and dispatches, never PR demos", (
 	for (const [name, event, path] of [
 		["site", main, "dist/"],
 		[
+			"landing",
+			"github.repository == 'brechas-cl/brechas.cl' && github.event_name == 'push'",
+			"landing/dist/",
+		],
+		[
 			"demo",
 			"github.repository == 'brechas-cl/brechas.cl' && github.event_name == 'pull_request'",
 			`\${{ runner.temp }}/demo/`,
@@ -86,13 +92,16 @@ const repo = "repos/brechas-cl/brechas.cl";
 
 it("limits production to a verified download and exposes Cloudflare only to deployment", () => {
 	const release = workflow("release-please");
-	const { production, refresh } = release.jobs;
+	const { production, refresh, select } = release.jobs;
 	expect(release.permissions).toEqual({});
 	expect(release.jobs["release-please"].if).toContain(
 		"workflow_run.event == 'push'",
 	);
-	expect(refresh.if).toContain("workflow_run.event == 'workflow_dispatch'");
-	expect(refresh.if).toContain("workflow_run.conclusion == 'success'");
+	expect(select.if).toContain("workflow_run.event == 'workflow_dispatch'");
+	expect(select.if).toContain("workflow_run.conclusion == 'success'");
+	expect(select.permissions).toEqual(production.permissions);
+	expect(refresh.needs).toBe("select");
+	expect(refresh.if).toBe("needs.select.outputs.sha != ''");
 	expect(refresh.environment).toBeUndefined();
 	expect(refresh.permissions).toEqual(production.permissions);
 	expect(refresh.steps).toEqual(
@@ -100,7 +109,7 @@ it("limits production to a verified download and exposes Cloudflare only to depl
 			expect.objectContaining({
 				with: expect.objectContaining({
 					path: "stable",
-					ref: `\${{ steps.release.outputs.sha }}`,
+					ref: `\${{ needs.select.outputs.sha }}`,
 				}),
 			}),
 			{ run: "pnpm install --frozen-lockfile", "working-directory": "stable" },
@@ -108,7 +117,7 @@ it("limits production to a verified download and exposes Cloudflare only to depl
 				run: "pnpm build",
 				"working-directory": "stable",
 				env: {
-					BRECHAS_REGISTRY_REVISION: `\${{ steps.release.outputs.revision }}`,
+					BRECHAS_REGISTRY_REVISION: `\${{ needs.select.outputs.revision }}`,
 				},
 			},
 			{ run: "pnpm check:links", "working-directory": "stable" },
@@ -121,7 +130,7 @@ it("limits production to a verified download and exposes Cloudflare only to depl
 			}),
 		]),
 	);
-	expect(production.needs).toEqual(["release-please", "refresh"]);
+	expect(production.needs).toEqual(["release-please", "select", "refresh"]);
 	expect(production.concurrency).toEqual({ group: "production", queue: "max" });
 	expect(production.environment).toBe("production");
 	expect(production.permissions).toEqual({
@@ -135,7 +144,7 @@ it("limits production to a verified download and exposes Cloudflare only to depl
 		uses: expect.stringMatching(/^actions\/download-artifact@[a-f0-9]{40}$/),
 		with: {
 			"run-id": `\${{ github.event.workflow_run.id }}`,
-			name: "site",
+			name: `\${{ needs.release-please.outputs.artifact }}`,
 			path: "dist",
 			"digest-mismatch": "error",
 		},
@@ -194,13 +203,28 @@ it("selects only new stable releases of the current SHA", ({
 	}
 	expect(selection("")).toBe("");
 	expect(selection("", { CREATED: "true", RELEASE_SHA: sha })).toBe("");
-	expect(selection("v0.8.0")).toBe("deliver=true");
+	expect(selection("v0.8.0")).toBe("artifact=landing");
+	expect(selection("v0.99.99")).toBe("artifact=landing");
 	expect(selection("v0.9.9", { CREATED: "false" })).toBe("");
 	expect(selection("v1.0.0-rc.1")).toBe("");
 	expect(selection("v1.0.0", { CREATED: "false" })).toBe("");
 	expect(selection("v1.0.0", { RELEASE_SHA: "other" })).toBe("");
-	expect(selection("v1.0.0")).toBe("deliver=true");
-	expect(selection("v2.0.0")).toBe("deliver=true");
+	expect(selection("v1.0.0")).toBe("artifact=site");
+	expect(selection("v2.0.0")).toBe("artifact=site");
+});
+
+it("keeps registry dispatches out of production until the first stable major release", () => {
+	for (const tag of ["v0.8.0", "v0.8.1", "v0.99.99"]) {
+		expect(deploymentArtifact(tag, "push")).toBe("landing");
+		expect(deploymentArtifact(tag, "workflow_dispatch")).toBeUndefined();
+	}
+	for (const tag of ["v1.0.0", "v10.2.0"]) {
+		expect(deploymentArtifact(tag, "push")).toBe("site");
+		expect(deploymentArtifact(tag, "workflow_dispatch")).toBe("site");
+	}
+	expect(() => deploymentArtifact("v1.0.0-rc.1", "workflow_dispatch")).toThrow(
+		"stable",
+	);
 });
 
 function candidate(event = "push") {
@@ -282,11 +306,12 @@ it("requires a compatible stable release and rejects demos and pre-reader softwa
 });
 
 it("refreshes the stable checkout even when the site main has advanced", () => {
-	const { build, check } = candidate("workflow_dispatch");
+	const { build, check, latest } = candidate("workflow_dispatch");
+	latest.tag_name = "v1.0.0";
 	const release = check();
 	const main = "d".repeat(64);
 	build.head_sha = main;
-	const checkout = { ...release, main, version: "0.8.0" };
+	const checkout = { ...release, main, version: "1.0.0" };
 	verifyCheckout(build, release, checkout);
 	for (const changed of [
 		{ sha: main },
