@@ -16,6 +16,7 @@ import addFormats from "ajv-formats";
 import { expect, onTestFinished, test } from "vitest";
 import { prepareIsolatedSite } from "../scripts/isolated-site";
 import { productionRevision } from "../src/registry/contract";
+import { downloadFiles } from "../src/registry/downloads";
 import { assertPublicOutput } from "../src/registry/output";
 import { projectCards, readProduction } from "../src/registry/production";
 import { organization, original } from "./fixtures/registry";
@@ -66,6 +67,21 @@ const assessed = {
 		exposureSourceIds: [source.id],
 		explanation: "Hay evidencia de acceso.",
 	},
+};
+const cardV1 = {
+	...card,
+	recommendedActions: card.recommendedActions.map((action) => ({
+		action,
+		sourceId: source.id,
+	})),
+};
+const assessedV1 = {
+	...assessed,
+	recommendedActions: cardV1.recommendedActions,
+	dataCategories: assessed.dataCategories.map((category) => ({
+		...category,
+		status: "possible",
+	})),
 };
 
 test("reuses shared references and classifies only documented risks", () => {
@@ -241,11 +257,69 @@ test("only accepts exact editorial pins", ({ onTestFinished }) => {
 	expect(productionRevision()).toBe("a".repeat(40));
 });
 
+const v1Schema = readFileSync("tests/fixtures/registro-v1-schema.json.raw");
+const v3Schema = readFileSync("tests/fixtures/registro-v3-schema.json.raw");
+
+function v1Files(entry: object) {
+	return new Map([
+		["v1/schema.json", v1Schema],
+		["v3/schema.json", v3Schema],
+		[`fichas/${assessed.id}.json`, Buffer.from(JSON.stringify(entry))],
+	]);
+}
+
+test("validates and projects the v1 evidence without showing discarded categories", () => {
+	const entry = {
+		...assessedV1,
+		dataCategories: [
+			...assessedV1.dataCategories,
+			{ category: "location", status: "ruled_out", sourceId: source.id },
+		],
+		figures: [
+			{
+				...assessed.figures[0],
+				unit: "accounts",
+				scope: "territory",
+				territory: "Región del Biobío",
+			},
+		],
+	};
+	const ajv = new Ajv2020();
+	addFormats(ajv);
+	expect(ajv.compile(JSON.parse(v1Schema.toString()))(entry)).toBe(true);
+	const registry = readProduction(v1Files(entry));
+	const [incident] = registry.incidents;
+	expect(incident.dataCategories).toEqual(assessedV1.dataCategories);
+	expect(incident.figures[0]).toMatchObject({
+		unit: "accounts",
+		scope: { kind: "other", name: "Región del Biobío" },
+	});
+	expect(incident.recommendedActions).toEqual(card.recommendedActions);
+	expect(
+		JSON.parse(downloadFiles(registry)["incidents.json"])[0],
+	).toMatchObject({
+		dataCategories: [],
+		figures: [],
+	});
+	expect(() => readProduction(v1Files(assessed))).toThrow();
+	for (const territory of ["C.L.", "República-de-Chile"])
+		expect(() =>
+			readProduction(
+				v1Files({ ...entry, figures: [{ ...entry.figures[0], territory }] }),
+			),
+		).toThrow();
+	const changed = v1Files(entry);
+	changed.set("v1/schema.json", Buffer.concat([v1Schema, Buffer.from("\n")]));
+	expect(() => readProduction(changed)).toThrow();
+});
+
 const checkout = process.env.BRECHAS_REGISTRY_TEST_DIR;
 test.runIf(checkout)(
 	"checks proposal history, publication, correction, withdrawal and return with registry tools",
 	() => {
 		if (!checkout) throw new Error();
+		const card = cardV1;
+		const assessed = assessedV1;
 		const root = mkdtempSync(join(tmpdir(), "brechas-contract-"));
 		onTestFinished(() => rmSync(root, { recursive: true, force: true }));
 		const repo = join(root, "registry");
@@ -253,6 +327,8 @@ test.runIf(checkout)(
 		for (const path of [
 			"verify.mjs",
 			"cards.mjs",
+			"v1/schema.json",
+			"v1/validation.mts",
 			"v3/schema.json",
 			"manifest.json",
 			"registry.json",
@@ -322,7 +398,14 @@ test.runIf(checkout)(
 		expect(check()).toBe(0);
 		const ajv = new Ajv2020();
 		addFormats(ajv);
-		const schema = readFileSync(join(repo, "v3/schema.json"));
+		const v3 = readFileSync(join(repo, "v3/schema.json"));
+		const schema = readFileSync(join(repo, "v1/schema.json"));
+		expect(readFileSync("tests/fixtures/registro-v1-schema.json.raw")).toEqual(
+			schema,
+		);
+		expect(readFileSync("src/registry/card-v1.mts")).toEqual(
+			readFileSync(join(repo, "v1/validation.mts")),
+		);
 		const accepts = ajv.compile(JSON.parse(schema.toString()));
 		expect(accepts(card)).toBe(true);
 		expect(accepts(draft)).toBe(false);
@@ -507,7 +590,8 @@ test.runIf(checkout)(
 		const edition = (raw: string) =>
 			readProduction(
 				new Map([
-					["v3/schema.json", schema],
+					["v3/schema.json", v3],
+					["v1/schema.json", schema],
 					[`fichas/${card.id}.json`, Buffer.from(raw)],
 				]),
 			);
@@ -569,7 +653,7 @@ test.runIf(checkout)(
 			sources: [{ ...source, url: "https://synthetic.test/terms&signature" }],
 		};
 		writeFileSync(path, JSON.stringify(ambiguous));
-		expect(() => projectCards({ version: 3, entries: [ambiguous] })).toThrow();
+		expect(() => edition(JSON.stringify(ambiguous))).toThrow();
 		expect(check()).not.toBe(0);
 		writeFileSync(
 			path,
@@ -586,14 +670,15 @@ test.runIf(checkout)(
 		const first = commit();
 		expect(check("--history", base)).toBe(0);
 		const files = new Map([
-			["v3/schema.json", schema],
+			["v3/schema.json", v3],
+			["v1/schema.json", schema],
 			[`fichas/${card.id}.json`, readFileSync(path)],
 		]);
 		expect(readProduction(files).incidents).toHaveLength(1);
 		writeFileSync(join(repo, "v3/schema.json"), "{}");
 		expect(check()).not.toBe(0);
 		expect(check("--schema")).toBe(0);
-		expect(readFileSync(join(repo, "v3/schema.json"))).toEqual(schema);
+		expect(readFileSync(join(repo, "v3/schema.json"))).toEqual(v3);
 		files.set("v3/schema.json", Buffer.from("{}"));
 		expect(() => readProduction(files)).toThrow();
 		prepareIsolatedSite(site);
@@ -858,5 +943,5 @@ test.runIf(checkout)(
 		commit();
 		expect(check("--history", first)).not.toBe(0);
 	},
-	120000,
+	240000,
 );

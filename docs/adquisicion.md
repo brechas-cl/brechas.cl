@@ -1,18 +1,18 @@
 # Adquisición del registro público
 
-## Producción · v3
+## Producción · fichas v1
 
-La [contribución de fichas](roadmap.md#registro-público) se realiza en registro. Antes de compilar con v3, comprueba que la [rama principal de registro](https://github.com/brechas-cl/registro/tree/main) ya incluya `v3/schema.json` y que el sitio admita esa versión del esquema. Una rama de trabajo o una PR abierta no sirven como edición oficial.
+La [contribución de fichas](roadmap.md#registro-público) se realiza en registro. Para activar v1, integra primero este lector y luego el contrato en la [rama principal de registro](https://github.com/brechas-cl/registro/tree/main). Comprueba la compilación con la colección vacía antes de integrar la primera ficha v1. Una rama de trabajo o una PR abierta no sirven como edición oficial.
 
-Para compilar una edición autorizada, define `BRECHAS_REGISTRY_REVISION` con el identificador completo del commit de `main` de registro (40 caracteres hexadecimales en minúsculas) y ejecuta `pnpm build`. La compilación comprueba que la revisión siga siendo la punta de `main` y lee `v3/schema.json` y los archivos `fichas/<id>.json` desde Git sin ejecutar código externo. Requiere red durante la compilación, sin caché local v3. Si una comprobación falla, se detiene sin volver a v1.
+Para compilar una edición autorizada, define `BRECHAS_REGISTRY_REVISION` con el identificador completo del commit de `main` de registro (40 caracteres hexadecimales en minúsculas) y ejecuta `pnpm build`. La compilación comprueba que la revisión siga siendo la punta de `main` y lee los esquemas y archivos `fichas/<id>.json` desde Git. El lector usa v1 si `v1/schema.json` coincide con el contrato activo. Durante el cambio, también reconoce el borrador incorporado en la [PR #18](https://github.com/brechas-cl/registro/pull/18) y las revisiones que aún usan v3. Los esquemas desconocidos detienen la compilación. Se requiere red y el sitio solo ejecuta su copia local revisada del validador.
 
-El árbol de Git identifica los archivos de la edición. Se comprueban la huella SHA-256 del esquema, el formato de cada ficha y las referencias a originales para ambos hechos. La colección se ordena en memoria y alimenta las páginas, la búsqueda, las estadísticas, los canales y las descargas. La ficha muestra las correcciones y actualizaciones. Los retiros y las reincorporaciones quedan en el historial de Git. El contrato no transporta expedientes, constancias de autorización, cronologías estructuradas ni actuaciones institucionales. Las aprobaciones y el permiso vigente se comprueban por separado.
+El lector comprueba los bytes del esquema, la estructura de las fichas y la coherencia de las referencias. El sitio muestra las categorías confirmadas y posibles, las cuentas y las cifras por territorio. Los localizadores, la fecha de consulta y campos como cronología, respuestas, actuaciones y contactos se validan en la ficha y permanecen en registro. Las descargas mantienen su contrato: omiten las cifras de cuentas, las categorías posibles y las categorías que ese formato aún no admite. Los retiros y las reincorporaciones quedan en el historial de Git. Las aprobaciones y el permiso vigente se comprueban por separado.
 
-Cuando registro [solicita la compilación de ambos sitios](repositorio.md#entrega-del-sitio), la CI recibe el SHA del commit. Cuando cambia el código en `main` del sitio, la CI consulta el último commit de `main` de registro. En ambos casos comprueba que la revisión esté vigente y haya pasado `validate`. Durante la compilación, `BRECHAS_REGISTRY_REVISION` contiene ese SHA y `dist/registro.txt` identifica la revisión usada.
+Cuando registro [solicita una compilación](repositorio.md#entrega-del-sitio), la CI recibe el SHA del commit. Cuando cambia el código en `main` del sitio, la CI consulta el último commit de `main` de registro. En ambos casos comprueba que la revisión esté vigente y haya pasado `validate`. La vista previa usa el código de `main`; la portada de producción permanece «En preparación» hasta la primera versión estable a partir de `v1.0.0`. Durante la compilación del sitio completo, `BRECHAS_REGISTRY_REVISION` contiene el SHA y `dist/registro.txt` identifica la revisión usada.
 
 ## Ensayo de compatibilidad
 
-Ejecuta `pnpm test tests/production-reader.test.ts tests/production-cards.test.ts` para probar la lectura de fichas sintéticas sin conexión. La [prueba del lector](../tests/production-reader.test.ts) usa una copia exacta del [esquema v3 de registro](https://github.com/brechas-cl/registro/blob/1acfc9d7734a0f313e883833946af9db178d9fc3/v3/schema.json). Si cambia la versión admitida, actualiza la copia y la huella en `src/registry/production.ts`.
+Ejecuta `pnpm test tests/production-reader.test.ts tests/production-cards.test.ts` para probar la lectura de fichas sintéticas sin conexión. Las pruebas usan copias exactas de los esquemas. Al cambiar el contrato v1, revisa en conjunto `v1/schema.json` y `v1/validation.mts` de registro, la huella en `src/registry/production.ts` y las copias del esquema y del validador que usa el sitio.
 
 Si dos fichas comparten una organización, ambas deben incluir los mismos campos y valores para esa organización. Omitir el sector en una y escribir «Sin información» en la otra genera un error. El sitio agrega ese texto solo después de comparar las fichas.
 
@@ -22,7 +22,7 @@ Cuando cambie el contrato, puedes probar la compatibilidad con una copia local r
 BRECHAS_REGISTRY_TEST_DIR=/ruta/al/registro pnpm test tests/production-cards.test.ts
 ```
 
-## Compatibilidad con v1
+## Colección histórica vacía
 
 Sin `BRECHAS_REGISTRY_REVISION`, el desarrollo y las pruebas usan el contrato histórico vacío. Desde la raíz del proyecto, con Node.js 24, las dependencias instaladas y Git en `PATH`, ejecuta:
 
@@ -42,8 +42,8 @@ Ante una adquisición fallida o una caché incompatible, la función lanza `Cann
 
 ### Límites
 
-Solo se aceptan `manifest.json`, `schema.json` y `registry.json` como archivos regulares no ejecutables (`100644`) con los bytes exactos de `src/registry/contract.ts`. Esto fija también las versiones, los resúmenes SHA-256 y el formato. Los demás archivos del repositorio no se interpretan. El contrato v1 solo admite el estado inicial vacío. `registrySchema` valida la proyección de organizaciones, fuentes e incidentes.
+Solo se aceptan `manifest.json`, `schema.json` y `registry.json` en la raíz como archivos regulares no ejecutables (`100644`) con los bytes exactos de `src/registry/contract.ts`. Estos archivos corresponden al estado inicial vacío. `registrySchema` valida la proyección de organizaciones, fuentes e incidentes.
 
-Cambiar la revisión fija de v1 requiere revisar y actualizar el código y sus pruebas. Según la [decisión 0008](architecture/decisions/0008-registry-boundaries.md), reproducir bytes públicos no acredita permisos vigentes. Publicar fichas o historial requiere una nueva decisión humana. La evidencia y las decisiones privadas permanecen fuera de Git.
+Cambiar la revisión fija de la colección histórica requiere revisar y actualizar el código y sus pruebas. Según la [decisión 0008](architecture/decisions/0008-registry-boundaries.md), reproducir bytes públicos no acredita permisos vigentes. Publicar fichas o historial requiere una nueva decisión humana. La evidencia y las decisiones privadas permanecen fuera de Git.
 
 Ejecuta `pnpm test tests/archive.test.ts` para probar el flujo sin red con repositorios sintéticos.

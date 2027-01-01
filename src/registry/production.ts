@@ -12,10 +12,19 @@ import { factSchema, incidentSchema } from "../domain/schemas/incident.ts";
 import { organizationSchema } from "../domain/schemas/organization.ts";
 import { sourceSchema } from "../domain/schemas/source.ts";
 import { changeSchema } from "../domain/schemas/transparency.ts";
+import {
+	type CardV1,
+	cardV1Validation,
+	checkV1Collection,
+} from "./card-v1.mts";
 import { digest } from "./contract.ts";
 
 const schemaDigest =
 	"8896e946fd4dd36dde093127c46d7cc69365dacd1ee3122296bb574df3edf3f1";
+const v1Digest =
+	"fabc9e96e6db7ef5c94751b18d71a122201fbc9a977e4a496758525a53590514";
+const draftDigest =
+	"5c2f8e1ed111ddb0fa423cfacc8f3f28390e45fdb85245facc307c819b8d85b1";
 const date = z.iso.date().refine((value) => !value.startsWith("0"));
 const source = sourceSchema.omit({ documentVersion: true }).extend({
 	publishedOn: date,
@@ -216,13 +225,88 @@ export function projectCards(input: unknown): PublicRegistry {
 	};
 }
 
+function projectV1(entries: CardV1[]): PublicRegistry {
+	checkV1Collection(entries, false);
+	const organizations = new Map<
+		string,
+		PublicRegistry["organizations"][number]
+	>();
+	const sources = new Map<string, PublicRegistry["sources"][number]>();
+	const incidents: PublicRegistry["incidents"] = entries.map((entry) => {
+		for (const item of entry.organizations) {
+			organizations.set(item.id, {
+				...item,
+				sector: item.sector ?? "Sin información",
+				country: item.country ?? "Sin información",
+			});
+		}
+		for (const { accessedOn, ...source } of entry.sources) {
+			sources.set(source.id, source);
+		}
+		const { risk } = entry;
+		return {
+			id: entry.id,
+			title: entry.title,
+			publishedOn: entry.publishedOn,
+			summary: `${entry.summary} ${entry.impactInChile}`,
+			uncertainty: entry.uncertainty,
+			recommendedActions: entry.recommendedActions.map(({ action }) => action),
+			organizationIds: entry.organizations.map(({ id }) => id),
+			sourceIds: entry.sources.map(({ id }) => id),
+			verification: "verified",
+			facts: entry.facts.map(({ fact, sourceId }) => ({ fact, sourceId })),
+			dataCategories: (entry.dataCategories ?? []).flatMap(
+				({ category, sourceId, status }) =>
+					status === "ruled_out" ? [] : [{ category, sourceId, status }],
+			),
+			risk: risk
+				? {
+						severity: risk.severity,
+						exposure: risk.exposure,
+						level: riskMatrix[risk.severity][risk.exposure],
+						explanation: risk.explanation,
+						harmSourceId: risk.harmSourceId,
+						exposureSourceIds: risk.exposureSourceIds,
+					}
+				: { level: "undetermined", reasons: [] },
+			figures: (entry.figures ?? []).map((figure) => ({
+				unit: figure.unit,
+				value: figure.value,
+				sourceId: figure.sourceId,
+				precision: figure.precision,
+				scope:
+					figure.scope === "territory"
+						? { kind: "other", name: figure.territory }
+						: { kind: figure.scope },
+			})),
+			changes: entry.changes ?? [],
+			timeline: [],
+			responses: [],
+			proceedings: [],
+		};
+	});
+	return {
+		organizations: [...organizations.values()].sort(byId),
+		sources: [...sources.values()].sort(byId),
+		incidents: incidents.sort(newestFirst),
+	};
+}
+
 export function readProduction(files: Map<string, Buffer>): PublicRegistry {
 	const schema = files.get("v3/schema.json");
 	ensure(schema && digest(schema) === schemaDigest);
+	const v1 = files.get("v1/schema.json");
+	const v1Fingerprint = v1 && digest(v1);
+	ensure(!v1 || v1Fingerprint === v1Digest || v1Fingerprint === draftDigest);
+	const validation =
+		v1 && v1Fingerprint === v1Digest
+			? cardV1Validation(JSON.parse(v1.toString("utf8")))
+			: undefined;
 	const entries = [];
+	const v1Entries: CardV1[] = [];
 	for (const path of [...files.keys()].sort()) {
-		if (path === "v3/schema.json") continue;
-		const match = /^fichas\/([a-z0-9-]+)\.json$/.exec(path);
+		if (path === "v3/schema.json" || path === "v1/schema.json") continue;
+		const match = /^fichas\/([a-z0-9]+(?:-[a-z0-9]+)*)\.json$/.exec(path);
 		const bytes = files.get(path);
 		ensure(match && bytes && bytes.length <= 65536);
 		const raw = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
@@ -232,8 +316,14 @@ export function readProduction(files: Map<string, Buffer>): PublicRegistry {
 			(part) => part.trim().replace(/\.0+$/, ""),
 		);
 		ensure(compact === JSON.stringify(entry));
+		if (validation) {
+			v1Entries.push(validation.read(path, entry, false));
+			continue;
+		}
 		ensure(entry && (!Object.hasOwn(entry, "id") || entry.id === match[1]));
 		entries.push({ ...entry, id: match[1] });
 	}
-	return projectCards({ version: 3, entries });
+	return validation
+		? projectV1(v1Entries)
+		: projectCards({ version: 3, entries });
 }

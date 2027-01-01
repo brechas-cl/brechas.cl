@@ -24,7 +24,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Abre la dirección que indica Astro. Sin `BRECHAS_REGISTRY_REVISION`, el sitio usa una [versión histórica vacía del registro](docs/adquisicion.md#compatibilidad-con-v1). La primera lectura requiere acceso HTTPS a GitHub. Las siguientes verifican la misma revisión en la caché local.
+Abre la dirección que indica Astro. Sin `BRECHAS_REGISTRY_REVISION`, el sitio usa una [versión histórica vacía del registro](docs/adquisicion.md#colección-histórica-vacía). La primera lectura requiere acceso HTTPS a GitHub. Las siguientes verifican la misma revisión en la caché local.
 
 Para explorar fichas de ejemplo, usa `pnpm dev:demo`. La [vista previa con datos ficticios](docs/vista-previa.md) se genera en una carpeta temporal. Puedes seguir el [recorrido de revisión](docs/revision-equipo.md) para probar la navegación y la accesibilidad.
 

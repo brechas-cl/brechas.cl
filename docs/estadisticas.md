@@ -12,7 +12,7 @@ La cobertura depende de la disponibilidad de evidencia pública y de la revisió
 
 ## Tiempo hasta la detección
 
-Este cálculo se puede ensayar con la cronología de la demo. Las [fichas de producción v3](campos-registro.md) no incluyen esos hitos estructurados: no usamos la fecha editorial como sustituto.
+Este cálculo se puede ensayar con la cronología de la demo. Las estadísticas de producción todavía no usan la cronología del [contrato de fichas v1](campos-registro.md). Tampoco usan la fecha editorial como sustituto.
 
 Para cada ficha exigimos una única fecha de ocurrencia y otra de detección. Todas las fuentes de cada hito deben coincidir en el día exacto. Excluimos hitos ausentes, disputados, aproximados, con fechas parciales, desconocidas o contradictorias, y detecciones anteriores a la ocurrencia.
 

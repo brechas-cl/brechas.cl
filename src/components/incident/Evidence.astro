@@ -18,8 +18,13 @@ const factLabels = {
 const facts = Map.groupBy(incident.facts, ({ fact }) => fact);
 const categories = Map.groupBy(
   incident.dataCategories,
-  ({ category }) => category,
+  ({ category, status }) => `${category}:${status ?? ""}`,
 );
+const unitLabels = {
+  people: ["persona", "personas"],
+  records: ["registro", "registros"],
+  accounts: ["cuenta", "cuentas"],
+};
 const scopeLabels = {
   chile: "Chile",
   global: "Mundo",
@@ -40,17 +45,21 @@ const number = new Intl.NumberFormat("es-CL");
       </EvidenceRow>
     ))}
   </ul>
-  <h3>Datos del escenario evaluado</h3>
+  <h3>Categorías de datos documentadas</h3>
   {categories.size === 0 ? (
-    <p>Se desconocen las categorías de datos de este escenario.</p>
+    <p>No hay categorías de datos confirmadas ni posibles documentadas.</p>
   ) : (
     <>
       <ul role="list">
-        {Array.from(categories, ([category, evidence]) => (
-          <EvidenceRow {sources} {evidence}>
-            <data value={category}>{categoryLabels[category]}</data>
-          </EvidenceRow>
-        ))}
+        {Array.from(categories.values(), (evidence) => {
+          const { category, status } = evidence[0];
+          return (
+            <EvidenceRow {sources} {evidence}>
+              <data value={category}>{categoryLabels[category]}</data>
+              {status === "possible" && " · Posible"}
+            </EvidenceRow>
+          );
+        })}
       </ul>
       <p>
         Una categoría por sí sola no confirma qué datos específicos se
@@ -65,18 +74,20 @@ const number = new Intl.NumberFormat("es-CL");
     Cifras por territorio
   </h2>
   {incident.figures.length === 0 ? (
-    <p>No hay cifras disponibles de personas ni de registros afectados.</p>
+    <p>
+      No hay cifras disponibles de personas, cuentas ni registros afectados.
+    </p>
   ) : (
     <>
       <ul role="list">
         {incident.figures.map((figure) => {
           const { unit, value, precision, scope } = figure;
-          const label = unit === "people" ? "persona" : "registro";
+          const label = unitLabels[unit][value === 1 ? 0 : 1];
           return (
             <EvidenceRow {sources} evidence={[figure]}>
               <div>
                 <strong>
-                  {number.format(value)} {value === 1 ? label : `${label}s`}
+                  {number.format(value)} {label}
                 </strong>
                 <div class="scope">
                   {scope.kind === "other"
@@ -93,8 +104,8 @@ const number = new Intl.NumberFormat("es-CL");
         })}
       </ul>
       <p>
-        Un registro no equivale necesariamente a una persona. Las cifras pueden
-        superponerse y no se suman.
+        Una cuenta o un registro no equivalen necesariamente a una persona. Las
+        cifras pueden superponerse y no se suman.
       </p>
     </>
   )}
