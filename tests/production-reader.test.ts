@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { readProduction } from "../src/registry/production";
+import { guideFixture } from "./fixtures/guides";
 import {
 	incident,
 	organization,
@@ -31,8 +32,29 @@ function read(entry: Buffer, schema: Buffer = pinnedSchema) {
 			["v3/schema.json", schema],
 			["fichas/synthetic-card.json", entry],
 		]),
-	);
+		card.publishedOn,
+	).production;
 }
+
+test("only exposes published guides from the same edition, without maintenance fields", () => {
+	const guide = guideFixture();
+	const files = new Map([
+		["v3/schema.json", pinnedSchema],
+		["guias/practice.json", Buffer.from(JSON.stringify(guide))],
+	]);
+	const read = () => readProduction(files, guide.lastReviewedOn);
+	expect(read().production.incidents).toEqual([]);
+	expect(read().guides).toMatchObject([{ path: guide.path }]);
+	expect(JSON.stringify(read().guides)).not.toMatch(/review|checkedOn|status/);
+	expect(() => readProduction(files, guide.publishedOn)).toThrow();
+	files.set(
+		"guias/practice.json",
+		Buffer.from(JSON.stringify({ ...guide, status: "withdrawn" })),
+	);
+	expect(read().guides).toEqual([]);
+	files.set("guias/alias.json", Buffer.from(JSON.stringify(guide)));
+	expect(read).toThrow();
+});
 
 test("reads a UTF-8 card with a BOM and derives its ID from the path", () => {
 	expect(read(bytes).incidents).toMatchObject([

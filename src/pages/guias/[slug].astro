@@ -3,19 +3,25 @@ import ArrowDown from "@lucide/astro/icons/arrow-down";
 import ArrowRight from "@lucide/astro/icons/arrow-right";
 import ArrowUp from "@lucide/astro/icons/arrow-up";
 import ExternalLink from "@lucide/astro/icons/external-link";
+import GuideInquiry from "../../components/GuideInquiry.astro";
 import type { PublicGuide } from "../../domain/guides";
 import PageColumns from "../../layouts/PageColumns.astro";
 import PageLayout from "../../layouts/PageLayout.astro";
-import { getPublicGuides, situationId } from "../../registry/guides";
-import { formatDate } from "../../registry/presentation";
+import {
+  dataTopics,
+  relatedIncidents,
+  situationId,
+} from "../../registry/guides";
+import { getPublicGuides, getPublicRegistry } from "../../registry/public";
+import { categoryLabels, formatDate } from "../../registry/presentation";
 
 interface Props {
   guide: PublicGuide;
   related: Pick<PublicGuide, "path" | "title">[];
 }
 
-export function getStaticPaths() {
-  const guides = getPublicGuides();
+export async function getStaticPaths() {
+  const guides = await getPublicGuides();
   const titles = new Map(guides.map(({ path, title }) => [path, title]));
   return guides.map((guide) => ({
     params: { slug: guide.path.slice("/guias/".length, -1) },
@@ -30,6 +36,20 @@ export function getStaticPaths() {
 }
 
 const { guide, related } = Astro.props;
+const topic = dataTopics.get(guide.path);
+const latest = topic
+  ? relatedIncidents(
+      (await getPublicRegistry()).incidents,
+      topic.category,
+    ).slice(0, 5)
+  : [];
+const sources = new Map(
+  guide.situations.flatMap(({ steps }) =>
+    steps.flatMap(({ primarySources }) =>
+      primarySources.map((source) => [source.url, source] as const),
+    ),
+  ),
+);
 const situations = guide.situations.map((situation) => ({
   ...situation,
   id: situationId(situation.id),
@@ -45,10 +65,10 @@ const situations = guide.situations.map((situation) => ({
   <a slot="before" class="kicker" href="/guias/">
     Guías
   </a>
-  <PageColumns sidebar="start">
+  <PageColumns sidebar={topic ? "end" : "start"}>
     <nav slot="sidebar" aria-labelledby="situaciones" class="panel">
       <h2 id="situaciones" tabindex="-1">
-        ¿Qué te pasó?
+        {topic ? "En esta guía" : "¿Qué te pasó?"}
       </h2>
       <ul>
         {situations.map(({ id, title }) => (
@@ -112,10 +132,38 @@ const situations = guide.situations.map((situation) => ({
             })}
           </ol>
           <a class="back" href="#situaciones">
-            <ArrowUp size={16} aria-hidden="true" /> Volver a las situaciones
+            {topic ? (
+              <ArrowDown size={16} aria-hidden="true" />
+            ) : (
+              <ArrowUp size={16} aria-hidden="true" />
+            )}{" "}
+            Volver a las situaciones
           </a>
         </section>
       ))}
+      <GuideInquiry />
+      {topic && latest.length > 0 && (
+        <nav aria-labelledby="fichas">
+          <h2 id="fichas">
+            Últimas fichas sobre {categoryLabels[topic.category].toLowerCase()}
+          </h2>
+          <p>
+            Estas fichas mencionan la categoría general. Revisa en cada una qué
+            datos se identificaron.
+          </p>
+          <ul>
+            {latest.map(({ id, title, publishedOn }) => (
+              <li>
+                <a href={`/brechas/${id}/`}>
+                  {title}
+                  <ArrowRight size={18} aria-hidden="true" />
+                </a>
+                <time datetime={publishedOn}>{formatDate(publishedOn)}</time>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
       {related.length > 0 && (
         <nav aria-labelledby="relacionadas">
           <h2 id="relacionadas">Guías relacionadas</h2>
@@ -131,7 +179,24 @@ const situations = guide.situations.map((situation) => ({
           </ul>
         </nav>
       )}
+      <section aria-labelledby="fuentes">
+        <h2 id="fuentes">Fuentes oficiales</h2>
+        <ul>
+          {Array.from(sources.values(), ({ url, authority, title }) => (
+            <li>
+              <a href={url} rel="external noreferrer">
+                {authority}: {title}{" "}
+                <ExternalLink size={14} aria-hidden="true" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
       <div class="review">
+        <p>
+          Esta guía ofrece orientación general. No permite saber si tus datos
+          quedaron expuestos.
+        </p>
         <p>
           Última revisión:
           <time datetime={guide.lastReviewedOn}>
@@ -226,7 +291,8 @@ const situations = guide.situations.map((situation) => ({
   }
 
   ol > li + li,
-  details li + li {
+  details li + li,
+  section ul li + li {
     margin-block-start: var(--space-3);
   }
 

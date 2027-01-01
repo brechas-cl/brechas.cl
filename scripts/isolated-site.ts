@@ -20,11 +20,14 @@ export function prepareIsolatedSite(root: string) {
 		});
 	}
 	mkdirSync(join(root, "src/content"));
+	writeFileSync(join(root, "src/registry/guide-data.json"), "[]");
 	writeFileSync(
 		join(root, "src/registry/archive.ts"),
 		`import { loadRegistry } from "./load.ts";
-export function loadArchive(root: URL) {
-	return loadRegistry(new URL("src/content/registry.json", root));
+import { projectPublicGuides } from "../domain/guides.ts";
+import collection from "./guide-data.json" with { type: "json" };
+export function loadArchive(root: URL, generatedAt = process.env.BRECHAS_FEED_GENERATED_AT ?? new Date().toISOString()) {
+	return { ...loadRegistry(new URL("src/content/registry.json", root)), guides: projectPublicGuides(collection, generatedAt.slice(0, 10)) };
 }
 `,
 	);

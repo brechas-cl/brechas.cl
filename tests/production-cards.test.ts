@@ -18,6 +18,7 @@ import { prepareIsolatedSite } from "../scripts/isolated-site";
 import { productionRevision } from "../src/registry/contract";
 import { assertPublicOutput } from "../src/registry/output";
 import { projectCards, readProduction } from "../src/registry/production";
+import { guideFixture } from "./fixtures/guides";
 import { organization, original } from "./fixtures/registry";
 
 const { documentVersion, ...source } = original;
@@ -226,7 +227,7 @@ test("refuses partial proposals, unsupported claims, unsafe fields and ambiguous
 		[{ ...assessed, risk: { ...assessed.risk, harmSourceId: "missing" } }],
 	])
 		expect(() => projectCards({ version: 3, entries })).toThrow();
-	expect(() => readProduction(new Map())).toThrow();
+	expect(() => readProduction(new Map(), card.publishedOn)).toThrow();
 });
 
 test("only accepts exact editorial pins", ({ onTestFinished }) => {
@@ -253,6 +254,7 @@ test.runIf(checkout)(
 		for (const path of [
 			"verify.mjs",
 			"cards.mjs",
+			...(existsSync(join(checkout, "guides.mjs")) ? ["guides.mjs"] : []),
 			"v3/schema.json",
 			"manifest.json",
 			"registry.json",
@@ -272,6 +274,7 @@ test.runIf(checkout)(
 		}
 		const env = {
 			PATH: process.env.PATH,
+			TMPDIR: root,
 			HOME: root,
 			GIT_CONFIG_NOSYSTEM: "1",
 			ASTRO_TELEMETRY_DISABLED: "1",
@@ -510,7 +513,8 @@ test.runIf(checkout)(
 					["v3/schema.json", schema],
 					[`fichas/${card.id}.json`, Buffer.from(raw)],
 				]),
-			);
+				card.publishedOn,
+			).production;
 		expect(edition(decimal).incidents[0].summary).toContain("Valor 12.0");
 		expect(edition(decimal).incidents[0].figures[0].value).toBe(12);
 		for (const invalid of ["12.1", "12.0000000000000001", '12.0,"value":12']) {
@@ -589,13 +593,15 @@ test.runIf(checkout)(
 			["v3/schema.json", schema],
 			[`fichas/${card.id}.json`, readFileSync(path)],
 		]);
-		expect(readProduction(files).incidents).toHaveLength(1);
+		expect(
+			readProduction(files, card.publishedOn).production.incidents,
+		).toHaveLength(1);
 		writeFileSync(join(repo, "v3/schema.json"), "{}");
 		expect(check()).not.toBe(0);
 		expect(check("--schema")).toBe(0);
 		expect(readFileSync(join(repo, "v3/schema.json"))).toEqual(schema);
 		files.set("v3/schema.json", Buffer.from("{}"));
-		expect(() => readProduction(files)).toThrow();
+		expect(() => readProduction(files, card.publishedOn)).toThrow();
 		prepareIsolatedSite(site);
 		writeFileSync(
 			join(site, "src/registry/archive.ts"),
@@ -833,6 +839,66 @@ test.runIf(checkout)(
 		publish(reinstated, [restored]);
 		expect(readFileSync(page, "utf8")).toContain("Ficha publicada el");
 		expect(readFileSync(page, "utf8")).not.toContain("Error de transcripción");
+		const guide = guideFixture();
+		const directory = join(repo, "guias");
+		mkdirSync(directory);
+		const guideFile = join(directory, "practice.json");
+		const pendingGuide = {
+			status: "draft",
+			path: "/guias/pending/",
+			title: "Unreleased guide",
+			scope: guide.scope,
+			situations: guide.situations,
+			relatedPaths: [],
+		};
+		writeFileSync(
+			join(directory, "pending.json"),
+			JSON.stringify(pendingGuide),
+		);
+		writeFileSync(guideFile, JSON.stringify({ ...guide, changes: [] }));
+		const withGuide = commit();
+		if (existsSync(join(repo, "guides.mjs")))
+			expect(check("--history", reinstated)).toBe(0);
+		publish(withGuide, [restored]);
+		expect(read("guias/practice/index.html")).toContain(guide.title);
+		expect(read("guias/practice/index.html")).not.toContain(
+			guide.review.ownerRole,
+		);
+		expect(read("guias/index.html")).not.toContain(pendingGuide.title);
+		expect(read("sitemap.xml")).toContain(guide.path);
+		expect(read("sitemap.xml")).not.toContain(pendingGuide.path);
+		rmSync(path);
+		publish(commit(), []);
+		expect(read("index.html")).toContain(`href="${guide.path}"`);
+		writeFileSync(
+			guideFile,
+			JSON.stringify({
+				...guide,
+				status: "withdrawn",
+				changes: [
+					{
+						date: guide.lastReviewedOn,
+						reason: "Simulation ended",
+						scope: "Whole guide",
+					},
+				],
+			}),
+		);
+		const retired = commit();
+		if (existsSync(join(repo, "guides.mjs")))
+			expect(check("--history", withGuide)).toBe(0);
+		publish(retired, []);
+		expect(existsSync(join(site, "dist/guias"))).toBe(false);
+		expect(read("sitemap.xml")).not.toContain("/guias/");
+		for (const invalid of [
+			JSON.stringify({ ...guide, path: "/guias/other/" }),
+			JSON.stringify({ ...guide, relatedPaths: [pendingGuide.path] }),
+			JSON.stringify({ ...guide, scope: "private@synthetic.test" }),
+			`{"status":"draft",${JSON.stringify(guide).slice(1)}`,
+		]) {
+			writeFileSync(guideFile, invalid);
+			expect(build(commit())).not.toBe(0);
+		}
 		git("switch", "-q", "-c", "parallel-proposal", base);
 		mkdirSync(join(repo, "fichas"), { recursive: true });
 		const parallel = join(repo, `fichas/${assessed.id}.json`);
@@ -858,5 +924,5 @@ test.runIf(checkout)(
 		commit();
 		expect(check("--history", first)).not.toBe(0);
 	},
-	120000,
+	180000,
 );

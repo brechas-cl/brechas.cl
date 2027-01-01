@@ -1,10 +1,14 @@
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import methodology from "../docs/metodologia.md?raw";
 import registryGuide from "../docs/registro.md?raw";
 import { assessRisk } from "../src/domain/risk";
 import Methodology from "../src/pages/metodologia.astro";
 import { expectOnlyThemeScript } from "./helpers/theme";
+
+vi.mock("../src/registry/public.ts", () => ({
+	getPublicGuides: async () => [],
+}));
 
 const container = await AstroContainer.create();
 const html = await container.renderToString(Methodology, {

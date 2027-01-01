@@ -8,11 +8,10 @@ import GuideLinks from "../components/GuideLinks.astro";
 import HomeSearch from "../components/HomeSearch.astro";
 import IncidentTable from "../components/search/IncidentTable.astro";
 import PageLayout from "../layouts/PageLayout.astro";
-import { getPublicGuides } from "../registry/guides";
-import { getPublicRegistry } from "../registry/public";
+import { getPublicGuides, getPublicRegistry } from "../registry/public";
 
 const { incidents, organizations, sources } = await getPublicRegistry();
-const guides = getPublicGuides();
+const guides = await getPublicGuides();
 const recent = incidents.slice(0, 3);
 const totals = [
   {

@@ -1,5 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import { z } from "astro/zod";
+import { projectPublicGuides } from "../domain/guides.ts";
 import {
 	byId,
 	newestFirst,
@@ -73,8 +74,17 @@ function ensure(ok: unknown): asserts ok {
 	if (!ok) throw new Error("Invalid production registry");
 }
 
-function checkFields(value: unknown, key?: string) {
+function checkFields(value: unknown, key?: string, cutoff?: string) {
 	if (typeof value === "string") {
+		if (cutoff) {
+			ensure(value === value.trim() && !value.includes("__ASTRO_IMAGE_"));
+			if (key === "url") ensure(source.shape.url.safeParse(value).success);
+			if (key?.endsWith("On")) {
+				ensure(date.safeParse(value).success);
+				ensure(key === "nextReviewOn" || value <= cutoff);
+			}
+			if (key?.endsWith("Role")) ensure(value.length <= 100);
+		}
 		ensure(value.length <= (key === "id" || key === "sourceId" ? 100 : 2000));
 		ensure(
 			!/[\p{Cc}\p{Cf}<>@]|\b\d{1,2}\.?\d{3}\.?\d{3}-[\dkK]\b/u.test(value),
@@ -85,11 +95,11 @@ function checkFields(value: unknown, key?: string) {
 			ensure(
 				!value.slice(0, index).some((other) => isDeepStrictEqual(item, other)),
 			);
-			checkFields(item);
+			checkFields(item, undefined, cutoff);
 		}
 	} else if (value && typeof value === "object") {
 		for (const [field, child] of Object.entries(value))
-			checkFields(child, field);
+			checkFields(child, field, cutoff);
 	}
 }
 
@@ -216,13 +226,14 @@ export function projectCards(input: unknown): PublicRegistry {
 	};
 }
 
-export function readProduction(files: Map<string, Buffer>): PublicRegistry {
+export function readProduction(files: Map<string, Buffer>, asOf: string) {
 	const schema = files.get("v3/schema.json");
 	ensure(schema && digest(schema) === schemaDigest);
 	const entries = [];
+	const guides = [];
 	for (const path of [...files.keys()].sort()) {
 		if (path === "v3/schema.json") continue;
-		const match = /^fichas\/([a-z0-9-]+)\.json$/.exec(path);
+		const match = /^(fichas|guias)\/([a-z0-9-]+)\.json$/.exec(path);
 		const bytes = files.get(path);
 		ensure(match && bytes && bytes.length <= 65536);
 		const raw = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
@@ -232,8 +243,18 @@ export function readProduction(files: Map<string, Buffer>): PublicRegistry {
 			(part) => part.trim().replace(/\.0+$/, ""),
 		);
 		ensure(compact === JSON.stringify(entry));
-		ensure(entry && (!Object.hasOwn(entry, "id") || entry.id === match[1]));
-		entries.push({ ...entry, id: match[1] });
+		const [, collection, id] = match;
+		if (collection === "guias") {
+			ensure(entry?.path === `/guias/${id}/` && id.length <= 100);
+			checkFields(entry, undefined, asOf);
+			guides.push(entry);
+		} else {
+			ensure(entry && (!Object.hasOwn(entry, "id") || entry.id === id));
+			entries.push({ ...entry, id });
+		}
 	}
-	return projectCards({ version: 3, entries });
+	return {
+		production: projectCards({ version: 3, entries }),
+		guides: projectPublicGuides(guides, asOf),
+	};
 }

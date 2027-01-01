@@ -492,6 +492,12 @@ function inspect(registry: Archive, dist: string, options: OutputOptions) {
 	for (const { id } of projected.organizations)
 		details.set(join(dist, "organizaciones", id), "organizaciones");
 	const pendingPages = new Set(registry.production ? details.keys() : []);
+	if (registry.production && guides.size) {
+		pendingPages.add(guideRoot);
+		for (const path of guides.keys()) {
+			if (dirname(path) === guideRoot) pendingPages.add(path);
+		}
+	}
 	const collections = [
 		["brechas", incidents],
 		["organizaciones", omittedIds("organizations")],
@@ -521,7 +527,14 @@ function inspect(registry: Archive, dist: string, options: OutputOptions) {
 			...authorityNames(registry),
 		].filter((name) => /^\p{L}+$/u.test(name)),
 	);
-	const omitted = omittedMarkers(registry, projected);
+	const omitted = omittedMarkers(
+		{
+			organizations: registry.organizations,
+			sources: registry.sources,
+			incidents: registry.incidents,
+		},
+		projected,
+	);
 	const publicCategories = new Set<string>(
 		projected.incidents.flatMap(({ dataCategories }) =>
 			dataCategories.map(({ category }) => category),
@@ -604,6 +617,19 @@ function inspect(registry: Archive, dist: string, options: OutputOptions) {
 			const path = join(directory, file.name);
 			if (registry.production) {
 				const index = file.name === "index.html" && file.isFile();
+				if (path === guideRoot && (!guides.size || !file.isDirectory()))
+					throw new Error("Unexpected guide index");
+				if (
+					directory === guideRoot &&
+					!index &&
+					!(file.isDirectory() && guides.has(path))
+				)
+					throw new Error("Unexpected guide route");
+				if (directory === guideRoot || dirname(directory) === guideRoot) {
+					if (index) pendingPages.delete(directory);
+					else if (directory !== guideRoot)
+						throw new Error("Unexpected guide file");
+				}
 				if (ids && !index && !(file.isDirectory() && details.has(path)))
 					throw new Error("Unexpected detail route");
 				if (details.has(directory)) {

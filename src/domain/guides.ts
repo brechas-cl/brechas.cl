@@ -79,13 +79,17 @@ function quarterlyDeadline(value: string) {
 
 export const guideSchema = z
 	.discriminatedUnion("status", [
-		z.strictObject({ status: z.literal("draft"), ...content }),
+		z.strictObject({
+			status: z.literal("draft"),
+			...content,
+			review: content.review.optional(),
+		}),
 		z.strictObject({ status: z.literal("withdrawn"), ...content, ...history }),
 		z.strictObject({ status: z.literal("published"), ...content, ...history }),
 	])
 	.superRefine((guide, ctx) => {
 		const { review, relatedPaths } = guide;
-		if (review.ownerRole === review.backupRole) {
+		if (review && review.ownerRole === review.backupRole) {
 			ctx.addIssue({ code: "custom", message: "Duplicate review role" });
 		}
 		if (
@@ -98,7 +102,7 @@ export const guideSchema = z
 			for (const { primarySources } of steps) {
 				for (const { checkedOn } of primarySources) {
 					if (
-						checkedOn >= review.nextReviewOn ||
+						(review && checkedOn >= review.nextReviewOn) ||
 						(guide.status !== "draft" && checkedOn > guide.lastReviewedOn)
 					) {
 						ctx.addIssue({
@@ -110,11 +114,11 @@ export const guideSchema = z
 			}
 		}
 		if (guide.status === "draft") return;
-		const { publishedOn, lastReviewedOn, changes } = guide;
+		const { publishedOn, lastReviewedOn, changes, review: maintenance } = guide;
 		if (
 			publishedOn > lastReviewedOn ||
-			review.nextReviewOn <= lastReviewedOn ||
-			new Date(review.nextReviewOn) > quarterlyDeadline(lastReviewedOn)
+			maintenance.nextReviewOn <= lastReviewedOn ||
+			new Date(maintenance.nextReviewOn) > quarterlyDeadline(lastReviewedOn)
 		) {
 			ctx.addIssue({ code: "custom", message: "Invalid review dates" });
 		}

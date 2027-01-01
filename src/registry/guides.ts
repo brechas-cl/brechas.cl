@@ -1,12 +1,40 @@
-import { type PublicGuide, projectPublicGuides } from "../domain/guides.ts";
-import { generationTime } from "./feeds.ts";
-import collection from "./guide-data.json" with { type: "json" };
+import type { PublicGuide } from "../domain/guides.ts";
 import type { PublicIncident } from "./public.ts";
 
-export function getPublicGuides(
-	generatedAt = process.env.BRECHAS_FEED_GENERATED_AT ?? generationTime(),
+type Category = PublicIncident["dataCategories"][number]["category"];
+
+export const dataTopics = new Map<
+	string,
+	{ label: string; category: Category }
+>([
+	["/guias/salud/", { label: "Datos de salud", category: "health" }],
+	["/guias/rut/", { label: "RUT o cédula de identidad", category: "identity" }],
+	["/guias/tarjeta/", { label: "Tarjeta bancaria", category: "financial" }],
+	["/guias/contrasena/", { label: "Contraseña", category: "account" }],
+	[
+		"/guias/cuenta-bancaria/",
+		{ label: "Cuenta bancaria", category: "financial" },
+	],
+	[
+		"/guias/contacto/",
+		{ label: "Teléfono, correo o dirección", category: "contact" },
+	],
+]);
+
+export const firstSteps = "/guias/que-hacer-ante-una-filtracion/";
+
+export function relatedIncidents(
+	incidents: PublicIncident[],
+	category: Category,
 ) {
-	return projectPublicGuides(collection, generatedAt.slice(0, 10));
+	return incidents
+		.filter(({ dataCategories }) =>
+			dataCategories.some((item) => item.category === category),
+		)
+		.sort(
+			(a, b) =>
+				b.publishedOn.localeCompare(a.publishedOn) || a.id.localeCompare(b.id),
+		);
 }
 
 export function situationId(id: string) {
@@ -24,7 +52,10 @@ export function suggestedGuides(
 	if (categories.has("financial")) paths.add("/guias/fraude-financiero/");
 	if (categories.has("account"))
 		paths.add("/guias/recuperar-proteger-cuentas/");
-	if (categories.size) paths.add("/guias/que-hacer-ante-una-filtracion/");
+	for (const [path, { category }] of dataTopics) {
+		if (categories.has(category)) paths.add(path);
+	}
+	if (categories.size) paths.add(firstSteps);
 	return [...paths].flatMap((path) =>
 		guides.filter((guide) => guide.path === path),
 	);

@@ -13,7 +13,8 @@ import Timeline from "../../components/incident/Timeline.astro";
 import RiskBadge from "../../components/ui/RiskBadge.astro";
 import VerificationStatus from "../../components/ui/VerificationStatus.astro";
 import PageLayout from "../../layouts/PageLayout.astro";
-import { getPublicGuides, suggestedGuides } from "../../registry/guides";
+import { suggestedGuides } from "../../registry/guides";
+import { getPublicGuides } from "../../registry/public";
 import {
   editionLabel,
   formatDate,
@@ -48,7 +49,7 @@ interface Props {
 }
 
 const { incident, organizations, sources } = Astro.props;
-const guides = suggestedGuides(incident, getPublicGuides());
+const guides = suggestedGuides(incident, await getPublicGuides());
 const changes = incident.changes.toSorted((a, b) =>
   b.date.localeCompare(a.date),
 );

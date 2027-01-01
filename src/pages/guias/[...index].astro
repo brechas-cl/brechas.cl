@@ -1,17 +1,43 @@
 ---
 import ArrowRight from "@lucide/astro/icons/arrow-right";
 import ChevronRight from "@lucide/astro/icons/chevron-right";
+import GuideInquiry from "../../components/GuideInquiry.astro";
 import SearchField from "../../components/ui/SearchField.astro";
 import PageLayout from "../../layouts/PageLayout.astro";
-import { getPublicGuides, situationId } from "../../registry/guides";
+import {
+  dataTopics,
+  firstSteps,
+  relatedIncidents,
+  situationId,
+} from "../../registry/guides";
+import { categoryLabels } from "../../registry/presentation";
+import { getPublicGuides, getPublicRegistry } from "../../registry/public";
 
-export function getStaticPaths() {
-  return getPublicGuides().length ? [{ params: { index: undefined } }] : [];
+export async function getStaticPaths() {
+  return (await getPublicGuides()).length
+    ? [{ params: { index: undefined } }]
+    : [];
 }
 
-const guides = getPublicGuides();
+const guides = await getPublicGuides();
+const { incidents } = await getPublicRegistry();
+const topics = Array.from(dataTopics).flatMap(([path, topic]) => {
+  const guide = guides.find((entry) => entry.path === path);
+  if (!guide) return [];
+  return [
+    {
+      guide,
+      ...topic,
+      count: relatedIncidents(incidents, topic.category).length,
+    },
+  ];
+});
+const practical = guides.filter(({ path }) => !dataTopics.has(path));
+const notice = guides
+  .find(({ path }) => path === firstSteps)
+  ?.situations.find(({ id }) => id === "aviso-de-filtracion");
 const description =
-  "Elige tu situación para saber qué hacer primero y dónde pedir ayuda.";
+  "Busca el dato que menciona el aviso o elige tu situación para saber qué hacer primero y dónde pedir ayuda.";
 ---
 
 <PageLayout
@@ -30,28 +56,88 @@ const description =
     <p id="guideHint">Búsqueda local. No ingreses datos personales.</p>
     <p role="status" id="guideCount"></p>
   </search>
-  <div class="topics" id="guideResults">
-    {guides.map(({ title, scope, path, situations }) => (
-      <section class="panel">
-        <h2>
-          <a href={path}>
-            {title} <ArrowRight size={19} aria-hidden="true" />
-          </a>
-        </h2>
-        <p>{scope}</p>
-        <ul role="list">
-          {situations.map(({ id, title }) => (
-            <li>
-              <a href={`${path}#${situationId(id)}`}>
-                {title}
-                <ChevronRight size={16} aria-hidden="true" />
+  <div id="guideResults">
+    {topics.length > 0 && (
+      <div class="group">
+        <h2>¿Qué dato podría haberse expuesto?</h2>
+        {topics.map(({ guide, label, category, count }) => (
+          <section>
+            <h3>
+              <a href={guide.path}>
+                {label}
+                {count > 0 && (
+                  <small>
+                    {categoryLabels[category]} · {count}{" "}
+                    {count === 1 ? "ficha" : "fichas"}
+                  </small>
+                )}
+                <ArrowRight size={19} aria-hidden="true" />
               </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-    ))}
+            </h3>
+            <details>
+              <summary>Ver situaciones</summary>
+              <p>{guide.scope}</p>
+              <ul role="list">
+                {guide.situations.map(({ id, title }) => (
+                  <li>
+                    <a href={`${guide.path}#${situationId(id)}`}>
+                      {title}
+                      <ChevronRight size={16} aria-hidden="true" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          </section>
+        ))}
+      </div>
+    )}
+    {practical.length > 0 && (
+      <div class="group">
+        <h2>¿Qué te pasó?</h2>
+        {practical.map(({ title, scope, path, situations }) => (
+          <section>
+            <h3>
+              <a href={path}>
+                {title} <ArrowRight size={19} aria-hidden="true" />
+              </a>
+            </h3>
+            <p>{scope}</p>
+            <ul role="list">
+              {situations
+                .filter((entry) => entry !== notice)
+                .map(({ id, title }) => (
+                  <li>
+                    <a href={`${path}#${situationId(id)}`}>
+                      {title}
+                      <ChevronRight size={16} aria-hidden="true" />
+                    </a>
+                  </li>
+                ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    )}
   </div>
+  {notice && (
+    <div class="notice">
+      <h2>
+        <a href={`${firstSteps}#${situationId(notice.id)}`}>
+          No sé qué datos se expusieron{" "}
+          <ArrowRight size={19} aria-hidden="true" />
+        </a>
+      </h2>
+      <ol>
+        {notice.steps.map(({ action, appliesTo }) => (
+          <li>
+            <strong>{action}</strong> {appliesTo}
+          </li>
+        ))}
+      </ol>
+    </div>
+  )}
+  <GuideInquiry />
 </PageLayout>
 
 <script>
@@ -64,7 +150,7 @@ const description =
     document.querySelectorAll("#guideResults section"),
     (section) => ({
       section: section as HTMLElement,
-      text: Array.from(section.querySelectorAll("h2, p, li"), (node) =>
+      text: Array.from(section.querySelectorAll("h3, p, li"), (node) =>
         node.textContent.trim(),
       ).join("\n"),
     }),
@@ -74,7 +160,14 @@ const description =
     let total = 0;
     for (const { section, text } of topics) {
       section.hidden = !matches(text);
+      const list = section.querySelector("details");
+      if (list) list.open = Boolean(query.value.trim()) && !section.hidden;
       if (!section.hidden) total++;
+    }
+    for (const group of document.querySelectorAll<HTMLElement>(
+      "#guideResults .group",
+    )) {
+      group.hidden = !group.querySelector("section:not([hidden])");
     }
     count.textContent =
       total === 0
@@ -112,19 +205,37 @@ const description =
     font-size: var(--text-small);
     padding-block-end: var(--space-2);
   }
-  .topics {
-    display: grid;
-    gap: var(--space-4);
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  #guideResults,
+  .notice {
+    max-inline-size: var(--reading-width);
+  }
+  .group + .group,
+  .notice {
+    margin-block-start: var(--space-section);
   }
   section {
-    padding: var(--space-5);
+    border-block-end: 1px solid var(--border);
+    padding-block: var(--space-2);
   }
-  h2 {
+  h3 {
     font-size: var(--text-title);
-    margin: 0 0 var(--space-2);
+    margin: 0;
   }
-  p {
+  summary {
+    color: var(--link);
+    font-size: var(--text-small);
+    cursor: pointer;
+    padding-block: var(--space-1);
+  }
+  small {
+    font-weight: 400;
+    margin-inline-start: auto;
+  }
+  .notice li + li {
+    margin-block-start: var(--space-3);
+  }
+  p,
+  small {
     color: var(--muted-foreground);
     font-size: var(--text-small);
   }
@@ -145,20 +256,29 @@ const description =
     gap: var(--space-2);
     text-decoration: none;
   }
-  li a {
+  li a,
+  h3 a {
     min-block-size: var(--control-height);
     padding-block: var(--space-2);
   }
   a:hover {
     text-decoration: underline;
   }
-  h2 a {
+  h3 a {
     color: var(--foreground);
   }
-  h2 a:hover {
+  h3 a:hover {
     color: var(--link);
   }
   @media (max-width: 44rem) {
+    h3 a {
+      flex-wrap: wrap;
+      gap: var(--space-1);
+    }
+    small {
+      order: 1;
+      inline-size: 100%;
+    }
     search:not([hidden]) {
       display: block;
     }

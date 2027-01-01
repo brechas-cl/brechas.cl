@@ -3,11 +3,17 @@ import { dirname, join } from "node:path";
 import { expect, test } from "vitest";
 import { projectPublicGuides } from "../src/domain/guides";
 import { projectPublicRegistry } from "../src/domain/publication";
+import { registrySchema } from "../src/domain/validation";
 import { loadRegistry } from "../src/registry/load";
 import { assertPublicOutput } from "../src/registry/output";
 import { demoGuides } from "./fixtures/demo-guides";
 import { guideFixture } from "./fixtures/guides";
-import { incident, registry } from "./fixtures/registry";
+import {
+	incident,
+	publicCopy,
+	registry,
+	syntheticAuthorization,
+} from "./fixtures/registry";
 import { createAstroSite } from "./helpers/astro-site";
 
 test("isolated Astro builds omit draft, withdrawn and maintenance data across rebuilds", () => {
@@ -180,6 +186,55 @@ test("incident advice survives withdrawal of a suggested guide and omits unpubli
 		}
 	}
 }, 90000);
+
+test("data guides count public cases by category, link the latest five and keep advice readable without scripts", () => {
+	const { dist, build } = createAstroSite();
+	const guide = { ...guideFixture(), path: "/guias/contrasena/" };
+	const other = { ...guide, path: "/guias/tarjeta/" };
+	const examples = Array.from({ length: 7 }, (_, index) => ({
+		...incident,
+		id: `training-case-${index}`,
+		publicCopy: { ...publicCopy, publishedOn: `2026-01-${22 + index}` },
+	}));
+	const data = registrySchema.parse({ ...registry, incidents: examples });
+	writeFileSync(
+		join(dirname(dist), "src/registry/guide-data.json"),
+		JSON.stringify([other, guide]),
+	);
+	build(
+		{
+			...data,
+			incidents: data.incidents.map((item, index) =>
+				index === 6 ? item : syntheticAuthorization(item, data),
+			),
+		},
+		"2026-01-29T00:00:00Z",
+	);
+	const read = (path: string) =>
+		readFileSync(join(dist, path, "index.html"), "utf8");
+	const index = read("/guias/");
+	expect(index).toContain("¿Qué dato podría haberse expuesto?");
+	expect(index).toMatch(/Datos de cuenta · 6\s+fichas/);
+	expect(index).not.toContain("Datos financieros ·");
+	expect(index).toContain('id="inquiryText"');
+	const page = read(guide.path);
+	expect(page).toContain("Pregunta a la organización por tus datos");
+	expect(page).toContain('id="fuentes"');
+	expect(page).toContain("Últimas fichas sobre datos de cuenta");
+	expect(page.indexOf("Open the simulator")).toBeLessThan(
+		page.indexOf("En esta guía"),
+	);
+	expect(
+		Array.from(
+			page.matchAll(/href="\/brechas\/training-case-(\d)\/"/g),
+			(match) => match[1],
+		),
+	).toEqual(["5", "4", "3", "2", "1"]);
+	expect(read(other.path)).not.toContain("Últimas fichas");
+	const article = read("/brechas/training-case-1/");
+	expect(article).toContain(`href="${guide.path}"`);
+	expect(article).not.toContain(`href="${other.path}"`);
+}, 60000);
 
 test("published guide links and directories do not mask obsolete incident identifiers", () => {
 	const { dist, build } = createAstroSite();

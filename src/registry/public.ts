@@ -14,10 +14,19 @@ export type {
 	PublicSource,
 } from "../domain/publication";
 
-export async function getPublicRegistry(): Promise<PublicRegistry> {
+async function edition() {
 	const current = await getEntry("edition", "current");
 	if (!current) throw new Error("Missing edition");
-	if (current.data.snapshot) return current.data.snapshot;
+	return current.data;
+}
+
+export async function getPublicGuides() {
+	return (await edition()).guides;
+}
+
+export async function getPublicRegistry(): Promise<PublicRegistry> {
+	const { snapshot } = await edition();
+	if (snapshot) return snapshot;
 	return projectPublicRegistry(await getRegistry());
 }
 

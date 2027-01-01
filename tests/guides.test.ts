@@ -26,6 +26,17 @@ const draft = {
 };
 
 describe("guide content", () => {
+	it("allows unassigned drafts but requires maintenance for current and withdrawn guides", () => {
+		expect(
+			projectPublicGuides([{ ...draft, review: undefined }], cutoff),
+		).toEqual([]);
+		for (const status of ["published", "withdrawn"]) {
+			expect(() =>
+				projectPublicGuides([{ ...guide, status, review: undefined }], cutoff),
+			).toThrow();
+		}
+	});
+
 	it.each([
 		"/guides/test/",
 		"/guias/Test/",
