@@ -22,7 +22,7 @@ Quienes administran el repositorio aplican y comprueban estas reglas. La aprobac
 | `CI` | En PR, push a `main` y `workflow_dispatch` en `main`. Con `contents: read`, `verify` instala las dependencias sin modificar `pnpm-lock.yaml`, ejecuta `pnpm check`, `pnpm test:coverage`, `pnpm build`, [`pnpm check:links`](validacion-enlaces.md), `pnpm build:landing`, la validación de la portada y las [pruebas en Chrome](pruebas-visuales.md). Conserva por un día `demo` (PR) o `site` (después de comprobar la vigencia del registro). Solo en PR y push guarda también `coverage/lcov.info` por un día y ejecuta `codecov` con `contents: read` e `id-token: write`. Usa OIDC para push a `main` y PR internos que no sean de Dependabot; para forks y Dependabot, la carga es sin token. |
 | `Conventional Commits` | En apertura, edición, reapertura o actualización del PR. `pr-title` valida el título sin checkout ni permisos para `GITHUB_TOKEN`. |
 | `Labeler` | En issues y, para preparar etiquetas, cuando cambia su workflow en `main` (`issues: write`). Para PR usa `workflow_run` de CI en estado `requested` (`pull-requests: write`): consulta metadatos del repositorio base y verifica que haya un solo PR hacia `main` con el mismo commit. No ejecuta código del PR ni descarga sus artefactos. Conserva las etiquetas existentes. |
-| `Release Please` | Tras una CI exitosa de `main`. Solo para un push al commit vigente, el trabajo de versiones usa `contents: write`, `issues: write` y `pull-requests: write` para mantener el PR, sus etiquetas y la versión de GitHub. Para `workflow_dispatch`, el trabajo `refresh` recompila la última versión estable. Tanto `refresh` como [producción](#entrega-del-sitio) solo requieren lectura de Actions, contenido y PR. No publica en npm. |
+| `Release Please` | Tras una CI exitosa de `main`. Solo para un push al commit vigente, el trabajo de versiones usa `contents: write`, `issues: write` y `pull-requests: write` para mantener el PR, sus etiquetas y la versión de GitHub. Para `workflow_dispatch`, `select` habilita la recompilación en `refresh` desde `v1.0.0`. Estos trabajos y [producción](#entrega-del-sitio) solo requieren lectura de Actions, contenido y PR. No publica en npm. |
 
 Los cuatro workflows declaran `permissions: {}` a nivel de flujo. Configura `verify` y `pr-title` como los checks requeridos de GitHub Actions y confirma los nombres que GitHub muestra en un PR hacia `main`. No uses Codecov, Labeler ni Release Please como checks requeridos: un fallo de Codecov puede impedir el lanzamiento al dejar sin éxito la CI de `main`, aunque no sea un requisito directo para integrar el PR. Mientras Codecov reciba un prefijo de 40 caracteres del SHA-256 local, su estado puede faltar en GitHub; para verificar el envío, revisa el trabajo `codecov` y su resumen.
 
@@ -62,14 +62,14 @@ En los PR de Release Please, `verify` ejecuta `pnpm audit` después de `pnpm ins
 
 ## Entrega del sitio
 
-Cuando un cambio integrado en `main` de registro pasa `validate`, `refresh` envía el SHA del commit a la CI del sitio. Así se [actualizan ambos dominios](architecture/decisions/0013-registry-refresh.md) con la misma [revisión del registro](adquisicion.md), sin publicar una nueva versión del software.
+Cuando un cambio integrado en `main` de registro pasa `validate`, `refresh` envía el SHA del commit a la CI del sitio. Hasta `v1.0.0` solo se [actualiza la vista previa](architecture/decisions/0013-registry-refresh.md). La portada «En preparación» de producción no contiene datos del registro.
 
 | Evento | `preview.brechas.cl` | `brechas.cl` |
 | --- | --- | --- |
-| Push del sitio a `main` | `site` de CI | Solo si Release Please crea una versión estable compatible para ese commit: el mismo `site` |
-| Aviso de registro o reintento por `workflow_dispatch` | `site` de CI | `stable-site-<intento>` generado por `refresh` desde el commit etiquetado, con sus dependencias y sin credenciales de Cloudflare |
+| Push del sitio a `main` | `site` de CI | Solo al crear una versión estable: `landing` para `v0.*` y `site` desde `v1.0.0` |
+| Aviso de registro o reintento por `workflow_dispatch` | `site` de CI | Sin despliegue para `v0.*`. Desde `v1.0.0`, `stable-site-<intento>` generado desde el commit etiquetado |
 
-La vista previa usa el código de `main` del sitio y producción usa la última versión estable compatible. El trabajo `production` procesa una entrega a la vez. Verifica la versión y su PR de Release Please, comprueba la integridad del archivo y compara `registro.txt` con el último commit de `main` de registro. Si ya se integró otro cambio, descarta la compilación anterior.
+La vista previa usa el código de `main` del sitio y producción usa la última versión estable. El trabajo `production` procesa una entrega a la vez. Verifica la versión, su PR de Release Please y la integridad del archivo. Para la portada comprueba que solo incluya los recursos permitidos. Para el sitio completo compara `registro.txt` con el último commit de `main` de registro y descarta las compilaciones desactualizadas.
 
 ### Preparar la entrega
 

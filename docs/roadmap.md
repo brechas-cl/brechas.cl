@@ -1,6 +1,6 @@
 # Hoja de ruta
 
-La meta para 1.0 es reunir **tres guías prácticas y al menos dos fichas de incidentes distintos**. La [apertura anticipada](#condiciones-de-apertura) permite mostrar el sitio con menos contenido, incluso si el registro está vacío. Una persona afectada debe poder entender qué ocurrió, qué se sabe en Chile y qué hacer a continuación.
+La [apertura del sitio en 1.0](#condiciones-de-apertura) requiere **tres guías prácticas y al menos dos fichas de incidentes distintos**. Una persona afectada debe poder entender qué ocurrió, qué se sabe en Chile y qué hacer a continuación.
 
 ## Prioridades actuales
 
@@ -59,13 +59,13 @@ La validación incluye probar la migración en copias aisladas, comprobar fechas
 
 **Antes de abrir**, completar la revisión jurídica y el ensayo de publicación y retiro, y poner en marcha el [seguimiento de fuentes](catalogo-fuentes.md#frecuencia-de-revisión). Validar en privado la colección, la vigencia de las guías y los canales, las salidas públicas y los resultados de la evaluación con personas.
 
-Cada versión de una ficha requiere, en orden, confirmación de Edición, aprobación de Privacidad y autorización de Publicación. Si cambia una fuente o una autorización, volver a comprobar la colección completa y sus salidas antes de integrar el cambio en registro. La [apertura anticipada](architecture/decisions/0013-registry-refresh.md) solo adelanta la entrega del sitio: si falta una guía vigente o hay menos de dos incidentes distintos autorizados, se aplaza el lanzamiento de 1.0.
+Cada versión de una ficha requiere, en orden, confirmación de Edición, aprobación de Privacidad y autorización de Publicación. Si cambia una fuente o una autorización, volver a comprobar la colección completa y sus salidas antes de integrar el cambio en registro. Si falta una guía vigente o hay menos de dos incidentes distintos autorizados, se aplaza el lanzamiento de 1.0.
 
 La decisión de apertura se aplica al sitio completo. **La versión 1.0 se lanza sin buzón privado de sugerencias de terceros**, con la decisión sobre su futuro documentada. No se exigen desgloses estadísticos que puedan identificar a personas.
 
 ## Mantenimiento y continuidad
 
-La primera versión estable compatible reemplaza la portada «En preparación» por el [sitio completo](repositorio.md#entrega-del-sitio). Desde entonces, cada integración validada en `main` de registro actualiza la vista previa y producción sin esperar una nueva versión del software.
+Cada integración validada en `main` de registro actualiza la vista previa. La primera versión estable a partir de `v1.0.0` reemplaza la portada «En preparación» por el [sitio completo](repositorio.md#entrega-del-sitio). Desde entonces el registro también actualiza producción sin esperar otra versión del software.
 
 Las [guías se revisan cada trimestre](politica-guias.md#publicar-corregir-o-retirar). Si una fuente cambia, se revisan todas las fichas que dependen de ella.
 
