@@ -1,7 +1,8 @@
 ---
 import ArrowDown from "@lucide/astro/icons/arrow-down";
 import ArrowRight from "@lucide/astro/icons/arrow-right";
-import Building from "@lucide/astro/icons/building";
+import Logo from "../organization/Logo.astro";
+import { visibleLogos } from "../../registry/logos";
 import {
   categoryLabels,
   editionLabel,
@@ -17,7 +18,9 @@ interface Props extends Pick<PublicRegistry, "incidents" | "organizations"> {
 }
 
 const { incidents, organizations, sectorTokens } = Astro.props;
-const directory = labelOrganizations(organizations);
+const directory = new Map(
+  labelOrganizations(organizations).map((org) => [org.id, org]),
+);
 const list = new Intl.ListFormat("es-CL");
 const date = new Intl.DateTimeFormat("es-CL", {
   day: "numeric",
@@ -25,10 +28,8 @@ const date = new Intl.DateTimeFormat("es-CL", {
   year: "numeric",
   timeZone: "UTC",
 });
-const logos = import.meta.glob<ImageMetadata>("/src/assets/logos/*.webp", {
-  eager: true,
-  import: "default",
-});
+const logos = visibleLogos(Astro.props);
+const logoIds = new Set(logos.map(({ id }) => id));
 ---
 
 <div class="incidents">
@@ -71,13 +72,12 @@ const logos = import.meta.glob<ImageMetadata>("/src/assets/logos/*.webp", {
           verification,
           risk,
         } = incident;
-        const linked = directory.filter((org) =>
-          organizationIds.includes(org.id),
-        );
+        const linked = organizationIds.map((id) => directory.get(id)!);
         const names = list.format(linked.map(({ displayName }) => displayName));
         const logo =
-          linked.length === 1 &&
-          logos[`/src/assets/logos/${linked[0].id}.webp`];
+          linked.length === 1 && logoIds.has(linked[0].id)
+            ? linked[0].id
+            : undefined;
         const categories = [
           ...new Set(dataCategories.map(({ category }) => category)),
         ];
@@ -104,19 +104,7 @@ const logos = import.meta.glob<ImageMetadata>("/src/assets/logos/*.webp", {
             </td>
             <th scope="row">
               <div class="organization">
-                <span class="logo" aria-hidden="true">
-                  {logo ? (
-                    <img
-                      src={logo.src}
-                      width="28"
-                      height="28"
-                      alt=""
-                      loading="lazy"
-                    />
-                  ) : (
-                    <Building size={17} />
-                  )}
-                </span>
+                <Logo id={logo} />
                 <a href={`/brechas/${id}/`}>
                   <span class="name">
                     <span class="searchText">{names}</span>
@@ -147,6 +135,19 @@ const logos = import.meta.glob<ImageMetadata>("/src/assets/logos/*.webp", {
   </table>
   <span class="sr-only" role="status"></span>
 </div>
+{logos.length > 0 && (
+  <details id="creditos-logos">
+    <summary>Créditos de logos y escudos</summary>
+    <ul>
+      {logos.map(({ title, source, author, changes, url, license }) => (
+        <li>
+          <a href={source}>{title}</a>, de {author}. {changes} Original y
+          adaptación: <a href={url}>{license}</a>.
+        </li>
+      ))}
+    </ul>
+  </details>
+)}
 
 <script>
   import { riskLevels } from "./filters";
@@ -300,32 +301,13 @@ const logos = import.meta.glob<ImageMetadata>("/src/assets/logos/*.webp", {
     color: var(--muted-foreground);
   }
 
-  .logo {
-    flex: none;
-    display: grid;
-    place-items: center;
-    inline-size: 1.75rem;
-    aspect-ratio: 1;
-    border-radius: var(--radius-small);
-    color: var(--muted-foreground);
-    background: var(--muted);
-    box-shadow: inset 0 0 0 1px var(--border);
-  }
-
-  img {
-    inline-size: 100%;
-    block-size: 100%;
-    object-fit: contain;
-    border-radius: inherit;
-  }
-
-  a {
+  table a {
     color: inherit;
     text-decoration: none;
     min-inline-size: 0;
   }
 
-  a::after {
+  table a::after {
     content: "";
     position: absolute;
     inset: 0;

@@ -64,6 +64,10 @@ Este proyecto nace inspirado en [brechas.es](https://github.com/midudev/brechas.
 
 ## Licencias
 
+Los [logos y escudos de instituciones](src/assets/logos/LICENSE.md) tienen licencias propias. Solo se publica la imagen local y su crédito cuando una ficha visible identifica a una única organización pública con logo disponible. En los demás casos se muestra un ícono genérico. La compilación no descarga imágenes ni consulta Wikimedia Commons.
+
+Antes de agregar un recurso, verifica en Commons la identidad, la autoría y el permiso para adaptarlo. En `src/assets/logos/`, guarda `<id>.webp` sin pérdida, centrado y sin deformar sobre fondo transparente de 256 × 256 px. Registra en `<id>.license.json` el título, la atribución completa, el enlace a la página del archivo, la licencia elegida, los cambios y el SHA-256 del WebP. Conserva la licencia de origen en la adaptación. Ejecuta `node scripts/logos.ts --write` para regenerar los créditos y `pnpm check` para comprobar los pares de archivos, sus metadatos y el listado.
+
 El código se distribuye bajo la [licencia MIT](LICENSE).
 
 La licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es) se aplica solo a los derechos del proyecto sobre la selección y organización de metadatos propios. Quedan fuera los textos editoriales, la identidad visual y el material de terceros.
