@@ -1,11 +1,16 @@
 ---
+import { formatDate } from "../../registry/presentation";
 import type { PublicOrganization } from "../../registry/public";
 
 interface Props {
   organization: PublicOrganization;
+  history: readonly { publishedOn: string }[];
 }
 
 const { sector, ownership, country } = Astro.props.organization;
+const { history } = Astro.props;
+const latest = history[0]?.publishedOn;
+const count = history.length;
 ---
 
 <dl>
@@ -27,12 +32,24 @@ const { sector, ownership, country } = Astro.props.organization;
     <dt>País de la sede</dt>
     <dd>{country}</dd>
   </div>
+  <div>
+    <dt>Historial</dt>
+    <dd>{count === 1 ? "1 incidente" : `${count} incidentes`}</dd>
+  </div>
+  {latest && (
+    <div>
+      <dt>Última publicación</dt>
+      <dd>
+        <time datetime={latest}>{formatDate(latest)}</time>
+      </dd>
+    </div>
+  )}
 </dl>
 
 <style>
   dl {
     display: grid;
-    gap: var(--space-1) var(--space-5);
+    gap: var(--space-1) var(--space-3);
     margin: 0;
   }
 
@@ -54,7 +71,7 @@ const { sector, ownership, country } = Astro.props.organization;
 
   @media (min-width: 34rem) {
     dl {
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
     }
 
     dl > div {

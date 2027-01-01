@@ -12,7 +12,9 @@ import Sources from "../../components/incident/Sources.astro";
 import Timeline from "../../components/incident/Timeline.astro";
 import RiskBadge from "../../components/ui/RiskBadge.astro";
 import VerificationStatus from "../../components/ui/VerificationStatus.astro";
+import { byId } from "../../domain/publication";
 import PageLayout from "../../layouts/PageLayout.astro";
+import { orderedLookup } from "../../registry/directory";
 import { exposureLabels, suggestedGuides } from "../../registry/guides";
 import { getPublicGuides } from "../../registry/public";
 import {
@@ -29,15 +31,14 @@ import {
 
 export async function getStaticPaths() {
   const { incidents, organizations, sources } = await getPublicRegistry();
-  const directory = labelOrganizations(organizations);
+  const linked = orderedLookup(labelOrganizations(organizations));
+  const references = orderedLookup(sources);
   return incidents.map((incident) => ({
     params: { slug: incident.id },
     props: {
       incident,
-      organizations: directory.filter(({ id }) =>
-        incident.organizationIds.includes(id),
-      ),
-      sources: sources.filter(({ id }) => incident.sourceIds.includes(id)),
+      organizations: linked(incident.organizationIds),
+      sources: references(incident.sourceIds).sort(byId),
     },
   }));
 }

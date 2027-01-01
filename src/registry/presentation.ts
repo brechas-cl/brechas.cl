@@ -33,19 +33,28 @@ export function labelKey(text: string) {
 export function labelOrganizations(
 	organizations: readonly PublicOrganization[],
 ) {
-	const byName = Map.groupBy(organizations, ({ name }) => labelKey(name));
-	const directory = organizations.map((organization) => {
-		const { name } = organization;
-		let matches = byName.get(labelKey(name)) ?? [];
-		const qualifier: string[] = [];
-		for (const field of ["country", "sector", "id"] as const) {
-			if (matches.length < 2) break;
-			const value = organization[field];
-			qualifier.push(value);
-			matches = matches.filter(
-				(other) => labelKey(other[field]) === labelKey(value),
-			);
+	const qualifiers = new Map<string, string[]>();
+	let groups = [organizations];
+	for (const [field, qualifier] of [
+		["name", "country"],
+		["country", "sector"],
+		["sector", "id"],
+	] as const) {
+		groups = groups.flatMap((group) => {
+			const matches = Map.groupBy(group, (item) => labelKey(item[field]));
+			return [...matches.values()].filter((items) => items.length > 1);
+		});
+		for (const group of groups) {
+			for (const item of group) {
+				const parts = qualifiers.get(item.id) ?? [];
+				parts.push(item[qualifier]);
+				qualifiers.set(item.id, parts);
+			}
 		}
+	}
+	const directory = organizations.map((organization) => {
+		const { name, id } = organization;
+		const qualifier = qualifiers.get(id) ?? [];
 		const displayName = qualifier.length
 			? `${name} (${qualifier.join(", ")})`
 			: name;

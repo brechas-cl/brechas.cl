@@ -1,17 +1,35 @@
 ---
 import ChevronRight from "@lucide/astro/icons/chevron-right";
 import Facts from "../../components/organization/Facts.astro";
+import Logo from "../../components/organization/Logo.astro";
 import EditorialList from "../../components/ui/EditorialList.astro";
 import EmptyState from "../../components/ui/EmptyState.astro";
 import PageLayout from "../../layouts/PageLayout.astro";
-import { labelOrganizations } from "../../registry/presentation";
+import {
+  organizationDirectory,
+  organizationHistories,
+} from "../../registry/directory";
+import { visibleLogos } from "../../registry/logos";
+import { labelKey } from "../../registry/presentation";
 import { getPublicRegistry } from "../../registry/public";
 
-const { organizations } = await getPublicRegistry();
-const names = new Intl.Collator("es-CL");
-const directory = labelOrganizations(organizations).toSorted((a, b) =>
-  names.compare(a.name, b.name),
+const { organizations, incidents } = await getPublicRegistry();
+const logos = new Set(
+  visibleLogos({ organizations, incidents }).map(({ id }) => id),
 );
+const { directory } = organizationDirectory(organizations);
+const histories = organizationHistories(incidents);
+const sectors = new Map<string, { label: string; token: string }>();
+for (const { sector } of directory) {
+  const key = labelKey(sector);
+  if (!sectors.has(key))
+    sectors.set(key, { label: sector, token: `s:${sectors.size}` });
+}
+const collator = new Intl.Collator("es-CL");
+const options = [...sectors.values()].sort((a, b) =>
+  collator.compare(a.label, b.label),
+);
+const ownerships = new Set(directory.map(({ ownership }) => ownership));
 const description =
   "Organizaciones vinculadas a incidentes con impacto documentado en personas en Chile, sin importar dónde tengan su sede.";
 const coverage =
@@ -28,20 +46,66 @@ const coverage =
     <>
       <p class="coverage">
         Aparecer en el directorio no implica responsabilidad. {coverage}
+        La fecha indica cuándo se publicó la versión más reciente de una ficha
+        vinculada.
+      </p>
+      <search hidden id="directoryFilters" aria-label="Filtrar organizaciones">
+        <label>
+          Sector
+          <select id="sector">
+            <option value="">Todos los sectores</option>
+            {options.map(({ label, token }) => (
+              <option value={token}>{label}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Titularidad
+          <select id="ownership">
+            <option value="">Todas</option>
+            {[...ownerships].map((value) => (
+              <option value={value ?? "unknown"}>
+                {value === "public"
+                  ? "Pública"
+                  : value === "private"
+                    ? "Privada"
+                    : "Sin información"}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button type="button">Limpiar filtros</button>
+      </search>
+      <p role="status" id="count">
+        {directory.length === 1
+          ? "1 organización"
+          : `${directory.length} organizaciones`}
       </p>
       <EditorialList>
-        {directory.map(
-          ({ id, name, displayName, sector, ownership, country }) => (
-            <li>
-              <h2>
-                <a href={`/organizaciones/${id}/`}>{displayName}</a>
-              </h2>
-              <Facts organization={{ id, name, sector, ownership, country }} />
-              <ChevronRight size={17} aria-hidden="true" />
-            </li>
-          ),
-        )}
+        {directory.map((organization) => (
+          <li
+            data-sector={sectors.get(labelKey(organization.sector))?.token}
+            data-ownership={organization.ownership ?? "unknown"}
+          >
+            <h2>
+              <Logo
+                id={logos.has(organization.id) ? organization.id : undefined}
+              />
+              <a href={`/organizaciones/${organization.id}/`}>
+                {organization.displayName}
+              </a>
+            </h2>
+            <Facts
+              {organization}
+              history={histories.get(organization.id) ?? []}
+            />
+            <ChevronRight size={17} aria-hidden="true" />
+          </li>
+        ))}
       </EditorialList>
+      {logos.size > 0 && (
+        <a href="/brechas/#creditos-logos">Créditos de logos y escudos</a>
+      )}
     </>
   ) : (
     <EmptyState title="No hay fichas de organizaciones publicadas.">
@@ -50,13 +114,73 @@ const coverage =
   )}
 </PageLayout>
 
+<script>
+  const controls = document.getElementById("directoryFilters");
+  if (controls) {
+    const sector = controls.querySelector<HTMLSelectElement>("#sector")!;
+    const ownership = controls.querySelector<HTMLSelectElement>("#ownership")!;
+    const rows = document.querySelectorAll<HTMLElement>("li[data-sector]");
+    const count = document.querySelector("#count")!;
+    const update = () => {
+      let total = 0;
+      for (const row of rows) {
+        row.hidden =
+          (sector.value !== "" && sector.value !== row.dataset.sector) ||
+          (ownership.value !== "" && ownership.value !== row.dataset.ownership);
+        if (!row.hidden) total++;
+      }
+      count.textContent =
+        total === 0
+          ? "No hay organizaciones con esos filtros."
+          : total === 1
+            ? "1 organización"
+            : `${total} organizaciones`;
+    };
+    controls.addEventListener("change", update);
+    controls.querySelector("button")!.addEventListener("click", () => {
+      sector.value = "";
+      ownership.value = "";
+      update();
+    });
+    update();
+    controls.hidden = false;
+  }
+</script>
+
 <style>
   .coverage {
     color: var(--muted-foreground);
     font-size: var(--text-small);
   }
 
-  li {
+  search:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    align-items: end;
+  }
+
+  label {
+    display: grid;
+    gap: var(--space-1);
+    flex: 1 1 12rem;
+    min-inline-size: 0;
+  }
+
+  select,
+  button {
+    min-inline-size: 0;
+    min-block-size: var(--control-height);
+    border-radius: var(--radius-small);
+    border: 1px solid var(--input);
+    padding: var(--space-2);
+    font: inherit;
+    color: inherit;
+    background: var(--background);
+    cursor: pointer;
+  }
+
+  li:not([hidden]) {
     position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -66,18 +190,21 @@ const coverage =
   }
 
   h2 {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
     margin: 0;
     font-size: var(--text-title);
     line-height: 1.3;
     text-wrap: wrap;
   }
 
-  a {
+  li a {
     color: var(--foreground);
     text-decoration: none;
   }
 
-  a::after {
+  li a::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -94,8 +221,8 @@ const coverage =
   }
 
   @media (min-width: 54rem) {
-    li {
-      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto;
+    li:not([hidden]) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 3fr) auto;
     }
 
     li > :global(svg) {

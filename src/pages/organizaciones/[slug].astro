@@ -1,92 +1,71 @@
 ---
-import IncidentRow from "../../components/search/IncidentRow.astro";
 import Facts from "../../components/organization/Facts.astro";
+import Logo from "../../components/organization/Logo.astro";
+import IncidentRow from "../../components/search/IncidentRow.astro";
 import EditorialList from "../../components/ui/EditorialList.astro";
 import PageLayout from "../../layouts/PageLayout.astro";
 import {
-  editionLabel,
-  labelOrganizations,
-  type OrganizationPresentation,
-} from "../../registry/presentation";
-import { getPublicRegistry, type PublicIncident } from "../../registry/public";
+  organizationDirectory,
+  organizationHistories,
+} from "../../registry/directory";
+import { visibleLogos } from "../../registry/logos";
+import { editionLabel } from "../../registry/presentation";
+import { getPublicRegistry } from "../../registry/public";
+import type { InferGetStaticPropsType } from "astro";
 
 export async function getStaticPaths() {
   const { organizations, incidents } = await getPublicRegistry();
-  const directory = labelOrganizations(organizations);
+  const logos = new Set(
+    visibleLogos({ organizations, incidents }).map(({ id }) => id),
+  );
+  const { directory, linked, related } = organizationDirectory(organizations);
   const list = new Intl.ListFormat("es-CL");
-  const entries = incidents.map(
-    ({
-      id,
-      title,
-      summary,
-      changes,
-      publishedOn,
-      verification,
-      risk,
-      organizationIds,
-    }) => ({
-      id,
-      title,
-      summary,
-      dateLabel: editionLabel({ publishedOn, changes }),
-      publishedOn,
-      verification,
-      risk: risk.level,
-      organizationIds,
-      names: list.format(
-        directory
-          .filter(({ id }) => organizationIds.includes(id))
-          .map(({ displayName }) => displayName),
-      ),
-    }),
-  );
-  return directory.map(
-    ({ id, name, displayName, sector, ownership, country }) => ({
-      params: { slug: id },
-      props: {
-        organization: { id, name, displayName, sector, ownership, country },
-        history: entries
-          .filter(({ organizationIds }) => organizationIds.includes(id))
-          .map(
-            ({
-              id,
-              title,
-              summary,
-              dateLabel,
-              publishedOn,
-              verification,
-              risk,
-              names,
-            }) => ({
-              id,
-              title,
-              summary,
-              dateLabel,
-              publishedOn,
-              verification,
-              risk,
-              names,
-            }),
+  const histories = organizationHistories(
+    incidents.map((incident) => {
+      const {
+        id,
+        title,
+        summary,
+        publishedOn,
+        verification,
+        risk,
+        organizationIds,
+      } = incident;
+      return {
+        organizationIds,
+        row: {
+          id,
+          title,
+          summary,
+          publishedOn,
+          verification,
+          risk: risk.level,
+          dateLabel: editionLabel(incident),
+          names: list.format(
+            linked(organizationIds).map(({ displayName }) => displayName),
           ),
-      },
+        },
+      };
     }),
   );
+  return directory.map((organization) => ({
+    params: { slug: organization.id },
+    props: {
+      organization,
+      logo: logos.has(organization.id) ? organization.id : undefined,
+      history: histories.get(organization.id)?.map(({ row }) => row) ?? [],
+      peers: related(organization).map(({ id, displayName }) => ({
+        id,
+        displayName,
+        logo: logos.has(id) ? id : undefined,
+      })),
+    },
+  }));
 }
 
-interface Props {
-  organization: OrganizationPresentation;
-  history: (Pick<
-    PublicIncident,
-    "id" | "title" | "summary" | "publishedOn" | "verification"
-  > & {
-    risk: PublicIncident["risk"]["level"];
-    dateLabel: string;
-    names: string;
-  })[];
-}
-
-const { organization, history } = Astro.props;
-const title = organization.displayName ?? organization.name;
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { organization, history, peers, logo } = Astro.props;
+const title = organization.displayName;
 const description = `Incidentes vinculados a ${title} con impacto documentado en personas en Chile.`;
 ---
 
@@ -95,48 +74,61 @@ const description = `Incidentes vinculados a ${title} con impacto documentado en
     <a href="/organizaciones/">Directorio de organizaciones</a>
   </p>
   <div class="panel profile" slot="meta">
-    <Facts {organization} />
+    <Logo id={logo} size={48} />
+    <Facts {organization} {history} />
   </div>
   <section aria-labelledby="historyTitle">
     <h2 id="historyTitle">Incidentes vinculados</h2>
     <p>
       Este historial solo incluye incidentes publicados con impacto documentado
       en personas en Chile. Aparecer en una ficha no implica responsabilidad.
+      Las fechas corresponden a la publicación de cada versión de la ficha, no
+      necesariamente al día del incidente.
     </p>
     <EditorialList>
-      {history.map(
-        ({
-          id,
-          title,
-          summary,
-          dateLabel,
-          publishedOn,
-          verification,
-          risk,
-          names,
-        }) => (
-          <li>
-            <IncidentRow
-              {id}
-              {title}
-              {summary}
-              {dateLabel}
-              {publishedOn}
-              {verification}
-              {risk}
-              {names}
-              heading="h3"
-            />
-          </li>
-        ),
-      )}
+      {history.map((row) => (
+        <li>
+          <IncidentRow {...row} heading="h3" />
+        </li>
+      ))}
     </EditorialList>
   </section>
+  {peers.length > 0 && (
+    <section aria-labelledby="sectorTitle">
+      <h2 id="sectorTitle">Otras organizaciones del sector</h2>
+      <EditorialList>
+        {peers.map(({ id, displayName, logo }) => (
+          <li class="peer">
+            <Logo id={logo} />
+            <a href={`/organizaciones/${id}/`}>{displayName}</a>
+          </li>
+        ))}
+      </EditorialList>
+    </section>
+  )}
+  {(logo || peers.some((peer) => peer.logo)) && (
+    <a href="/brechas/#creditos-logos">Créditos de logos y escudos</a>
+  )}
 </PageLayout>
 
 <style>
   .profile {
+    display: grid;
+    gap: var(--space-3);
     padding: var(--space-4);
+  }
+
+  .peer {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  @media (min-width: 40rem) {
+    .profile {
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+    }
   }
 
   section p {
