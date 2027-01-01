@@ -1,5 +1,20 @@
 # Historial de cambios
 
+## [0.8.0](https://github.com/brechas-cl/brechas.cl/compare/v0.7.0...v0.8.0) (2027-01-01)
+
+
+### Features
+
+* **delivery:** rebuild preview and production on validated registry updates ([#181](https://github.com/brechas-cl/brechas.cl/issues/181)) ([76d0b90](https://github.com/brechas-cl/brechas.cl/commit/76d0b9024fbfc9d3c8ba3eec79ee59f49f4b42a32cf40e2aadd40c754db7a014))
+* **registry:** build from an authorized v3 collection independently of launch ([#176](https://github.com/brechas-cl/brechas.cl/issues/176)) ([2e9c712](https://github.com/brechas-cl/brechas.cl/commit/2e9c712c337a0bfdd516f843ff047c484b4d9c5d515c28cda571fae5aa4dc8e8))
+* **registry:** build the site directly from individual cards ([#178](https://github.com/brechas-cl/brechas.cl/issues/178)) ([643b474](https://github.com/brechas-cl/brechas.cl/commit/643b474a3b884c890be805fc27127b22ae7acab1c91f11c879a8e02e7b550a20))
+* **ui:** redesign the landing and registry with compact search filters ([#184](https://github.com/brechas-cl/brechas.cl/issues/184)) ([99da2da](https://github.com/brechas-cl/brechas.cl/commit/99da2da1583316f986f559c16459784d521af1394ceac2416da9d6f45788d7a0))
+
+
+### Bug Fixes
+
+* **deps:** update ws to 8.23.4 for Miniflare ([#182](https://github.com/brechas-cl/brechas.cl/issues/182)) ([f818da3](https://github.com/brechas-cl/brechas.cl/commit/f818da3779839a1bced0335db5f70445a83578130420644a1a9f5ce3e4acc646))
+
 ## [0.7.0](https://github.com/brechas-cl/brechas.cl/compare/v0.6.0...v0.7.0) (2026-12-30)
 
 
