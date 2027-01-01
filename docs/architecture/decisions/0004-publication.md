@@ -1,6 +1,6 @@
 # ADR 0004 — One build-time projection for authorized records
 
-Proposed · 2026-12-26
+2026-12-26
 
 Verification answers an evidence question. It cannot authorize publication. Filtering in a page template would also leave paths, metadata, indexes and dependent records exposed. Build a single, positively selected public view from the [validated snapshot](0002-registry.md), before generating any of these outputs.
 

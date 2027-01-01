@@ -1,6 +1,6 @@
 # ADR 0002 — Validate one registry before indexing Astro collections
 
-Proposed · 2026-12-26
+2026-12-26
 
 An incident can cite several organizations and documents, and a document can support several incidents. Validating entries independently misses broken references and conflicting classifications. Checking only after Astro indexes entries by ID can hide duplicates. Checking in a page misses data when that page is not built.
 

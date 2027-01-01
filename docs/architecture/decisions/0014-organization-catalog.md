@@ -1,12 +1,10 @@
 # 0014. Reference a shared organization catalog from incident cards
 
-**Status: Proposed.**
-
 ## Context
 
 Production v1 embeds `organizations` in each card and requires identical metadata for a shared ID. Correcting one name can require editing many files. Names alone cannot distinguish unrelated entities, and free-text sectors can split one statistical category. The site already links incidents to organizations by ID.
 
-## Proposed decision
+## Decision
 
 Extend the production inputs in [ADR 0012](0012-production-cards.md) to include one public entity per `organizaciones/<id>.json` in the registry. Apply the same human review for permanent disclosure before the first push, including to proposals and unreferenced files. Keep evidence and approvals private under [ADR 0008](0008-registry-boundaries.md).
 
@@ -42,4 +40,4 @@ Build the directory, profiles, search, statistics, downloads and any local asset
 
 For N entities and R links, indexing takes O(N + R) time and space before sorting. Shared corrections reduce repeated edits but still require review of every affected card. Keeping only embedded copies preserves that editing cost; a single shared catalog file creates unrelated merge conflicts. Changing the base schema would break pinned readers even for unchanged cards.
 
-First agree on the schema bytes, sector vocabulary and synthetic compatibility cases, including mixed sector counts and label changes when a namesake appears or disappears. Ship the compatible site reader and pins to every deployment target before enabling the marker in the registry: older readers cannot consume reference cards. Then enable registry validation and the marker together, rehearse empty and mixed collections, corrections and last-link withdrawals, and migrate reviewed cards incrementally. Resolve metadata conflicts before switching a shared ID, migrating all conflicting copies together. Keep [delivery gates](0013-registry-refresh.md) separate from adoption. This proposal authorizes neither migration nor publication.
+First agree on the schema bytes, sector vocabulary and synthetic compatibility cases, including mixed sector counts and label changes when a namesake appears or disappears. Ship the compatible site reader and pins to every deployment target before enabling the marker in the registry: older readers cannot consume reference cards. Then enable registry validation and the marker together, rehearse empty and mixed collections, corrections and last-link withdrawals, and migrate reviewed cards incrementally. Resolve metadata conflicts before switching a shared ID, migrating all conflicting copies together. Keep [delivery gates](0013-registry-refresh.md) separate from adoption. Migration and publication require separate authorization.
