@@ -26,6 +26,16 @@ El lector comprueba los bytes del esquema, la estructura de las fichas y la cohe
 
 Cuando registro [solicita una compilación](repositorio.md#entrega-del-sitio), la CI recibe el SHA del commit. Cuando cambia el código en `main` del sitio, la CI consulta el último commit de `main` de registro. En ambos casos comprueba que la revisión esté vigente y haya pasado `validate`. La vista previa usa el código de `main`; la portada de producción permanece «En preparación» hasta la primera versión estable a partir de `v1.0.0`. Durante la compilación del sitio completo, `BRECHAS_REGISTRY_REVISION` contiene el SHA y `dist/registro.txt` identifica la revisión usada.
 
+## Catálogo opcional de organizaciones en v1
+
+El lector de producción exige el esquema v1 vigente y verifica los bytes de `v1/organization.schema.json` con la huella SHA-256 `3624853aa773c58c492ceed8a79d1f708077ef385216254841a28b0999e93722`. Sin ese marcador siguen disponibles las versiones anteriores, pero no se aceptan archivos del catálogo ni referencias nuevas.
+
+Cada archivo `organizaciones/<id>.json` admite hasta 64 KiB y debe contener solo `id`, `name` y, si se conocen, `sector`, `ownership` y `country`. El identificador debe coincidir con el nombre del archivo. Se validan incluso las organizaciones sin fichas, pero solo las vinculadas a fichas publicadas pasan al directorio y a las descargas.
+
+Una ficha puede mantener `organizations` o usar `organizationIds` con uno o más identificadores existentes y sin repeticiones. No puede incluir ambos campos, aunque uno sea `null`. El lector indexa el catálogo antes de resolver las referencias en el orden indicado y aplica la validación completa de v1. Si una organización incluida en la ficha está en el catálogo, sus campos deben coincidir antes de traducir el sector. Solo se traducen los códigos del catálogo.
+
+Integra primero el lector en el sitio. Prueba con `pnpm exec vitest run tests/archive.test.ts tests/production-cards.test.ts` y compara la huella antes de activar el marcador en el registro. El control histórico del registro debe impedir retirar el marcador y dejar referencias rotas. Ante una corrección, Edición debe revisar cada ficha afectada, sin tener que copiar los metadatos ni editar fichas que siguen siendo correctas. El sitio comprueba una sola revisión: CI selecciona el commit validado, construye desde ese árbol con el mismo lector y vuelve a verificar la revisión antes de distribuir el resultado.
+
 ## Ensayo de compatibilidad
 
 Ejecuta `pnpm test tests/production-reader.test.ts tests/production-cards.test.ts` para probar la lectura de fichas sintéticas sin conexión. Las pruebas usan copias exactas de los esquemas. Al cambiar el contrato v1, revisa en conjunto `v1/schema.json` y `v1/validation.mts` de registro, la huella en `src/registry/production.ts` y las copias del esquema y del validador que usa el sitio. Ensaya la migración en copias aisladas, contrasta fechas y cifras en todas las salidas e integra primero el lector compatible en el sitio y luego el contrato en registro.

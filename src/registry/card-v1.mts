@@ -220,15 +220,18 @@ export function schemaValidation(schema: Schema, scheduledField?: string) {
 				(contains && !value.some((item) => !issue(contains, item, path)))
 			)
 				return path;
+			const seen = rule.uniqueItems ? new Map<unknown, unknown[]>() : null;
 			for (const [index, item] of value.entries()) {
 				const field = `${path}[${index}]`;
-				if (
-					rule.uniqueItems &&
-					value
-						.slice(0, index)
-						.some((previous) => isDeepStrictEqual(previous, item))
-				)
-					return field;
+				if (seen) {
+					const key =
+						record(item) && typeof item.id === "string" ? item.id : undefined;
+					const matches = seen.get(key) ?? [];
+					if (matches.some((other) => isDeepStrictEqual(other, item)))
+						return field;
+					matches.push(item);
+					seen.set(key, matches);
+				}
 				const invalid = rule.items && issue(rule.items, item, field);
 				if (invalid) return invalid;
 			}

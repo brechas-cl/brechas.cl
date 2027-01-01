@@ -27,6 +27,20 @@ const v1Digest =
 	"fabc9e96e6db7ef5c94751b18d71a122201fbc9a977e4a496758525a53590514";
 const guideDigest =
 	"59d44b5f5fdc7592ca97733ab07c967edbeb5aaa84f5c3ae1b3757375c3e376d";
+const organizationDigest =
+	"3624853aa773c58c492ceed8a79d1f708077ef385216254841a28b0999e93722";
+const sectors = new Map([
+	["administracion-municipal", "Administración municipal"],
+	["comercio", "Comercio"],
+	["educacion", "Educación"],
+	["justicia", "Justicia"],
+	["mineria", "Minería"],
+	["salud", "Salud"],
+	["servicios-financieros", "Servicios financieros"],
+	["tecnologia", "Tecnología"],
+	["telecomunicaciones", "Telecomunicaciones"],
+	["transporte", "Transporte"],
+]);
 const draftDigest =
 	"5c2f8e1ed111ddb0fa423cfacc8f3f28390e45fdb85245facc307c819b8d85b1";
 const date = z.iso.date().refine((value) => !value.startsWith("0"));
@@ -229,7 +243,24 @@ export function projectCards(input: unknown): PublicRegistry {
 	};
 }
 
-function projectV1(entries: CardV1[]): PublicRegistry {
+type Catalog = Map<string, CardV1["organizations"][number]>;
+
+function resolveOrganizations(entry: unknown, catalog: Catalog) {
+	if (!entry || typeof entry !== "object" || !("organizationIds" in entry))
+		return entry;
+	ensure(!Object.hasOwn(entry, "organizations"));
+	const { organizationIds, ...card } = entry;
+	ensure(Array.isArray(organizationIds) && organizationIds.length > 0);
+	ensure(new Set(organizationIds).size === organizationIds.length);
+	const organizations = organizationIds.map((id) => {
+		const item = catalog.get(id);
+		ensure(item);
+		return item;
+	});
+	return { ...card, organizations };
+}
+
+function projectV1(entries: CardV1[], catalog: Catalog): PublicRegistry {
 	checkV1Collection(entries, false);
 	const organizations = new Map<
 		string,
@@ -238,9 +269,15 @@ function projectV1(entries: CardV1[]): PublicRegistry {
 	const sources = new Map<string, PublicRegistry["sources"][number]>();
 	const incidents: PublicRegistry["incidents"] = entries.map((entry) => {
 		for (const item of entry.organizations) {
+			const canonical = catalog.get(item.id);
+			ensure(!canonical || isDeepStrictEqual(canonical, item));
+			if (organizations.has(item.id)) continue;
+			const sector = canonical?.sector
+				? sectors.get(canonical.sector)
+				: item.sector;
 			organizations.set(item.id, {
 				...item,
-				sector: item.sector ?? "Sin información",
+				sector: sector ?? "Sin información",
 				country: item.country ?? "Sin información",
 			});
 		}
@@ -313,19 +350,26 @@ export function readProduction(files: Map<string, Buffer>, asOf: string) {
 	const guideSchema = guideBytes && JSON.parse(guideBytes.toString("utf8"));
 	const guideValidation =
 		guideBytes && schemaValidation(guideSchema, "guía.review.nextReviewOn");
+	const marker = files.get("v1/organization.schema.json");
+	ensure(!marker || (validation && digest(marker) === organizationDigest));
+	const organizationSchema = marker && JSON.parse(marker.toString("utf8"));
+	const organizationValidation = marker && schemaValidation(organizationSchema);
+	const catalog: Catalog = new Map();
 	const entries = [];
 	const guides = [];
-	const v1Entries: CardV1[] = [];
+	const cards: [string, unknown][] = [];
 	for (const path of [...files.keys()].sort()) {
 		if (
 			path === "v3/schema.json" ||
 			path === "v1/schema.json" ||
+			path === "v1/organization.schema.json" ||
 			path === "v1/guide.schema.json"
 		)
 			continue;
-		const match = /^(fichas|guias)\/([a-z0-9]+(?:-[a-z0-9]+)*)\.json$/.exec(
-			path,
-		);
+		const match =
+			/^(fichas|guias|organizaciones)\/([a-z0-9]+(?:-[a-z0-9]+)*)\.json$/.exec(
+				path,
+			);
 		const bytes = files.get(path);
 		ensure(match && bytes && bytes.length <= 65536);
 		const raw = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
@@ -343,8 +387,20 @@ export function readProduction(files: Map<string, Buffer>, asOf: string) {
 			guideValidation.inspect(entry, guideSchema, false);
 			ensure(entry.path === `/guias/${id}/` && !raw.includes("__ASTRO_IMAGE_"));
 			guides.push(entry);
+		} else if (collection === "organizaciones") {
+			ensure(
+				organizationValidation &&
+					!organizationValidation.issue(
+						organizationSchema,
+						entry,
+						"organización",
+					) &&
+					entry.id === id,
+			);
+			organizationValidation.inspect(entry, organizationSchema, false);
+			catalog.set(id, entry);
 		} else if (validation) {
-			v1Entries.push(validation.read(path, entry, false));
+			cards.push([path, entry]);
 		} else {
 			ensure(entry && (!Object.hasOwn(entry, "id") || entry.id === id));
 			entries.push({ ...entry, id });
@@ -352,7 +408,12 @@ export function readProduction(files: Map<string, Buffer>, asOf: string) {
 	}
 	return {
 		production: validation
-			? projectV1(v1Entries)
+			? projectV1(
+					cards.map(([path, entry]) =>
+						validation.read(path, resolveOrganizations(entry, catalog), false),
+					),
+					catalog,
+				)
 			: projectCards({ version: 3, entries }),
 		guides: projectPublicGuides(guides, asOf),
 	};
