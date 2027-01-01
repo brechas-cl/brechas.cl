@@ -1,6 +1,6 @@
 # Qué puede recibir el sitio desde registro
 
-Esta matriz describe la información del contrato de fichas v1 que el sitio puede leer desde `main` de registro. Para [compartir una noticia](https://github.com/brechas-cl/registro/discussions) o [proponer una ficha](roadmap.md#registro-público) no se necesita una tarea previa. Las conversaciones, los borradores y las decisiones privadas quedan fuera de la compilación.
+Esta matriz describe la información del contrato de fichas v1 que el sitio puede leer desde `main` de registro. Para [compartir una noticia](https://github.com/brechas-cl/registro/discussions) o [proponer una ficha](https://github.com/brechas-cl/registro/blob/main/CONTRIBUTING.md#enviar-una-ficha-por-pr) no se necesita una tarea previa. Las conversaciones, los borradores y las decisiones privadas quedan fuera de la compilación.
 
 ## Cómo leer la matriz
 

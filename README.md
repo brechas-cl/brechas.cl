@@ -14,7 +14,7 @@
 
 A partir de fuentes públicas, explicamos qué ocurrió, qué datos personales podrían estar en riesgo y qué medidas puedes tomar para protegerte.
 
-**[Registro público de brechas](https://github.com/brechas-cl/registro)** · [Metodología](docs/metodologia.md) · [Hoja de ruta](docs/roadmap.md)
+**[Registro público de brechas](https://github.com/brechas-cl/registro)** · [Metodología](docs/metodologia.md) · [Hoja de ruta](https://github.com/brechas-cl/brechas.cl/milestones)
 
 Estamos preparando guías prácticas y la primera colección de fichas. Para aportar una noticia o ayudar a investigar un incidente, [busca la organización en Discussions del registro](https://github.com/brechas-cl/registro/discussions). Comparte solo fuentes públicas seguras, sin datos personales ni enlaces a filtraciones.
 
@@ -56,7 +56,7 @@ La [guía de identidad visual](docs/identidad/README.md) reúne los recursos de 
 ## Colaborar
 
 - **[Desarrollo y diseño](CONTRIBUTING.md).** Código, documentación, pruebas y accesibilidad de la plataforma.
-- **[Contenido e investigación](docs/roadmap.md#investigación-abierta).** Dónde compartir fuentes, contrastar antecedentes y proponer una ficha en el repositorio del registro.
+- **[Contenido e investigación](https://github.com/brechas-cl/registro/blob/main/CONTRIBUTING.md).** Dónde compartir fuentes, contrastar antecedentes y proponer una ficha en el repositorio del registro.
 
 ## Agradecimientos
 

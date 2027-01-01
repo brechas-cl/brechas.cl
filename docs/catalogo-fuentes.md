@@ -23,7 +23,7 @@ La [especificación de la API de ANCI](https://anci.gob.cl/api/v1/openapi.json) 
 
 ## Frecuencia de revisión
 
-La comunidad puede señalar cambios en las fuentes mediante la [investigación abierta](roadmap.md#investigación-abierta). Para el seguimiento de la colección, revisa cada semana las novedades de la ANCI, el CSIRT, la CMF y el SERNAC. Consulta al Consejo para la Transparencia cada dos semanas y los informes institucionales cada trimestre. Ante una novedad, comprueba los documentos de la organización involucrada. Las rectificaciones tienen prioridad sobre el calendario.
+La comunidad puede señalar cambios en las fuentes en [Discussions del registro](https://github.com/brechas-cl/registro/discussions). Para el seguimiento de la colección, revisa cada semana las novedades de la ANCI, el CSIRT, la CMF y el SERNAC. Consulta al Consejo para la Transparencia cada dos semanas y los informes institucionales cada trimestre. Ante una novedad, comprueba los documentos de la organización involucrada. Las rectificaciones tienen prioridad sobre el calendario.
 
 ## Decisión antes de citar en una ficha oficial
 

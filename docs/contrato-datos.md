@@ -1,6 +1,6 @@
 # Contrato de datos v1
 
-Este contrato describe las descargas del sitio completo, no el formato para [proponer una ficha](roadmap.md#registro-público). Antes de la apertura puedes consultarlas en `/datos/` de la [demo local](vista-previa.md), con datos ficticios.
+Este contrato describe las descargas del sitio completo, no el formato para [proponer una ficha](https://github.com/brechas-cl/registro/blob/main/CONTRIBUTING.md#enviar-una-ficha-por-pr). Antes de la apertura puedes consultarlas en `/datos/` de la [demo local](vista-previa.md), con datos ficticios.
 
 Las descargas bajo `/data/v1/` contienen solo la versión vigente de las fichas autorizadas y sus referencias públicas. Cada compilación reemplaza el conjunto completo. Una corrección puede cambiar valores y una retirada puede eliminar filas y referencias. Actualiza todos los archivos juntos. Cita la ficha, la fecha de su versión y la fecha de consulta.
 

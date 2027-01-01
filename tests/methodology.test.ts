@@ -2,6 +2,7 @@ import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { expect, test, vi } from "vitest";
 import methodology from "../docs/metodologia.md?raw";
 import registryGuide from "../docs/registro.md?raw";
+import repositoryGuide from "../docs/repositorio.md?raw";
 import { assessRisk } from "../src/domain/risk";
 import Methodology from "../src/pages/metodologia.astro";
 import { expectOnlyThemeScript } from "./helpers/theme";
@@ -80,9 +81,12 @@ test("the synthetic figures example keeps overlapping populations separate", () 
 
 test("readers can follow references to the original documents and their sections on GitHub", () => {
 	const docs = "https://github.com/brechas-cl/brechas.cl/blob/main/docs/";
+	expect(repositoryGuide.split(/\r?\n/)).toContain(
+		"## Condiciones de apertura",
+	);
 	expect(links).toContainEqual({
-		href: `${docs}roadmap.md`,
-		label: "hoja de ruta",
+		href: `${docs}repositorio.md#condiciones-de-apertura`,
+		label: "apertura del sitio",
 	});
 	expect(links).toContainEqual({
 		href: `${docs}fundamentos.md`,

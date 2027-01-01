@@ -2,7 +2,7 @@
 
 ## Producción · fichas y guías v1
 
-La [contribución de fichas](roadmap.md#registro-público) se realiza en registro. Para activar v1, integra primero este lector y luego el contrato en la [rama principal de registro](https://github.com/brechas-cl/registro/tree/main). Comprueba la compilación con la colección vacía antes de integrar la primera ficha v1. Una rama de trabajo o una PR abierta no sirven como edición oficial.
+Puedes [proponer una ficha](https://github.com/brechas-cl/registro/blob/main/CONTRIBUTING.md#enviar-una-ficha-por-pr) directamente en registro. Solo la [rama principal de registro](https://github.com/brechas-cl/registro/tree/main) contiene la edición oficial. Comprueba la compilación con la colección vacía antes de integrar la primera ficha v1.
 
 Para compilar una edición autorizada, define `BRECHAS_REGISTRY_REVISION` con el identificador completo del commit de `main` de registro (40 caracteres hexadecimales en minúsculas) y ejecuta `pnpm build`. La compilación comprueba que la revisión siga siendo la punta de `main` y lee los esquemas y archivos `fichas/<id>.json` desde Git. El lector usa v1 si `v1/schema.json` coincide con el contrato activo. Durante el cambio, también reconoce el borrador incorporado en la [PR #18](https://github.com/brechas-cl/registro/pull/18) y las revisiones que aún usan v3. Los esquemas desconocidos detienen la compilación. Se requiere red y el sitio solo ejecuta su copia local revisada del validador.
 
@@ -14,7 +14,7 @@ Cuando registro [solicita una compilación](repositorio.md#entrega-del-sitio), l
 
 ## Ensayo de compatibilidad
 
-Ejecuta `pnpm test tests/production-reader.test.ts tests/production-cards.test.ts` para probar la lectura de fichas sintéticas sin conexión. Las pruebas usan copias exactas de los esquemas. Al cambiar el contrato v1, revisa en conjunto `v1/schema.json` y `v1/validation.mts` de registro, la huella en `src/registry/production.ts` y las copias del esquema y del validador que usa el sitio.
+Ejecuta `pnpm test tests/production-reader.test.ts tests/production-cards.test.ts` para probar la lectura de fichas sintéticas sin conexión. Las pruebas usan copias exactas de los esquemas. Al cambiar el contrato v1, revisa en conjunto `v1/schema.json` y `v1/validation.mts` de registro, la huella en `src/registry/production.ts` y las copias del esquema y del validador que usa el sitio. Ensaya la migración en copias aisladas, contrasta fechas y cifras en todas las salidas e integra primero el lector compatible en el sitio y luego el contrato en registro.
 
 Si dos fichas comparten una organización, ambas deben incluir los mismos campos y valores para esa organización. Omitir el sector en una y escribir «Sin información» en la otra genera un error. El sitio agrega ese texto solo después de comparar las fichas.
 

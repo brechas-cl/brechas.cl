@@ -133,7 +133,7 @@ function portalContexts(
 		references.add("https://github.com/brechas-cl/registro");
 	} else if (page === "metodologia") {
 		references.add(`${docs}fundamentos.md`);
-		references.add(`${docs}roadmap.md`);
+		references.add(`${docs}repositorio.md#condiciones-de-apertura`);
 		references.add(
 			`${docs}registro.md#c%C3%B3mo-registrar-o-renovar-la-revisi%C3%B3n-editorial`,
 		);

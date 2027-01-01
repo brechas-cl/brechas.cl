@@ -1,14 +1,14 @@
 # Custodia y validación editorial de una brecha
 
-**Borrador operativo para revisión del equipo. Solo para ensayos con datos ficticios.** Estas condiciones se aplican a los expedientes y a la admisión oficial. La [propuesta documental pública](roadmap.md#registro-público) puede presentarse antes.
+**Borrador operativo para revisión del equipo. Solo para ensayos con datos ficticios.** Estas condiciones se aplican a los expedientes y a la admisión oficial. La [propuesta documental pública](https://github.com/brechas-cl/registro/blob/main/CONTRIBUTING.md#enviar-una-ficha-por-pr) puede presentarse antes.
 
 ## Antes de abrir un expediente real
 
-Este procedimiento rige el acceso a antecedentes reservados y la validación oficial de cada versión. La [investigación abierta](roadmap.md#investigación-abierta) puede comenzar antes. Participar en ella no exige acceso a expedientes ni lo concede.
+Este procedimiento rige el acceso a antecedentes reservados y la validación oficial de cada versión. La [investigación abierta](https://github.com/brechas-cl/registro/blob/main/CONTRIBUTING.md#investigación-documental) puede comenzar antes. Participar en ella no exige acceso a expedientes ni lo concede.
 
-Antes de autorizar la operación privada conforme a las [condiciones de apertura](roadmap.md#condiciones-de-apertura), registra en privado quién comprobó cada punto, cuándo, con qué prueba y qué falta resolver:
+La autorización para abrir expedientes es independiente de la [apertura del sitio](repositorio.md#condiciones-de-apertura). Antes de autorizar la operación privada, registra en privado quién comprobó cada punto, cuándo, con qué prueba y qué falta resolver:
 
-- Revisión jurídica de la normativa chilena vigente, la finalidad, las condiciones de uso de las fuentes y los plazos de conservación. Contrato de producción posterior a v1 aprobado.
+- Revisión jurídica de la normativa chilena vigente, la finalidad, las condiciones de uso de las fuentes y los plazos de conservación. [Contrato de fichas v1](campos-registro.md) aprobado.
 - Responsables y suplentes disponibles para investigar, revisar, rectificar, retirar de inmediato y comprobar la eliminación. Prueba el relevo y el escalamiento ante una ausencia.
 - Entorno privado persistente con acceso restringido, cifrado en tránsito y en reposo, respaldos protegidos y recuperación ensayada. Comprueba que un reinicio o una restauración no reviertan retiros ni eliminaciones.
 - Canales separados de seguridad del software, privacidad y rectificación. Prueba en cada uno el acceso, la derivación al responsable y la eliminación con solicitudes ficticias.

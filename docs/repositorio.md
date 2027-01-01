@@ -60,6 +60,19 @@ En los PR de Release Please, `verify` ejecuta `pnpm audit` después de `pnpm ins
 2. Cambia todas las apariciones del pin afectado y la lista documentada. Coordina con quien administra GitHub el reemplazo exacto del pin en la lista permitida antes de ejecutar las pruebas de esa propuesta. Durante el cambio pueden quedar pendientes corridas que todavía consumen el pin anterior: programa el cambio para no interrumpir una versión en curso. No amplíes la lista con comodines ni desactives los checks.
 3. Ejecuta con Node.js 24 `pnpm install --frozen-lockfile`, `pnpm check`, `pnpm test:coverage`, `pnpm build` y `git diff --check`. En el PR al día con `main`, confirma `verify` y `pr-title` exitosos para la revisión vigente y sin conversaciones pendientes. Si viene de un fork, una persona autorizada revisa el contenido y aprueba la ejecución antes de esperar los resultados. Después del squash, comprueba CI en `main` y revisa las ejecuciones de los flujos afectados cuando se produzcan sus eventos reales.
 
+## Condiciones de apertura
+
+La [decisión de abrir el sitio completo](https://github.com/brechas-cl/brechas.cl/issues/35) corresponde a las personas autorizadas de la organización. Es independiente de la admisión de cada ficha en registro. Antes de reemplazar la portada «En preparación», comprueba en privado lo siguiente:
+
+- **Privacidad y revisión jurídica.** Confirma la revisión jurídica y la [autorización para operar con expedientes](investigacion-privada.md#antes-de-abrir-un-expediente-real). Los canales de seguridad del software, privacidad y rectificación deben estar activos y probados por separado. Un ensayo no autoriza a recibir solicitudes reales.
+- **Colección.** Exige fichas verificadas y autorizadas de [al menos dos incidentes distintos](coleccion-inicial.md#cuándo-contar-una-ficha-para-abrir). Comprueba el [seguimiento de fuentes](catalogo-fuentes.md#frecuencia-de-revisión) y las autorizaciones de cada versión en todas las salidas públicas, incluida la vista previa. Si un desglose estadístico permite identificar a alguien, omítelo.
+- **Orientación práctica.** Revisa los resultados de las [pruebas con personas](revision-equipo.md). Las [guías vigentes y autorizadas](politica-guias.md#qué-debe-resolver-cada-guía) deben permitir identificar sin ayuda el primer paso seguro y el canal oficial ante una posible filtración, problemas de acceso a una cuenta o un cargo desconocido, incluso sin JavaScript.
+- **Entrega y retiro.** En un [entorno restringido](entrega.md#antes-de-cargar-ejemplos-en-el-entorno-restringido), ensaya la apertura con dos incidentes ficticios. Comprueba por HTTP el retiro hasta dejar una ficha y luego ninguna. Repite la prueba tras restaurar un respaldo anterior.
+
+Contrasta la versión que se entregará con la autorizada. Si cambia una fuente, un permiso o el contenido, vuelve a comprobar el conjunto y sus salidas. Si falta una condición, aplaza la apertura. El mínimo inicial nunca justifica demorar un [retiro urgente](entrega.md#retiro-urgente), aunque la colección quede vacía.
+
+La versión 1.0 se lanza sin buzón privado de sugerencias de terceros. Deja constancia de la decisión sobre su uso futuro. Para habilitarlo se requiere revisión jurídica, editorial y de privacidad, acceso restringido y pruebas de eliminación automática.
+
 ## Entrega del sitio
 
 Cuando un cambio integrado en `main` de registro pasa `validate`, `refresh` envía el SHA del commit a la CI del sitio. Hasta `v1.0.0` solo se [actualiza la vista previa](architecture/decisions/0013-registry-refresh.md). La portada «En preparación» de producción no contiene datos del registro.
