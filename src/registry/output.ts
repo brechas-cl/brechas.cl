@@ -12,6 +12,7 @@ import type { Archive } from "./archive.ts";
 import { downloadFiles } from "./downloads.ts";
 import { feedFiles } from "./feeds.ts";
 import { situationId, suggestedGuides } from "./guides.ts";
+import { visibleLogos } from "./logos.ts";
 import {
 	categoryLabels,
 	labelOrganizations,
@@ -466,7 +467,11 @@ function inspect(registry: Archive, dist: string, options: OutputOptions) {
 		requireOpenData ? (options.guides ?? []) : [],
 		projected,
 	);
-	const expected = new Map<string, string>();
+	const expected = new Map<string, string | Buffer>();
+	if (requireOpenData) {
+		for (const { id, bytes } of visibleLogos(projected))
+			expected.set(join(dist, "logos", `${id}.webp`), bytes);
+	}
 	const dataRoot = join(dist, "data");
 	const downloads = new Set<string>();
 	if (requireOpenData) {
@@ -645,6 +650,8 @@ function inspect(registry: Archive, dist: string, options: OutputOptions) {
 				files++;
 				continue;
 			}
+			if (/\.webp$/i.test(file.name) || directory === join(dist, "logos"))
+				throw new Error("Unexpected logo");
 			if (file.name === "404.html") {
 				if (directory !== dist || !file.isFile())
 					throw new Error("Unsafe static output");

@@ -1,8 +1,9 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { copyFileSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { assert, expect, test } from "vitest";
 import { registrySchema } from "../src/domain/validation";
 import { loadRegistry } from "../src/registry/load";
+import { readLogos } from "../src/registry/logos";
 import { labelOrganizations } from "../src/registry/presentation";
 import {
 	incident,
@@ -72,6 +73,68 @@ test("the directory links each published organization once in Chilean name order
 	expect(html).not.toMatch(
 		/demo-pendiente|Red Ficticia Pendiente|demo-interno|synthetic-privacy/,
 	);
+}, 60_000);
+
+test("the directory and profile link visible images to the public credits", () => {
+	const { dist, build } = createAstroSite();
+	const directory = join(dist, "../src/assets/logos");
+	const [logo] = readLogos(directory);
+	for (const extension of ["webp", "license.json"])
+		copyFileSync(
+			join(directory, `${logo.id}.${extension}`),
+			join(directory, `${organization.id}.${extension}`),
+		);
+	const data = registrySchema.parse({
+		organizations: [
+			{ ...organization, ownership: "public" },
+			{ ...organization, id: "peer", name: "Synthetic peer" },
+		],
+		sources,
+		incidents: [
+			{ ...incident, publicCopy },
+			{
+				...incident,
+				publicCopy,
+				id: "shared",
+				organizationIds: [organization.id, "peer"],
+			},
+		],
+	});
+	data.incidents = data.incidents.map((item) =>
+		syntheticAuthorization(item, data),
+	);
+	build(data);
+	const linked = organizationLinks(dist, "brechas/shared");
+	expect(linked.map(([id]) => id)).toEqual([organization.id, "peer"]);
+	expect(page(dist, "brechas/shared").html.match(/id="fuente-[^"]+"/g)).toEqual(
+		['id="fuente-findings"', 'id="fuente-notice"'],
+	);
+	const routes = [
+		"organizaciones",
+		`organizaciones/${organization.id}`,
+		"organizaciones/peer",
+	];
+	for (const route of routes) {
+		const { html } = page(dist, route);
+		expect(html).toContain(`src="/logos/${organization.id}.webp"`);
+		expect(html).toContain('href="/brechas/#creditos-logos"');
+	}
+	expect(page(dist, "brechas").html).toContain('id="creditos-logos"');
+	const single = data.incidents[0];
+	assert(single.publicationDecision?.decision === "authorized");
+	single.publicationDecision = {
+		decision: "withdrawn",
+		withdrawnBy: "synthetic-publisher",
+		withdrawnOn: "2026-01-25",
+		rationale: "Synthetic withdrawal.",
+		revision: single.publicationDecision.revision,
+	};
+	build(data);
+	for (const route of [...routes, "brechas"]) {
+		const { html } = page(dist, route);
+		expect(html).not.toContain(`/logos/${organization.id}.webp`);
+		expect(html).not.toContain("creditos-logos");
+	}
 }, 60_000);
 
 test("labels distinguish names that render alike without rewriting the public names", () => {
@@ -178,6 +241,7 @@ test("a literal name matching a public label has distinct links and titles and l
 	const b = ["red-b", "Red Ficticia (Uruguay)"];
 	const c = ["red-c", "Red Ficticia (Chile) (red-c)"];
 	expect(organizationLinks(dist, "organizaciones")).toEqual([a, b, c]);
+	expect(organizationLinks(dist, "organizaciones/red-a")).toEqual([b, c]);
 	expect(organizationLinks(dist, "brechas/shared-ab")).toEqual([a, b]);
 	expect(organizationLinks(dist, "brechas/shared-ac")).toEqual([a, c]);
 	expect(organizationLinks(dist, "brechas/solo-c")).toEqual([c]);
@@ -208,6 +272,7 @@ test("a literal name matching a public label has distinct links and titles and l
 			.filter((file) => file.endsWith(".html"))
 			.map((file) => [file, readFileSync(join(dist, file), "utf8")]);
 	const afterWithdrawal = pages();
+	expect(organizationLinks(dist, "organizaciones/red-a")).toEqual([b]);
 	build({
 		...data,
 		organizations: data.organizations.slice(0, 2),
@@ -329,6 +394,10 @@ test("incidents link back to their organizations and withdrawals remove links an
 		);
 	}
 	const shared = data.incidents.find(({ id }) => id === "demo-acceso");
+	expect(page(dist, "organizaciones/demo-nubula").text).toContain(
+		"Historial 2 incidentes Última publicación 10 de febrero de 2026",
+	);
+	expect(page(dist, "organizaciones").html).toMatch(/<search hidden[^>]*>/);
 	assert(shared?.publicationDecision?.decision === "authorized");
 	shared.publicationDecision = {
 		decision: "withdrawn",
@@ -348,6 +417,12 @@ test("incidents link back to their organizations and withdrawals remove links an
 		/demo-orbita|Órbita|demo-pendiente/,
 	);
 	const { html } = page(dist, "organizaciones/demo-nubula");
+	for (const path of ["organizaciones", "organizaciones/demo-nubula"]) {
+		expect(page(dist, path).text).toContain(
+			"Historial 1 incidente Última publicación 4 de febrero de 2026",
+		);
+		expect(page(dist, path).html).not.toContain("Tecnología");
+	}
 	expect(html).toContain('href="/brechas/demo-permisos/"');
 	expect(html).not.toMatch(
 		/demo-acceso|Órbita|demo-pendiente|pendiente de revisión|demo-interno|withdrawn/,

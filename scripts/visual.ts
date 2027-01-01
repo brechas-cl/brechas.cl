@@ -741,6 +741,31 @@ async function run(browser: Browser) {
 				if (width === 1280 && theme === "light") {
 					checkpoint("accessibility");
 					await checkNames(browser, path);
+					if (path === "/organizaciones/") {
+						assert.deepEqual(
+							await evaluate(`(() => {
+							const controls = document.querySelector('#directoryFilters');
+							if (!controls.checkVisibility()) return [];
+							const state = () => [document.querySelector('#count').textContent.trim(),
+								[...document.querySelectorAll('li[data-sector]')].filter(row => row.checkVisibility()).length];
+							const choose = (id, label) => {
+								const select = controls.querySelector(id);
+								select.value = [...select.options].find(option => option.label === label).value;
+								select.dispatchEvent(new Event('change', { bubbles: true }));
+								return state();
+							};
+							const states = [choose('#sector', 'Cultura'), choose('#ownership', 'Privada'), choose('#ownership', 'Pública')];
+							controls.querySelector('button').click();
+							return [...states, state()];
+						})()`),
+							[
+								["1 organización", 1],
+								["No hay organizaciones con esos filtros.", 0],
+								["1 organización", 1],
+								["4 organizaciones", 4],
+							],
+						);
+					}
 				}
 				checkpoint("layout");
 				const audit = await evaluate<ReturnType<typeof inspectPage>>(

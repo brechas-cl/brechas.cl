@@ -25,6 +25,7 @@ function listing(dist: string) {
 test("an empty registry explains its limits without offering a search", () => {
 	const { dist, build } = createAstroSite();
 	build({ organizations: [], incidents: [], sources: [] });
+	expect(existsSync(join(dist, "logos"))).toBe(false);
 	const html = listing(dist);
 	const text = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
 	expect(text).toContain("No hay fichas de incidentes publicadas.");
