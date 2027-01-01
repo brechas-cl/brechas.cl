@@ -4,6 +4,8 @@
 
 ## Qué debe resolver cada guía
 
+Las [guías de registro](https://github.com/brechas-cl/registro/tree/main/guias) se organizan por tipo de dato y por situación. La primera edición debe orientar a quien recibe un aviso de filtración, necesita proteger o recuperar una cuenta o sospecha de un fraude.
+
 Para cada situación, distinguir qué se sabe de los datos y qué le pasó a la persona. Una brecha en una organización no implica que la persona haya abierto un enlace, perdido el acceso a una cuenta o sufrido un fraude. Cada acción requiere comprobación antes de publicarse.
 
 ### Primeros pasos ante una filtración
@@ -39,7 +41,7 @@ Redactar con palabras propias, en español claro de Chile. Usar una acción por 
 
 Cruzar cada situación con el tipo de dato involucrado. Registrar una fila por acción con su respaldo y sus límites de aplicación. Si una situación carece de respaldo, anotar el vacío y qué falta verificar. Una fuente que respalda un cambio de clave tras entregarla a un tercero no justifica indicarlo ante cualquier exposición de datos de contacto.
 
-Antes de convocar participantes, preparar recorridos ficticios con una pregunta neutral, el primer paso y el canal esperados. Comparar «tu banco» en [la ficha de pago](../tests/fixtures/demo.json) con «la entidad que emitió tu tarjeta» en [el borrador de la guía](../tests/fixtures/guide-fraud.ts). Si pueden llevar a destinos distintos, aclarar quién debe recibir el aviso.
+Antes de convocar participantes, preparar [recorridos desde la portada, la búsqueda y las fichas](modelo-guias.md#lectura-y-navegación) con situaciones ficticias, una pregunta neutral, el primer paso y el canal esperados. Comparar «tu banco» en [la ficha de pago de la demo](../tests/fixtures/demo.json) con «la entidad que emitió tu tarjeta» en [la guía de la demo](../tests/fixtures/guide-fraud.ts). Si pueden llevar a destinos distintos, aclarar quién debe recibir el aviso.
 
 En la evaluación con personas, comprobar que la ficha y la guía orienten hacia el mismo paso y canal para la misma situación. Probar también una ficha sin categorías conocidas ni guía sugerida y una búsqueda sin coincidencias. Comprobar que la persona sepa dónde buscar orientación y entienda que la ausencia de una ficha no descarta una brecha.
 

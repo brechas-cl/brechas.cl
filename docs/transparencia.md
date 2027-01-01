@@ -1,8 +1,8 @@
 # Política de transparencia editorial
 
-La colección oficial incluye solo las fichas incorporadas a [la rama principal de registro](https://github.com/brechas-cl/registro/tree/main). La [apertura del sitio](roadmap.md#condiciones-de-apertura) se decide por separado. No recibimos denuncias ni solicitudes personales de rectificación. La publicación de fichas oficiales y la activación de canales privados requieren autorización humana previa.
+La colección oficial incluye solo las fichas incorporadas a [la rama principal de registro](https://github.com/brechas-cl/registro/tree/main). La [apertura del sitio](repositorio.md#condiciones-de-apertura) se decide por separado. No recibimos denuncias ni solicitudes personales de rectificación. La publicación de fichas oficiales y la activación de canales privados requieren autorización humana previa.
 
-Una [propuesta comunitaria](roadmap.md#investigación-abierta) es pública desde el primer mensaje. Puede partir de una noticia pendiente de verificación. Queda fuera del registro oficial y de los recuentos. La [moderación de registro](https://github.com/brechas-cl/registro/blob/main/SECURITY.md#moderación) debe limitar de inmediato cualquier exposición en la conversación aunque nunca se publique la ficha.
+Una [propuesta comunitaria](https://github.com/brechas-cl/registro/blob/main/CONTRIBUTING.md#tu-primer-aporte) es pública desde el primer mensaje. Puede partir de una noticia pendiente de verificación. Queda fuera del registro oficial y de los recuentos. La [moderación de registro](https://github.com/brechas-cl/registro/blob/main/SECURITY.md#moderación) debe limitar de inmediato cualquier exposición en la conversación aunque nunca se publique la ficha.
 
 ## Cómo distinguimos los cambios
 

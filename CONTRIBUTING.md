@@ -1,6 +1,6 @@
 # Cómo contribuir
 
-Para compartir una noticia o investigar un incidente, usa [Discussions del registro](https://github.com/brechas-cl/registro/discussions). Si ya tienes un resumen, consulta [cómo proponer una ficha](docs/roadmap.md#registro-público).
+Para compartir una noticia o investigar un incidente, usa [Discussions del registro](https://github.com/brechas-cl/registro/discussions). Si ya tienes un resumen, consulta [cómo proponer una ficha](https://github.com/brechas-cl/registro/blob/main/CONTRIBUTING.md#enviar-una-ficha-por-pr).
 
 Esta guía cubre la documentación, el diseño, la accesibilidad, las pruebas y el código del sitio. Lee la [carta fundacional](docs/fundamentos.md) y el [código de conducta](CODE_OF_CONDUCT.md).
 
@@ -43,6 +43,8 @@ Si cambias una regla, actualiza la [metodología](docs/metodologia.md), su imple
 En el modelo de ensayo, valida el conjunto con `registrySchema.parse` antes de usar `verifyIncident(ficha, registro)` y `assessRisk`. El esquema comprueba las referencias. Usa `verification.review.decision` para consultar la decisión vigente y sigue las [instrucciones de revisión editorial](docs/registro.md#cómo-registrar-o-renovar-la-revisión-editorial) para renovarla. Las [fichas públicas de producción](docs/campos-registro.md) no contienen decisiones internas.
 
 ## Issues y pull requests
+
+Consulta los objetivos en [Milestones](https://github.com/brechas-cl/brechas.cl/milestones). En [Issues](https://github.com/brechas-cl/brechas.cl/issues) encontrarás las tareas y sus criterios de aceptación.
 
 Puedes enviar un PR sin abrir una tarea ni esperar asignación. Reserva cada tarea para una entrega que se pueda comprobar por separado. Incluye los pasos internos en una lista y marca un bloqueo solo si impide avanzar.
 

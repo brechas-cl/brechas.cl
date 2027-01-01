@@ -1,6 +1,6 @@
 # Suscripciones RSS y Atom
 
-Los canales estarán disponibles en el dominio público a partir de la [apertura del sitio completo](roadmap.md#condiciones-de-apertura). Antes puedes [probarlos localmente](#verificación-local). Para seguir las fichas y sus cambios después de la apertura, copia una de estas direcciones en tu lector de noticias:
+Los canales estarán disponibles en el dominio público a partir de la [apertura del sitio completo](repositorio.md#condiciones-de-apertura). Antes puedes [probarlos localmente](#verificación-local). Para seguir las fichas y sus cambios después de la apertura, copia una de estas direcciones en tu lector de noticias:
 
 - RSS: `https://brechas.cl/rss.xml`
 - Atom: `https://brechas.cl/atom.xml`

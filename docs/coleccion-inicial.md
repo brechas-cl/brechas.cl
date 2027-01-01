@@ -4,9 +4,9 @@
 
 ## De la propuesta a la selección
 
-Para iniciar una [investigación abierta](roadmap.md#investigación-abierta), basta con que una noticia o un antecedente histórico aporte indicios de un posible impacto en personas en Chile. Para incorporar una ficha a la colección, los mantenedores deben comprobar ese impacto en fuentes públicas originales y aplicar los criterios de esta guía.
+Para iniciar una [investigación abierta](https://github.com/brechas-cl/registro/blob/main/CONTRIBUTING.md#tu-primer-aporte), basta con que una noticia o un antecedente histórico aporte indicios de un posible impacto en personas en Chile. Para incorporar una ficha a la colección, los mantenedores deben comprobar ese impacto en fuentes públicas originales y aplicar los criterios de esta guía.
 
-La [propuesta pública de una ficha](roadmap.md#registro-público) puede preceder a la validación oficial. Para integrar cada versión en registro se requiere [habilitación para abrir expedientes](investigacion-privada.md#antes-de-abrir-un-expediente-real) y cumplir el [contrato de fichas v1](architecture/decisions/0012-production-cards.md). Mantén los expedientes y deliberaciones internas fuera de Git y GitHub. Usa únicamente datos sintéticos en los ensayos del software.
+La [propuesta pública de una ficha](https://github.com/brechas-cl/registro/blob/main/CONTRIBUTING.md#enviar-una-ficha-por-pr) puede preceder a la validación oficial. Para integrar cada versión en registro se requiere [habilitación para abrir expedientes](investigacion-privada.md#antes-de-abrir-un-expediente-real) y cumplir el [contrato de fichas v1](architecture/decisions/0012-production-cards.md). Mantén los expedientes y deliberaciones internas fuera de Git y GitHub. Usa únicamente datos sintéticos en los ensayos del software.
 
 ### Qué normativa contrastar
 
@@ -42,4 +42,4 @@ Revisa los enlaces completos y el riesgo de identificar a alguien al cruzar fich
 
 Exige para la misma versión las [tres decisiones](registro.md#cómo-registrar-o-renovar-la-revisión-editorial), en orden: confirmación editorial, aprobación de privacidad y autorización de publicación. La conservación permanente en el registro público requiere permiso adicional. Si cambia una fuente compartida, revisa todas las fichas que la citan. Renueva las tres decisiones por cada versión nueva.
 
-Después de abrir, [retira de inmediato](registro.md#cómo-retirar-la-autorización) ante una exposición personal o pérdida de autorización, aunque no quede ninguna ficha. No esperes reemplazos. Para reponer una ficha, exige tres decisiones nuevas, incluso si el contenido no cambió.
+Antes y después de la [apertura del sitio](repositorio.md#condiciones-de-apertura), [retira de inmediato](registro.md#cómo-retirar-la-autorización) ante una exposición personal o pérdida de autorización, aunque no quede ninguna ficha. No esperes reemplazos. Para reponer una ficha, exige tres decisiones nuevas, incluso si el contenido no cambió.

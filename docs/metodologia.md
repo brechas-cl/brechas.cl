@@ -129,4 +129,4 @@ Antes de publicar, un editor debe revisar las fuentes, la evaluación de riesgo 
 
 El riesgo indeterminado no impide por sí solo publicar la ficha. En ese caso, explicamos los motivos de la incertidumbre.
 
-La [carta fundacional](fundamentos.md) define las responsabilidades del equipo. La [hoja de ruta](roadmap.md) detalla los requisitos legales y de privacidad para publicar casos.
+La [carta fundacional](fundamentos.md) define las responsabilidades del equipo. La autorización de cada ficha y la [apertura del sitio](repositorio.md#condiciones-de-apertura) se deciden por separado.

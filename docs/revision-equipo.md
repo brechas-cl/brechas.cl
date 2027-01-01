@@ -43,7 +43,7 @@ Antes de integrar cambios en las guías, abre las portadas públicas de [brechas
 
 - Comprueba que se pueda llegar a Discussions, buscar una conversación y distinguir cuándo comentar y cuándo abrir una nueva en General.
 - Verifica que los enlaces entre repositorios funcionen con la otra rama `main` tal como está publicada. Una sección que solo existe en la otra PR todavía no es un destino disponible.
-- Comprueba que quede claro [cuándo se puede proponer una ficha](roadmap.md#registro-público), cómo pedir ayuda y quién decide su incorporación. Repite el recorrido en las portadas públicas después de integrar.
+- Comprueba que quede claro [cuándo se puede proponer una ficha](https://github.com/brechas-cl/registro/blob/main/CONTRIBUTING.md#enviar-una-ficha-por-pr), cómo pedir ayuda y quién decide su incorporación. Repite el recorrido en las portadas públicas después de integrar.
 
 ### Revisión editorial y de privacidad
 
