@@ -58,7 +58,7 @@ La página entrega a los [componentes](../src/components/ui/) solo datos autoriz
 - Para mostrar el logo de una organización, agrega una imagen cuadrada en `src/assets/logos/<id>.webp` con el identificador público de la organización. Se muestra a 28 px. Si falta el archivo o la ficha reúne varias organizaciones, se usa un ícono de edificio. La demo usa ese ícono.
 - `EditorialList` recibe elementos `li`. Los perfiles de organizaciones usan `IncidentRow` con el título y el resumen de la ficha. Cada `EditorialCard` representa un artículo con `title`, `href?` y `heading?` (`h2`, `h3` por defecto o `h4`, según la jerarquía). Usa el contenido principal para la explicación y las fuentes, y `slot="meta"` para los estados.
 - `Disclosure` recibe `title`, `open?` e ícono opcional en `slot="icon"`. Usa `details` y `summary` para los antecedentes que se consultan a pedido. En las fichas deja a la vista el resumen, las dudas, las recomendaciones y los datos sobre el alcance.
-- `RiskBadge` recibe `level` (`low`, `medium`, `high`, `critical` o `undetermined`). `VerificationStatus` recibe `status` (`excluded`, `in_review`, `unverified` o `verified`). **Verificado no implica autorización para publicar.** Explica la incertidumbre con texto, distingue personas de registros e indica el alcance de cada cifra según la [metodología](metodologia.md).
+- `RiskBadge` recibe `level` (`low`, `medium`, `high`, `critical` o `undetermined`). `VerificationStatus` recibe `status` (`excluded`, `in_review`, `unverified` o `verified`). **Verificado no implica autorización para publicar.** Explica la incertidumbre con texto, distingue personas de registros e indica el alcance de cada cifra según la [metodología](https://github.com/brechas-cl/registro/blob/main/docs/metodologia.md#alcance-de-las-cifras).
 - `SourceCitation` recibe `title`, `publisher`, `url`, `kind` (`original`, `secondary` o `information_request`) y `publishedOn` (`AAAA-MM-DD`). La fecha se presenta en español de Chile sin cambiar el día.
 - `EditorialTable` requiere `caption`. Pasa `thead` y `tbody` con encabezados `th` y `scope="col"` o `"row"`. Si no cabe, la tabla se desplaza dentro de su propia región, accesible con teclado.
 - `EmptyState` recibe `title` y contenido para explicar qué hacer a continuación. Distingue una búsqueda sin coincidencias de un registro sin casos publicados.
@@ -69,7 +69,7 @@ Abre la portada «En preparación», las páginas de `pnpm dev:demo` y `/dev/dis
 
 ## Revisión con el equipo
 
-La propuesta queda pendiente de revisión visual humana con la muestra sintética. Usa [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/) como referencia:
+La propuesta queda pendiente de revisión visual con la muestra sintética. Usa [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/) como referencia:
 
 1. Con Tab y Enter, salta al contenido. Abre «Filtros», cambia las opciones con las flechas y comprueba el resumen al cerrar el panel. Al volver a abrirlo, activa «Limpiar filtros» y verifica que el foco vuelva a la búsqueda. Revisa el orden, el foco visible y los destinos de las citas sin usar el mouse.
 2. Comprueba la lectura a 320 y 390 px de ancho y con zoom de 200 % y 400 %. Ningún texto o control debe quedar oculto. Revisa con un lector de pantalla los títulos, las etiquetas y la asociación de filas y columnas.

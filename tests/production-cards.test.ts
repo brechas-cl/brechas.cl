@@ -411,6 +411,11 @@ test.runIf(checkout)(
 			mkdirSync(join(repo, path, ".."), { recursive: true });
 			copyFileSync(join(checkout, path), join(repo, path));
 		}
+		const methodology = "docs/metodologia.md";
+		if (existsSync(join(checkout, methodology))) {
+			mkdirSync(join(repo, "docs"), { recursive: true });
+			copyFileSync(join(checkout, methodology), join(repo, methodology));
+		}
 		const env = {
 			PATH: process.env.PATH,
 			TMPDIR: root,

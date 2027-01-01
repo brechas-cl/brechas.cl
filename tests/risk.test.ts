@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
-import methodology from "../docs/metodologia.md?raw";
 import { assessRisk } from "../src/domain/risk";
+import { matrix } from "../src/generated/methodology.json";
 import { incident } from "./fixtures/registry";
 
 const { risk } = incident;
@@ -66,7 +66,7 @@ test.each(scenarios)(
 			});
 			return labels[result.level];
 		});
-		expect(methodology).toContain(`| ${label} | ${levels.join(" | ")} |`);
+		expect(matrix).toContainEqual([label, ...levels]);
 	},
 );
 

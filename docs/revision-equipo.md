@@ -62,4 +62,4 @@ Para vulnerabilidades del software, sigue la [política de seguridad](../SECURIT
 
 ## Cierre
 
-Confirma que las pruebas del sitio usaron solo rutas locales y datos ficticios, y que la revisión de GitHub se limitó a consultar las guías y los canales públicos sin enviar contenido. Comprueba que los pasos permitan repetir el hallazgo y que la evidencia no exponga información. Completar el recorrido no sustituye la revisión humana ni acredita conformidad.
+Confirma que las pruebas del sitio usaron solo rutas locales y datos ficticios, y que la revisión de GitHub se limitó a consultar las guías y los canales públicos sin enviar contenido. Comprueba que los pasos permitan repetir el hallazgo y que la evidencia no exponga información. Completar el recorrido no sustituye la revisión del equipo ni acredita conformidad.

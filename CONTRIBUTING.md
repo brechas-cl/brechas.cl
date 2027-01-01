@@ -38,7 +38,7 @@ Para explorar fichas de ejemplo, usa `pnpm dev:demo`. La [vista previa con datos
 
 ## Reglas editoriales
 
-Si cambias una regla, actualiza la [metodología](docs/metodologia.md), su implementación en `src/domain/` y las pruebas del caso que motiva el cambio. Mantén los ejemplos en `tests/fixtures/`, fuera del sitio generado.
+Propón los cambios a la [metodología editorial](https://github.com/brechas-cl/registro/blob/main/docs/metodologia.md) en `brechas-cl/registro`. Es la única versión que se edita. Una vez revisada, [sincroniza la página del sitio](docs/adquisicion.md#metodología-editorial). Si cambia una regla, actualiza también su implementación en `src/domain/` y las pruebas del caso que motiva el cambio. Mantén los ejemplos en `tests/fixtures/`, fuera del sitio generado.
 
 En el modelo de ensayo, valida el conjunto con `registrySchema.parse` antes de usar `verifyIncident(ficha, registro)` y `assessRisk`. El esquema comprueba las referencias. Usa `verification.review.decision` para consultar la decisión vigente y sigue las [instrucciones de revisión editorial](docs/registro.md#cómo-registrar-o-renovar-la-revisión-editorial) para renovarla. Las [fichas públicas de producción](docs/campos-registro.md) no contienen decisiones internas.
 

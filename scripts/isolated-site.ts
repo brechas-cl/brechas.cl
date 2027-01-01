@@ -8,7 +8,6 @@ export function prepareIsolatedSite(root: string) {
 		"package.json",
 		"tsconfig.json",
 		"docs/fundamentos.md",
-		"docs/metodologia.md",
 		"docs/identidad/huella-de-alerta.svg",
 		"docs/identidad/huella-animada.svg",
 		"public",
