@@ -117,15 +117,13 @@ const logos = import.meta.glob<ImageMetadata>("/src/assets/logos/*.webp", {
                     <Building size={17} />
                   )}
                 </span>
-                <span class="name">
-                  <a href={`/brechas/${id}/`}>
+                <a href={`/brechas/${id}/`}>
+                  <span class="name">
                     <span class="searchText">{names}</span>
-                    <span class="sr-only">
-                      : <span class="searchText">{title}</span>
-                    </span>
-                  </a>
-                  <VerificationStatus status={verification} compact />
-                </span>
+                    <VerificationStatus status={verification} compact />
+                  </span>
+                  <span class="title searchText">{title}</span>
+                </a>
               </div>
               {sectorTokens && (
                 <span class="searchText" hidden>
@@ -293,6 +291,13 @@ const logos = import.meta.glob<ImageMetadata>("/src/assets/logos/*.webp", {
 
   .name {
     gap: var(--space-1);
+    font-size: var(--text-body);
+  }
+
+  .title {
+    display: block;
+    font-weight: 400;
+    color: var(--muted-foreground);
   }
 
   .logo {
@@ -317,7 +322,7 @@ const logos = import.meta.glob<ImageMetadata>("/src/assets/logos/*.webp", {
   a {
     color: inherit;
     text-decoration: none;
-    font-size: var(--text-body);
+    min-inline-size: 0;
   }
 
   a::after {

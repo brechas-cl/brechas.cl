@@ -141,6 +141,20 @@ function inspectContent() {
 		document.querySelectorAll<HTMLAnchorElement>("a[href]"),
 		(link) => link.href,
 	);
+	for (const link of document.querySelectorAll("#incidents tbody a")) {
+		const name = link.querySelector(".name");
+		const title = link.querySelector(".title");
+		if (
+			!name ||
+			!title?.textContent.trim() ||
+			!title.checkVisibility({
+				visibilityProperty: true,
+				opacityProperty: true,
+			}) ||
+			title.getBoundingClientRect().top < name.getBoundingClientRect().bottom
+		)
+			failures.push("El título de la ficha no se ve bajo la organización");
+	}
 	const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
 	const visible = [];
 	while (walker.nextNode()) {
