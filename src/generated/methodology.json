@@ -1,7 +1,7 @@
 {
 	"generatedBy": "pnpm methodology:sync",
 	"source": "https://github.com/brechas-cl/registro/blob/main/docs/metodologia.md",
-	"sha256": "d100aa3dcb0386df4b59cf66c530229ae552306e6726c82b1ff8d2a851e96875",
+	"sha256": "97185b73f068394f3ad419c1fd0afe344f0fd55ea6aae011470f7e120882f55d",
 	"headings": [
 		{
 			"depth": 1,
@@ -35,8 +35,8 @@
 		},
 		{
 			"depth": 2,
-			"slug": "verificación-y-revisión-humana",
-			"text": "Verificación y revisión humana"
+			"slug": "cómo-verificamos-los-casos",
+			"text": "Cómo verificamos los casos"
 		},
 		{
 			"depth": 2,
@@ -80,7 +80,7 @@
 		"<ul>\n<li><strong>Investigación.</strong> Un antecedente que no podemos divulgar puede revelar una contradicción, orientar la búsqueda o poner en duda una cifra. Si es el único indicio, la pregunta sigue abierta.</li>\n<li><strong>Verificación.</strong> Distinguimos lo que cada fuente comprobó de lo que atribuye a terceros o infiere. Que un dato esté a la vista no demuestra de dónde proviene, cuándo se expuso ni a cuántas personas afecta.</li>\n<li><strong>Publicación.</strong> Explicamos qué pudimos respaldar y qué falta por comprobar. Omitimos datos individuales, muestras e instrucciones para acceder a información expuesta. La falta de una fuente que podamos citar no demuestra que el hecho no ocurrió.</li>\n</ul>",
 		"<h3 id=\"verificación-editorial-propia\">Verificación editorial propia</h3>",
 		"<p>Una investigación de primera mano puede acreditar hechos que la organización no ha reconocido. Para citar una constatación de brechas.cl se requiere un informe público, fechado e independiente de la ficha. Debe explicar el método, el período, el grupo afectado, las contradicciones y los límites de lo observado sin exponer a las personas.</p>",
-		"<p><strong>Esta vía está en ensayo.</strong> Antes de aplicarla a casos reales se requiere habilitar la custodia privada, la revisión humana independiente y la rectificación. Otra persona debe poder evaluar la evidencia y las explicaciones alternativas. La ficha, un apunte interno o una respuesta automatizada no sirven como fuente original.</p>",
+		"<p><strong>Esta vía está en ensayo.</strong> Antes de aplicarla a casos reales debemos garantizar la custodia privada, la rectificación y la revisión independiente de la evidencia y de las explicaciones alternativas. La ficha, un apunte interno o una respuesta automatizada no sirven como fuente original.</p>",
 		"<h2 id=\"qué-casos-consideramos-en-chile\">Qué casos consideramos en Chile</h2>",
 		"<p>Una brecha de datos personales ocurre cuando, a raíz de un incidente de seguridad, se pierden, destruyen, alteran o divulgan indebidamente esos datos, o alguien accede a ellos sin autorización. Una interrupción del servicio, por sí sola, no demuestra que alguien haya accedido a los datos.</p>",
 		"<p>Para verificar un caso exigimos evidencia pública original de <strong>dos hechos por separado</strong>: ocurrió una brecha de datos personales y afectó a personas en Chile. Un mismo documento puede acreditar ambos. La sede de la organización y las cifras mundiales no prueban el impacto local. Aplicamos el mismo criterio a entidades públicas y privadas.</p>",
@@ -94,8 +94,8 @@
 		"<p>Para cada cifra citamos el original e indicamos qué se cuenta, a qué territorio corresponde y si es una estimación o una cantidad confirmada. Distinguimos personas, cuentas y registros. Si el territorio se desconoce, lo decimos. Si falta la cantidad, la omitimos: desconocida no equivale a cero.</p>",
 		"<p>Solo atribuimos a Chile una cifra que la fuente desglosa para el país. Si una fuente confirma que hay personas afectadas en Chile y otra informa que son cero, revisamos si se refieren a la misma población, territorio y período. Cero personas en una sucursal no descarta que haya personas afectadas en otras.</p>",
 		"<p><strong>Ejemplo sintético:</strong> si una fuente informa 12.000.000 de personas afectadas en el mundo, 850.000 en América Latina y 32.000 en Chile, presentamos las tres cifras por separado. No las sumamos: una misma persona puede estar incluida en las tres.</p>",
-		"<h2 id=\"verificación-y-revisión-humana\">Verificación y revisión humana</h2>",
-		"<p>Una negativa de la organización no basta para descartar un hecho. Comprobamos qué examinó y a qué personas y período se refiere. Si un antecedente que no podemos divulgar contradice esa conclusión, pedimos una revisión humana antes de resolver. Excluir una ficha de la colección no impide seguir investigando.</p>",
+		"<h2 id=\"cómo-verificamos-los-casos\">Cómo verificamos los casos</h2>",
+		"<p>Una negativa de la organización no basta para descartar un hecho. Comprobamos qué examinó y a qué personas y período se refiere. Si un antecedente que no podemos divulgar contradice esa conclusión, pedimos una revisión antes de resolver. Excluir una ficha de la colección no impide seguir investigando.</p>",
 		"<p>Aplicamos estas reglas en orden:</p>",
 		"<ol>\n<li><strong>Excluido</strong> si el equipo editorial descarta el caso.</li>\n<li><strong>En revisión</strong> si las fuentes se contradicen sobre la brecha o el impacto local. Si una fuente niega la brecha, basta que otra confirme la exposición o respalde el impacto en Chile para revisar esa negativa. También revisamos las discrepancias entre el impacto declarado y la cantidad confirmada de personas afectadas en el país.</li>\n<li><strong>Excluido</strong> si una fuente original refuta alguno de los dos hechos y no hay antecedentes que la contradigan.</li>\n<li><strong>Sin verificar</strong> si falta respaldo original para uno o ambos hechos.</li>\n<li><strong>En revisión</strong> si ambos hechos tienen respaldo y falta la confirmación de un editor. Solo con esa confirmación queda <strong>verificado</strong>.</li>\n</ol>",
 		"<p>Si cambia la ficha, una organización vinculada o una fuente citada, el equipo debe revisar los cambios y <a href=\"https://github.com/brechas-cl/brechas.cl/blob/main/docs/registro.md#c%C3%B3mo-registrar-o-renovar-la-revisi%C3%B3n-editorial\">registrar la decisión sobre la nueva versión</a>.</p>",
@@ -148,7 +148,7 @@
 		"<p>Un anuncio no prueba que la organización haya aplicado una medida ni que haya dado resultado. Una investigación o una demanda tampoco demuestran responsabilidad. Solo presentamos una sanción como firme si una fuente original lo acredita.</p>",
 		"<p>La fecha de publicación de la ficha corresponde a la versión que estás leyendo. Su historial distingue las correcciones de errores de las actualizaciones por nuevos antecedentes. Explicamos cuándo, qué y por qué cambió sin repetir información retirada.</p>",
 		"<h2 id=\"privacidad-y-autorización-para-publicar\">Privacidad y autorización para publicar</h2>",
-		"<p>Ni la verificación del caso ni el nivel de riesgo autorizan la publicación. Una vez confirmados los hechos, un editor debe aprobar la revisión de privacidad. Luego, quien se encarga de publicar debe comprobar ambas revisiones y autorizar expresamente la publicación de esa misma versión de la ficha. Registramos las tres decisiones humanas por separado, aunque las tome la misma persona.</p>",
+		"<p>Ni la verificación del caso ni el nivel de riesgo autorizan la publicación. Una vez confirmados los hechos, un editor debe aprobar la revisión de privacidad. Luego, quien se encarga de publicar debe comprobar ambas revisiones y autorizar expresamente la publicación de esa misma versión de la ficha. Registramos las tres decisiones por separado, aunque las tome la misma persona.</p>",
 		"<p>Revisamos si alguien podría identificar a una persona al combinar datos de las fichas, fuentes y descargas. Omitimos identidades, muestras, credenciales y enlaces a filtraciones. Si no podemos proteger a las personas, detenemos la publicación. Ante una exposición personal o la pérdida de autorización, retiramos la ficha de inmediato.</p>",
 		"<p>El riesgo indeterminado no impide por sí solo publicar la ficha. En ese caso, explicamos los motivos de la incertidumbre.</p>",
 		"<p>La <a href=\"https://github.com/brechas-cl/brechas.cl/blob/main/docs/fundamentos.md\">carta fundacional</a> define las responsabilidades del equipo. La autorización de cada ficha y la <a href=\"https://github.com/brechas-cl/brechas.cl/blob/main/docs/repositorio.md#condiciones-de-apertura\">apertura del sitio</a> se deciden por separado.</p>"

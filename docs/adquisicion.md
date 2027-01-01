@@ -60,6 +60,6 @@ Ante una adquisición fallida o una caché incompatible, la función lanza `Cann
 
 Solo se aceptan `manifest.json`, `schema.json` y `registry.json` en la raíz como archivos regulares no ejecutables (`100644`) con los bytes exactos de `src/registry/contract.ts`. Estos archivos corresponden al estado inicial vacío. `registrySchema` valida la proyección de organizaciones, fuentes e incidentes.
 
-Cambiar la revisión fija de la colección histórica requiere revisar y actualizar el código y sus pruebas. Según la [decisión 0008](architecture/decisions/0008-registry-boundaries.md), reproducir bytes públicos no acredita permisos vigentes. Publicar fichas o historial requiere una nueva decisión humana. La evidencia y las decisiones privadas permanecen fuera de Git.
+Cambiar la revisión fija de la colección histórica requiere revisar y actualizar el código y sus pruebas. Según la [decisión 0008](architecture/decisions/0008-registry-boundaries.md), reproducir bytes públicos no acredita permisos vigentes. Publicar fichas o historial requiere una nueva decisión editorial. La evidencia y las decisiones privadas permanecen fuera de Git.
 
 Ejecuta `pnpm test tests/archive.test.ts` para probar el flujo sin red con repositorios sintéticos.

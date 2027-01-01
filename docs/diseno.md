@@ -69,7 +69,7 @@ Abre la portada «En preparación», las páginas de `pnpm dev:demo` y `/dev/dis
 
 ## Revisión con el equipo
 
-La propuesta queda pendiente de revisión visual humana con la muestra sintética. Usa [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/) como referencia:
+La propuesta queda pendiente de revisión visual con la muestra sintética. Usa [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/) como referencia:
 
 1. Con Tab y Enter, salta al contenido. Abre «Filtros», cambia las opciones con las flechas y comprueba el resumen al cerrar el panel. Al volver a abrirlo, activa «Limpiar filtros» y verifica que el foco vuelva a la búsqueda. Revisa el orden, el foco visible y los destinos de las citas sin usar el mouse.
 2. Comprueba la lectura a 320 y 390 px de ancho y con zoom de 200 % y 400 %. Ningún texto o control debe quedar oculto. Revisa con un lector de pantalla los títulos, las etiquetas y la asociación de filas y columnas.

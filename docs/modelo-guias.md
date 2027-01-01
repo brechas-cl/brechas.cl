@@ -16,7 +16,7 @@ El [modelo](../src/domain/guides.ts) aplica la [política editorial](politica-gu
 
 `projectPublicGuides(colección, díaDeCorte)` valida la colección completa y usa el día UTC de la compilación. Rechaza una guía publicada con una revisión o publicación futura. Una fecha de mantenimiento vencida requiere atención del equipo; no renueva fechas ni cambia el estado. El seguimiento de enlaces y vencimientos forma parte de la [revisión periódica de las guías](politica-guias.md#publicar-corregir-o-retirar).
 
-Solo se devuelve la lista de guías publicadas, con sus campos de lectura, fechas visibles y cambios, sin `status`, `review` ni `checkedOn`. Los consumidores deben usar esta proyección, no la entrada de mantenimiento. `published` presupone la autorización humana para la versión exacta; ni escribir ese valor ni compilar concede autorización. Para retirar una guía, quitar sus referencias desde otras guías vigentes en la misma entrega. Si una referencia queda rota, se rechaza la colección. Ante un retiro urgente, retirar de inmediato la salida afectada sin esperar una nueva compilación.
+Solo se devuelve la lista de guías publicadas, con sus campos de lectura, fechas visibles y cambios, sin `status`, `review` ni `checkedOn`. Los consumidores deben usar esta proyección, no la entrada de mantenimiento. `published` presupone que ya se autorizó esa versión exacta. Ni escribir ese valor ni compilar la guía autoriza su publicación. Para retirar una guía, quitar sus referencias desde otras guías vigentes en la misma entrega. Si una referencia queda rota, se rechaza la colección. Ante un retiro urgente, retirar de inmediato la salida afectada sin esperar una nueva compilación.
 
 ## Lectura y navegación
 
@@ -38,4 +38,4 @@ El borrador distingue el aviso al emisor y su identificador con fecha y hora, el
 
 ## Cómo comprobarlo
 
-`pnpm exec vitest run tests/guides.test.ts tests/guide-build.test.ts` valida el modelo y compila copias temporales de Astro con y sin incidentes. Al recompilar con la misma caché, se comprueba que las páginas, los enlaces y las recomendaciones respeten los retiros, que no se filtren campos de mantenimiento ni borradores y que cada ficha conserve sus propias acciones. La [demo](vista-previa.md) simula la publicación de las tres guías para las [pruebas de navegador](pruebas-visuales.md). Los textos requieren revisión humana antes de publicarse.
+`pnpm exec vitest run tests/guides.test.ts tests/guide-build.test.ts` valida el modelo y compila copias temporales de Astro con y sin incidentes. Al recompilar con la misma caché, se comprueba que las páginas, los enlaces y las recomendaciones respeten los retiros, que no se filtren campos de mantenimiento ni borradores y que cada ficha conserve sus propias acciones. La [demo](vista-previa.md) simula la publicación de las tres guías para las [pruebas de navegador](pruebas-visuales.md). Los textos requieren revisión editorial antes de publicarse.

@@ -21,7 +21,7 @@ Documentar, verificar y divulgar brechas de seguridad que comprometan datos pers
 - **Imparcialidad.** Evaluamos entidades públicas y privadas con las mismas reglas. Un incidente por sí solo no demuestra negligencia.
 - **Responsabilidad.** Damos espacio a las aclaraciones y documentamos las correcciones con fecha y motivo.
 - **Accesibilidad.** Explicamos consecuencias y medidas en lenguaje claro. Apuntamos a WCAG 2.2 AA.
-- **Colaboración.** La comunidad propone e investiga incidentes a partir de fuentes públicas y contribuye al código y la metodología. La publicación de fichas oficiales requiere revisión humana.
+- **Colaboración.** La comunidad propone e investiga incidentes a partir de fuentes públicas y contribuye al código y la metodología. La publicación de fichas oficiales requiere revisión editorial.
 
 ## Decisión editorial
 
@@ -29,7 +29,7 @@ Documentar, verificar y divulgar brechas de seguridad que comprometan datos pers
 2. Separar hechos, impacto probable y actuaciones administrativas. Un oficio acredita una solicitud de antecedentes. Una sanción requiere su propia fuente.
 3. Sustentar la evaluación de riesgo con una metodología pública. Si faltan antecedentes, indicar que el riesgo es indeterminado.
 4. Revisar la posibilidad de identificar personas incluso por combinación de datos. Omitir los detalles que introduzcan ese riesgo.
-5. Un editor humano verifica la evidencia y autoriza la publicación. La automatización puede asistir en la revisión.
+5. Un editor verifica la evidencia y autoriza la publicación. La automatización puede asistir en la revisión.
 
 ## Responsabilidades
 

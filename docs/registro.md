@@ -79,12 +79,12 @@ Prepara `publicCopy` antes de pedir las revisiones. Sin este contenido la ficha 
 
 Primero confirma los hechos. Para publicar la ficha se necesitan dos decisiones más sobre la misma versión: la aprobación de privacidad y la autorización de publicación. Las [decisiones reales](https://github.com/brechas-cl/registro/blob/main/CONTRIBUTING.md#de-la-propuesta-a-la-publicación) se mantienen fuera de Git y GitHub. Los objetos y comandos que siguen sirven para ensayar el procedimiento con datos ficticios.
 
-Cada decisión es humana y se registra por separado. Usa un rol o alias público estable, con el formato de un `id`, fechas reales en formato `AAAA-MM-DD` y un motivo breve (`rationale`) que se pueda hacer público. La huella (`revision`) identifica el material revisado. No acredita la identidad de quien decidió, la fecha real ni la veracidad del motivo. Tampoco lo hacen la autoría de un commit, una aprobación en GitHub o una prueba automática.
+Registra cada decisión por separado. Usa un rol o alias público estable, con el formato de un `id`, fechas reales en formato `AAAA-MM-DD` y un motivo breve (`rationale`) que se pueda hacer público. La huella (`revision`) identifica el material revisado. No acredita la identidad de quien decidió, la fecha real ni la veracidad del motivo. Tampoco lo hacen la autoría de un commit, una aprobación en GitHub o una prueba automática.
 
 ### 1. Confirmar los hechos
 
 1. En una copia aislada de prueba con ejemplos sintéticos, ejecuta `node src/registry/revisions.ts`. El comando valida el registro sin modificarlo. Por cada ficha ficticia muestra su posición en el archivo (desde `registry.incidents[0]`), la huella de la versión actual (`revision`), la decisión vigente y el estado de verificación. Fuera del ensayo no muestra filas: ni la copia histórica vacía ni las fichas públicas contienen esos expedientes. No uses esta herramienta para procesar material privado.
-2. Coteja el resumen, las conclusiones, ambos hechos, el alcance territorial, las cifras y el riesgo con las fuentes. Revisa también cada fecha, respuesta, actuación y cambio editorial. Si cambió una organización o una fuente compartida, revisa **cada ficha que la cite**, aunque solo se cite en la cronología. Una decisión sobre otra versión queda pendiente, aun si el archivo conserva la decisión anterior. Las contradicciones, refutaciones y faltas de respaldo se siguen evaluando según las [reglas de verificación](https://github.com/brechas-cl/registro/blob/main/docs/metodologia.md#verificación-y-revisión-humana).
+2. Coteja el resumen, las conclusiones, ambos hechos, el alcance territorial, las cifras y el riesgo con las fuentes. Revisa también cada fecha, respuesta, actuación y cambio editorial. Si cambió una organización o una fuente compartida, revisa **cada ficha que la cite**, aunque solo se cite en la cronología. Una decisión sobre otra versión queda pendiente, aun si el archivo conserva la decisión anterior. Las contradicciones, refutaciones y faltas de respaldo se siguen evaluando según las [reglas de verificación](https://github.com/brechas-cl/registro/blob/main/docs/metodologia.md#cómo-verificamos-los-casos).
 3. Si aún no hay decisión, conserva `pending` sin otros campos. Para confirmar o descartar el caso, reemplaza el objeto `editorialReview` completo:
 
    | Campo | Qué registrar |
@@ -92,7 +92,7 @@ Cada decisión es humana y se registra por separado. Usa un rol o alias público
    | `decision` | `confirmed` para confirmar o `excluded` para descartar. |
    | `factsChecked` | Solo para confirmar: `true` después de comprobar ambos hechos. |
    | `reviewer` | Rol editorial o alias público estable, con el mismo formato que un `id`. No uses datos personales. |
-   | `reviewedOn` | Fecha de la decisión humana en formato `AAAA-MM-DD`. |
+   | `reviewedOn` | Fecha de la decisión en formato `AAAA-MM-DD`. |
    | `rationale` | Motivo de la decisión, con antecedentes públicos. Si cambió la ficha, explica qué se revisó de nuevo. |
    | `revision` | Los 64 caracteres hexadecimales en minúscula de la versión que acabas de revisar. |
 

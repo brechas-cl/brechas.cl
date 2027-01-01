@@ -18,6 +18,6 @@ Antes de cada lote, quien invoca la función debe actualizar `historyByPeriod` c
 
 El umbral por sí solo no protege la privacidad. Para divulgar un balance, el año candidato debe figurar como `none` y todas las entradas del mapa deben tener un año válido (`YYYY`) y un estado confirmado (`none` o `notices`). Si el mapa registra un balance en cualquier año, un estado desconocido o una entrada inválida, se omite el indicador, aunque `priorBalances` sea `none`. Los avisos siguen sujetos al historial de su propio año.
 
-Además, `priorBalances: "none"` debe confirmar que no se divulgó ningún balance, incluso en años que no figuren en el mapa. La revisión humana debe descartar cruces con otras publicaciones, comparaciones por diferencia y solapamientos antes de marcar `inferenceRisk` como `cleared`.
+Además, `priorBalances: "none"` debe confirmar que no se divulgó ningún balance, incluso en años que no figuren en el mapa. Antes de marcar `inferenceRisk` como `cleared`, descarta cruces con otras publicaciones, comparaciones por diferencia y solapamientos.
 
 La función no mantiene historial ni autentica a quienes revisan. Quien la invoca debe aportar también el mes vigente, decisiones independientes e inmutables, identificadores canónicos y el conjunto anual completo de fichas habilitadas. Si cambia el conjunto o el contexto de riesgo, corresponde una nueva revisión. Los antecedentes privados no se envían al sitio.

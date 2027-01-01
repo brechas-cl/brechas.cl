@@ -30,7 +30,7 @@ const paragraphs = Array.from(
 );
 const examples = paragraphs.filter((p) => p.startsWith("Ejemplo sintético"));
 
-test("readers can distinguish verification, risk and human permission to publish the reviewed version", () => {
+test("readers can distinguish verification, risk and permission to publish the reviewed version", () => {
 	const policy = paragraphs.find((p) => p.includes("confirmados los hechos"));
 	expect(policy).toMatch(
 		/Ni la verificación[^.]+ni el nivel de riesgo autorizan/,
@@ -38,7 +38,7 @@ test("readers can distinguish verification, risk and human permission to publish
 	expect(policy).toMatch(
 		/confirmados los hechos.*aprobar la revisión de privacidad.*autorizar expresamente la publicación de esa misma versión/,
 	);
-	expect(policy).toMatch(/decisiones humanas.*por separado.*misma persona/);
+	expect(policy).toMatch(/tres decisiones por separado.*misma persona/);
 	expect(paragraphs).toContainEqual(
 		expect.stringMatching(/riesgo indeterminado no impide.*publicar.*motivos/),
 	);
@@ -59,9 +59,7 @@ test("the public methodology shows the reviewed editorial version in Chilean Spa
 
 test("first-hand editorial verification remains a trial", () => {
 	expect(paragraphs).toContainEqual(
-		expect.stringMatching(
-			/Esta vía está en ensayo\..*revisión humana independiente/,
-		),
+		expect.stringMatching(/Esta vía está en ensayo\..*revisión independiente/),
 	);
 });
 
@@ -165,7 +163,7 @@ test("readers can jump to risk, Chile, sources, verification and publication saf
 		"Cómo asignamos el nivel",
 		"Qué casos consideramos en Chile",
 		"Identidad de las fuentes",
-		"Verificación y revisión humana",
+		"Cómo verificamos los casos",
 		"Privacidad y autorización para publicar",
 	]) {
 		const link = links.find((item) => item.label === label);
