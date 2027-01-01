@@ -30,12 +30,14 @@ const { caption } = Astro.props;
     text-align: start;
     padding-block-end: var(--space-3);
     font-weight: 700;
+    font-size: var(--text-title);
+    letter-spacing: -0.02em;
   }
 
   table :global(:is(th, td)) {
     text-align: start;
     vertical-align: top;
-    padding: var(--space-3);
+    padding: var(--space-4) var(--space-3);
     border-block-end: 1px solid var(--border);
   }
 
@@ -44,8 +46,13 @@ const { caption } = Astro.props;
   }
 
   table :global(thead) {
-    border-block-start: 1px solid;
+    border-block-start: 1px solid var(--border);
+    color: var(--muted-foreground);
     background: var(--muted);
+  }
+
+  table :global(tbody tr:hover) {
+    background: var(--secondary);
   }
 
   @media (max-width: 24rem) {

@@ -16,22 +16,22 @@ Escribe **brechas.cl** en minúsculas y con el dominio completo. Cuando haga fal
 
 Deja libre alrededor de la marca al menos un cuarto de la altura del símbolo. Por ejemplo, para un símbolo de 32 px, reserva 8 px por lado. Conserva la proporción, la distancia entre las partes y el punto antes de «cl». Las letras son trazados: no vuelvas a escribirlas con una fuente ni apliques sombras, contornos o degradados. Para impresión a una tinta, usa el conjunto completo en negro o en blanco, según el fondo.
 
-La [huella fragmentada](../../public/huella-digital.svg) ilustra la pérdida de control sobre los datos. Úsala como decoración con `alt=""`. Reserva la trama de puntos y los píxeles para ilustraciones, lejos del texto. Usa dibujos esquemáticos y evita huellas reales, datos personales o capturas de filtraciones.
+En la portada y el inicio del registro, usa [la huella oficial con estrella](../../src/components/Fingerprint.astro) completa, sin fragmentar los trazos ni añadir tramas o píxeles. Evita huellas reales, datos personales o capturas de filtraciones.
 
 ## Color y contraste
 
-El sitio alterna entre fondo blanco y fondo oscuro. La huella animada adapta sus colores al tema y las letras cambian entre tinta y marfil. Para WCAG 2.2 AA, el texto normal requiere 4,5:1 y el texto grande, 3:1 (desde 24 px o 18,67 px en negrita). Los límites necesarios de controles y el foco requieren al menos 3:1 sobre las superficies contiguas.
+El sitio alterna entre fondo claro y fondo oscuro. La huella animada adapta sus colores al tema y las letras cambian entre tinta y marfil. Para WCAG 2.2 AA, el texto normal requiere 4,5:1 y el texto grande, 3:1 (desde 24 px o 18,67 px en negrita). Los límites necesarios de controles y el foco requieren al menos 3:1 sobre las superficies contiguas.
 
-Contrastes medidos en la [muestra de diseño](../diseno.md) con los colores de [theme.css](../../src/styles/theme.css):
+Contrastes calculados con los colores de [theme.css](../../src/styles/theme.css) que usa la [muestra de diseño](../diseno.md):
 
 | Elemento | Colores | Claro | Oscuro |
 | --- | --- | ---: | ---: |
-| Texto | `--foreground` sobre `--background` | 19,80:1 | 18,97:1 |
-| Descripciones | `--muted-foreground` sobre `--muted` | 6,48:1 | 8,01:1 |
-| Acción principal | `--primary-foreground` sobre `--primary` | 5,87:1 | 7,64:1 |
-| Enlace destacado | `--link` sobre `--card` | 7,09:1 | 8,86:1 |
-| Campo | `--input` sobre `--muted` | 3,50:1 | 4,08:1 |
-| Foco | `--ring` sobre `--muted` | 5,70:1 | 6,79:1 |
+| Texto | `--foreground` sobre `--background` | 17,18:1 | 18,60:1 |
+| Descripciones | `--muted-foreground` sobre `--muted` | 6,20:1 | 7,81:1 |
+| Acción principal | `--primary-foreground` sobre `--primary` | 9,83:1 | 9,27:1 |
+| Enlace destacado | `--link` sobre `--card` | 9,83:1 | 9,39:1 |
+| Campo | `--input` sobre `--muted` | 3,45:1 | 4,49:1 |
+| Foco | `--ring` sobre `--muted` | 6,22:1 | 8,23:1 |
 
 Mantén visible el contorno de foco al navegar con teclado. Identifica cada estado con palabras, como «Sin resultados». En las fichas, distingue la verificación del incidente del riesgo para las personas con texto, íconos y colores diferentes. El rojo de marca no indica un nivel de riesgo.
 
@@ -41,16 +41,18 @@ Usa **DM Sans Variable** con `system-ui, sans-serif` como alternativa. Los tama�
 
 | Elemento | Tamaño | Peso |
 | --- | ---: | ---: |
-| Titular principal | 30–36 px | 700 |
-| Título de sección | 20–24 px | 700 |
-| Subtítulo | 16–17 px | 700 |
-| Introducción y cuerpo | 16 px | 400 |
+| Titular principal | 32–52 px | 750 |
+| Título de sección | 22–28 px | 700 |
+| Subtítulo | 18 px | 700 |
+| Introducción | 16–18 px | 400 |
+| Cuerpo | 16 px | 400 |
 | Texto secundario | 14 px | 400 |
 | Navegación y acciones | 13–14 px | 600–620 |
-| Estado y nivel de riesgo | 13 px | 650 |
+| Estado de verificación | 13 px | 650 |
+| Nivel de riesgo | 14 px | 500 |
 | Rótulo de portada, con la fuente monoespaciada del sistema | 13 px | 600 |
 
-Alinea el texto a la izquierda y deja un interlineado de 1,5 en los párrafos. Separa las secciones con espacio y líneas finas. Usa íconos de Lucide junto a títulos visibles. En pantallas pequeñas, organiza el contenido en una columna y conserva los rótulos necesarios para entender cada fila.
+En el registro, alinea el texto a la izquierda y deja un interlineado de 1,5 en los párrafos. En la portada «En preparación», centra el descriptor bajo la marca. Separa las secciones con espacio y líneas finas. Usa íconos de Lucide junto a títulos visibles. En pantallas pequeñas, organiza el contenido en una columna y conserva los rótulos necesarios para entender cada fila.
 
 ## Integración y mantenimiento
 

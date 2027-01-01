@@ -134,7 +134,9 @@ test("the static list links each published incident once, newest first, without 
 		'href="/brechas/demo-envio/"',
 	]);
 	expect(html).toContain("Núbula Ficticia y Órbita Ficticia");
-	expect(html).toContain("Riesgo indeterminado");
+	expect(html.replace(/<[^>]+>/g, "").replace(/\s+/g, " ")).toContain(
+		"Riesgo indeterminado",
+	);
 	expect(html).not.toMatch(
 		/demo-pendiente|pendiente de revisión|Red Ficticia Pendiente|demo-interno|editorialReview|privacyReview|publicationDecision|documentVersion|rationale|revision|[a-f0-9]{64}/,
 	);
@@ -160,7 +162,7 @@ test("separate results distinguish public namesakes and show only the linked org
 		syntheticAuthorization(item, data),
 	);
 	build(data);
-	const results = listing(dist).match(/<article\b[^>]*>.*?<\/article>/gs);
+	const results = listing(dist).match(/<tr\b[^>]*data-sectors=.*?<\/tr>/gs);
 	for (const [id, label] of [
 		["norte", "Red Ficticia (Chile)"],
 		["sur", "Red Ficticia (Uruguay)"],
@@ -254,7 +256,7 @@ test("withdrawing a numeric incident keeps one working option for canonically eq
 		.normalize()
 		.match(/<option\b[^>]*value="([^"]+)"[^>]*>Educación<\/option>/);
 	assert(option);
-	const results = html.match(/<li\b[^>]*data-sectors=.*?<\/li>/gs) ?? [];
+	const results = html.match(/<tr\b[^>]*data-sectors=.*?<\/tr>/gs) ?? [];
 	const selected = results.filter((row) =>
 		row.includes(`data-sectors="${option[1]}"`),
 	);
@@ -309,7 +311,7 @@ test("sector options group equivalent labels but retain a published spelling aft
 	assert(option);
 	expect(
 		html
-			.match(/<li\b[^>]*data-sectors="[^"]*".*?<\/li>/gs)
+			.match(/<tr\b[^>]*data-sectors="[^"]*".*?<\/tr>/gs)
 			?.filter(
 				(row) =>
 					row.includes(`data-sectors="${option[1]}"`) &&

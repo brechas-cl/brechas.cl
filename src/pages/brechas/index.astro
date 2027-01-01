@@ -1,19 +1,12 @@
 ---
-import IncidentRow from "../../components/search/IncidentRow.astro";
+import IncidentTable from "../../components/search/IncidentTable.astro";
 import SearchControls from "../../components/search/SearchControls.astro";
-import EditorialList from "../../components/ui/EditorialList.astro";
 import EmptyState from "../../components/ui/EmptyState.astro";
 import PageLayout from "../../layouts/PageLayout.astro";
-import {
-  editionLabel,
-  labelKey,
-  labelOrganizations,
-} from "../../registry/presentation";
+import { labelKey } from "../../registry/presentation";
 import { getPublicRegistry } from "../../registry/public";
 
 const { incidents, organizations } = await getPublicRegistry();
-const directory = labelOrganizations(organizations);
-const list = new Intl.ListFormat("es-CL");
 const sectors = new Map<string, string>();
 const sectorTokens = new Map<string, string>();
 const collator = new Intl.Collator("es-CL");
@@ -33,7 +26,7 @@ const categories = new Set(
   ),
 );
 const description =
-  "Revisa los incidentes con impacto documentado en personas en Chile. Las fichas se ordenan por fecha de última edición, de la más reciente a la más antigua.";
+  "Revisa los incidentes con impacto documentado en personas en Chile. La fecha corresponde a la última edición de cada ficha.";
 ---
 
 <PageLayout
@@ -46,50 +39,7 @@ const description =
     <>
       <SearchControls {sectors} {categories} count={incidents.length} />
       <div id="results">
-        <EditorialList>
-          {incidents.map(
-            ({
-              id,
-              title,
-              summary,
-              dataCategories,
-              organizationIds,
-              changes,
-              publishedOn,
-              verification,
-              risk,
-            }) => {
-              const linked = directory.filter(({ id }) =>
-                organizationIds.includes(id),
-              );
-              const tokens = new Set(
-                linked.map(({ sector }) => sectorTokens.get(labelKey(sector))),
-              );
-              return (
-                <li
-                  data-sectors={[...tokens].join(" ")}
-                  data-categories={dataCategories
-                    .map(({ category }) => category)
-                    .join(" ")}
-                >
-                  <IncidentRow
-                    {id}
-                    {title}
-                    {summary}
-                    names={list.format(
-                      linked.map(({ displayName }) => displayName),
-                    )}
-                    {publishedOn}
-                    dateLabel={editionLabel({ changes, publishedOn })}
-                    {verification}
-                    risk={risk.level}
-                    heading="h2"
-                  />
-                </li>
-              );
-            },
-          )}
-        </EditorialList>
+        <IncidentTable {incidents} {organizations} {sectorTokens} />
       </div>
     </>
   ) : (

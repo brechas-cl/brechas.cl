@@ -4,7 +4,7 @@ import ArrowUpRight from "@lucide/astro/icons/arrow-up-right";
 import Code from "@lucide/astro/icons/code-xml";
 import Database from "@lucide/astro/icons/database";
 import Globe from "@lucide/astro/icons/globe";
-import Fingerprint from "../../../src/components/Fingerprint.astro";
+import Contours from "../../../src/components/Contours.astro";
 import ThemeSwitcher from "../../../src/components/ThemeSwitcher.astro";
 import { themeScript } from "../../../src/components/theme-script";
 import Wordmark from "../../../src/components/Wordmark.astro";
@@ -55,21 +55,25 @@ const countries = [
   </head>
   <body>
     <header>
-      <Wordmark compact />
+      <p class="kicker">En preparación</p>
       <ThemeSwitcher />
     </header>
     <main>
-      <div>
-        <p class="kicker">En preparación</p>
+      <div class="illustration">
+        <Contours />
+      </div>
+      <div class="intro">
         <h1>
-          Registro público de brechas de seguridad <span>en Chile</span>
+          <Wordmark stacked />
         </h1>
-        <p class="lead">
-          Estamos preparando las primeras fichas y guías prácticas para que
-          sepas qué hacer si una filtración expone tus datos personales.
+        <p class="descriptor">
+          Registro público de brechas de seguridad en Chile
         </p>
-        <nav aria-labelledby="links">
-          <h2 id="links">Explora el proyecto en GitHub</h2>
+        <p class="lead">
+          Estamos preparando las primeras fichas y guías para que sepas qué
+          hacer si una filtración expone tus datos personales.
+        </p>
+        <nav aria-label="Explora el proyecto en GitHub">
           <a class="action" href="https://github.com/brechas-cl/brechas.cl">
             <Code size={19} aria-hidden="true" /> Código fuente
             <ArrowUpRight size={16} aria-hidden="true" />
@@ -82,29 +86,6 @@ const countries = [
             <ArrowUpRight size={16} aria-hidden="true" />
           </a>
         </nav>
-      </div>
-      <div class="illustration" aria-hidden="true">
-        <svg viewBox="0 0 540 500" focusable="false">
-          <defs>
-            <pattern
-              id="dots"
-              width="18"
-              height="18"
-              x="9"
-              y="16"
-              patternUnits="userSpaceOnUse"
-            >
-              <circle cx="9" cy="9" r="1.2" fill="var(--border)" />
-            </pattern>
-          </defs>
-          <path fill="url(#dots)" d="M14 21H526V479H14Z" />
-          <path
-            stroke="var(--input)"
-            stroke-width="1.5"
-            d="M11 25h14m-7-7v14M515 25h14m-7-7v14M11 475h14m-7-7v14M515 475h14m-7-7v14"
-          />
-        </svg>
-        <Fingerprint />
       </div>
     </main>
     <footer>
@@ -146,12 +127,16 @@ const countries = [
 
 <style>
   body {
-    margin: auto;
-    max-width: 78rem;
-    min-height: 100svh;
-    padding-inline: var(--gutter);
+    min-block-size: 100svh;
     display: grid;
     grid-template-rows: auto 1fr auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  header,
+  footer {
+    inline-size: min(100% - 2 * var(--gutter), var(--page-width));
+    margin-inline: auto;
   }
 
   header,
@@ -160,90 +145,83 @@ const countries = [
     align-items: center;
     justify-content: space-between;
     gap: var(--space-4);
-    padding-block: clamp(1rem, 2vw, 1.5rem);
+    padding-block: clamp(1rem, 2vw, 1.75rem);
   }
 
   header {
-    border-bottom: 1px solid var(--border);
+    min-block-size: calc(var(--control-height) + 2rem);
   }
 
   main {
     display: grid;
-    grid-template-columns: 1.12fr 1fr;
-    gap: clamp(2rem, 5vw, 4.5rem);
-    align-items: center;
-    padding-block: clamp(2.5rem, 6vh, 5rem);
+    position: relative;
+    place-items: center;
+    text-align: center;
+    padding: clamp(1rem, 3vh, 3rem) var(--gutter) clamp(3rem, 8vh, 6rem);
   }
 
   .kicker {
-    color: var(--verified);
+    margin: 0;
   }
 
-  .kicker::before {
-    background: currentColor;
-    box-shadow: 0 0 0 5px color-mix(in srgb, currentColor 14%, transparent);
+  .intro {
+    position: relative;
+    min-inline-size: 0;
+    max-inline-size: 100%;
   }
 
   h1 {
-    margin: 0;
-    font-size: clamp(2.25rem, 4.2vw, 3.625rem);
-    line-height: 1.08;
-    letter-spacing: -0.045em;
+    display: flex;
+    justify-content: center;
+    margin-block-end: var(--space-4);
   }
 
-  h1 span {
-    color: var(--alert);
-    white-space: nowrap;
+  .descriptor {
+    margin: auto;
+    font-size: clamp(1.3125rem, 1rem + 0.8vw, 1.75rem);
+    font-weight: 620;
+    line-height: 1.2;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
   }
 
   .lead {
-    max-width: 46ch;
-    margin-block: var(--space-5) var(--space-6);
-    font-size: clamp(1rem, 1.55vw, 1.125rem);
+    max-inline-size: 53ch;
+    margin: var(--space-4) auto var(--space-6);
     line-height: 1.6;
+    text-wrap: balance;
   }
 
   main nav {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     gap: var(--space-3);
   }
 
-  main h2 {
-    margin-block-end: var(--space-1);
-    flex-basis: 100%;
-    font: 600 var(--text-label) var(--font-label);
-    text-transform: uppercase;
-    letter-spacing: 0.065em;
-    color: var(--muted-foreground);
-  }
-
   .action {
-    min-height: 3rem;
+    min-block-size: 3rem;
+    padding-inline: 1.25rem;
+    font-size: 0.9375rem;
   }
 
   .secondary {
     color: var(--secondary-foreground);
     background: var(--surface);
-    border-color: var(--input);
+    border-color: var(--border);
   }
 
   .secondary:hover {
     background: var(--secondary);
+    color: var(--primary);
   }
 
   .illustration {
-    display: grid;
-    place-items: center;
-  }
-
-  .illustration :global(svg) {
-    grid-area: 1 / 1;
-    inline-size: 100%;
-  }
-
-  .illustration :global(.fingerprint) {
-    inline-size: 74%;
+    position: absolute;
+    inset-inline: 0;
+    block-size: clamp(15rem, 36vw, 34rem);
+    translate: 0 -14%;
+    pointer-events: none;
   }
 
   footer {
@@ -269,8 +247,11 @@ const countries = [
 
   footer h2 {
     margin-block-end: var(--space-2);
-    font-size: var(--text-body);
-    letter-spacing: -0.015em;
+    font: 600 var(--text-label) / 1.5 var(--font-label);
+    color: var(--muted-foreground);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    justify-content: center;
   }
 
   ul {
@@ -284,12 +265,14 @@ const countries = [
   }
 
   footer nav a {
-    min-height: var(--control-height);
+    min-block-size: var(--control-height);
     text-decoration: none;
+    color: var(--foreground);
     font-weight: 550;
   }
 
   footer nav a:hover {
+    color: var(--link);
     text-decoration: underline;
   }
 
@@ -302,7 +285,7 @@ const countries = [
   }
 
   .credits p {
-    max-width: none;
+    max-inline-size: none;
     margin: 0;
   }
 
@@ -319,20 +302,14 @@ const countries = [
   }
 
   @media (max-width: 53rem) {
-    main {
-      grid-template-columns: 1fr;
-      max-width: 33rem;
-      margin: auto;
-    }
-
     .illustration {
-      justify-self: center;
-      width: min(82%, 19rem);
+      inset-block-start: 0;
+      block-size: 11rem;
     }
 
     .credits {
       flex-direction: column;
-      align-items: start;
+      text-align: center;
       gap: var(--space-3);
     }
   }
@@ -344,8 +321,9 @@ const countries = [
   }
 
   @media (max-width: 28rem) {
-    h1 {
-      font-size: clamp(2rem, 9vw, 2.5rem);
+    main nav {
+      max-inline-size: 20rem;
+      margin-inline: auto;
     }
 
     .action {

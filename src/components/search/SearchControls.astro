@@ -1,6 +1,7 @@
 ---
 import { categoryLabels } from "../../registry/presentation";
-import Button from "../ui/Button.astro";
+import SlidersHorizontal from "@lucide/astro/icons/sliders-horizontal";
+import RotateCcw from "@lucide/astro/icons/rotate-ccw";
 import EmptyState from "../ui/EmptyState.astro";
 import FilterSelect from "../ui/FilterSelect.astro";
 import SearchField from "../ui/SearchField.astro";
@@ -19,51 +20,58 @@ const sortedCategories = [...categories].sort((a, b) =>
 );
 ---
 
-<search
-  hidden
-  aria-label="Buscar y filtrar incidentes"
-  id="filters"
-  class="panel"
->
-  <SearchPlaceholder />
-  <div class="query">
-    <SearchField
-      id="query"
-      label="Organización, título o resumen"
-      spellcheck="false"
-      autocorrect="off"
-      aria-describedby="hint"
-    />
-    <p id="hint">Búsqueda en tu navegador. No ingreses datos personales.</p>
-  </div>
-  <FilterSelect id="sector" label="Sector" autocomplete="off">
-    <option value="">Todos</option>
-    {[...sectors].map(([sector, token]) => (
-      <option value={token}>{sector}</option>
-    ))}
-  </FilterSelect>
-  <FilterSelect id="risk" label="Riesgo para las personas" autocomplete="off">
-    <option value="">Todos</option>
-  </FilterSelect>
-  <FilterSelect
-    id="category"
-    label="Categoría de datos"
-    disabled={!categories.size}
-    autocomplete="off"
-  >
-    <option value="">Todas</option>
-    {sortedCategories.map((category) => (
-      <option value={category}>{categoryLabels[category]}</option>
-    ))}
-  </FilterSelect>
-  <div class="reset">
-    <Button variant="secondary">Limpiar filtros</Button>
-  </div>
-  <p id="selection" aria-hidden="true"></p>
-</search>
-<p role="status" id="count">
-  {resultCount(count)}
-</p>
+<div class="tools">
+  <search hidden aria-label="Buscar y filtrar incidentes" id="filters">
+    <SearchPlaceholder />
+    <div class="bar">
+      <SearchField
+        id="query"
+        label="Organización, título o resumen"
+        placeholder="Buscar brechas"
+        aria-describedby="hint"
+      />
+      <button type="button" aria-expanded="false" aria-controls="options">
+        <SlidersHorizontal size={16} aria-hidden="true" />
+        Filtros <span id="active-filters"></span>
+      </button>
+    </div>
+    <p id="hint">Búsqueda local. No ingreses datos personales.</p>
+    <div id="options" hidden>
+      <FilterSelect id="sector" label="Sector" autocomplete="off">
+        <option value="">Todos</option>
+        {[...sectors].map(([sector, token]) => (
+          <option value={token}>{sector}</option>
+        ))}
+      </FilterSelect>
+      <FilterSelect
+        id="risk"
+        label="Riesgo para las personas"
+        autocomplete="off"
+      >
+        <option value="">Todos</option>
+      </FilterSelect>
+      <FilterSelect
+        id="category"
+        label="Categoría de datos"
+        disabled={!categories.size}
+        autocomplete="off"
+      >
+        <option value="">Todas</option>
+        {sortedCategories.map((category) => (
+          <option value={category}>{categoryLabels[category]}</option>
+        ))}
+      </FilterSelect>
+      <button type="button" id="clear">
+        <RotateCcw size={16} aria-hidden="true" />
+        Limpiar filtros
+      </button>
+    </div>
+    <p id="selection"></p>
+  </search>
+  <p role="status" id="count">
+    {resultCount(count)}
+  </p>
+</div>
 <div hidden id="no-matches">
   <EmptyState title="No encontramos coincidencias.">
     <p>
@@ -74,7 +82,7 @@ const sortedCategories = [...categories].sort((a, b) =>
 </div>
 
 <script>
-  import { matches, queryFromHash, resultCount } from "./filters";
+  import { matches, queryFromHash, resultCount, riskLevels } from "./filters";
 
   const controls = document.getElementById("filters");
   if (controls) {
@@ -83,18 +91,21 @@ const sortedCategories = [...categories].sort((a, b) =>
     const risk = controls.querySelector<HTMLSelectElement>("#risk")!;
     const category = controls.querySelector<HTMLSelectElement>("#category")!;
     const selects = [sector, risk, category];
+    const toggle = controls.querySelector("button[aria-controls]")!;
+    const options = document.getElementById("options")!;
+    const active = document.getElementById("active-filters")!;
     const selection = document.getElementById("selection")!;
     const results = document.getElementById("results")!;
     const count = document.getElementById("count")!;
     const empty = document.getElementById("no-matches")!;
 
-    const risks = new Map<string, string>();
+    const risks = new Map<string, HTMLElement>();
     const entries = Array.from(
-      results.querySelectorAll<HTMLLIElement>("li[data-sectors]"),
+      results.querySelectorAll<HTMLTableRowElement>("tr[data-sectors]"),
       (item) => {
         const badge = item.querySelector<HTMLElement>("[data-risk]")!;
         const level = badge.dataset.risk!;
-        risks.set(level, badge.textContent.trim());
+        risks.set(level, badge);
         return {
           item,
           text: Array.from(
@@ -107,9 +118,23 @@ const sortedCategories = [...categories].sort((a, b) =>
         };
       },
     );
-    for (const level of ["low", "medium", "high", "critical", "undetermined"]) {
-      const label = risks.get(level);
-      if (label) risk.add(new Option(label, level));
+    for (const level of riskLevels) {
+      const badge = risks.get(level);
+      if (!badge) continue;
+      const option = new Option(badge.textContent.trim(), level);
+      if (CSS.supports("appearance", "base-select")) {
+        const icon = badge.querySelector("svg");
+        if (icon) option.prepend(icon.cloneNode(true));
+      }
+      risk.add(option);
+    }
+
+    function describeFilters() {
+      if (options.hidden && selection.textContent) {
+        toggle.setAttribute("aria-describedby", selection.id);
+      } else {
+        toggle.removeAttribute("aria-describedby");
+      }
     }
 
     function filter() {
@@ -128,12 +153,12 @@ const sortedCategories = [...categories].sort((a, b) =>
       empty.hidden = total !== 0;
       count.textContent = resultCount(total);
 
-      if (!CSS.supports("appearance", "base-select")) {
-        selection.textContent = selects
-          .filter((select) => select.value)
-          .map((select) => select.selectedOptions[0].text)
-          .join(" · ");
-      }
+      const selected = selects.filter((select) => select.value);
+      active.textContent = selected.length ? String(selected.length) : "";
+      selection.textContent = selected
+        .map((select) => select.selectedOptions[0].text)
+        .join(" · ");
+      describeFilters();
     }
 
     function clearFragment() {
@@ -159,7 +184,12 @@ const sortedCategories = [...categories].sort((a, b) =>
     for (const select of selects) {
       select.addEventListener("change", filter);
     }
-    controls.querySelector("button")!.addEventListener("click", () => {
+    toggle.addEventListener("click", () => {
+      options.hidden = !options.hidden;
+      toggle.setAttribute("aria-expanded", String(!options.hidden));
+      describeFilters();
+    });
+    document.getElementById("clear")!.addEventListener("click", () => {
       clearFragment();
       loadQuery();
       query.focus();
@@ -168,7 +198,7 @@ const sortedCategories = [...categories].sort((a, b) =>
       if (location.hash && !location.hash.startsWith("#q=")) return;
       const focusedLink = results.querySelector("a:focus");
       loadQuery();
-      if (focusedLink?.closest("li[hidden]")) query.focus();
+      if (focusedLink?.closest("tr[hidden]")) query.focus();
     });
     loadQuery();
     controls.inert = false;
@@ -177,12 +207,18 @@ const sortedCategories = [...categories].sort((a, b) =>
 </script>
 
 <style>
-  search:not([hidden]) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
+  .tools {
+    display: flex;
+    flex-wrap: wrap;
     gap: var(--space-3);
-    align-items: end;
-    padding: var(--space-4);
+    align-items: start;
+    margin-block-end: var(--space-3);
+  }
+
+  search {
+    flex: 1 1 32rem;
+    min-inline-size: 0;
+    container-type: inline-size;
   }
 
   search[inert] {
@@ -190,63 +226,100 @@ const sortedCategories = [...categories].sort((a, b) =>
   }
 
   search[data-pending-query] ~ #count,
-  search[data-pending-query] ~ :global(#results) {
+  .tools:has(search[data-pending-query]) ~ :global(#results) {
     visibility: hidden;
   }
 
-  .query,
-  #selection {
-    grid-column: 1 / -1;
+  .bar,
+  #options:not([hidden]) {
+    display: grid;
+    align-items: end;
+    gap: var(--space-2) var(--space-4);
   }
 
+  .bar {
+    grid-template-columns: minmax(0, 23rem) auto;
+    justify-content: end;
+  }
+
+  #options:not([hidden]) {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    margin-block-start: var(--space-3);
+  }
+
+  button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-2);
+    min-block-size: var(--control-height);
+    border: 0;
+    border-radius: var(--radius-small);
+    padding: var(--space-1) var(--space-2);
+    background: transparent;
+    color: var(--foreground);
+    font: 650 var(--text-small) / 1.4 var(--font-body);
+    cursor: pointer;
+  }
+
+  button[aria-expanded="true"],
+  button:hover {
+    background: var(--muted);
+    color: var(--link);
+  }
+
+  #active-filters:not(:empty) {
+    background: var(--primary);
+    color: var(--primary-foreground);
+    min-inline-size: 1.45em;
+    border-radius: var(--radius-small);
+    font-size: var(--text-label);
+  }
+
+  #active-filters:empty,
   #selection:empty {
     display: none;
   }
 
-  .reset :global(button) {
-    inline-size: 100%;
-  }
-
-  search :global(select) {
-    appearance: base-select;
-    white-space: normal;
-    overflow-wrap: anywhere;
-    column-gap: 0.25em;
-  }
-
-  search :global(select)::picker(select) {
-    appearance: base-select;
-    max-inline-size: 90vw;
-  }
-
-  search :global(option) {
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-
-  #hint {
-    color: var(--muted-foreground);
-    margin-block-start: var(--space-2);
-    font-size: var(--text-small);
-    max-inline-size: none;
-  }
-
-  #count {
-    color: var(--muted-foreground);
-    margin-block: var(--space-4) var(--space-2);
-    font-size: var(--text-small);
-    font-weight: 650;
-  }
-
-  @media (min-width: 34rem) {
-    search:not([hidden]) {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+  @supports (appearance: base-select) {
+    #options:not([hidden]) + #selection {
+      display: none;
     }
   }
 
-  @media (min-width: 57rem) {
-    search:not([hidden]) {
-      grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  #hint,
+  #selection {
+    color: var(--muted-foreground);
+    margin-block-start: var(--space-1);
+    font-size: var(--text-label);
+    max-inline-size: none;
+    text-align: end;
+  }
+
+  #count {
+    margin: 0;
+    font-size: var(--text-title);
+    font-weight: 650;
+  }
+
+  @media (min-width: 47rem) {
+    #count {
+      order: -1;
+    }
+
+    search:not([hidden]) + #count {
+      margin-block-start: var(--space-6);
+    }
+  }
+
+  @container (max-width: 32rem) {
+    .bar {
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: var(--space-1);
+    }
+    #hint,
+    #selection {
+      text-align: start;
     }
   }
 </style>

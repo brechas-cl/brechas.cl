@@ -26,8 +26,6 @@ const description =
       label="Buscar por tema o situación"
       placeholder="Ej.: tarjeta, correo o clave"
       aria-describedby="guideHint"
-      spellcheck="false"
-      autocorrect="off"
     />
     <p id="guideHint">Búsqueda local. No ingreses datos personales.</p>
     <p role="status" id="guideCount"></p>
@@ -100,7 +98,7 @@ const description =
     align-items: end;
     grid-template-columns: minmax(0, 28rem) 1fr;
     gap: var(--space-1) var(--space-4);
-    margin-block-end: var(--space-4);
+    margin-block-end: var(--space-6);
   }
   #guideHint {
     grid-column: 1;
@@ -111,15 +109,16 @@ const description =
     grid-column: 2;
     grid-row: 1;
     font-weight: 650;
+    font-size: var(--text-small);
     padding-block-end: var(--space-2);
   }
   .topics {
     display: grid;
-    gap: var(--space-3);
+    gap: var(--space-4);
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
   }
   section {
-    padding: var(--space-4);
+    padding: var(--space-5);
   }
   h2 {
     font-size: var(--text-title);
@@ -154,6 +153,9 @@ const description =
     text-decoration: underline;
   }
   h2 a {
+    color: var(--foreground);
+  }
+  h2 a:hover {
     color: var(--link);
   }
   @media (max-width: 44rem) {

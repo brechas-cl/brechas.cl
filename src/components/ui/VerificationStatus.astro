@@ -7,9 +7,10 @@ import Clock from "@lucide/astro/icons/clock";
 
 interface Props {
   status: Verification["status"];
+  compact?: boolean;
 }
 
-const { status } = Astro.props;
+const { status, compact } = Astro.props;
 const labels = {
   excluded: "Excluido",
   in_review: "En revisión",
@@ -26,20 +27,26 @@ const Icon = {
 
 <span
   class:list={[
-    "badge",
+    compact ? "icon" : "badge",
     {
       verificationVerified: status === "verified",
       verificationInReview: status === "in_review",
     },
   ]}
+  title={compact ? labels[status] : undefined}
 >
   <Icon size={15} aria-hidden="true" />
-  {labels[status]}
+  <span class:list={{ "sr-only": compact }}>{labels[status]}</span>
 </span>
 
 <style>
-  span {
+  .badge,
+  .icon {
     color: var(--muted-foreground);
+  }
+  .icon {
+    display: inline-flex;
+    vertical-align: middle;
   }
   .verificationVerified {
     color: var(--verified);

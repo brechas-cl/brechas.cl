@@ -3,13 +3,13 @@ import Logo from "../../docs/identidad/huella-de-alerta.svg";
 import Fingerprint from "./Fingerprint.astro";
 
 interface Props {
-  compact?: boolean;
+  stacked?: boolean;
 }
 
-const { compact = false } = Astro.props;
+const { stacked = false } = Astro.props;
 ---
 
-<span class:list={["wordmark", { compact }]}>
+<span class:list={["wordmark", { stacked }]}>
   <Fingerprint />
   <Logo
     class="wordmark-name"
@@ -27,8 +27,14 @@ const { compact = false } = Astro.props;
     max-inline-size: 100%;
   }
 
-  .wordmark:not(.compact) {
-    margin-inline-end: clamp(0rem, 3vw - 1.5rem, 1.5rem);
+  .wordmark.stacked {
+    flex-direction: column;
+    gap: clamp(1.25rem, 3vh, 2rem);
+    inline-size: clamp(16rem, 32vw, 23rem);
+  }
+
+  .stacked :global(.fingerprint) {
+    inline-size: 40%;
   }
 
   .wordmark-name {
@@ -42,7 +48,7 @@ const { compact = false } = Astro.props;
     fill: light-dark(#191919, #fbfaf7);
   }
 
-  .wordmark :global(.fingerprint) {
+  .wordmark:not(.stacked) :global(.fingerprint) {
     flex: none;
     inline-size: 1.75rem;
   }

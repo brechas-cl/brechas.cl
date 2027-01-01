@@ -46,7 +46,9 @@ const options = [
     inline-size: var(--control-height);
     block-size: var(--control-height);
     list-style: none;
-    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--card);
   }
 
   summary::-webkit-details-marker {
@@ -84,7 +86,7 @@ const options = [
     inset-block-start: calc(100% + var(--space-1));
     inset-inline-end: 0;
     inline-size: min(9.5rem, 90vw);
-    padding: var(--space-1);
+    padding: var(--space-2);
     background: var(--popover);
     color: var(--popover-foreground);
     border: 1px solid var(--border);
@@ -111,7 +113,7 @@ const options = [
     font: 500 var(--text-action) / var(--leading) var(--font-body);
   }
 
-  @media (pointer: coarse) {
+  @media (any-pointer: coarse) {
     button {
       min-block-size: var(--control-height);
     }
@@ -119,6 +121,11 @@ const options = [
 
   button:focus-visible {
     outline-offset: -2px;
+  }
+
+  button[aria-pressed="true"] {
+    background: var(--secondary);
+    color: var(--link);
   }
 
   button :global(.check) {

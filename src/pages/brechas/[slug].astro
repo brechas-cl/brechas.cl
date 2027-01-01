@@ -117,7 +117,7 @@ const latest = changes.filter(({ date }) => date === changes[0].date);
     )}
     <div class="columns">
       <div class="stack">
-        <section class="panel">
+        <section>
           <h2>
             <FileText size={18} aria-hidden="true" />
             Resumen
@@ -133,7 +133,7 @@ const latest = changes.filter(({ date }) => date === changes[0].date);
             </>
           )}
         </section>
-        <section class="panel advice">
+        <section class="advice">
           <h2>
             <ListChecks size={18} aria-hidden="true" />
             Qué puedes hacer
@@ -184,7 +184,7 @@ const latest = changes.filter(({ date }) => date === changes[0].date);
   .stack {
     display: grid;
     align-content: start;
-    gap: var(--space-3);
+    gap: var(--space-5);
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -204,12 +204,15 @@ const latest = changes.filter(({ date }) => date === changes[0].date);
 
   .dateline {
     justify-content: space-between;
+    border-block-end: 1px solid var(--border);
+    padding-block-end: var(--space-4);
+    margin-block-end: var(--space-2);
   }
 
   .editorialNote {
-    background: var(--muted);
+    background: var(--secondary);
     border-inline-start: 3px solid var(--link);
-    padding: var(--space-3) var(--space-4);
+    padding: var(--space-4) var(--space-5);
     border-radius: var(--radius);
   }
 
@@ -235,7 +238,7 @@ const latest = changes.filter(({ date }) => date === changes[0].date);
   }
 
   .columns :global(.panel) {
-    padding: var(--space-4);
+    padding: var(--space-5);
   }
 
   .columns :global(h2) {
@@ -248,15 +251,16 @@ const latest = changes.filter(({ date }) => date === changes[0].date);
   }
 
   .columns :global(h2 svg) {
-    color: var(--muted-foreground);
+    color: var(--link);
   }
 
   .lead {
     color: inherit;
   }
 
-  .lead + h2 {
-    padding-block-start: var(--space-3);
+  .lead + h2,
+  .advice {
+    padding-block-start: var(--space-5);
     border-block-start: 1px solid var(--border);
   }
 
@@ -299,8 +303,8 @@ const latest = changes.filter(({ date }) => date === changes[0].date);
 
   @media (min-width: 54rem) {
     .columns {
-      grid-template-columns: 1.15fr 1fr;
-      gap: var(--space-4);
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-section);
     }
   }
 </style>

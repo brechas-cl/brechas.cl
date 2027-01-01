@@ -4,6 +4,7 @@ En `/brechas/` puedes revisar las fichas publicadas, de la más reciente a la m�
 
 ## Qué se busca
 
+- Abre «Filtros» para elegir sector, riesgo o categoría. Puedes cerrar el panel sin perder las selecciones. El botón indica cuántos filtros hay activos. Al cerrar el panel, sus nombres aparecen debajo y también se incluyen en la descripción accesible del botón.
 - Escribe parte del nombre de una organización, del título o del resumen de un incidente. Se busca el texto seguido dentro de cada campo, sin distinguir mayúsculas ni tildes. Varios espacios seguidos cuentan como uno solo. La puntuación se interpreta como texto. No se busca en fechas, estados de verificación ni fuentes.
 - Puedes combinar la búsqueda con un sector, un nivel de riesgo para las personas y una categoría de datos. Se deben cumplir todos los criterios que elijas. Si hay varias organizaciones vinculadas, basta que una pertenezca al sector elegido. Cada incidente se cuenta una sola vez.
 - El riesgo indeterminado se puede seleccionar igual que los demás niveles. Si una ficha no detalla categorías de datos, solo aparece cuando dejas ese filtro en «Todas». Los filtros reflejan las fichas publicadas; no calculan el riesgo ni atribuyen responsabilidad.

@@ -8,7 +8,7 @@ export async function assertReadableRegistry(
 ) {
 	assert(
 		await browser.evaluate<boolean>(`(() => {
-			const rows = '#results li[data-sectors]';
+			const rows = '#results tbody tr';
 			return document.querySelectorAll(rows).length === 2
 				&& document.getElementById('filters')?.hidden === ${!scripts}
 				&& ${JSON.stringify([target.path, control.path])}.every(path =>

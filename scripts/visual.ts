@@ -141,6 +141,20 @@ function inspectContent() {
 		document.querySelectorAll<HTMLAnchorElement>("a[href]"),
 		(link) => link.href,
 	);
+	for (const link of document.querySelectorAll("#incidents tbody a")) {
+		const name = link.querySelector(".name");
+		const title = link.querySelector(".title");
+		if (
+			!name ||
+			!title?.textContent.trim() ||
+			!title.checkVisibility({
+				visibilityProperty: true,
+				opacityProperty: true,
+			}) ||
+			title.getBoundingClientRect().top < name.getBoundingClientRect().bottom
+		)
+			failures.push("El título de la ficha no se ve bajo la organización");
+	}
 	const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
 	const visible = [];
 	while (walker.nextNode()) {
@@ -263,15 +277,20 @@ const exposureGuide = "/guias/que-hacer-ante-una-filtracion/";
 const accountsGuide = "/guias/recuperar-proteger-cuentas/";
 const fraudGuide = "/guias/fraude-financiero/";
 
-async function checkNames({ send }: Browser, label: string) {
+async function accessibleNodes({ send }: Browser) {
 	const { nodes } = await send<{
 		nodes: {
 			ignored: boolean;
 			role: { value: string };
 			name?: { value: string };
+			description?: { value: string };
 		}[];
 	}>("Accessibility.getFullAXTree");
-	const exposed = nodes.filter((node) => !node.ignored);
+	return nodes.filter((node) => !node.ignored);
+}
+
+async function checkNames(browser: Browser, label: string) {
+	const exposed = await accessibleNodes(browser);
 	for (const role of ["main", "banner", "contentinfo"]) {
 		assert.equal(
 			exposed.filter((node) => node.role.value === role).length,
@@ -412,9 +431,47 @@ async function interactions(browser: Browser) {
 
 	async function results(count: number) {
 		await expect(
-			`document.querySelector('#count[role=status]').innerText.trim()==='${count} ${count === 1 ? "incidente" : "incidentes"}' && Array.from(document.querySelectorAll('#results li[data-sectors]')).filter(row=>row.checkVisibility()).length===${count} && document.querySelector('#no-matches').checkVisibility()===${!count}`,
+			`document.querySelector('#count[role=status]').innerText.trim()==='${count} ${count === 1 ? "incidente" : "incidentes"}' && Array.from(document.querySelectorAll('#results tbody tr')).filter(row=>row.checkVisibility()).length===${count} && document.querySelector('#no-matches').checkVisibility()===${!count}`,
 			`Resultados esperados: ${count}`,
 		);
+	}
+	async function checkFilterDescription(expected = "") {
+		const button = (await accessibleNodes(browser)).find(
+			(node) =>
+				node.role.value === "button" && node.name?.value.startsWith("Filtros"),
+		);
+		assert(button, "Botón Filtros en el árbol de accesibilidad");
+		assert.equal(
+			button.description?.value ?? "",
+			expected,
+			"Descripción de Filtros",
+		);
+	}
+	async function checkSort(
+		column: number,
+		ascending: string[],
+		descending: string[],
+	) {
+		const header = `#incidents thead th:nth-child(${column})`;
+		await tabTo(`${header} button`);
+		for (const [direction, expected] of Object.entries({
+			ascending,
+			descending,
+		})) {
+			await press("Enter");
+			await expect(
+				`document.activeElement.matches('${header}[aria-sort="${direction}"] button') && document.querySelectorAll('#incidents [aria-sort]').length===1`,
+				`Foco y sentido de orden en columna ${column}: ${direction}`,
+			);
+			await results(expected.length);
+			assert.deepEqual(
+				await evaluate(
+					`Array.from(document.querySelectorAll('#incidents tbody a')).filter(link=>link.checkVisibility()).map(link=>link.pathname)`,
+				),
+				expected.map((id) => `/brechas/demo-${id}/`),
+				`Fichas visibles en columna ${column}: ${direction}`,
+			);
+		}
 	}
 	checkpoint("filters");
 	await visit("/");
@@ -427,6 +484,9 @@ async function interactions(browser: Browser) {
 		"Traspaso local de búsqueda",
 	);
 	await results(2);
+	await tabTo('#filters button[aria-expanded="false"]');
+	await checkFilterDescription();
+	await press("Enter");
 	await tabTo("#sector");
 	await evaluate(
 		`(()=>{const sector=document.querySelector('#sector');sector.value=Array.from(sector.options).find(option=>option.text==='Tecnología').value;sector.dispatchEvent(new Event('change'))})()`,
@@ -440,7 +500,7 @@ async function interactions(browser: Browser) {
 		await tabTo(`#${filter}`);
 		await evaluate(`(()=>{
 			const select=document.activeElement;
-			const row=document.querySelector('#results li[data-sectors]:not([hidden])');
+			const row=document.querySelector('#results tbody tr:not([hidden])');
 			const values=select.id==='risk' ? [row.querySelector('[data-risk]').dataset.risk] : row.dataset.categories.split(' ');
 			select.value=Array.from(select.options).find(option=>option.value && !values.includes(option.value)).value;
 			select.dispatchEvent(new Event('change'));
@@ -451,7 +511,17 @@ async function interactions(browser: Browser) {
 		);
 		await results(1);
 	}
-	await tabTo("#filters button");
+	await tabTo('#filters button[aria-expanded="true"]');
+	await press("Enter");
+	await expect(
+		`document.querySelector('#options').hidden && document.querySelector('#active-filters').textContent==='1' && document.querySelector('#selection').innerText==='Tecnología'`,
+		"Filtros activos al cerrar el panel",
+	);
+	await checkFilterDescription("Tecnología");
+	await results(1);
+	await press("Enter");
+	await checkFilterDescription();
+	await tabTo("#clear");
 	await press("Enter");
 	await expect(
 		`!location.hash && document.activeElement.matches('#query') && !document.activeElement.value && Array.from(document.querySelectorAll('#filters select')).every(select=>!select.value)`,
@@ -460,9 +530,32 @@ async function interactions(browser: Browser) {
 	await results(5);
 	await send("Input.insertText", { text: "zzzzzzz" });
 	await results(0);
-	await tabTo("#filters button");
+	await tabTo("#clear");
 	await press("Enter");
 	await results(5);
+
+	await checkSort(
+		1,
+		["envio", "permisos", "pagos", "respaldo", "acceso"],
+		["acceso", "respaldo", "pagos", "permisos", "envio"],
+	);
+	await checkSort(
+		2,
+		["permisos", "acceso", "respaldo", "envio", "pagos"],
+		["pagos", "respaldo", "envio", "acceso", "permisos"],
+	);
+	await checkSort(
+		4,
+		["envio", "permisos", "acceso", "pagos", "respaldo"],
+		["pagos", "acceso", "permisos", "envio", "respaldo"],
+	);
+	await tabTo("#category");
+	await evaluate(
+		`document.activeElement.value='contact';document.activeElement.dispatchEvent(new Event('change'))`,
+	);
+	await results(2);
+	await checkSort(2, ["permisos", "acceso"], ["acceso", "permisos"]);
+	await checkSort(4, ["permisos", "acceso"], ["acceso", "permisos"]);
 
 	await tabTo('header a[href="/guias/"]');
 	await press("Enter");

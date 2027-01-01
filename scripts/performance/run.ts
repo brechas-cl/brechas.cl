@@ -92,7 +92,7 @@ async function query(browser: Browser, entry: typeof target, present: boolean) {
 		input.dispatchEvent(new InputEvent('input', { bubbles: true }));
 		await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 		const resultMs = performance.now() - start;
-		const visible = [...document.querySelectorAll('#results li[data-sectors]:not([hidden])')];
+		const visible = [...document.querySelectorAll('#results tbody tr:not([hidden])')];
 		const anchor = '#results a[href=' + CSS.escape(${JSON.stringify(entry.path)}) + ']';
 		const empty = document.querySelector('#no-matches');
 		const count = document.querySelector('#count')?.textContent.trim();
@@ -115,7 +115,7 @@ async function search(browser: Browser, size: BatchSize, withdrawn: boolean) {
 		);
 		assert(
 			await browser.evaluate<boolean>(
-				`document.querySelectorAll('#results li[data-sectors]:not([hidden])').length === ${size - Number(withdrawn)}`,
+				`document.querySelectorAll('#results tbody tr:not([hidden])').length === ${size - Number(withdrawn)}`,
 			),
 			"Unexpected number of searchable entries",
 		);

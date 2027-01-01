@@ -18,18 +18,20 @@ body {
 :where(h1, h2, h3, h4) {
   margin: 0 0 var(--space-3);
   font: bold var(--text-title) / var(--leading-tight) var(--font-heading);
-  letter-spacing: -0.025em;
+  letter-spacing: -0.03em;
   text-wrap: balance;
 }
 
 :where(h1) {
   font-size: var(--text-display);
-  letter-spacing: -0.04em;
+  line-height: 1.08;
+  font-weight: 750;
+  letter-spacing: -0.055em;
 }
 
 :where(h2) {
   font-size: var(--text-section);
-  letter-spacing: -0.03em;
+  letter-spacing: -0.045em;
 }
 
 :where(p) {
@@ -43,13 +45,13 @@ body {
 }
 
 :where(a) {
-  color: var(--foreground);
+  color: var(--link);
   text-decoration-thickness: 0.08em;
   text-underline-offset: 0.2em;
 }
 
 :where(a:hover) {
-  color: var(--link);
+  color: var(--foreground);
   text-decoration-thickness: 0.15em;
 }
 
@@ -67,19 +69,20 @@ body {
   display: flex;
   gap: var(--space-3);
   align-items: center;
-  font: 600 var(--text-label) / 1.4 var(--font-label);
-  letter-spacing: 0.08em;
+  color: var(--muted-foreground);
+  font: 600 var(--text-label) / 1.5 var(--font-label);
+  letter-spacing: 0.09em;
   text-transform: uppercase;
 }
 
 .kicker::before {
   content: "";
-  margin-inline-start: 5px;
-  flex: 0 0 0.625rem;
-  block-size: 0.625rem;
+  margin-inline-start: 4px;
+  flex: 0 0 0.5rem;
+  block-size: 0.5rem;
   border-radius: 50%;
   background: var(--alert);
-  box-shadow: 0 0 0 5px var(--alert-soft);
+  box-shadow: 0 0 0 4px var(--alert-soft);
 }
 
 .lead {
@@ -124,7 +127,7 @@ body {
   gap: var(--space-2);
   min-block-size: var(--control-height);
   padding: var(--space-2) var(--space-4);
-  border: 1px solid light-dark(transparent, #fb7878);
+  border: 1px solid transparent;
   border-radius: var(--radius);
   color: var(--primary-foreground);
   background: var(--primary);
@@ -146,7 +149,6 @@ body {
   color: var(--card-foreground);
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
-  box-shadow: var(--shadow);
 }
 
 .sr-only {
@@ -172,6 +174,27 @@ svg.lucide {
   font-weight: 650;
   letter-spacing: 0;
   border-radius: var(--radius-small);
-  border: 1px solid color-mix(in srgb, currentColor 27%, transparent);
-  background: color-mix(in srgb, currentColor 9%, var(--card));
+  border: 1px solid transparent;
+  background: color-mix(in srgb, currentColor 10%, var(--card));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(a, button, summary) {
+    transition:
+      color 150ms,
+      background-color 150ms,
+      border-color 150ms;
+  }
+}
+
+@media (forced-colors: active) {
+  .action,
+  .badge,
+  .panel {
+    border-color: CanvasText;
+  }
+
+  :focus-visible {
+    outline-color: Highlight;
+  }
 }
