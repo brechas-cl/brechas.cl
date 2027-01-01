@@ -24,7 +24,10 @@ import {
 	suggestedGuides,
 } from "../src/registry/guides";
 import { assertPublicOutput } from "../src/registry/output";
+import { labelOrganizations } from "../src/registry/presentation";
 import { projectCards, readProduction } from "../src/registry/production";
+import { statistics } from "../src/registry/statistics";
+import { entity, marker } from "./fixtures/catalog";
 import { guideFixture } from "./fixtures/guides";
 import { organization, original } from "./fixtures/registry";
 
@@ -274,6 +277,168 @@ function v1Files(entry: object) {
 		[`fichas/${assessed.id}.json`, Buffer.from(JSON.stringify(entry))],
 	]);
 }
+
+const markerPath = "v1/organization.schema.json";
+const entityPath = "organizaciones/demo.json";
+const referenced = {
+	...assessedV1,
+	organizations: undefined,
+	organizationIds: [entity.id],
+};
+const encode = (value: unknown) => Buffer.from(JSON.stringify(value));
+
+function catalogFiles(entry: object = referenced) {
+	return v1Files(entry).set(entityPath, encode(entity)).set(markerPath, marker);
+}
+
+test("resolves ordered references and embedded cards before publishing a single directory", () => {
+	const other = { id: "alpha", name: "Otra entidad" };
+	const files = catalogFiles({
+		...referenced,
+		organizationIds: [entity.id, other.id],
+	});
+	files.set("organizaciones/alpha.json", encode(other));
+	files.set(
+		"organizaciones/unused.json",
+		encode({ ...other, id: "unused", name: "Sin ficha" }),
+	);
+	files.set(
+		`fichas/${card.id}.json`,
+		encode({
+			...cardV1,
+			organizations: [entity, { ...other, id: "legacy", sector: "mineria" }],
+		}),
+	);
+	const snapshot = readProduction(files, card.publishedOn);
+	expect(
+		readProduction(new Map([...files].reverse()), card.publishedOn),
+	).toEqual(snapshot);
+	expect(
+		snapshot.production.organizations.map(({ id, sector }) => [id, sector]),
+	).toEqual([
+		["alpha", "Sin información"],
+		["demo", "Minería"],
+		["legacy", "mineria"],
+	]);
+	expect(
+		snapshot.production.incidents.find(({ id }) => id === assessed.id)
+			?.organizationIds,
+	).toEqual([entity.id, other.id]);
+	expect(JSON.stringify(snapshot)).not.toContain("Sin ficha");
+});
+
+test("counts mixed labels once and disambiguates only active namesakes", () => {
+	const files = catalogFiles();
+	const labels = () =>
+		labelOrganizations(
+			readProduction(files, card.publishedOn).production.organizations,
+		);
+	expect(labels()[0].displayName).toBe(entity.name);
+	for (let n = 0; n < 5; n++) {
+		const id = `legacy-${n}`;
+		files.set(
+			`fichas/${id}.json`,
+			encode({
+				...cardV1,
+				id,
+				organizations: [entity, { ...entity, id: "other", sector: "Minería" }],
+			}),
+		);
+	}
+	expect(labels()[0].displayName).toContain(entity.id);
+	expect(
+		statistics(readProduction(files, card.publishedOn).production).sectors,
+	).toEqual([{ label: "Minería", count: 6 }]);
+	for (let n = 0; n < 5; n++) files.delete(`fichas/legacy-${n}.json`);
+	expect(labels()[0].displayName).toBe(entity.name);
+});
+
+test("requires a pinned v1 catalog and validates every reference and resolved card", () => {
+	const rejects = (files: Map<string, Buffer>) =>
+		expect(() => readProduction(files, card.publishedOn)).toThrow();
+	rejects(v1Files(referenced));
+	rejects(v1Files(assessedV1).set(entityPath, encode(entity)));
+	rejects(
+		new Map([
+			["v3/schema.json", v3Schema],
+			[markerPath, marker],
+		]),
+	);
+	rejects(catalogFiles(assessedV1).set(markerPath, Buffer.from(`${marker}\n`)));
+	for (const organizationIds of [
+		null,
+		[],
+		entity.id,
+		[1],
+		["unknown"],
+		[entity.id, entity.id],
+	])
+		rejects(catalogFiles({ ...referenced, organizationIds }));
+	for (const entry of [
+		{ ...referenced, organizations: null },
+		{ ...assessedV1, organizationIds: null },
+		{ ...assessedV1, organizationIds: [entity.id] },
+		{ ...referenced, facts: [] },
+		{ ...assessedV1, organizations: [{ ...entity, sector: "Minería" }] },
+	])
+		rejects(catalogFiles(entry));
+});
+
+test("rejects malformed unused entities and enforces the byte limit", () => {
+	for (const data of [
+		{ id: "different" },
+		{ name: "" },
+		{ country: " " },
+		{ sector: "Minería" },
+		{ ownership: null },
+		{ extra: true },
+		{ name: "x".repeat(2001) },
+	])
+		expect(() =>
+			readProduction(
+				catalogFiles(assessedV1).set(
+					entityPath,
+					encode({ ...entity, ...data }),
+				),
+				card.publishedOn,
+			),
+		).toThrow();
+	const padded = JSON.stringify(entity).padEnd(65536);
+	for (const size of [65536, 65537]) {
+		const files = catalogFiles().set(
+			entityPath,
+			Buffer.from(padded.padEnd(size)),
+		);
+		const read = () => readProduction(files, card.publishedOn);
+		if (size === 65536) expect(read).not.toThrow();
+		else expect(read).toThrow();
+	}
+});
+
+test("resolves thousands of references on a single card in editorial order", () => {
+	const organizationIds = Array.from({ length: 5000 }, (_, n) => `e${n}`);
+	const files = catalogFiles({ ...referenced, organizationIds });
+	for (const id of organizationIds)
+		files.set(`organizaciones/${id}.json`, encode({ ...entity, id }));
+	const { production } = readProduction(files, card.publishedOn);
+	expect(production.incidents[0].organizationIds).toEqual(organizationIds);
+});
+
+test("indexes a large catalog while exposing only referenced entities", () => {
+	const files = catalogFiles();
+	for (let n = 0; n < 5000; n++) {
+		const id = `entity-${n}`;
+		files.set(`organizaciones/${id}.json`, encode({ ...entity, id }));
+		if (n % 10 === 0)
+			files.set(
+				`fichas/${id}.json`,
+				encode({ ...referenced, id, organizationIds: [id, entity.id] }),
+			);
+	}
+	const { production } = readProduction(files, card.publishedOn);
+	expect(production.organizations).toHaveLength(501);
+	expect(production.incidents).toHaveLength(501);
+});
 
 test("validates and projects the v1 evidence without showing discarded categories", () => {
 	const entry = {

@@ -60,12 +60,43 @@ function fetchPin(git: ReturnType<typeof repository>, revision?: string) {
 	if (head.toString() !== `${revision ?? pin}\n`) throw new Error();
 }
 
+function readBlobs(
+	git: ReturnType<typeof repository>,
+	blobs: [string, string][],
+) {
+	const files = new Map<string, Buffer>();
+	for (let i = 0; i < blobs.length; i += 128) {
+		const batch = blobs.slice(i, i + 128);
+		const input = batch.map(([id]) => `${id}\n`).join("");
+		const data = git(["cat-file", "--batch"], input);
+		let offset = 0;
+		for (const [id, name] of batch) {
+			const end = data.indexOf(10, offset);
+			const header = data.toString("utf8", offset, end);
+			const size = Number(header.split(" ")[2]);
+			if (
+				end < 0 ||
+				!Number.isSafeInteger(size) ||
+				size < 0 ||
+				header !== `${id} blob ${size}`
+			)
+				throw new Error();
+			offset = end + 1 + size;
+			if (data[offset] !== 10 || files.has(name)) throw new Error();
+			files.set(name, data.subarray(end + 1, offset));
+			offset++;
+		}
+		if (offset !== data.length) throw new Error();
+	}
+	return files;
+}
+
 function acquire(cwd: string, cache: URL, asOf: string): Archive {
 	const git = repository(cwd);
 	const revision = productionRevision();
 	if (revision) {
 		fetchPin(git, revision);
-		const files = new Map<string, Buffer>();
+		const blobs: [string, string][] = [];
 		const tree = git([
 			"ls-tree",
 			"-rz",
@@ -75,21 +106,22 @@ function acquire(cwd: string, cache: URL, asOf: string): Archive {
 			"v3",
 			"fichas",
 			"guias",
+			"organizaciones",
 		]).toString();
 		for (const entry of tree.split("\0").slice(0, -1)) {
 			const match =
-				/^100644 blob ([a-f0-9]{40})\t(v1\/(?:guide\.)?(?:schema\.json|validation\.mts)|v3\/schema\.json|(?:fichas|guias)\/[a-z0-9-]+\.json)$/.exec(
+				/^100644 blob ([a-f0-9]{40})\t(v1\/(?:(?:guide\.)?(?:schema\.json|validation\.mts)|organization\.schema\.json)|v3\/schema\.json|(?:fichas|guias|organizaciones)\/[a-z0-9-]+\.json)$/.exec(
 					entry,
 				);
 			if (!match) throw new Error();
 			if (match[2].endsWith(".mts")) continue;
-			files.set(match[2], git(["cat-file", "blob", match[1]]));
+			blobs.push([match[1], match[2]]);
 		}
 		return {
 			organizations: [],
 			sources: [],
 			incidents: [],
-			...readProduction(files, asOf),
+			...readProduction(readBlobs(git, blobs), asOf),
 		};
 	}
 	const cached = lstatSync(cache, { throwIfNoEntry: false });
