@@ -14,7 +14,7 @@
 
 A partir de fuentes públicas, explicamos qué ocurrió, qué datos personales podrían estar en riesgo y qué medidas puedes tomar para protegerte.
 
-**[Registro público de brechas](https://github.com/brechas-cl/registro)** · [Metodología](docs/metodologia.md) · [Hoja de ruta](https://github.com/brechas-cl/brechas.cl/milestones)
+**[Registro público de brechas](https://github.com/brechas-cl/registro)** · [Metodología](https://github.com/brechas-cl/registro/blob/main/docs/metodologia.md) · [Hoja de ruta](https://github.com/brechas-cl/brechas.cl/milestones)
 
 Estamos preparando guías prácticas y la primera colección de fichas. Para aportar una noticia o ayudar a investigar un incidente, [busca la organización en Discussions del registro](https://github.com/brechas-cl/registro/discussions). Comparte solo fuentes públicas seguras, sin datos personales ni enlaces a filtraciones.
 
@@ -45,7 +45,7 @@ Transparencia, independencia, rigor, privacidad, imparcialidad, responsabilidad,
 
 ## Metodología
 
-La [metodología editorial](docs/metodologia.md) explica cómo verificamos una brecha y evaluamos el riesgo para las personas. Cruzamos la gravedad del daño con la evidencia de exposición. Si faltan antecedentes esenciales, el riesgo queda indeterminado, incluso cuando la brecha está verificada.
+La [metodología editorial](https://github.com/brechas-cl/registro/blob/main/docs/metodologia.md) explica cómo verificamos una brecha y evaluamos el riesgo para las personas. Cruzamos la gravedad del daño con la evidencia de exposición. Si faltan antecedentes esenciales, el riesgo queda indeterminado, incluso cuando la brecha está verificada.
 
 ## Identidad visual
 

@@ -1,9 +1,10 @@
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { expect, test, vi } from "vitest";
-import methodology from "../docs/metodologia.md?raw";
 import registryGuide from "../docs/registro.md?raw";
 import repositoryGuide from "../docs/repositorio.md?raw";
+import { generateMethodology } from "../scripts/methodology";
 import { assessRisk } from "../src/domain/risk";
+import methodology from "../src/generated/methodology.json";
 import Methodology from "../src/pages/metodologia.astro";
 import { expectOnlyThemeScript } from "./helpers/theme";
 
@@ -43,13 +44,63 @@ test("readers can distinguish verification, risk and human permission to publish
 	);
 });
 
-test("the public methodology shows the editorial version in Chilean Spanish", () => {
-	const title = methodology.match(/^# (.+ · \d+\.\d+)/)?.[1];
-	expect(title).toBeDefined();
+test("the public methodology shows the reviewed editorial version in Chilean Spanish", () => {
+	expect(methodology.source).toBe(
+		"https://github.com/brechas-cl/registro/blob/main/docs/metodologia.md",
+	);
+	expect(methodology.sha256).toMatch(/^[a-f0-9]{64}$/);
+	const title = methodology.headings[0].text;
+	expect(title).toMatch(/^Metodología de brechas\.cl · \d+\.\d+$/);
 	expect(html.match(/<h1\b/g)).toHaveLength(1);
 	expect(html.match(/<h1\b[^>]*>(.*?)<\/h1>/s)?.[1]).toContain(title);
 	expect(html).toContain('lang="es-CL"');
 	expectOnlyThemeScript(html);
+});
+
+test("first-hand editorial verification remains a trial", () => {
+	expect(paragraphs).toContainEqual(
+		expect.stringMatching(
+			/Esta vía está en ensayo\..*revisión humana independiente/,
+		),
+	);
+});
+
+test("sync keeps the index and text on both sides of a single risk matrix", async () => {
+	const source = `# Test
+
+## Before
+
+| Harm | A | B | C |
+| --- | --- | --- | --- |
+| X | 1 | 2 | 3 |
+| Y | 4 | 5 | 6 |
+| Z | 7 | 8 | 9 |
+
+## After`;
+	const data = await generateMethodology(source);
+	expect(data.headings.map(({ slug }) => slug)).toEqual([
+		"test",
+		"before",
+		"after",
+	]);
+	expect(data.introduction).toEqual(['<h2 id="before">Before</h2>']);
+	expect(data.matrix[2]).toEqual(["Y", "4", "5", "6"]);
+	expect(data.explanation).toEqual(['<h2 id="after">After</h2>']);
+	const incomplete = source.replace("| Z | 7 | 8 | 9 |", "");
+	await expect(generateMethodology(incomplete)).rejects.toThrow(
+		/Expected a 3×3 risk matrix/,
+	);
+});
+
+test.each([
+	"---\ntitle: Synthetic\n---\n# Test",
+	"# Test\n\n<script>test()</script>",
+	"# Test\n\n[Example](https://example.invalid)",
+	"# Test\n\n![Example](example.png)",
+])("rejects unsupported markup before publishing: %s", async (content) => {
+	await expect(generateMethodology(content)).rejects.toThrow(
+		/Expected plain Markdown|Unexpected methodology link|Unsupported methodology markup/,
+	);
 });
 
 test("the synthetic account example leaves risk undetermined without exposure evidence", () => {
@@ -108,6 +159,8 @@ test("readers can follow references to the original documents and their sections
 
 test("readers can jump to risk, Chile, sources, verification and publication safeguards", () => {
 	for (const label of [
+		"Independencia de la investigación",
+		"Verificación editorial propia",
 		"Qué entendemos por riesgo",
 		"Cómo asignamos el nivel",
 		"Qué casos consideramos en Chile",
@@ -122,6 +175,9 @@ test("readers can jump to risk, Chile, sources, verification and publication saf
 });
 
 test("the named risk matrix associates all nine assessments with their Spanish row and column headers", () => {
+	expect(html).toMatch(
+		/role="region" aria-label="[^"]*riesgo[^"]*" tabindex="0"[^>]*>\s*<table/,
+	);
 	const tables = Array.from(html.matchAll(/<table\b[^>]*>(.*?)<\/table>/gs));
 	expect(tables).toHaveLength(1);
 	const table = tables[0][1];

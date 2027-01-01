@@ -2,11 +2,11 @@
 
 **Para compartir una noticia, usa [Discussions del registro](https://github.com/brechas-cl/registro/discussions).** Si ya tienes un resumen, puedes [proponer una ficha por PR](https://github.com/brechas-cl/registro/blob/main/CONTRIBUTING.md#enviar-una-ficha-por-pr) sin abrir antes una conversación ni una tarea. Propón un archivo por incidente. Incluso un borrador puede quedar público para siempre.
 
-La colección puede crecer desde la primera [ficha autorizada](coleccion-inicial.md#cuándo-contar-una-ficha-para-abrir), antes de la [apertura del sitio](repositorio.md#condiciones-de-apertura). Antes de integrar un cambio de fuente o de autorización en registro, vuelve a comprobar la colección completa y sus salidas públicas.
+La colección puede crecer desde la primera [ficha autorizada](https://github.com/brechas-cl/registro/blob/main/CONTRIBUTING.md#de-la-propuesta-a-la-publicación), antes de la [apertura del sitio](repositorio.md#condiciones-de-apertura). Antes de integrar un cambio de fuente o de autorización en registro, vuelve a comprobar la colección completa y sus salidas públicas.
 
 ## Antes de editar
 
-Esta guía describe cómo ensayar la revisión editorial y comprobar la salida del sitio. Revisa la [carta fundacional](fundamentos.md) y la [metodología](metodologia.md). Para probar cambios técnicos, usa solo datos sintéticos de `tests/fixtures/` en copias temporales. No subas fichas reales al repositorio del software. No compartas reportes privados, datos personales, muestras ni enlaces a filtraciones, tampoco en mensajes de error. Consulta la [política de seguridad](../SECURITY.md).
+Esta guía describe cómo ensayar la revisión editorial y comprobar la salida del sitio. Revisa la [carta fundacional](fundamentos.md) y la [metodología](https://github.com/brechas-cl/registro/blob/main/docs/metodologia.md). Para probar cambios técnicos, usa solo datos sintéticos de `tests/fixtures/` en copias temporales. No subas fichas reales al repositorio del software. No compartas reportes privados, datos personales, muestras ni enlaces a filtraciones, tampoco en mensajes de error. Consulta la [política de seguridad](../SECURITY.md).
 
 El expediente editorial y las decisiones sobre cada versión se mantienen fuera de Git. El equipo editorial debe comprobar las fuentes y revisar si alguien podría identificar a una persona al combinar los datos. El [contrato de fichas v1](architecture/decisions/0012-production-cards.md) solo admite contenido apto para conservación permanente. Consulta la [matriz de campos y destinos](campos-registro.md) y la [política de transparencia](transparencia.md). `node scripts/export-contract.ts <directorio>` reproduce únicamente la colección histórica vacía.
 
@@ -47,7 +47,7 @@ En `evidence`, vincula cada afirmación con el `id` del documento en `sourceId`.
 
 Una fuente original (`original`) solo acredita lo que documenta de primera mano. Una fuente secundaria (`secondary`) no la reemplaza. Una solicitud de antecedentes (`information_request`) solo acredita que se pidió información.
 
-Cada cifra (`figures`), categoría de datos (`risk.dataCategories`), evaluación del daño (`risk.harm`) y observación de exposición (`risk.exposure`) debe citar una fuente original mediante `sourceId`. Justifica por separado el daño y la exposición para el mismo escenario según la metodología. Consulta los [esquemas](../src/domain/schemas/) para ver los campos y valores admitidos.
+Cada cifra (`figures`), categoría de datos (`risk.dataCategories`), evaluación del daño (`risk.harm`) y observación de exposición (`risk.exposure`) debe citar una fuente original mediante `sourceId`. Justifica por separado el daño y la exposición para el mismo escenario según la [matriz de riesgo](https://github.com/brechas-cl/registro/blob/main/docs/metodologia.md#cómo-asignamos-el-nivel). Consulta los [esquemas](../src/domain/schemas/) para ver los campos y valores admitidos.
 
 Si una observación corresponde a otro escenario del incidente, consérvala en `risk.exposure` y márcala con `otherScenario: true`. Explica en `rationale` a qué grupo o datos se refiere, sin identificar a las personas.
 
@@ -77,14 +77,14 @@ Prepara `publicCopy` antes de pedir las revisiones. Sin este contenido la ficha 
 
 ## Cómo registrar o renovar la revisión editorial
 
-Primero confirma los hechos. Para publicar la ficha se necesitan dos decisiones más sobre la misma versión: la aprobación de privacidad y la autorización de publicación. En producción se registran en la [custodia privada](investigacion-privada.md). Los objetos y comandos que siguen sirven para ensayar el procedimiento.
+Primero confirma los hechos. Para publicar la ficha se necesitan dos decisiones más sobre la misma versión: la aprobación de privacidad y la autorización de publicación. Las [decisiones reales](https://github.com/brechas-cl/registro/blob/main/CONTRIBUTING.md#de-la-propuesta-a-la-publicación) se mantienen fuera de Git y GitHub. Los objetos y comandos que siguen sirven para ensayar el procedimiento con datos ficticios.
 
 Cada decisión es humana y se registra por separado. Usa un rol o alias público estable, con el formato de un `id`, fechas reales en formato `AAAA-MM-DD` y un motivo breve (`rationale`) que se pueda hacer público. La huella (`revision`) identifica el material revisado. No acredita la identidad de quien decidió, la fecha real ni la veracidad del motivo. Tampoco lo hacen la autoría de un commit, una aprobación en GitHub o una prueba automática.
 
 ### 1. Confirmar los hechos
 
 1. En una copia aislada de prueba con ejemplos sintéticos, ejecuta `node src/registry/revisions.ts`. El comando valida el registro sin modificarlo. Por cada ficha ficticia muestra su posición en el archivo (desde `registry.incidents[0]`), la huella de la versión actual (`revision`), la decisión vigente y el estado de verificación. Fuera del ensayo no muestra filas: ni la copia histórica vacía ni las fichas públicas contienen esos expedientes. No uses esta herramienta para procesar material privado.
-2. Coteja el resumen, las conclusiones, ambos hechos, el alcance territorial, las cifras y el riesgo con las fuentes. Revisa también cada fecha, respuesta, actuación y cambio editorial. Si cambió una organización o una fuente compartida, revisa **cada ficha que la cite**, aunque solo se cite en la cronología. Una decisión sobre otra versión queda pendiente, aun si el archivo conserva la decisión anterior. Las contradicciones, refutaciones y faltas de respaldo se siguen evaluando según la metodología.
+2. Coteja el resumen, las conclusiones, ambos hechos, el alcance territorial, las cifras y el riesgo con las fuentes. Revisa también cada fecha, respuesta, actuación y cambio editorial. Si cambió una organización o una fuente compartida, revisa **cada ficha que la cite**, aunque solo se cite en la cronología. Una decisión sobre otra versión queda pendiente, aun si el archivo conserva la decisión anterior. Las contradicciones, refutaciones y faltas de respaldo se siguen evaluando según las [reglas de verificación](https://github.com/brechas-cl/registro/blob/main/docs/metodologia.md#verificación-y-revisión-humana).
 3. Si aún no hay decisión, conserva `pending` sin otros campos. Para confirmar o descartar el caso, reemplaza el objeto `editorialReview` completo:
 
    | Campo | Qué registrar |

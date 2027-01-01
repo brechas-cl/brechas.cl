@@ -1,5 +1,19 @@
 # Adquisición del registro público
 
+## Metodología editorial
+
+La [metodología](https://github.com/brechas-cl/registro/blob/main/docs/metodologia.md) se edita solo en `brechas-cl/registro`. La página `/metodologia/` usa `src/generated/methodology.json`, que contiene el índice, el texto ya convertido a HTML, la matriz de riesgo, la URL de origen y la huella SHA-256 del documento. No edites ese archivo a mano. El sitio no descarga ni procesa el Markdown al compilar o al visitar la página.
+
+Antes de actualizar la página, revisa el documento público y sus enlaces. Define `METODOLOGIA` con la ruta al archivo revisado. Desde la raíz del sitio, genera el recurso, comprueba que coincida con el original y prueba la página y la matriz:
+
+```sh
+pnpm methodology:sync "$METODOLOGIA"
+pnpm methodology:sync --check "$METODOLOGIA"
+pnpm test tests/methodology.test.ts tests/risk.test.ts
+```
+
+El comando lee solo ese archivo y rechaza HTML, imágenes y enlaces fuera de la documentación técnica del sitio. Con `--check` compara el resultado completo sin escribirlo. Revisa las diferencias en el JSON y comprueba el índice, los enlaces y la tabla en la vista previa antes de incorporar la actualización.
+
 ## Producción · fichas y guías v1
 
 Puedes [proponer una ficha](https://github.com/brechas-cl/registro/blob/main/CONTRIBUTING.md#enviar-una-ficha-por-pr) directamente en registro. Solo la [rama principal de registro](https://github.com/brechas-cl/registro/tree/main) contiene la edición oficial. Comprueba la compilación con la colección vacía antes de integrar la primera ficha v1.

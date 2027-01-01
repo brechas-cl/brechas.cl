@@ -1,24 +1,12 @@
 ---
-import { compiledContent, getHeadings } from "../../docs/metodologia.md";
 import EditorialTable from "../components/ui/EditorialTable.astro";
 import Link from "../components/ui/Link.astro";
+import methodology from "../generated/methodology.json";
 import PageColumns from "../layouts/PageColumns.astro";
 import PageLayout from "../layouts/PageLayout.astro";
 
-const docs = "https://github.com/brechas-cl/brechas.cl/blob/main/docs/";
-const content = (await compiledContent()).replaceAll(
-  /href="([\w-]+\.md)(?=[#"])/g,
-  `href="${docs}$1`,
-);
-const parts = content.split(/(?<=<\/h1>)|<\/?table>/);
-if (parts.length !== 4) {
-  throw new Error("Expected one methodology heading and one risk matrix.");
-}
-const [title, introduction, matrix, explanation] = parts;
-const rows = matrix
-  .replaceAll("<th>", '<th scope="col">')
-  .replaceAll(/(<tr>\s*)<td>([^<]+)<\/td>/g, '$1<th scope="row">$2</th>');
-const sections = getHeadings().filter(({ depth }) => depth > 1);
+const [title, ...sections] = methodology.headings;
+const [columns, ...rows] = methodology.matrix;
 const description =
   "Cómo verificamos las brechas de datos personales en Chile, evaluamos el riesgo para las personas y revisamos cada caso antes de publicar.";
 ---
@@ -30,7 +18,9 @@ const description =
   kicker="Metodología"
   lead={description}
 >
-  <Fragment slot="heading" set:html={title} />
+  <h1 slot="heading" id={title.slug}>
+    {title.text}
+  </h1>
   <PageColumns sidebar="start">
     <nav slot="sidebar" class="panel" aria-labelledby="methodologyIndex">
       <p class="indexHeading" id="methodologyIndex">
@@ -45,14 +35,30 @@ const description =
       </ul>
     </nav>
     <div class="prose">
-      <Fragment set:html={introduction} />
+      <Fragment set:html={methodology.introduction.join("\n")} />
       <p class="scroll-hint">
         Puedes desplazar la tabla hacia los lados para ver todas las columnas.
       </p>
       <EditorialTable caption="Nivel de riesgo según la gravedad del daño y la exposición">
-        <Fragment set:html={rows} />
+        <thead>
+          <tr>
+            {columns.map((label) => (
+              <th scope="col">{label}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(([label, ...levels]) => (
+            <tr>
+              <th scope="row">{label}</th>
+              {levels.map((level) => (
+                <td>{level}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
       </EditorialTable>
-      <Fragment set:html={explanation} />
+      <Fragment set:html={methodology.explanation.join("\n")} />
     </div>
   </PageColumns>
   <Link slot="footer" href="#contenido">

@@ -15,6 +15,7 @@
 	"devDependencies": {
 		"@astrojs/check": "0.9.12",
 		"@astrojs/compiler-rs": "0.6.0",
+		"@astrojs/markdown-satteri": "0.5.1",
 		"@biomejs/biome": "2.6.11",
 		"@csstools/css-tokenizer": "4.0.3",
 		"@types/node": "26.6.12",
@@ -36,6 +37,7 @@
 		"dev": "astro dev",
 		"dev:demo": "node scripts/demo.ts",
 		"editorial:rehearse": "node scripts/editorial/rehearse.ts",
+		"methodology:sync": "node scripts/methodology.ts",
 		"build": "node src/registry/build-site.ts",
 		"build:landing": "astro build --root landing",
 		"check:links": "node scripts/check-links.ts",

@@ -29,6 +29,9 @@ importers:
       '@astrojs/compiler-rs':
         specifier: 0.6.0
         version: 0.6.0
+      '@astrojs/markdown-satteri':
+        specifier: 0.5.1
+        version: 0.5.1
       '@biomejs/biome':
         specifier: 2.6.11
         version: 2.6.11
