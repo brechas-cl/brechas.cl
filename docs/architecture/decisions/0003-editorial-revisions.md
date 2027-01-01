@@ -1,6 +1,6 @@
 # ADR 0003 — Bind editorial decisions to the material reviewed
 
-Proposed · 2026-12-26
+2026-12-26
 
 A source can change without changing its ID, type or URL. A Git commit can also change unrelated incidents, and its author need not be the reviewer. Store either an explicit pending decision or a confirmation or exclusion with a public role or alias, date, rationale and reviewed revision. Keep the decision and the material together in Git. A stale record remains auditable but has no effect on evidence precedence.
 
