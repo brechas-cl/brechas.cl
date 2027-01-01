@@ -137,13 +137,13 @@ function allowedText(value: string, urlField: boolean, historical = false) {
 	);
 }
 
-function validDate(value: string) {
+function validDate(value: string, scheduled: boolean) {
 	const date = new Date(value);
 	return (
 		/^[1-9]\d{3}-\d\d-\d\d$/.test(value) &&
 		!Number.isNaN(date.valueOf()) &&
 		date.toISOString().startsWith(value) &&
-		value <= today()
+		(scheduled || value <= today())
 	);
 }
 
@@ -171,7 +171,7 @@ function draftSchema(schema: Schema): Schema {
 	};
 }
 
-export function cardV1Validation(schema: Schema) {
+export function schemaValidation(schema: Schema, scheduledField?: string) {
 	function resolve(rule: Schema): Schema {
 		if (!rule.$ref) return rule;
 		const name = rule.$ref.match(/^#\/\$defs\/(\w+)$/)?.[1];
@@ -206,7 +206,8 @@ export function cardV1Validation(schema: Schema) {
 				length < (rule.minLength ?? 0) ||
 				length > (rule.maxLength ?? Infinity) ||
 				(rule.pattern && !new RegExp(rule.pattern, "u").test(value)) ||
-				(rule.format === "date" && !validDate(value)) ||
+				(rule.format === "date" &&
+					!validDate(value, path === scheduledField)) ||
 				(rule.format === "uri" && !allowedText(value, true))
 			)
 				return path;
@@ -277,7 +278,7 @@ export function cardV1Validation(schema: Schema) {
 				const fields = (rule.items ?? rule).properties;
 				requireValid(
 					fields && Object.hasOwn(fields, key),
-					"La ficha contiene un campo no admitido.",
+					"El documento contiene un campo no admitido.",
 				);
 				inspect(child, fields[key], historical);
 			}
@@ -290,11 +291,16 @@ export function cardV1Validation(schema: Schema) {
 					: allowed &&
 							text === text.trim() &&
 							/(?!\p{Default_Ignorable_Code_Point})[\p{L}\p{N}]/u.test(text),
-				"La ficha contiene texto o un enlace no permitido. Revisa SECURITY.md.",
+				"El documento contiene texto o un enlace no permitido. Revisa SECURITY.md.",
 			);
 		}
 	}
 
+	return { issue, inspect };
+}
+
+export function cardV1Validation(schema: Schema) {
+	const { issue, inspect } = schemaValidation(schema);
 	const draft = draftSchema(schema);
 	function read(path: string, entry: unknown, proposal: boolean) {
 		const field = issue(proposal ? draft : schema, entry, "ficha");

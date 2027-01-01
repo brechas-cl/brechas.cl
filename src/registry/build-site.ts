@@ -4,20 +4,19 @@ import { fileURLToPath } from "node:url";
 import { type Archive, loadArchive } from "./archive.ts";
 import { productionRevision } from "./contract.ts";
 import { generationTime } from "./feeds.ts";
-import { getPublicGuides } from "./guides.ts";
 import { assertPublicOutput } from "./output.ts";
 
 const root = new URL("../../", import.meta.url);
 
 function build() {
+	const generatedAt = generationTime();
 	let registry: Archive;
 	try {
-		registry = loadArchive(root);
+		registry = loadArchive(root, generatedAt);
 	} catch (error) {
 		return error instanceof Error ? error.message : "Invalid registry";
 	}
 
-	const generatedAt = generationTime();
 	const result = spawnSync(
 		process.execPath,
 		["node_modules/astro/bin/astro.mjs", "build"],
@@ -32,7 +31,7 @@ function build() {
 		assertPublicOutput(registry, fileURLToPath(new URL("dist", root)), {
 			requireOpenData: true,
 			generatedAt,
-			guides: getPublicGuides(generatedAt),
+			guides: registry.guides,
 		});
 		if (registry.production)
 			writeFileSync(

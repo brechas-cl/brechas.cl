@@ -1,5 +1,6 @@
 import { defineCollection } from "astro:content";
 import { z } from "astro/zod";
+import type { PublicGuide } from "./domain/guides";
 import type { PublicRegistry } from "./domain/publication";
 import { incidentSchema } from "./domain/schemas/incident";
 import { organizationSchema } from "./domain/schemas/organization";
@@ -14,10 +15,17 @@ function registry() {
 
 export const collections = {
 	edition: defineCollection({
-		loader: () => [{ id: "current", snapshot: registry().production ?? null }],
+		loader: () => [
+			{
+				id: "current",
+				snapshot: registry().production ?? null,
+				guides: registry().guides ?? [],
+			},
+		],
 		schema: z.strictObject({
 			id: z.literal("current"),
 			snapshot: z.custom<PublicRegistry>().nullable(),
+			guides: z.array(z.custom<PublicGuide>()),
 		}),
 	}),
 	organizations: defineCollection({

@@ -8,7 +8,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
-import { assert, expect, onTestFinished, test } from "vitest";
+import { assert, expect, onTestFinished, test, vi } from "vitest";
 import { projectPublicRegistry } from "../src/domain/publication";
 import { registrySchema } from "../src/domain/validation";
 import IncidentPage from "../src/pages/brechas/[slug].astro";
@@ -23,6 +23,10 @@ import {
 } from "./fixtures/registry";
 import { createAstroSite } from "./helpers/astro-site";
 import { expectOnlyThemeScript } from "./helpers/theme";
+
+vi.mock("../src/registry/public.ts", () => ({
+	getPublicGuides: async () => [],
+}));
 
 const demo = new URL("./fixtures/demo.json", import.meta.url);
 const container = await AstroContainer.create();

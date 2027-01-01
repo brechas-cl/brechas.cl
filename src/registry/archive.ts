@@ -8,14 +8,19 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { PublicGuide } from "../domain/guides.ts";
 import type { PublicRegistry } from "../domain/publication.ts";
 import { type Registry, registrySchema } from "../domain/validation.ts";
 import { productionRevision, registryFiles } from "./contract.ts";
+import { generationTime } from "./feeds.ts";
 import { readProduction } from "./production.ts";
 
 const remote = "https://github.com/brechas-cl/registro.git";
 const pin = "c5c62daf5c519a67d75833697e0961b6d851a237";
-export type Archive = Registry & { production?: PublicRegistry };
+export type Archive = Registry & {
+	production?: PublicRegistry;
+	guides?: PublicGuide[];
+};
 
 function repository(cwd: string) {
 	function git(args: string[], input?: string | Buffer) {
@@ -55,7 +60,7 @@ function fetchPin(git: ReturnType<typeof repository>, revision?: string) {
 	if (head.toString() !== `${revision ?? pin}\n`) throw new Error();
 }
 
-function acquire(cwd: string, cache: URL): Archive {
+function acquire(cwd: string, cache: URL, asOf: string): Archive {
 	const git = repository(cwd);
 	const revision = productionRevision();
 	if (revision) {
@@ -69,21 +74,22 @@ function acquire(cwd: string, cache: URL): Archive {
 			"v1",
 			"v3",
 			"fichas",
+			"guias",
 		]).toString();
 		for (const entry of tree.split("\0").slice(0, -1)) {
 			const match =
-				/^100644 blob ([a-f0-9]{40})\t(v1\/(?:schema\.json|validation\.mts)|v3\/schema\.json|fichas\/[a-z0-9-]+\.json)$/.exec(
+				/^100644 blob ([a-f0-9]{40})\t(v1\/(?:guide\.)?(?:schema\.json|validation\.mts)|v3\/schema\.json|(?:fichas|guias)\/[a-z0-9-]+\.json)$/.exec(
 					entry,
 				);
 			if (!match) throw new Error();
-			if (match[2] === "v1/validation.mts") continue;
+			if (match[2].endsWith(".mts")) continue;
 			files.set(match[2], git(["cat-file", "blob", match[1]]));
 		}
 		return {
 			organizations: [],
 			sources: [],
 			incidents: [],
-			production: readProduction(files),
+			...readProduction(files, asOf),
 		};
 	}
 	const cached = lstatSync(cache, { throwIfNoEntry: false });
@@ -119,14 +125,21 @@ function acquire(cwd: string, cache: URL): Archive {
 	return registry;
 }
 
-export function loadArchive(root: URL): Archive {
+export function loadArchive(
+	root: URL,
+	generatedAt = process.env.BRECHAS_FEED_GENERATED_AT ?? generationTime(),
+): Archive {
 	try {
 		if (root.protocol !== "file:" || !root.pathname.endsWith("/")) {
 			throw new Error();
 		}
 		const cwd = mkdtempSync(join(tmpdir(), "registry-"));
 		try {
-			return acquire(cwd, new URL(`.registry-${pin}.pack`, root));
+			return acquire(
+				cwd,
+				new URL(`.registry-${pin}.pack`, root),
+				generatedAt.slice(0, 10),
+			);
 		} finally {
 			rmSync(cwd, { recursive: true, force: true });
 		}

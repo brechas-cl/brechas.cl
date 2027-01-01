@@ -13,7 +13,8 @@ import Timeline from "../../components/incident/Timeline.astro";
 import RiskBadge from "../../components/ui/RiskBadge.astro";
 import VerificationStatus from "../../components/ui/VerificationStatus.astro";
 import PageLayout from "../../layouts/PageLayout.astro";
-import { getPublicGuides, suggestedGuides } from "../../registry/guides";
+import { exposureLabels, suggestedGuides } from "../../registry/guides";
+import { getPublicGuides } from "../../registry/public";
 import {
   editionLabel,
   formatDate,
@@ -48,7 +49,7 @@ interface Props {
 }
 
 const { incident, organizations, sources } = Astro.props;
-const guides = suggestedGuides(incident, getPublicGuides());
+const guides = suggestedGuides(incident, await getPublicGuides());
 const changes = incident.changes.toSorted((a, b) =>
   b.date.localeCompare(a.date),
 );
@@ -153,9 +154,12 @@ const latest = changes.filter(({ date }) => date === changes[0].date);
             <div class="guideLinks">
               <h3>Guías que podrían servirte</h3>
               <ul role="list">
-                {guides.map(({ path, title }) => (
+                {guides.map(({ path, title, evidence, kind }) => (
                   <li>
                     <a href={path}>{title}</a>
+                    {kind === "data" && (
+                      <small> · {exposureLabels[evidence]}</small>
+                    )}
                   </li>
                 ))}
               </ul>

@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { readProduction } from "../src/registry/production";
+import { guideFixture } from "./fixtures/guides";
 import {
 	incident,
 	organization,
@@ -31,8 +32,26 @@ function read(entry: Buffer, schema: Buffer = pinnedSchema) {
 			["v3/schema.json", schema],
 			["fichas/synthetic-card.json", entry],
 		]),
-	);
+		card.publishedOn,
+	).production;
 }
+
+test("never reads a guide without the active v1 guide and card schemas", () => {
+	const guide = guideFixture();
+	const files = new Map([
+		["v3/schema.json", pinnedSchema],
+		["guias/practice.json", Buffer.from(JSON.stringify(guide))],
+	]);
+	const read = () => readProduction(files, guide.lastReviewedOn);
+	expect(read).toThrow();
+	files.set(
+		"v1/schema.json",
+		readFileSync("tests/fixtures/registro-v1-schema.json.raw"),
+	);
+	expect(read).toThrow();
+	files.set("v1/guide.schema.json", pinnedSchema);
+	expect(read).toThrow();
+});
 
 test("reads a UTF-8 card with a BOM and derives its ID from the path", () => {
 	expect(read(bytes).incidents).toMatchObject([

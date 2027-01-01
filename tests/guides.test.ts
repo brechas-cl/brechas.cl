@@ -17,6 +17,8 @@ const linked = { ...guide, relatedPaths: [related.path] };
 const withdrawn = { ...related, status: "withdrawn" };
 const draft = {
 	status: "draft",
+	kind: "situation",
+	dataCategories: [],
 	title: "Draft guide",
 	path: "/guias/draft/",
 	scope: guide.scope,
@@ -26,6 +28,17 @@ const draft = {
 };
 
 describe("guide content", () => {
+	it("allows unassigned drafts but requires maintenance for current and withdrawn guides", () => {
+		expect(
+			projectPublicGuides([{ ...draft, review: undefined }], cutoff),
+		).toEqual([]);
+		for (const status of ["published", "withdrawn"]) {
+			expect(() =>
+				projectPublicGuides([{ ...guide, status, review: undefined }], cutoff),
+			).toThrow();
+		}
+	});
+
 	it.each([
 		"/guides/test/",
 		"/guias/Test/",
@@ -50,6 +63,9 @@ describe("guide content", () => {
 
 	it.each([
 		{ status: "pending" },
+		{ kind: "data" },
+		{ kind: "data", label: "Account" },
+		{ label: "Account" },
 		{ title: " " },
 		{ scope: "" },
 		{ situations: [] },
@@ -159,6 +175,8 @@ describe("public guides", () => {
 			projectPublicGuides([draft, guide, withdrawn], cutoff),
 		).toStrictEqual([
 			{
+				kind: guide.kind,
+				dataCategories: [],
 				title: guide.title,
 				path: guide.path,
 				scope: guide.scope,

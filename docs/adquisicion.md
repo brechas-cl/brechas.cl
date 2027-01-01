@@ -1,10 +1,12 @@
 # Adquisición del registro público
 
-## Producción · fichas v1
+## Producción · fichas y guías v1
 
 La [contribución de fichas](roadmap.md#registro-público) se realiza en registro. Para activar v1, integra primero este lector y luego el contrato en la [rama principal de registro](https://github.com/brechas-cl/registro/tree/main). Comprueba la compilación con la colección vacía antes de integrar la primera ficha v1. Una rama de trabajo o una PR abierta no sirven como edición oficial.
 
 Para compilar una edición autorizada, define `BRECHAS_REGISTRY_REVISION` con el identificador completo del commit de `main` de registro (40 caracteres hexadecimales en minúsculas) y ejecuta `pnpm build`. La compilación comprueba que la revisión siga siendo la punta de `main` y lee los esquemas y archivos `fichas/<id>.json` desde Git. El lector usa v1 si `v1/schema.json` coincide con el contrato activo. Durante el cambio, también reconoce el borrador incorporado en la [PR #18](https://github.com/brechas-cl/registro/pull/18) y las revisiones que aún usan v3. Los esquemas desconocidos detienen la compilación. Se requiere red y el sitio solo ejecuta su copia local revisada del validador.
+
+Las [guías](modelo-guias.md) de `guias/<id>.json` requieren los contratos activos `v1/schema.json` y `v1/guide.schema.json` en esa misma revisión. Antes de entregar la edición a Astro se excluyen los borradores, las guías retiradas y los campos de mantenimiento. Si no hay archivos en `guias/`, la colección queda vacía. La lectura no requiere peticiones desde el navegador a GitHub ni a los sitios citados.
 
 El lector comprueba los bytes del esquema, la estructura de las fichas y la coherencia de las referencias. El sitio muestra las categorías confirmadas y posibles, las cuentas y las cifras por territorio. Los localizadores, la fecha de consulta y campos como cronología, respuestas, actuaciones y contactos se validan en la ficha y permanecen en registro. Las descargas mantienen su contrato: omiten las cifras de cuentas, las categorías posibles y las categorías que ese formato aún no admite. Los retiros y las reincorporaciones quedan en el historial de Git. Las aprobaciones y el permiso vigente se comprueban por separado.
 
@@ -16,7 +18,7 @@ Ejecuta `pnpm test tests/production-reader.test.ts tests/production-cards.test.t
 
 Si dos fichas comparten una organización, ambas deben incluir los mismos campos y valores para esa organización. Omitir el sector en una y escribir «Sin información» en la otra genera un error. El sitio agrega ese texto solo después de comparar las fichas.
 
-Cuando cambie el contrato, puedes probar la compatibilidad con una copia local revisada del código de registro. Este ensayo opcional ejecuta el verificador en una carpeta temporal solo con fichas sintéticas. Comprueba propuestas paralelas, la vuelta a borrador y siete estados del sitio: dos altas sucesivas, una actualización de fuente compartida, una corrección, dos retiros hasta quedar sin fichas y una reincorporación. Sin `BRECHAS_REGISTRY_TEST_DIR` se omite el ensayo entre repositorios, también en la CI del sitio.
+Para probar ambos contratos, usa una copia local revisada de registro que incluya `v1/guide.schema.json` y `v1/guide.validation.mts`. El ensayo ejecuta el verificador en una carpeta temporal con fichas y guías sintéticas. Comprueba propuestas paralelas, altas, correcciones, retiros y reincorporaciones de fichas. También comprueba que se puedan publicar guías con o sin fichas, que los borradores no aparezcan y que al retirar la última guía desaparezcan sus páginas y enlaces. Sin `BRECHAS_REGISTRY_TEST_DIR` se omite el ensayo entre repositorios, también en la CI del sitio.
 
 ```sh
 BRECHAS_REGISTRY_TEST_DIR=/ruta/al/registro pnpm test tests/production-cards.test.ts

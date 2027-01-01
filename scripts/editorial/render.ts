@@ -9,6 +9,7 @@ import { decodeExchange } from "./exchange.ts";
 const adapter = `import { readFileSync } from "node:fs";
 const { registry, transparency } = JSON.parse(readFileSync("exchange.json", "utf8"));
 export async function getPublicRegistry() { return registry; }
+export async function getPublicGuides() { return []; }
 export function getPublicTransparency() { return transparency; }
 `;
 

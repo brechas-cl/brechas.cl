@@ -38,7 +38,7 @@ export type PublicIncident = {
 	})[];
 	dataCategories: (Pick<
 		NonNullable<CardV1["dataCategories"]>[number],
-		"category" | "sourceId"
+		"category" | "type" | "sourceId"
 	> & {
 		status?: "confirmed" | "possible";
 	})[];

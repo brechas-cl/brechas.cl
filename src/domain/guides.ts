@@ -43,6 +43,17 @@ const step = z
 	}, "An inline citation must match a single phrase in the step");
 
 const content = {
+	kind: z.enum(["data", "situation"]),
+	label: text.optional(),
+	dataCategories: z.array(
+		z.strictObject({
+			category: id,
+			type: z
+				.string()
+				.regex(/^[a-z]+(?:_[a-z]+)*$/)
+				.optional(),
+		}),
+	),
 	title: text,
 	path,
 	scope: text,
@@ -79,13 +90,24 @@ function quarterlyDeadline(value: string) {
 
 export const guideSchema = z
 	.discriminatedUnion("status", [
-		z.strictObject({ status: z.literal("draft"), ...content }),
+		z.strictObject({
+			status: z.literal("draft"),
+			...content,
+			review: content.review.optional(),
+		}),
 		z.strictObject({ status: z.literal("withdrawn"), ...content, ...history }),
 		z.strictObject({ status: z.literal("published"), ...content, ...history }),
 	])
 	.superRefine((guide, ctx) => {
 		const { review, relatedPaths } = guide;
-		if (review.ownerRole === review.backupRole) {
+		if (
+			guide.kind === "data"
+				? !guide.label || !guide.dataCategories.length
+				: guide.label !== undefined
+		) {
+			ctx.addIssue({ code: "custom", message: "Invalid guide topic" });
+		}
+		if (review && review.ownerRole === review.backupRole) {
 			ctx.addIssue({ code: "custom", message: "Duplicate review role" });
 		}
 		if (
@@ -98,7 +120,7 @@ export const guideSchema = z
 			for (const { primarySources } of steps) {
 				for (const { checkedOn } of primarySources) {
 					if (
-						checkedOn >= review.nextReviewOn ||
+						(review && checkedOn >= review.nextReviewOn) ||
 						(guide.status !== "draft" && checkedOn > guide.lastReviewedOn)
 					) {
 						ctx.addIssue({
@@ -110,11 +132,11 @@ export const guideSchema = z
 			}
 		}
 		if (guide.status === "draft") return;
-		const { publishedOn, lastReviewedOn, changes } = guide;
+		const { publishedOn, lastReviewedOn, changes, review: maintenance } = guide;
 		if (
 			publishedOn > lastReviewedOn ||
-			review.nextReviewOn <= lastReviewedOn ||
-			new Date(review.nextReviewOn) > quarterlyDeadline(lastReviewedOn)
+			maintenance.nextReviewOn <= lastReviewedOn ||
+			new Date(maintenance.nextReviewOn) > quarterlyDeadline(lastReviewedOn)
 		) {
 			ctx.addIssue({ code: "custom", message: "Invalid review dates" });
 		}
@@ -158,10 +180,23 @@ export function projectPublicGuides(input: unknown, asOf: string) {
 		throw new Error("Invalid guide collection or cutoff");
 	}
 	const published = guides.data.filter((guide) => guide.status === "published");
-	if (published.some((guide) => guide.lastReviewedOn > asOf)) {
+	if (
+		guides.data.some((guide) =>
+			guide.status === "draft"
+				? guide.situations.some(({ steps }) =>
+						steps.some(({ primarySources }) =>
+							primarySources.some(({ checkedOn }) => checkedOn > asOf),
+						),
+					)
+				: guide.lastReviewedOn > asOf,
+		)
+	) {
 		throw new Error("Guide review is later than the cutoff");
 	}
 	return published.map((guide) => ({
+		kind: guide.kind,
+		...(guide.label && { label: guide.label }),
+		dataCategories: guide.dataCategories,
 		title: guide.title,
 		path: guide.path,
 		scope: guide.scope,

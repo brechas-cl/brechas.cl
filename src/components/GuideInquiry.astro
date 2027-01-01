@@ -1,0 +1,72 @@
+---
+const message = `Hola:
+
+Me enteré de un incidente de seguridad en su organización. ¿Podrían confirmar si ocurrió y si afectó mis datos personales?
+
+¿Qué tipos de datos están involucrados? ¿Qué consecuencias podría tener para mí? ¿Qué medidas tomaron y qué me recomiendan hacer?
+
+Gracias por indicarme el canal oficial para seguir esta consulta.`;
+---
+
+<section aria-labelledby="consulta">
+  <h2 id="consulta">Pregunta a la organización por tus datos</h2>
+  <p>
+    Usa el canal de contacto de su sitio oficial. No incluyas claves, códigos ni
+    copias de documentos.
+  </p>
+  <details>
+    <summary>Ver texto de ejemplo</summary>
+    <blockquote id="inquiryText">{message}</blockquote>
+    <button id="copyInquiry" type="button" hidden>
+      Copiar texto
+    </button>
+    <span role="status" id="copyResult"></span>
+  </details>
+</section>
+
+<script>
+  const button = document.getElementById("copyInquiry")!;
+  if (navigator.clipboard?.writeText) {
+    button.hidden = false;
+    button.addEventListener("click", async () => {
+      const result = document.getElementById("copyResult")!;
+      try {
+        await navigator.clipboard.writeText(
+          document.getElementById("inquiryText")!.textContent,
+        );
+        result.textContent = "Texto copiado.";
+      } catch {
+        result.textContent =
+          "No se pudo copiar. Selecciona el texto y cópialo manualmente.";
+      }
+    });
+  }
+</script>
+
+<style>
+  section {
+    max-inline-size: var(--reading-width);
+    margin-block-start: var(--space-section);
+  }
+  summary,
+  button {
+    cursor: pointer;
+    font-weight: 650;
+    padding-block: var(--space-2);
+    color: var(--link);
+  }
+  button {
+    min-block-size: var(--control-height);
+    background: var(--secondary);
+    padding-inline: var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  blockquote {
+    white-space: pre-line;
+    margin: var(--space-3) 0;
+    border-inline-start: 2px solid var(--border);
+    padding-inline-start: var(--space-4);
+    user-select: all;
+  }
+</style>

@@ -1,5 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import { z } from "astro/zod";
+import { projectPublicGuides } from "../domain/guides.ts";
 import {
 	byId,
 	newestFirst,
@@ -16,6 +17,7 @@ import {
 	type CardV1,
 	cardV1Validation,
 	checkV1Collection,
+	schemaValidation,
 } from "./card-v1.mts";
 import { digest } from "./contract.ts";
 
@@ -23,6 +25,8 @@ const schemaDigest =
 	"8896e946fd4dd36dde093127c46d7cc69365dacd1ee3122296bb574df3edf3f1";
 const v1Digest =
 	"fabc9e96e6db7ef5c94751b18d71a122201fbc9a977e4a496758525a53590514";
+const guideDigest =
+	"59d44b5f5fdc7592ca97733ab07c967edbeb5aaa84f5c3ae1b3757375c3e376d";
 const draftDigest =
 	"5c2f8e1ed111ddb0fa423cfacc8f3f28390e45fdb85245facc307c819b8d85b1";
 const date = z.iso.date().refine((value) => !value.startsWith("0"));
@@ -256,8 +260,10 @@ function projectV1(entries: CardV1[]): PublicRegistry {
 			verification: "verified",
 			facts: entry.facts.map(({ fact, sourceId }) => ({ fact, sourceId })),
 			dataCategories: (entry.dataCategories ?? []).flatMap(
-				({ category, sourceId, status }) =>
-					status === "ruled_out" ? [] : [{ category, sourceId, status }],
+				({ category, type, sourceId, status }) =>
+					status === "ruled_out"
+						? []
+						: [{ category, ...(type && { type }), sourceId, status }],
 			),
 			risk: risk
 				? {
@@ -292,21 +298,34 @@ function projectV1(entries: CardV1[]): PublicRegistry {
 	};
 }
 
-export function readProduction(files: Map<string, Buffer>): PublicRegistry {
+export function readProduction(files: Map<string, Buffer>, asOf: string) {
 	const schema = files.get("v3/schema.json");
-	ensure(schema && digest(schema) === schemaDigest);
 	const v1 = files.get("v1/schema.json");
 	const v1Fingerprint = v1 && digest(v1);
+	ensure(schema ? digest(schema) === schemaDigest : v1Fingerprint === v1Digest);
 	ensure(!v1 || v1Fingerprint === v1Digest || v1Fingerprint === draftDigest);
 	const validation =
 		v1 && v1Fingerprint === v1Digest
 			? cardV1Validation(JSON.parse(v1.toString("utf8")))
 			: undefined;
+	const guideBytes = files.get("v1/guide.schema.json");
+	ensure(!guideBytes || (validation && digest(guideBytes) === guideDigest));
+	const guideSchema = guideBytes && JSON.parse(guideBytes.toString("utf8"));
+	const guideValidation =
+		guideBytes && schemaValidation(guideSchema, "guía.review.nextReviewOn");
 	const entries = [];
+	const guides = [];
 	const v1Entries: CardV1[] = [];
 	for (const path of [...files.keys()].sort()) {
-		if (path === "v3/schema.json" || path === "v1/schema.json") continue;
-		const match = /^fichas\/([a-z0-9]+(?:-[a-z0-9]+)*)\.json$/.exec(path);
+		if (
+			path === "v3/schema.json" ||
+			path === "v1/schema.json" ||
+			path === "v1/guide.schema.json"
+		)
+			continue;
+		const match = /^(fichas|guias)\/([a-z0-9]+(?:-[a-z0-9]+)*)\.json$/.exec(
+			path,
+		);
 		const bytes = files.get(path);
 		ensure(match && bytes && bytes.length <= 65536);
 		const raw = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
@@ -316,14 +335,25 @@ export function readProduction(files: Map<string, Buffer>): PublicRegistry {
 			(part) => part.trim().replace(/\.0+$/, ""),
 		);
 		ensure(compact === JSON.stringify(entry));
-		if (validation) {
+		const [, collection, id] = match;
+		if (collection === "guias") {
+			ensure(
+				guideValidation && !guideValidation.issue(guideSchema, entry, "guía"),
+			);
+			guideValidation.inspect(entry, guideSchema, false);
+			ensure(entry.path === `/guias/${id}/` && !raw.includes("__ASTRO_IMAGE_"));
+			guides.push(entry);
+		} else if (validation) {
 			v1Entries.push(validation.read(path, entry, false));
-			continue;
+		} else {
+			ensure(entry && (!Object.hasOwn(entry, "id") || entry.id === id));
+			entries.push({ ...entry, id });
 		}
-		ensure(entry && (!Object.hasOwn(entry, "id") || entry.id === match[1]));
-		entries.push({ ...entry, id: match[1] });
 	}
-	return validation
-		? projectV1(v1Entries)
-		: projectCards({ version: 3, entries });
+	return {
+		production: validation
+			? projectV1(v1Entries)
+			: projectCards({ version: 3, entries }),
+		guides: projectPublicGuides(guides, asOf),
+	};
 }

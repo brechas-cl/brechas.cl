@@ -68,6 +68,8 @@ test("search files announce exactly the current pages across cached builds", () 
 	const guide = guideFixture();
 	const draft = {
 		status: "draft",
+		kind: "situation",
+		dataCategories: [],
 		path: "/guias/unreleased-example/",
 		title: "Unreleased example",
 		scope: guide.scope,
