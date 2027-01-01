@@ -4,13 +4,7 @@ import ChevronRight from "@lucide/astro/icons/chevron-right";
 import GuideInquiry from "../../components/GuideInquiry.astro";
 import SearchField from "../../components/ui/SearchField.astro";
 import PageLayout from "../../layouts/PageLayout.astro";
-import {
-  dataTopics,
-  firstSteps,
-  relatedIncidents,
-  situationId,
-} from "../../registry/guides";
-import { categoryLabels } from "../../registry/presentation";
+import { countRelated, firstSteps, situationId } from "../../registry/guides";
 import { getPublicGuides, getPublicRegistry } from "../../registry/public";
 
 export async function getStaticPaths() {
@@ -21,18 +15,10 @@ export async function getStaticPaths() {
 
 const guides = await getPublicGuides();
 const { incidents } = await getPublicRegistry();
-const topics = Array.from(dataTopics).flatMap(([path, topic]) => {
-  const guide = guides.find((entry) => entry.path === path);
-  if (!guide) return [];
-  return [
-    {
-      guide,
-      ...topic,
-      count: relatedIncidents(incidents, topic.category).length,
-    },
-  ];
-});
-const practical = guides.filter(({ path }) => !dataTopics.has(path));
+const topics = guides
+  .filter(({ kind }) => kind === "data")
+  .map((guide) => ({ guide, count: countRelated(incidents, guide) }));
+const practical = guides.filter(({ kind }) => kind === "situation");
 const notice = guides
   .find(({ path }) => path === firstSteps)
   ?.situations.find(({ id }) => id === "aviso-de-filtracion");
@@ -60,17 +46,12 @@ const description =
     {topics.length > 0 && (
       <div class="group">
         <h2>¿Qué dato podría haberse expuesto?</h2>
-        {topics.map(({ guide, label, category, count }) => (
+        {topics.map(({ guide, count }) => (
           <section>
             <h3>
               <a href={guide.path}>
-                {label}
-                {count > 0 && (
-                  <small>
-                    {categoryLabels[category]} · {count}{" "}
-                    {count === 1 ? "ficha" : "fichas"}
-                  </small>
-                )}
+                {guide.label}
+                {count && <small>{count}</small>}
                 <ArrowRight size={19} aria-hidden="true" />
               </a>
             </h3>

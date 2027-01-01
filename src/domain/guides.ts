@@ -43,6 +43,17 @@ const step = z
 	}, "An inline citation must match a single phrase in the step");
 
 const content = {
+	kind: z.enum(["data", "situation"]),
+	label: text.optional(),
+	dataCategories: z.array(
+		z.strictObject({
+			category: id,
+			type: z
+				.string()
+				.regex(/^[a-z]+(?:_[a-z]+)*$/)
+				.optional(),
+		}),
+	),
 	title: text,
 	path,
 	scope: text,
@@ -89,6 +100,13 @@ export const guideSchema = z
 	])
 	.superRefine((guide, ctx) => {
 		const { review, relatedPaths } = guide;
+		if (
+			guide.kind === "data"
+				? !guide.label || !guide.dataCategories.length
+				: guide.label !== undefined
+		) {
+			ctx.addIssue({ code: "custom", message: "Invalid guide topic" });
+		}
 		if (review && review.ownerRole === review.backupRole) {
 			ctx.addIssue({ code: "custom", message: "Duplicate review role" });
 		}
@@ -162,10 +180,23 @@ export function projectPublicGuides(input: unknown, asOf: string) {
 		throw new Error("Invalid guide collection or cutoff");
 	}
 	const published = guides.data.filter((guide) => guide.status === "published");
-	if (published.some((guide) => guide.lastReviewedOn > asOf)) {
+	if (
+		guides.data.some((guide) =>
+			guide.status === "draft"
+				? guide.situations.some(({ steps }) =>
+						steps.some(({ primarySources }) =>
+							primarySources.some(({ checkedOn }) => checkedOn > asOf),
+						),
+					)
+				: guide.lastReviewedOn > asOf,
+		)
+	) {
 		throw new Error("Guide review is later than the cutoff");
 	}
 	return published.map((guide) => ({
+		kind: guide.kind,
+		...(guide.label && { label: guide.label }),
+		dataCategories: guide.dataCategories,
 		title: guide.title,
 		path: guide.path,
 		scope: guide.scope,

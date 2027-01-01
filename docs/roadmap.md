@@ -30,7 +30,7 @@ Según el [ADR 0011](architecture/decisions/0011-open-editorial-research.md), la
 
 Para proponer una ficha, busca **Crear una ficha desde GitHub** en la [portada de la rama principal de registro](https://github.com/brechas-cl/registro/tree/main). Mientras no aparezca esa opción, comparte la fuente en [Discussions](https://github.com/brechas-cl/registro/discussions).
 
-El [contrato de producción v3](architecture/decisions/0012-production-cards.md) permite proponer un archivo por incidente mediante una solicitud de cambio (PR), sin conversación ni tarea previa. El primer envío ya es público, incluso como borrador: revisa que los campos, enlaces e historial puedan conservarse permanentemente. La versión histórica v1 sigue vacía y el intercambio v2 se limita al ensayo con datos ficticios.
+El [contrato de fichas v1](architecture/decisions/0012-production-cards.md) permite proponer un archivo por incidente mediante una solicitud de cambio (PR), sin conversación ni tarea previa. El primer envío ya es público, incluso como borrador: revisa que los campos, enlaces e historial puedan conservarse permanentemente. La colección histórica de la raíz sigue vacía y el intercambio v2 se limita al ensayo con datos ficticios.
 
 Una vez habilitada la validación privada, se puede integrar cada ficha autorizada a `main` de registro desde el primer incidente, independientemente del lanzamiento. La [selección para el sitio](adquisicion.md) requiere autorización para todas las salidas públicas, incluida la vista previa de `main`.
 

@@ -22,6 +22,8 @@ test("isolated Astro builds omit draft, withdrawn and maintenance data across re
 	const guide = guideFixture();
 	const draft = {
 		status: "draft",
+		kind: "situation",
+		dataCategories: [],
 		path: "/guias/unreleased-example/",
 		title: "Unreleased example",
 		scope: guide.scope,
@@ -116,6 +118,8 @@ test("incident advice survives withdrawal of a suggested guide and omits unpubli
 					{ ...accounts, status: "withdrawn" },
 					{
 						status: "draft",
+						kind: fraud.kind,
+						dataCategories: fraud.dataCategories,
 						title: fraud.title,
 						path: fraud.path,
 						scope: fraud.scope,
@@ -189,8 +193,19 @@ test("incident advice survives withdrawal of a suggested guide and omits unpubli
 
 test("data guides count public cases by category, link the latest five and keep advice readable without scripts", () => {
 	const { dist, build } = createAstroSite();
-	const guide = { ...guideFixture(), path: "/guias/contrasena/" };
-	const other = { ...guide, path: "/guias/tarjeta/" };
+	const guide = {
+		...guideFixture(),
+		kind: "data",
+		label: "Datos de cuenta",
+		dataCategories: [{ category: "account" }],
+		path: "/guias/cuenta/",
+	};
+	const other = {
+		...guide,
+		label: "Datos financieros",
+		dataCategories: [{ category: "financial" }],
+		path: "/guias/finanzas/",
+	};
 	const examples = Array.from({ length: 7 }, (_, index) => ({
 		...incident,
 		id: `training-case-${index}`,
@@ -214,13 +229,13 @@ test("data guides count public cases by category, link the latest five and keep 
 		readFileSync(join(dist, path, "index.html"), "utf8");
 	const index = read("/guias/");
 	expect(index).toContain("¿Qué dato podría haberse expuesto?");
-	expect(index).toMatch(/Datos de cuenta · 6\s+fichas/);
-	expect(index).not.toContain("Datos financieros ·");
+	expect(index).toMatch(/6 fichas sin estado de exposición/);
+	expect(index).not.toContain("exposición confirmada");
 	expect(index).toContain('id="inquiryText"');
 	const page = read(guide.path);
 	expect(page).toContain("Pregunta a la organización por tus datos");
 	expect(page).toContain('id="fuentes"');
-	expect(page).toContain("Últimas fichas sobre datos de cuenta");
+	expect(page).toContain("Últimas fichas relacionadas");
 	expect(page.indexOf("Open the simulator")).toBeLessThan(
 		page.indexOf("En esta guía"),
 	);

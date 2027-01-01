@@ -71,16 +71,18 @@ function acquire(cwd: string, cache: URL, asOf: string): Archive {
 			"-rz",
 			revision,
 			"--",
+			"v1",
 			"v3",
 			"fichas",
 			"guias",
 		]).toString();
 		for (const entry of tree.split("\0").slice(0, -1)) {
 			const match =
-				/^100644 blob ([a-f0-9]{40})\t(v3\/schema\.json|(?:fichas|guias)\/[a-z0-9-]+\.json)$/.exec(
+				/^100644 blob ([a-f0-9]{40})\t(v1\/(?:guide\.)?(?:schema\.json|validation\.mts)|v3\/schema\.json|(?:fichas|guias)\/[a-z0-9-]+\.json)$/.exec(
 					entry,
 				);
 			if (!match) throw new Error();
+			if (match[2].endsWith(".mts")) continue;
 			files.set(match[2], git(["cat-file", "blob", match[1]]));
 		}
 		return {

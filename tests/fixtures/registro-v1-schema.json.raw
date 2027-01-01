@@ -1,0 +1,1618 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "title",
+    "summary",
+    "impactInChile",
+    "organizations",
+    "sources",
+    "facts",
+    "publishedOn",
+    "recommendedActions"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "maxLength": 100
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "impactInChile": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "organizations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "maxLength": 100
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "sector": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "ownership": {
+            "enum": [
+              "public",
+              "private"
+            ]
+          },
+          "country": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        }
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "publisher",
+          "url",
+          "publishedOn",
+          "kind"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "maxLength": 100
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "publisher": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "format": "uri",
+            "pattern": "^https://"
+          },
+          "publishedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "kind": {
+            "enum": [
+              "original",
+              "secondary",
+              "information_request"
+            ]
+          },
+          "accessedOn": {
+            "type": "string",
+            "format": "date",
+            "description": "Fecha en que se consultó la fuente para esta ficha. Puede variar entre fichas que citan el mismo documento. Excluye este campo al comparar fuentes que comparten un id y conserva la fecha en cada ficha."
+          }
+        }
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "facts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "fact",
+          "sourceId"
+        ],
+        "properties": {
+          "fact": {
+            "enum": [
+              "personal_data_breach",
+              "impact_in_chile"
+            ]
+          },
+          "sourceId": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "maxLength": 100
+          },
+          "locator": {
+            "$ref": "#/$defs/documentLocator"
+          }
+        }
+      },
+      "minItems": 0,
+      "uniqueItems": true,
+      "allOf": [
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "fact": {
+                "const": "personal_data_breach"
+              }
+            },
+            "required": [
+              "fact"
+            ]
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "fact": {
+                "const": "impact_in_chile"
+              }
+            },
+            "required": [
+              "fact"
+            ]
+          }
+        }
+      ]
+    },
+    "uncertainty": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "recommendedActions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "sourceId": {
+            "$ref": "#/$defs/sourceId"
+          },
+          "locator": {
+            "$ref": "#/$defs/documentLocator"
+          },
+          "appliesTo": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/dataType"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "organizationId": {
+            "$ref": "#/$defs/identifier"
+          },
+          "groupId": {
+            "$ref": "#/$defs/identifier"
+          }
+        },
+        "required": [
+          "action",
+          "sourceId"
+        ]
+      },
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "Recomendaciones específicas documentadas. appliesTo es opcional; no derives acciones de tipos exclusivamente descartados."
+    },
+    "publishedOn": {
+      "type": "string",
+      "format": "date"
+    },
+    "dataCategories": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "category",
+          "sourceId",
+          "status"
+        ],
+        "properties": {
+          "category": {
+            "enum": [
+              "identity",
+              "contact",
+              "account",
+              "financial",
+              "health",
+              "biometric",
+              "location",
+              "employment",
+              "education",
+              "legal",
+              "communications",
+              "activity",
+              "other"
+            ]
+          },
+          "sourceId": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "maxLength": 100
+          },
+          "type": {
+            "$ref": "#/$defs/dataType"
+          },
+          "status": {
+            "$ref": "#/$defs/evidenceStatus"
+          },
+          "detail": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "description": "Detalle adicional no identificable de la información afectada. No incluir datos personales reales."
+          },
+          "locator": {
+            "$ref": "#/$defs/documentLocator"
+          },
+          "organizationId": {
+            "$ref": "#/$defs/identifier"
+          },
+          "groupId": {
+            "$ref": "#/$defs/identifier"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "category": {
+                  "const": "identity"
+                }
+              },
+              "required": [
+                "category"
+              ]
+            },
+            "then": {
+              "properties": {
+                "type": {
+                  "enum": [
+                    "full_name",
+                    "rut",
+                    "identity_document_number",
+                    "identity_document_copy",
+                    "passport_number",
+                    "passport_copy",
+                    "date_of_birth",
+                    "age",
+                    "sex_or_gender",
+                    "nationality",
+                    "photograph",
+                    "signature",
+                    "civil_status",
+                    "family_relationships"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "category": {
+                  "const": "contact"
+                }
+              },
+              "required": [
+                "category"
+              ]
+            },
+            "then": {
+              "properties": {
+                "type": {
+                  "enum": [
+                    "email",
+                    "phone",
+                    "postal_address",
+                    "contact_details"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "category": {
+                  "const": "account"
+                }
+              },
+              "required": [
+                "category"
+              ]
+            },
+            "then": {
+              "properties": {
+                "type": {
+                  "enum": [
+                    "username",
+                    "password",
+                    "password_hash",
+                    "session_token",
+                    "security_questions",
+                    "authentication_data",
+                    "account_identifier"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "category": {
+                  "const": "financial"
+                }
+              },
+              "required": [
+                "category"
+              ]
+            },
+            "then": {
+              "properties": {
+                "type": {
+                  "enum": [
+                    "bank_account",
+                    "payment_card",
+                    "transaction_history",
+                    "income",
+                    "debt",
+                    "credit_history",
+                    "tax_data",
+                    "financial_records",
+                    "payment_details"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "category": {
+                  "const": "health"
+                }
+              },
+              "required": [
+                "category"
+              ]
+            },
+            "then": {
+              "properties": {
+                "type": {
+                  "enum": [
+                    "diagnosis",
+                    "medical_records",
+                    "treatment",
+                    "medication",
+                    "disability",
+                    "genetic_data",
+                    "health_insurance_data"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "category": {
+                  "const": "biometric"
+                }
+              },
+              "required": [
+                "category"
+              ]
+            },
+            "then": {
+              "properties": {
+                "type": {
+                  "enum": [
+                    "fingerprint",
+                    "facial_template",
+                    "iris_template",
+                    "voiceprint",
+                    "other_biometric_data"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "category": {
+                  "const": "location"
+                }
+              },
+              "required": [
+                "category"
+              ]
+            },
+            "then": {
+              "properties": {
+                "type": {
+                  "enum": [
+                    "ip_address",
+                    "gps_location",
+                    "location_history"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "category": {
+                  "const": "employment"
+                }
+              },
+              "required": [
+                "category"
+              ]
+            },
+            "then": {
+              "properties": {
+                "type": {
+                  "enum": [
+                    "employer",
+                    "job_title",
+                    "employment_contract",
+                    "employment_records",
+                    "payroll"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "category": {
+                  "const": "education"
+                }
+              },
+              "required": [
+                "category"
+              ]
+            },
+            "then": {
+              "properties": {
+                "type": {
+                  "enum": [
+                    "educational_institution",
+                    "student_records",
+                    "grades",
+                    "academic_documents",
+                    "scholarship_data"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "category": {
+                  "const": "legal"
+                }
+              },
+              "required": [
+                "category"
+              ]
+            },
+            "then": {
+              "properties": {
+                "type": {
+                  "enum": [
+                    "criminal_records",
+                    "complaints",
+                    "judicial_records",
+                    "disciplinary_records",
+                    "administrative_sanctions",
+                    "legal_documents"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "category": {
+                  "const": "communications"
+                }
+              },
+              "required": [
+                "category"
+              ]
+            },
+            "then": {
+              "properties": {
+                "type": {
+                  "enum": [
+                    "private_messages",
+                    "email_content",
+                    "call_records",
+                    "communication_metadata"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "category": {
+                  "const": "activity"
+                }
+              },
+              "required": [
+                "category"
+              ]
+            },
+            "then": {
+              "properties": {
+                "type": {
+                  "enum": [
+                    "purchase_history",
+                    "browsing_history",
+                    "travel_and_reservations",
+                    "vehicle_data",
+                    "usage_history",
+                    "preferences"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "category": {
+                  "const": "other"
+                }
+              },
+              "required": [
+                "category"
+              ]
+            },
+            "then": {
+              "properties": {
+                "type": {
+                  "enum": [
+                    "contracts",
+                    "other_personal_data"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      },
+      "minItems": 0,
+      "uniqueItems": true,
+      "description": "Afirmaciones documentadas sobre categorías y subtipos. Conservar discrepancias atribuidas a sus fuentes; no contar ruled_out como dato comprometido ni resolver contradicciones automáticamente."
+    },
+    "figures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "unit",
+          "value",
+          "precision",
+          "scope",
+          "sourceId"
+        ],
+        "properties": {
+          "unit": {
+            "enum": [
+              "people",
+              "records",
+              "accounts"
+            ]
+          },
+          "value": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "precision": {
+            "enum": [
+              "confirmed",
+              "estimated"
+            ]
+          },
+          "scope": {
+            "enum": [
+              "chile",
+              "global",
+              "unknown",
+              "territory"
+            ]
+          },
+          "sourceId": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "maxLength": 100
+          },
+          "locator": {
+            "$ref": "#/$defs/documentLocator"
+          },
+          "organizationId": {
+            "$ref": "#/$defs/identifier"
+          },
+          "groupId": {
+            "$ref": "#/$defs/identifier"
+          },
+          "territory": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "not": {
+              "enum": [
+                "Chile",
+                "República de Chile",
+                "CL",
+                "CHL"
+              ]
+            }
+          },
+          "period": {
+            "$ref": "#/$defs/period"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "required": [
+                "scope"
+              ],
+              "properties": {
+                "scope": {
+                  "const": "territory"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "territory"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "territory"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "minItems": 0,
+      "uniqueItems": true,
+      "description": "Cifras de alcance y colectivo documentados. Usa scope: chile para todo Chile y scope: global para el alcance mundial. Usa scope: territory para otros países, regiones o comunas. Para detectar los nombres y códigos reservados para Chile, compara solo letras y números, sin distinguir mayúsculas ni tildes. C.L. equivale a CL y requiere scope: chile. No sumes cifras solapadas, estimaciones ni unidades diferentes."
+    },
+    "risk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "severity",
+        "exposure",
+        "explanation",
+        "harmSourceId",
+        "exposureSourceIds"
+      ],
+      "properties": {
+        "severity": {
+          "enum": [
+            "limited",
+            "substantial",
+            "severe"
+          ]
+        },
+        "exposure": {
+          "enum": [
+            "contained",
+            "possible",
+            "confirmed"
+          ]
+        },
+        "explanation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "harmSourceId": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "maxLength": 100
+        },
+        "exposureSourceIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "maxLength": 100
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "organizationId": {
+          "$ref": "#/$defs/identifier"
+        },
+        "groupId": {
+          "$ref": "#/$defs/identifier"
+        },
+        "harmLocator": {
+          "$ref": "#/$defs/documentLocator"
+        },
+        "exposureLocators": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "sourceId": {
+                "$ref": "#/$defs/sourceId"
+              },
+              "locator": {
+                "$ref": "#/$defs/documentLocator"
+              }
+            },
+            "required": [
+              "sourceId",
+              "locator"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "description": "Evalúa la gravedad y la exposición del mismo escenario. Si el riesgo identifica un grupo, una organización o ambos, exige al menos una categoría confirmed o possible respaldada para ese mismo alcance. Si usas ambos identificadores, deben ser coherentes con la organización del grupo cuando esté documentada. Una categoría sin alcance especificado no respalda por sí sola un riesgo acotado. Las fuentes del daño y de la exposición deben respaldar el mismo escenario. No uses datos descartados ni rebajes retrospectivamente una exposición confirmada por medidas posteriores."
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "date",
+          "kind",
+          "reason",
+          "scope"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "kind": {
+            "enum": [
+              "correction",
+              "update"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "scope": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        }
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "timeline": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "event",
+          "date",
+          "precision",
+          "sourceId"
+        ],
+        "properties": {
+          "event": {
+            "enum": [
+              "occurred",
+              "detected",
+              "contained",
+              "publicly_disclosed",
+              "affected_people_notified",
+              "authority_notified"
+            ]
+          },
+          "date": {
+            "$ref": "#/$defs/partialDate"
+          },
+          "endDate": {
+            "$ref": "#/$defs/partialDate"
+          },
+          "precision": {
+            "enum": [
+              "exact",
+              "approximate"
+            ],
+            "description": "Exactitud de la información en la granularidad indicada. Un rango utiliza date y endDate."
+          },
+          "detail": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "sourceId": {
+            "$ref": "#/$defs/sourceId"
+          },
+          "locator": {
+            "$ref": "#/$defs/documentLocator"
+          },
+          "organizationId": {
+            "$ref": "#/$defs/identifier"
+          },
+          "groupId": {
+            "$ref": "#/$defs/identifier"
+          }
+        }
+      },
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "Eventos documentados. date y endDate representan límites de un intervalo cuando ambos se incluyen. No estimar fechas ausentes."
+    },
+    "organizationResponse": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "action",
+          "status",
+          "organizationId",
+          "sourceId"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "status": {
+            "enum": [
+              "announced",
+              "implemented"
+            ],
+            "description": "Distingue una medida anunciada de una ya ejecutada según la fuente."
+          },
+          "organizationId": {
+            "$ref": "#/$defs/identifier"
+          },
+          "sourceId": {
+            "$ref": "#/$defs/sourceId"
+          },
+          "locator": {
+            "$ref": "#/$defs/documentLocator"
+          },
+          "effectiveness": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "unknown",
+                  "effective",
+                  "partially_effective",
+                  "ineffective"
+                ]
+              },
+              "sourceId": {
+                "$ref": "#/$defs/sourceId"
+              },
+              "locator": {
+                "$ref": "#/$defs/documentLocator"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "allOf": [
+              {
+                "if": {
+                  "required": [
+                    "status"
+                  ],
+                  "properties": {
+                    "status": {
+                      "enum": [
+                        "effective",
+                        "partially_effective",
+                        "ineffective"
+                      ]
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "sourceId"
+                  ]
+                }
+              }
+            ],
+            "dependentRequired": {
+              "locator": [
+                "sourceId"
+              ]
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "required": [
+                "effectiveness"
+              ],
+              "properties": {
+                  "effectiveness": {
+                    "type": "object",
+                    "required": [
+                    "status"
+                  ],
+                  "properties": {
+                    "status": {
+                      "enum": [
+                        "effective",
+                        "partially_effective",
+                        "ineffective"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "status": {
+                  "const": "implemented"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "Medidas de respuesta atribuibles a una organización identificada en organizations."
+    },
+    "incidentTypes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "sourceId"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "unauthorized_access",
+              "unauthorized_disclosure",
+              "data_alteration",
+              "data_loss",
+              "data_destruction",
+              "data_unavailability"
+            ]
+          },
+          "sourceId": {
+            "$ref": "#/$defs/sourceId"
+          },
+          "locator": {
+            "$ref": "#/$defs/documentLocator"
+          }
+        }
+      },
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "Naturaleza de la brecha acreditada, no técnica de ataque ni atribución. Admite múltiples tipos."
+    },
+    "affectedGroups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "group",
+          "sourceId"
+        ],
+        "properties": {
+          "group": {
+            "enum": [
+              "customers",
+              "employees",
+              "former_employees",
+              "students",
+              "applicants",
+              "patients",
+              "citizens",
+              "suppliers",
+              "users",
+              "minors",
+              "other"
+            ]
+          },
+          "sourceId": {
+            "$ref": "#/$defs/sourceId"
+          },
+          "locator": {
+            "$ref": "#/$defs/documentLocator"
+          },
+          "id": {
+            "$ref": "#/$defs/identifier"
+          },
+          "organizationId": {
+            "$ref": "#/$defs/identifier"
+          }
+        }
+      },
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "Colectivos documentados con ID local a la ficha. No implica que todos los integrantes estén afectados; evitar grupos que permitan reidentificar personas."
+    },
+    "origin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "sourceId"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "sourceId": {
+          "$ref": "#/$defs/sourceId"
+        },
+        "locator": {
+          "$ref": "#/$defs/documentLocator"
+        }
+      },
+      "description": "ID estable de un origen común acreditado por fuente. No identifica por sí mismo a una organización ni demuestra que todas las fichas correspondan a la misma población. Validar consistencia entre fichas."
+    },
+    "regulatoryActions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "authority",
+          "type",
+          "status",
+          "sourceId"
+        ],
+        "properties": {
+          "authority": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "type": {
+            "enum": [
+              "investigation",
+              "order",
+              "warning",
+              "fine",
+              "other_resolution",
+              "judicial_resolution"
+            ]
+          },
+          "status": {
+            "enum": [
+              "opened",
+              "pending",
+              "issued",
+              "under_appeal",
+              "final",
+              "closed",
+              "revoked"
+            ]
+          },
+          "date": {
+            "$ref": "#/$defs/partialDate"
+          },
+          "resolutionId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 0
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "description": "Código monetario ISO 4217 (p. ej. CLP). No usar para UF, UTM, UTA.",
+            "not": {
+              "enum": [
+                "UTM",
+                "UTA"
+              ]
+            }
+          },
+          "sourceId": {
+            "$ref": "#/$defs/sourceId"
+          },
+          "locator": {
+            "$ref": "#/$defs/documentLocator"
+          },
+          "organizationId": {
+            "$ref": "#/$defs/identifier"
+          },
+          "unitOfAccount": {
+            "enum": [
+              "UF",
+              "UTM",
+              "UTA"
+            ]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "required": [
+                "type"
+              ],
+              "properties": {
+                "type": {
+                  "const": "investigation"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "status": {
+                  "enum": [
+                    "opened",
+                    "pending",
+                    "closed"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "type"
+              ],
+              "properties": {
+                "type": {
+                  "enum": [
+                    "order",
+                    "warning",
+                    "fine",
+                    "other_resolution",
+                    "judicial_resolution"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "status": {
+                  "enum": [
+                    "issued",
+                    "under_appeal",
+                    "final",
+                    "revoked"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "amount"
+              ]
+            },
+            "then": {
+              "properties": {
+                "type": {
+                  "enum": [
+                    "fine"
+                  ]
+                }
+              },
+              "oneOf": [
+                {
+                  "required": [
+                    "currency"
+                  ]
+                },
+                {
+                  "required": [
+                    "unitOfAccount"
+                  ]
+                }
+              ]
+            },
+            "else": {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "currency"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "unitOfAccount"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "description": "Monto impuesto original, no monto pagado. No confundir investigación con sanción ni resolución emitida con firme. Verificar estados jurídicos según fuente."
+      },
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "Actuaciones oficiales; una investigación no equivale a sanción. amount es el monto impuesto, no el pagado."
+    },
+    "organizationRoles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "organizationId": {
+            "$ref": "#/$defs/identifier"
+          },
+          "role": {
+            "enum": [
+              "affected_organization",
+              "service_provider",
+              "data_controller",
+              "data_processor"
+            ]
+          },
+          "sourceId": {
+            "$ref": "#/$defs/sourceId"
+          },
+          "locator": {
+            "$ref": "#/$defs/documentLocator"
+          }
+        },
+        "required": [
+          "organizationId",
+          "role",
+          "sourceId"
+        ]
+      },
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "Roles por incidente, no atributos institucionales. No inferir responsabilidades legales."
+    },
+    "privacyContacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "organizationId": {
+            "$ref": "#/$defs/identifier"
+          },
+          "kind": {
+            "enum": [
+              "form",
+              "privacy_policy",
+              "rights_page"
+            ]
+          },
+          "url": {
+            "$ref": "#/$defs/publicHttpsUrl"
+          },
+          "checkedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "sourceId": {
+            "$ref": "#/$defs/sourceId"
+          },
+          "locator": {
+            "$ref": "#/$defs/documentLocator"
+          }
+        },
+        "required": [
+          "organizationId",
+          "kind",
+          "url",
+          "checkedOn",
+          "sourceId"
+        ]
+      },
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "Enlaces institucionales públicos, sin correos ni contactos personales. Se mantienen fuera de organizations para no introducir metadatos de evidencia variables en entidades canónicas."
+    }
+  },
+  "anyOf": [
+    {
+      "required": [
+        "risk"
+      ]
+    },
+    {
+      "required": [
+        "uncertainty"
+      ]
+    }
+  ],
+  "if": {
+    "required": [
+      "risk"
+    ]
+  },
+  "then": {
+    "required": [
+      "dataCategories"
+    ],
+    "properties": {
+      "dataCategories": {
+        "type": "array",
+        "minItems": 1,
+        "contains": {
+          "$comment": "Esta comprobación solo exige una categoría confirmada o posible en la ficha. El validador semántico debe comprobar que el respaldo corresponda al grupo u organización del riesgo.",
+          "type": "object",
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "confirmed",
+                "possible"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "maxLength": 100
+    },
+    "sourceId": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "maxLength": 100,
+      "description": "ID de una fuente presente en sources. La existencia de la referencia se verifica fuera de JSON Schema."
+    },
+    "evidenceStatus": {
+      "enum": [
+        "confirmed",
+        "possible",
+        "ruled_out"
+      ],
+      "description": "Certeza documentada de que el tipo de dato estuvo involucrado en el incidente, no de que un tercero accedió a él. ruled_out expresa un descarte atribuido a la fuente; ausencia de información no equivale a descarte."
+    },
+    "partialDate": {
+      "type": "string",
+      "oneOf": [
+        {
+          "pattern": "^[0-9]{4}$"
+        },
+        {
+          "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+        },
+        {
+          "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+          "format": "date"
+        }
+      ],
+      "description": "Fecha ISO 8601 con la granularidad que la fuente permita: YYYY, YYYY-MM o YYYY-MM-DD."
+    },
+    "documentLocator": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "page": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "endPage": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "section": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "paragraph": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "anchor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      },
+      "required": [],
+      "minProperties": 1,
+      "dependentRequired": {
+        "endPage": [
+          "page"
+        ]
+      },
+      "description": "Localización en la fuente citada; páginas del PDF (base 1). No incluir datos personales ni citas sensibles. Orden de páginas validado externamente."
+    },
+    "publicHttpsUrl": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000,
+      "format": "uri",
+      "pattern": "^https://[^\\s@]+$",
+      "description": "URL pública institucional; comprobar dominio, vigencia y ausencia de identificadores personales o credenciales también fuera del schema."
+    },
+    "period": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "start": {
+          "$ref": "#/$defs/partialDate"
+        },
+        "end": {
+          "$ref": "#/$defs/partialDate"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "description": "Intervalo documentado; comprobar orden y granularidad externamente."
+    },
+    "dataType": {
+      "enum": [
+        "full_name",
+        "rut",
+        "identity_document_number",
+        "identity_document_copy",
+        "passport_number",
+        "passport_copy",
+        "date_of_birth",
+        "age",
+        "sex_or_gender",
+        "nationality",
+        "photograph",
+        "signature",
+        "civil_status",
+        "family_relationships",
+        "email",
+        "phone",
+        "postal_address",
+        "contact_details",
+        "username",
+        "password",
+        "password_hash",
+        "session_token",
+        "security_questions",
+        "authentication_data",
+        "account_identifier",
+        "bank_account",
+        "payment_card",
+        "transaction_history",
+        "income",
+        "debt",
+        "credit_history",
+        "tax_data",
+        "financial_records",
+        "payment_details",
+        "diagnosis",
+        "medical_records",
+        "treatment",
+        "medication",
+        "disability",
+        "genetic_data",
+        "health_insurance_data",
+        "fingerprint",
+        "facial_template",
+        "iris_template",
+        "voiceprint",
+        "other_biometric_data",
+        "ip_address",
+        "gps_location",
+        "location_history",
+        "employer",
+        "job_title",
+        "employment_contract",
+        "employment_records",
+        "payroll",
+        "educational_institution",
+        "student_records",
+        "grades",
+        "academic_documents",
+        "scholarship_data",
+        "criminal_records",
+        "complaints",
+        "judicial_records",
+        "disciplinary_records",
+        "administrative_sanctions",
+        "legal_documents",
+        "private_messages",
+        "email_content",
+        "call_records",
+        "communication_metadata",
+        "purchase_history",
+        "browsing_history",
+        "travel_and_reservations",
+        "vehicle_data",
+        "usage_history",
+        "preferences",
+        "contracts",
+        "other_personal_data"
+      ]
+    }
+  },
+  "title": "brechas.cl — contrato v1 de fichas",
+  "description": "Esquema de producción para las fichas individuales de fichas/<id>.json. El archivo schema.json de la raíz corresponde a la colección histórica vacía.",
+  "$comment": "La validación adicional comprueba IDs únicos, referencias, alcance del riesgo, fuentes compartidas sin accessedOn, alias nacionales y orden de fechas y páginas. La revisión editorial comprueba que las fuentes respalden el escenario, que los orígenes sean coherentes entre fichas y que los enlaces y las recomendaciones sigan vigentes."
+}

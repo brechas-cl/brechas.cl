@@ -74,6 +74,11 @@ export const categoryLabels = {
 	health: "Datos de salud",
 	biometric: "Datos biométricos",
 	location: "Datos de ubicación",
+	employment: "Datos laborales",
+	education: "Datos educacionales",
+	legal: "Datos legales",
+	communications: "Datos de comunicaciones",
+	activity: "Datos de actividad",
 	other: "Otros datos",
 } satisfies Record<
 	PublicIncident["dataCategories"][number]["category"],

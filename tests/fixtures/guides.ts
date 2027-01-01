@@ -3,6 +3,8 @@ import type { Guide } from "../../src/domain/guides.ts";
 export function guideFixture() {
 	return {
 		status: "published",
+		kind: "situation",
+		dataCategories: [],
 		title: "Practice guide",
 		path: "/guias/practice/",
 		scope: "Training environment",

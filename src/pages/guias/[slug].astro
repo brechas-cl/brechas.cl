@@ -8,12 +8,12 @@ import type { PublicGuide } from "../../domain/guides";
 import PageColumns from "../../layouts/PageColumns.astro";
 import PageLayout from "../../layouts/PageLayout.astro";
 import {
-  dataTopics,
+  exposureLabels,
   relatedIncidents,
   situationId,
 } from "../../registry/guides";
 import { getPublicGuides, getPublicRegistry } from "../../registry/public";
-import { categoryLabels, formatDate } from "../../registry/presentation";
+import { formatDate } from "../../registry/presentation";
 
 interface Props {
   guide: PublicGuide;
@@ -36,12 +36,9 @@ export async function getStaticPaths() {
 }
 
 const { guide, related } = Astro.props;
-const topic = dataTopics.get(guide.path);
+const topic = guide.kind === "data";
 const latest = topic
-  ? relatedIncidents(
-      (await getPublicRegistry()).incidents,
-      topic.category,
-    ).slice(0, 5)
+  ? relatedIncidents((await getPublicRegistry()).incidents, guide).slice(0, 5)
   : [];
 const sources = new Map(
   guide.situations.flatMap(({ steps }) =>
@@ -144,21 +141,22 @@ const situations = guide.situations.map((situation) => ({
       <GuideInquiry />
       {topic && latest.length > 0 && (
         <nav aria-labelledby="fichas">
-          <h2 id="fichas">
-            Últimas fichas sobre {categoryLabels[topic.category].toLowerCase()}
-          </h2>
+          <h2 id="fichas">Últimas fichas relacionadas</h2>
           <p>
-            Estas fichas mencionan la categoría general. Revisa en cada una qué
-            datos se identificaron.
+            El estado se refiere a los datos que menciona cada ficha. No indica
+            si tus datos se expusieron.
           </p>
           <ul>
-            {latest.map(({ id, title, publishedOn }) => (
+            {latest.map(({ id, title, publishedOn, evidence }) => (
               <li>
                 <a href={`/brechas/${id}/`}>
                   {title}
                   <ArrowRight size={18} aria-hidden="true" />
                 </a>
-                <time datetime={publishedOn}>{formatDate(publishedOn)}</time>
+                <span>
+                  {exposureLabels[evidence]} ·{" "}
+                  <time datetime={publishedOn}>{formatDate(publishedOn)}</time>
+                </span>
               </li>
             ))}
           </ul>

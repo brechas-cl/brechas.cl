@@ -7,6 +7,11 @@ export const demoGuides = [exposure, accounts, fraud].map(
 	(content) =>
 		({
 			...content,
+			kind: "situation",
+			dataCategories:
+				content === exposure
+					? []
+					: [{ category: content === fraud ? "financial" : "account" }],
 			status: "published",
 			publishedOn: "2026-12-29",
 			lastReviewedOn: "2026-12-29",

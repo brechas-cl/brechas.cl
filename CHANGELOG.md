@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## [0.8.2](https://github.com/brechas-cl/brechas.cl/compare/v0.8.1...v0.8.2) (2027-01-01)
+
+
+### Bug Fixes
+
+* **landing:** correct the footer attribution to brechas.es ([#187](https://github.com/brechas-cl/brechas.cl/issues/187)) ([d31ede3](https://github.com/brechas-cl/brechas.cl/commit/d31ede325651cff69779bb0d3473da2ee4358815cba2aaf962659d69310c1c24))
+
 ## [0.8.1](https://github.com/brechas-cl/brechas.cl/compare/v0.8.0...v0.8.1) (2027-01-01)
 
 
