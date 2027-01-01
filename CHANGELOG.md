@@ -1,5 +1,15 @@
 # Historial de cambios
 
+## [0.9.0](https://github.com/brechas-cl/brechas.cl/compare/v0.8.2...v0.9.0) (2027-01-01)
+
+
+### Features
+
+* **guides:** read v1 guides and match incident evidence ([#191](https://github.com/brechas-cl/brechas.cl/issues/191)) ([4433c52](https://github.com/brechas-cl/brechas.cl/commit/4433c52620799c69f8347d8a222bc29e75cb57691930443999c3b16cf6c75338))
+* **organizations:** add directory filters, indexed profiles and credited logos ([#196](https://github.com/brechas-cl/brechas.cl/issues/196)) ([2d59100](https://github.com/brechas-cl/brechas.cl/commit/2d591006a36acb3c74963881d943c71a0db313ad794c9dfb00abcea21c977a81))
+* **registry:** resolve organization references from the shared catalog ([#195](https://github.com/brechas-cl/brechas.cl/issues/195)) ([2a3cc23](https://github.com/brechas-cl/brechas.cl/commit/2a3cc23f6721783c592b885fe549ebc5ccad0f98195697de4b32d29f8cd04d44))
+* **registry:** support the v1 incident card contract ([#189](https://github.com/brechas-cl/brechas.cl/issues/189)) ([257c120](https://github.com/brechas-cl/brechas.cl/commit/257c12019a42166fb142f551f4630525020ce0731c5f858c02aa52d181e79a64))
+
 ## [0.8.2](https://github.com/brechas-cl/brechas.cl/compare/v0.8.1...v0.8.2) (2027-01-01)
 
 
