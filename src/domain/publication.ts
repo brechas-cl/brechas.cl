@@ -1,3 +1,4 @@
+import type { CardV1 } from "../registry/card-v1.mts";
 import { assessRisk, classifyExposure, type RiskAssessment } from "./risk.ts";
 import type { Incident } from "./schemas/incident.ts";
 import type { Organization } from "./schemas/organization.ts";
@@ -32,8 +33,15 @@ export type PublicIncident = {
 	sourceIds: string[];
 	verification: "verified";
 	facts: Pick<Incident["evidence"][number], "fact" | "sourceId">[];
-	figures: Incident["figures"];
-	dataCategories: Incident["risk"]["dataCategories"];
+	figures: (Omit<Incident["figures"][number], "unit"> & {
+		unit: NonNullable<CardV1["figures"]>[number]["unit"];
+	})[];
+	dataCategories: (Pick<
+		NonNullable<CardV1["dataCategories"]>[number],
+		"category" | "sourceId"
+	> & {
+		status?: "confirmed" | "possible";
+	})[];
 	risk: PublicRisk;
 	timeline: NonNullable<Incident["timeline"]>;
 	responses: NonNullable<Incident["responses"]>;

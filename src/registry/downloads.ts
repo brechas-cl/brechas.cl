@@ -113,17 +113,22 @@ export function downloadFiles(
 			organizationIds: item.organizationIds,
 			sourceIds: item.sourceIds,
 			dataCategories: [
-				...new Set(item.dataCategories.map(({ category }) => category)),
+				...new Set(
+					item.dataCategories.flatMap(({ category, status }) => {
+						if (status === "possible") return [];
+						const result =
+							incident.shape.dataCategories.element.safeParse(category);
+						return result.success ? [result.data] : [];
+					}),
+				),
 			],
 			figures: item.figures
 				.filter(({ value }) => value >= 5)
-				.map(({ unit, value, precision, scope, sourceId }) => ({
-					unit,
-					value,
-					precision,
-					scope: scope.kind,
-					sourceId,
-				})),
+				.flatMap(({ unit, value, precision, scope, sourceId }) =>
+					unit === "accounts"
+						? []
+						: [{ unit, value, precision, scope: scope.kind, sourceId }],
+				),
 		})),
 		"organizations.json": organizations.map(({ id, name, sector }) => ({
 			id,

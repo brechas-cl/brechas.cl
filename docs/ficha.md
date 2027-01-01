@@ -15,7 +15,7 @@ Al inicio puedes ver el resumen, las dudas pendientes, las recomendaciones y los
 
 ### Fechas y cambios
 
-La [demo](vista-previa.md) también permite explorar la cronología, las respuestas y las actuaciones oficiales. El [contrato v3](campos-registro.md) no incluye esas secciones estructuradas. La cronología de la demo muestra solo actos documentados. Cada fecha lleva su referencia. Si distintos documentos discrepan, puedes comparar las versiones. Para ordenar los actos se usan solo las fechas conocidas; los actos sin fecha conocida, con fechas en disputa o sin un período común se agrupan aparte. Dos actos en un mismo día no tienen un orden conocido por el solo hecho de aparecer uno antes que otro en la lista.
+La [demo](vista-previa.md) también permite explorar la cronología, las respuestas y las actuaciones oficiales. El [contrato de fichas v1](campos-registro.md) admite esos datos, pero el sitio todavía no los muestra en fichas de producción. La cronología de la demo muestra solo actos documentados. Cada fecha lleva su referencia. Si distintos documentos discrepan, puedes comparar las versiones. Para ordenar los actos se usan solo las fechas conocidas; los actos sin fecha conocida, con fechas en disputa o sin un período común se agrupan aparte. Dos actos en un mismo día no tienen un orden conocido por el solo hecho de aparecer uno antes que otro en la lista.
 
 En las respuestas, identifica a la organización y distingue lo que anunció, lo que ejecutó y los resultados acreditados. Las actuaciones oficiales llevan su propio estado y respaldo. Desde un recurso puedes volver a la resolución impugnada en la misma ficha.
 

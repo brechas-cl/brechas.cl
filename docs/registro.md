@@ -6,7 +6,7 @@
 
 Esta guía describe cómo ensayar la revisión editorial y comprobar la salida del sitio. Revisa la [carta fundacional](fundamentos.md) y la [metodología](metodologia.md). Para probar cambios técnicos, usa solo datos sintéticos de `tests/fixtures/` en copias temporales. No subas fichas reales al repositorio del software. No compartas reportes privados, datos personales, muestras ni enlaces a filtraciones, tampoco en mensajes de error. Consulta la [política de seguridad](../SECURITY.md).
 
-El expediente editorial y las decisiones sobre cada versión se mantienen fuera de Git. El equipo editorial debe comprobar las fuentes y revisar si alguien podría identificar a una persona al combinar los datos. El [contrato v3](architecture/decisions/0012-production-cards.md) solo admite contenido apto para conservación permanente. Consulta la [matriz de campos y destinos](campos-registro.md) y la [política de transparencia](transparencia.md). `node scripts/export-contract.ts <directorio>` reproduce únicamente la versión histórica vacía v1.
+El expediente editorial y las decisiones sobre cada versión se mantienen fuera de Git. El equipo editorial debe comprobar las fuentes y revisar si alguien podría identificar a una persona al combinar los datos. El [contrato de fichas v1](architecture/decisions/0012-production-cards.md) solo admite contenido apto para conservación permanente. Consulta la [matriz de campos y destinos](campos-registro.md) y la [política de transparencia](transparencia.md). `node scripts/export-contract.ts <directorio>` reproduce únicamente la colección histórica vacía.
 
 Revisa también los nombres de archivo, los enlaces completos y los archivos que se copiarán desde `public/`. Hazlo antes de `git add`. Borrar el contenido en otro commit o retirar la autorización no lo elimina del historial público.
 
@@ -53,7 +53,7 @@ Distingue personas de registros, estimaciones de cifras confirmadas y el alcance
 
 ### Fechas, respuestas y actuaciones
 
-Estas listas son exclusivas del ensayo. En una [ficha de producción v3](campos-registro.md), explica en el resumen las fechas y actuaciones pertinentes con la precisión que permite la fuente. No agregues `timeline`, `responses` ni `proceedings` al archivo.
+Estas listas del ensayo tienen su propio formato. En una [ficha v1](campos-registro.md), puedes documentar fechas y actuaciones en `timeline`, `organizationResponse` y `regulatoryActions`. Como el sitio aún no proyecta esos campos, explica en el resumen los hechos pertinentes con la precisión que permite la fuente.
 
 Agrega solo las listas para las que haya antecedentes. No uses listas vacías. Cada acto lleva una referencia (`sourceId`) y su propia fecha (`date`). Conserva la precisión de la fuente: `AAAA-MM-DD`, `AAAA-MM` o `AAAA`. Si la fecha es aproximada, agrega `approximate: true`. Usa `unknown` sin `approximate` solo si la fuente acredita el acto, pero se desconoce cuándo ocurrió. El acto no puede ser posterior al documento que lo acredita. Para una medida futura, registra el anuncio y su fecha.
 
@@ -112,7 +112,7 @@ Comprueba el orden: publicación de cada fuente citada → confirmación editori
 
 Para cada publicación, modificación, retiro o republicación, registra en la custodia privada quién autorizó la decisión, la fecha, la versión afectada, qué cambió, el motivo y las fuentes públicas que la respaldan, si las hay. Distingue a quien autorizó el cambio de quien hizo el commit.
 
-El contrato v3 incluye los cambios de cada ficha, con fecha, motivo y alcance. No exporta el expediente ni las constancias de autorización. Distingue el usuario de GitHub de quien autorizó la acción, su alias editorial y la autoría del commit. Mantén en privado la correspondencia con la identidad de la persona. Publicar esa atribución requerirá revisión jurídica y de privacidad y una ampliación del contrato. Cada campo requiere [permiso expreso para su conservación permanente](transparencia.md#qué-se-puede-divulgar) en Git. Si falta ese permiso, no exportes el campo ni retrases un retiro urgente.
+El contrato v1 incluye los cambios de cada ficha, con fecha, motivo y alcance. No exporta el expediente ni las constancias de autorización. Distingue el usuario de GitHub de quien autorizó la acción, su alias editorial y la autoría del commit. Mantén en privado la correspondencia con la identidad de la persona. Publicar esa atribución requerirá revisión jurídica y de privacidad y una ampliación del contrato. Cada campo requiere [permiso expreso para su conservación permanente](transparencia.md#qué-se-puede-divulgar) en Git. Si falta ese permiso, no exportes el campo ni retrases un retiro urgente.
 
 El canal privado de rectificación aún no está habilitado. No solicites antecedentes privados por GitHub. Cuando esté disponible, el equipo editorial seguirá estos pasos:
 
@@ -131,7 +131,7 @@ Consulta las decisiones en la custodia privada, con acceso y retención limitado
 
 ## Cómo retirar la autorización
 
-1. Aplica el [retiro urgente](entrega.md#retiro-urgente) sin esperar una nueva evaluación. Registra la decisión en la custodia privada, incluso si se revierte una revisión favorable. En el ensayo, reemplaza **todo** `publicationDecision` por `decision: "withdrawn"`, `withdrawnBy`, `withdrawnOn`, `rationale` y la `revision` retirada. Esos campos no pertenecen al contrato v3.
+1. Aplica el [retiro urgente](entrega.md#retiro-urgente) sin esperar una nueva evaluación. Registra la decisión en la custodia privada, incluso si se revierte una revisión favorable. En el ensayo, reemplaza **todo** `publicationDecision` por `decision: "withdrawn"`, `withdrawnBy`, `withdrawnOn`, `rationale` y la `revision` retirada. Esos campos no pertenecen al contrato de fichas v1.
 2. Tras [retirar la ficha de registro](https://github.com/brechas-cl/registro/blob/main/CONTRIBUTING.md#correcciones-actualizaciones-y-retiros), selecciona la nueva revisión con `BRECHAS_REGISTRY_REVISION` y ejecuta `pnpm build`. Una compilación sin esa variable usa v1 y no comprueba el retiro. Revisa los nombres y el contenido de los archivos de `dist/`. Comprueba que ya no aparezcan la ruta, el título ni referencias a la ficha en la portada, los historiales, los índices, los metadatos, las descargas en `/data/v1/`, RSS ni Atom. Revisa también las estadísticas y sus umbrales. Las fuentes y organizaciones compartidas solo pueden seguir si otra ficha autorizada las cita. Si quedan rastros, detén el despliegue e investiga las salidas y cachés anteriores.
 3. La compilación local no retira copias ya distribuidas. Al reemplazar el sitio, elimina los archivos obsoletos, invalida las cachés y vuelve a comprobar la dirección anterior y los índices. Si hubo exposición de información sensible, sigue la [política de seguridad](../SECURITY.md).
 4. Para volver a publicar, repite las tres decisiones en orden, incluso si el material no cambió. En v3 usa la misma ruta y una fecha posterior a la última versión publicada. Registra el motivo de la reincorporación en el commit, sin recuperar el texto retirado. No restaures decisiones ni compilaciones antiguas: la huella no distingue dos decisiones sobre material idéntico.
